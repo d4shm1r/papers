@@ -128,3 +128,5 @@
 % inline grade tags, for list items that are not numbered statements
 \newcommand{\newtag}[1][]{{\scriptsize\sffamily\bfseries\textcolor{novelgreen}{[NEW#1]}}~}
 \newcommand{\stdtag}[1][]{{\scriptsize\sffamily\bfseries\textcolor{pendinggrey}{[STANDARD#1]}}~}
+% the series' constants, once (constants.tex); the book inputs the same file from its own path
+\IfFileExists{../constants.tex}{\input{../constants}}{}

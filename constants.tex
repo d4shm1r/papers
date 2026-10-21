@@ -1,0 +1,40 @@
+% ============================================================================
+%  constants.tex - every quoted constant of the series, once. Input by preamble.tex,
+%  so the papers and the book (~/book/monograph) read the same values.
+%
+%  Write \Lre\ldots in text, never the digits. To change or certify a value, change it here.
+%  Each entry: value | status | where it is computed or proved.
+%    status  EXACT  a closed form;  CERT  certified in interval arithmetic;
+%            NUM    computed, uncertified;  LIT  quoted from the literature.
+%  The digits are what the series quotes, not the full precision of the computation.
+%  ~/book/monograph/tools/lint.py reports hard-coded copies of these digits.
+% ============================================================================
+
+% --- the fixed point of exp: L = e^L, L = -W_0(-1) --------------------- EXACT (closed form)
+\newcommand{\Lre}{0.3181315052}                 % Re L
+\newcommand{\Lim}{1.3372357014}                 % Im L
+
+% --- Kneser's half-iterate --------------------------------------------- NUM, uncertified
+\newcommand{\kappazero}{0.4985632879}           % kappa(0) = f(0); Half-exp §4 (Cauchy scheme);
+                                                % agrees with TK to 8e-13 (LEDGER, Kneser strip numerics)
+
+% --- diamond along Kneser's flow (Framework App. B) -------------------
+\newcommand{\tstar}{4.44695072}                 % t* = 2 pi Im L / |L|^2           EXACT (formula), digits NUM
+\newcommand{\gapone}{5.02563}                   % second window, left end          NUM (kneser_strip_width.py)
+\newcommand{\gaptwo}{8.31523}                   % second window, right end         NUM (kneser_strip_width.py)
+
+% --- the base axis (Bases) --------------------------------------------
+\newcommand{\bstar}{1.6350784746}               % root of a^{a^a} = 3              EXACT (equation), digits NUM
+\newcommand{\afourTK}{1.6353244967}           % a_4, tangency base of Kneser's tet  LIT (Cowgill 2017; TK 2012: 1.6353)
+
+% --- rank four and five (Uniqueness §§3, 8; plan/GLUING.md) -----------
+\newcommand{\qfour}{-1.8503545}                 % real fixed point of Kneser's tet NUM
+\newcommand{\multqfour}{6.4607}                 % tet'(q_4)                        NUM
+\newcommand{\qfourfig}{-1.8410139}              % q_4 of the C^1-seed FIGURE family (Hyperoperations, code/hyperops.py),
+                                                % not of Kneser's tet: a different ladder, same symbol in the text
+\newcommand{\cone}{9.44}                        % |c_1| x 10^{-6}: regular vs Kneser-type pentation, NUM
+\newcommand{\zsixre}{-2.2597544}                % z_6, fixed point used at rank 6  NUM
+\newcommand{\zsixim}{1.3844244}
+
+% --- Szekeres vs Kneser at the parabolic point (Framework §7) ---------
+\newcommand{\szekcone}{3.97}                    % |c_1| x 10^{-4}                  NUM (from tabulated values)

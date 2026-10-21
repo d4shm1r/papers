@@ -33,6 +33,7 @@ and the collection shares exactly three files:
 
 ```
 preamble.tex        one preamble for every paper
+constants.tex       every quoted constant once (value, status, source); input by the preamble and by ~/book/monograph
 refs.bib            one bibliography; papers close with \bibliography{../refs}
 build.sh            the driver
 fundamental/        README.md  what is foundational, what is built on it, what is open
