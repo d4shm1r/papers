@@ -1,0 +1,609 @@
+# Register of open problems
+
+*Created 2026-09-26. One line of truth per open problem across the whole programme. **Rule:** new
+work on an open problem names its register id, and is checked first against the entry's
+"prior routes" and "other cone" columns. A result that closes or reshapes a problem updates its
+entry here in the same session.*
+
+## Scope: two cones, one register
+
+| cone | tracked in | this file |
+|---|---|---|
+| `builds` — the Lean development `~/ocac_2` (P6: Kneser's Abel chart for `exp`) | `~/book/strategy-tree/registry.yaml` (source of truth, 269 nodes), summarised in `~/book/record/STATE.md` (generated); open list in `~/book/record/OPEN_PROBLEMS.md` | **pointers only** — never restated here |
+| `free`/`given` — the papers in `~/papers` | the papers' `problem`/`conjecture` environments, `plan/*.md`, `~/book/lab/FINDINGS.md` | **every open item, once** |
+
+Refuted routes live in *Uniqueness* §4 (atlas X1–X12, papers cone) and in `registry.yaml` nodes with
+`status: REFUTED` (C1, C5, C6, D2, F5, G26, G59, G95, G114, G115, G165, G224; ocac cone). The record's
+twelfth statement surgery (`OPEN_PROBLEMS.md`, P6, 2026-08-03) retired the whole real end ladder
+`P6End`/`P6EndAnalytic`/`P6EndHolomorphic`/`P6Common`.
+
+Status words: **open** (no progress recorded), **active** (a note with partial results exists),
+**reduced** (reduced to a sharper named question), **owned elsewhere** (tracked in the other cone).
+
+---
+
+## END — the statement that counts as the end of the programme
+
+*Entered 2026-10-21. The programme ends when the **Selection Theorem** below is proved, independently read, and
+the framework is frozen (F1–F4). It does not end when every row of this register is closed: rows not named in the
+theorem's feeds are **sequel problems** (list below) and are off the critical path. Rationale: `SELECTION.md` §0 — no
+theorem can declare a criterion correct, so "solving selection" means: here is the canonical rule, here is its exact
+domain, and here is why it cannot be extended.*
+
+**Selection Theorem (target).** Let `𝒦_b = {bˣ : b > e^{1/e}}` together with its real affine conjugates (the sequel
+target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
+
+- **(S1) Existence.** Every `f ∈ 𝒦_b` has a good ⋄-chart (*Framework* Def `def:diamond`).
+- **(S2) Uniqueness, absolute.** Any two ⋄-charts of `f ∈ 𝒦_b`, on any admissible regions, agree up to translation.
+- **(S3) Characterisation.** ⋄ is the only selection rule on `𝒦_b` that is real, natural under real affine conjugacy,
+  and has an end at a fixed point. Its end is forced: the Denjoy–Wolff point of the inverse branch, i.e. the principal
+  pair. So Kneser's two descriptions (α) construction and (β) ends coincide on the class.
+- **(S4) Sharpness.** Outside the class the canonicity fails, and each failure is a theorem: (a) real data cannot
+  select; (b) a real end never satisfies (T2) and (T3) together; (c) ⋄ is not closed under Kneser's own flow (no chart on
+  the gaps); (d) at rank 5 the descriptions (α) and (β) give different rules.
+
+| clause | status 2026-10-21 | feeds (register / record) | owed |
+|---|---|---|---|
+| **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: input `KneserInput` **LEAN** for `b ∈ [2.3, 4.5]`; the construction for that input is open | **B5** (X8a = port of 50 modules; X3–X7, X9); H (closed) | (i) the X8a port (serial builds, see X1 memory); (ii) **decision D-END-1** below for `b` outside the chain's window `(1.88394, e^{π/2})` |
+| **S2** | exp: **HAND** (`band-lemma.pdf` Thm 9.3, U-abs for every good chart). `bˣ`: **HAND**, given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading; Lean `U_abs` optional for the end (a hand proof that has been read counts) |
+| **S3** | end forced on `𝒦_DW` ⊃ `𝒦_b`: **HAND** (`selection-dw.pdf` Thm 2.3); accessible pair for exp: **LEAN** (`goodDiamond_exp_end_im_le_pi`), for `bˣ` HAND (`second-pair.pdf`); affine naturality: **LEAN** (`diamond_affine_conj`). The axiomatic "only rule" statement is not yet written | R2 (e) criterion choice, `SELECTION.md` §§2–3 | write the characterisation as one theorem in *Framework* §`sec:diamond`, assembling the above; independent reading |
+| **S4** | (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
+
+**Decisions (yours).**
+- **D-END-1, range of S1.** Either (a) state the theorem for the bases where `KneserInput` is proved (now
+  `[2.3, 4.5]`, at most the window `(1.88394, e^{π/2})`) and put all `b > η` as the first sequel conjecture; or (b) keep
+  all `b > η`, which needs a route other than the exponential-type chain near `η` and above `e^{π/2}` (Li 2026's joint
+  holomorphy gives Kneser's chart there, not its ⋄-goodness). Recommended: (a), widened as far as the chain reaches.
+- **D-END-2, rank 5 in S4.** Either (a) keep (d) as a theorem, which puts R2 (a) existence of `pent_K` and a certified
+  `c₁ ≠ 0` (Arb) on the critical path; or (b) state (d) as a numerical remark next to the theorem, so the critical path
+  stays at rank 4. Recommended: (b). R2 is open-ended.
+
+**Freeze criteria (after S1–S4).**
+- **F1.** *Framework* §`sec:diamond`: Rem `diamondstatus` is replaced by the Selection Theorem. §`sec:assumptions` is
+  restated: (H) is retired or rewritten as a consumer of S1.
+- **F2.** Every row of this register is either closed or listed under *Sequel problems* with one line on why it is out
+  of scope. Each paper's `problem`/`conjecture` environments match that list.
+- **F3.** *Framework* App. `app:catalogue` and the cross-references across papers are consistent. Known stale:
+  *Bases* numbering (Thm 3.5 / 4.2), `band-lemma` 9.3 vs 10.3 (REGISTER 2026-10-20, `second-pair`).
+- **F4.** Every hand proof that S1–S4 use has had an independent reading: `second-pair`, `band-lemma`, `selection-dw`.
+
+**Critical path, in order.** F4 readings (cheap; S2 and S3 are blocked on them) → S3 write-up → D-END-1, D-END-2 →
+B5 X8a port (S1) → F1–F3.
+
+**Sequel problems (off the critical path).** C1, C2, C3 remainder (Lean (iv)–(v)), T second window `5.026 ≤ t ≤ 8.315`,
+R1, R2 (unless D-END-2 (a)), R3–R12 (R8 = the real-end question below η: a sequel by S4), T1–T6, B2 values, B3
+attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family (test map `eᶻ + εe²ᶻ`).
+
+---
+
+## Level 0 — the half-iterate (*Half-exp*)
+
+| id | problem | canonical statement | status | prior routes / other cone | next action |
+|---|---|---|---|---|---|
+| **H** | the canonical object: Kneser's chart exists and is the TK-unique one | *Framework* §8 hypothesis (H); *Hyperoperations* §7 box (HI) | **closed in the other cone 2026-10-02** (existence; internal, not independently read) | ocac P6: `abelChartData_exp : Nonempty (AbelChartData Complex.exp)`, no hypothesis, audit build passed. Source: `~/book/record/STATE.md`, `LEDGER.md` §48–55, registry G259. TK-uniqueness on the chart's own region: `abelChart_exp_unique` (2026-10-02, LEDGER §57, G261) — among `Criterion1` charts on the same `U` that are orbit-closed; an earlier entry here said this half "was already proved from `AbelChartData`", which overstated it (the engine needed `OrbitClosed`, proved only now). Refuted on the way: `hpath`, the corner anchor, the half-plane lemma (§45–47) | decide whether and how the papers may use it: today (H) stays a hypothesis citing Kneser 1950; the puncture estimate is *Half-exp* Prop 8.8 |
+| **C1** | global convexity of the canonical half-iterate | *Half-exp* `prob:convex` | open | shape does not select: *Half-exp* §5 (ranges reproduced 2026-09-26, earlier wider ranges withdrawn; full numerics in `halfexp/archive/`) | — |
+| **C2** | log-concavity of `f_{1/2}′` | *Half-exp* `prob:logconcave` | open | same remark; log-concave range width `7.1·10⁻⁵`, `κ(0)` inside | — |
+| **C3** | the domain of the canonical rung (does it extend holomorphically at all?) | *Half-exp* `prob:omega`; restated as the last clause of (HI) | **answered 2026-10-08**: no invariant domain exists for any real solution (*Half-exp* Thm 6.2); open now: the largest non-invariant domain (*Half-exp* Problem 6.3) — **ill-posed** (`tet` attains `L`, LEDGER §73); **restated 2026-10-15** as the vertical star `Ω_v` (`~/book/record/PHI-DOMAIN.md`): solved on paper left of `Re L` (ρ(0) = `|L|`, branch points at `L` and `ln|a|+(2k+1)πi`, periodic half-plane, shift-periodic strip); **right of `Re L` solved on paper 2026-10-16** (Theorem 4: `φ` holomorphic on `Re z > Re L` via the first-entrance branch; `Ω_v = ℂ ∖ ({Re L + it : |t| ≥ Im L} ∪ {ln|a| + it : |t| ≥ π})`); *Half-exp* Thm `thm:domain`, Cor `cor:vstar` accepted 2026-10-16; **(i)–(iii) and (vi) machine-checked** (`exists_kneser_halfPlane`, `exists_kneser_vertical_star`; *Half-exp* note accepted 2026-10-16); open: Lean for (iv)–(v) (branch points), an independent reading | `Thm 6.3` (`L, L̄ ∉ Ω`); ocac P6 builds the chart, not this domain — check `P6-FRONT.md` before starting | — |
+| **T** | ⋄ and time: does the selection commute with Kneser's own iteration, ⋄[f_t] = ⋄[𝔈]/t? | *Framework* App. B Problem `prob:extend`, `prop:flowreach`, Problem `prob:window` (accepted 2026-10-17) | **ill-posed on C_TK** (f_t branched at L for t ∉ ℤ: `prop:tkbranch` THM, θ₁ ≠ 0 NUM); **first answer 2026-10-17** in C_end (end exponent, (T3_end)): yes for 0 < t < t* = 4.44695 (uniqueness THM; strip injectivity **certified (Arb) for t ≤ 4**, `kneser_strip_cert.py`, conditional on C0's lemma check; NUM for 4 < t < t*); no chart on (t*, 5.026) ∪ (8.315, ∞) (THM); open: the second window 5.026 ≤ t ≤ 8.315 (incl. 𝔈^6, 𝔈^7, 𝔈^8) and a certified strip | LEDGER §83–84; `~/book/numerics/kneser_strip_width.py`, `kneser_theta1.py`; diamond.svg O7 | probe the k = 1 chart of 𝔈^6 (pent_K mechanism); certify width 4.4 |
+
+## Level 1 — rank (*Hyperoperations*, *Uniqueness*, *Linearisation*)
+
+| id | problem | canonical statement | status | prior routes / other cone | next action |
+|---|---|---|---|---|---|
+| **R1** | coherence: a class `𝒦 ∋ exp` closed under promotion with TK-type uniqueness | *Hyperoperations* `conj:closed`; restated *Uniqueness* §9 item 1 | **reduced 2026-09-29** (`SELECTION.md` §4b): (R1-I) Kneser regime at the (α)-pair of every type-I step — checked rank 4 (classical), rank 6 on `pent_L` (computed: `z₆ = −2.25975+1.38442i`, repelling, arg > 0); (R1-F) the R2 bit at every type-F step | TK needs no real fixed point, so fails at even ranks (*Uniqueness* atlas X12 — wording to re-check, see R2) | R2 first |
+| **R2** | agreement: is the P2 pentation (regular at `q_4`) the P1-type one? | *Hyperoperations* `prob:evenselect`; restated *Uniqueness* §9 item 2 | **active** — `plan/GLUING.md` | **answered numerically: no** (`M_4` not a translation, `|c_1| = 9.44·10⁻⁶`); conditional proof Step 3′; domain-relative uniqueness Thm 4.1 = ocac `TKUniqueness.lean` Criterion 1 transposed to `tet` at `P` — *state it as that*. Withdrawn: GLUING Step 3 (half-plane holomorphy is false). Hardy chart = meaning-of-canonical only (record `PROPOSALS.md` §(iii); not the refuted end ladder, see GLUING Step 1) | (a) existence of `pent_K`; (b) **reduced 2026-09-27** (GLUING Step 6) to Conjecture U7 — far-right values ⊆ post-singular set of `tet` — plus a monodromy check at `[b_{F_1}]`; refuted route: Paulsen–Cowgill half-plane transposition (`tet(ℍ) ⊄ ℍ`); (c) certify univalence (Arb toolkit now exists, `~/book/numerics/.venv`); (d) re-read X12 against TK; (e) **criterion choice, `plan/SELECTION.md`**: Kneser's two characterisations — (α) the fixed point the inverse map pulls ℝ to, (β) convergence at `±i∞` — give P2 and P1 at rank 5; open sub-question (α∧β) |
+| **R3** | hyperbolicity at every even rank: `H_n′(q_n) > 1` | *Uniqueness* §9 item 3 | open; **rescoped 2026-09-29**: needed only by rule (α) (`SELECTION.md` §4b) | `q_4`: multiplier `6.4607` (computed) | — |
+| **R4** | canonical continuous rank: a rank semiflow on ranks `≥ 3` | *Hyperoperations* `conj:canonical`; *Uniqueness* `conj:rankanalytic`; hypothesis (F) | open | rank 0 unreachable (*Hyperoperations* Thm 6.5; *Linearisation* §9 multiplier `−1`) — do not route through `σ` | needs R1 |
+| **R5** | the half-rank value `H_{7/2}(2) ∈ (e², e^e)` | *Hyperoperations* `prob:halfrank`; *Uniqueness* §9 item 9 | reduced | `~/book/lab/FINDINGS.md` §5: `H_{7/2}(2) = H_{5/2}(e)`. **2026-09-27: the bracket itself is open** — it is monotonicity in `z` across a strip, which *Hyperoperations* Prop 3.3 (unit rank steps only) does not give; *Hyperoperations* had cited it as a consequence (corrected, table row moved to open) | a proof of monotonicity in `z` for a chosen semiflow; no digit is known. **Lab 2026-10-06** (`~/book/lab/mejdi.pdf`, not a paper): the bracket needs only monotonicity of `z ↦ H_z(2)` (pointwise axiom M4); a ladder satisfying it exists for every `a ≥ 2` (explicit, rank-ordered on `[a,∞)`); and under axioms pointwise in rank the bracket is **sharp** — every value in `(e², e^e)` occurs (strip reparametrisation `z ↦ ⌊z⌋+ρ({z})`), so a selection must compare ranks at non-integer distance, i.e. something like (F) |
+| **R6** | continuity across the transitions (joint continuity in `(z,x)`) | *Hyperoperations* `prob:transitions` | open | *Linearisation* Prop 10.1 assumes a transversal tangency here | — |
+| **R7** | complex rank | *Hyperoperations* `prob:complexrank` | open | — | — |
+| **R8** | two regular iterations below `η` | *Uniqueness* §9 item 4 | open; **reformulated 2026-09-29** as the Mather invariant of `E_a` on `[p,q]`, (α) picks `q` (`SELECTION.md` §4b; lit. pass owed) | Li 2026 (preprint): the two Koenigs rules differ near η (`B₁ ≠ 0`); the continuation of ⋄ in `b` is **not real** below η (`Im K^W_{√2}(1/2) = −1.189·10⁻⁴⁸`) | `~/book/record/REAL-ENDS-SELECTION.md` (separate project) |
+| **R9** | inhabitation: is any half-iterate of `exp` resurgent? | *Uniqueness* §9 item 5 | **owned elsewhere** (in part) | ocac: resurgence closed at function level (D3); `A-GUC` conjecture, residual rewritten 2026-08-27 (no known obstruction); refuted D2 | check `registry.yaml` `A-GUC` first |
+| **R10** | the strip bound in the corrected periodicity rigidity | *Uniqueness* §9 item 6 | open | atlas X6 | — |
+| **R11** | global uniqueness for the height matching field | *Uniqueness* §9 item 7 | open | atlas X10–X11; ocac P5 (height coordinates) closed | check ocac P5 nodes |
+| **R12** | the damping criterion for P2 at `q_4` | *Uniqueness* §9 item 8, §`sec:criterion` | open | computable | — |
+
+### The tangent theory (*Linearisation*, conditional on (F))
+
+| id | problem | canonical statement | status |
+|---|---|---|---|
+| **T1** | the boundary layer at a transition | *Linearisation* `prob:bl` | open |
+| **T2** | admissible modes | *Linearisation* `prob:modes` | open |
+| **T3** | the sharp transport constant | *Linearisation* `prob:sharp` | open |
+| **T4** | a scale of spaces for the whole tower | *Linearisation* `prob:scale` | open |
+| **T5** | non-autonomy | *Linearisation* `conj:nonauto` | open |
+| **T6** | transport determines the family up to one seed | *Linearisation* `conj:determine` | open |
+
+## The base axis (*Bases*)
+
+| id | problem | canonical statement | status | prior routes | next action |
+|---|---|---|---|---|---|
+| **B1** | the rank order on `[2, e)` | *Bases* Thm 4.3 | **closed 2026-09-29** | upper order possible iff `a ≥ 2` (sign at `x = 2` is `sign(a−2)` for every seed, Prop 4.2); lower order for ranks ≥ 5; rank 4 vs 3 both orders iff `a ≥ e` | — |
+| **B2** | the cascade of critical bases | *Bases* Thm 5.5, §6 (1) | **reduced 2026-09-29**: shape proved for every family (`η < b* ≤ a₄ ≤ a₅ ≤ ⋯ ≤ 2`, ends attained, via propagation Lemma 5.1); values need a family | refuted: `a_n → e`, `a_4 ≤ 1.5596` (*Bases* Rem 3.3); lives on `(η, 2)`. **Prior numerics for the Kneser-type family** (*Bases* Rem `prior`): `a_4 ≈ 1.6353` (TK 2012), `1.635 / 1.738 / 1.799` for ranks 4/5/6 (Tetration Forum 2017) | choose the family `F_{n,a}` (a decision) |
+| **B3** | bases `≤ η`, the parabolic base, `a < 1` | *Bases* Thm 5.2, Prop 5.4, Rem 5.7 | **closed 2026-09-29** for increasing rungs; `a < 1` only through `a^{a^x}` (§6 (4)) | `lim s_n` set by the seeds (Thm 5.3: `a` attainable, and any lower bound `< min(2, a^a)`); attainable set open (§6 (2)) | — |
+| **B4** | the `a = 2` tower anomaly: shadow of Thm 2.5 or numerology? | `~/book/lab/FINDINGS.md` §3 | **closed 2026-09-27: numerology** | the discrete comparison's real threshold is `t_b → ≈ 2.158` (`t_2 = 2.0973`), not `2`; both thresholds lie in `(2,3)` | — |
+| **B5** | ⋄ for `bˣ` and the class-A theorem: `∃! 𝔄⋄` for `bˣ`, `b > e^{1/e}`, and for which other maps | `~/book/record/KNESER-INPUT.md` (interface, audit); roadmap `~/book/record/BASE-B.md` | **active (Lean cone)**. Interface `KneserInput f` (Lean, 2026-10-20): (E) exponential type, (L) `0 < Im L < π/2`, (S) `Re L < e^c` in normal form `𝔈_c = exp(z+c)`; all other fixed-point facts derived, reach included. **Proved:** `kneserInput_base` (`b ∈ [2.3, 4.5]`), U_rel for every map, both sides of X8a at `c = 0`. **Restated, open:** X8a (`X8aChart`, `X8aDiamond`) = port of 50 modules (~14k lines); U_abs (stated only). Geometric window of the chain `(1.88394, e^{π/2})`. Audit verdict: the chain is no more general than the exponential family; another class-A map needs the fundamental domain as data (KNESER-INPUT §6) | X3–X7, X9 (Lean/Arb, BASE-B); certificates K1/K2 Arb on `[2.3, 4.5]`; Li 2026 (joint holomorphy in `b`, preprint) — not a ⋄ statement; Paulsen–Cowgill assumes item 4 (LIT §3a) | the port (KNESER-INPUT §5); separate, non-blocking: X9 thresholds, openness at `e` (`OPENNESS-E.md`), X8b emission |
+
+## Workspace-only
+
+| id | problem | where | status |
+|---|---|---|---|
+| **W1** | the address space has a hole — "an open problem in disguise" | `~/book/lab/FINDINGS.md` §6 | open; read before assigning a paper home |
+
+---
+
+## Change log
+
+- 2026-09-26 — created. R2 entered as active with the GLUING results. Duplicates collapsed:
+  *Uniqueness* §9 items 1, 2, 9 are R1, R2, R5; *Uniqueness* `conj:rankanalytic` is R4.
+- 2026-09-27 — **H** (other cone): X1 / K1 certified in Arb ball arithmetic, `~/book/numerics/kneser_x1_arb.py`,
+  `LEDGER.md` §34. Lean emission still owed; status of H unchanged.
+- 2026-09-27 — step 2 (*Bases* literature check, web/arXiv/forum only — not MathSciNet): the ladder
+  theorem (threshold 2) and Prop G: no prior found. The window's constant was seen numerically for one
+  tetration (TK 2012: `b ≈ 1.6353`; forum 2017: `≈ 1.635`), never characterised; added as *Bases*
+  Rem `prior`, refs `trappmannkouznetsov2012`, `sheldonison2017`. B2 gains the forum's cascade values.
+  "lit. unchecked" tags kept until a MathSciNet/zbMATH pass.
+- 2026-09-27 — **R2** (b) reduced: GLUING Step 6. Paulsen–Cowgill's route checked and refuted for `tet`
+  (`tet(ℍ) ⊄ ℍ`, witness `z = 2 + 0.0716i`); far-right singular values conjectured = post-singular set
+  `{tetⁿ(L), tetⁿ(L̄)} ∪ {P, P̄}` (U7); X12 sharpened: for `exp` the post-singular set is real, for `tet`
+  it lies in `ℍ ∪ ℍ̄`. Next: the monodromy check at `[b_{F_1}]` on `pent_K` (finite computation).
+- 2026-09-27 — **R5**: *Hyperoperations* Problem 7.4 derived `e² < H_{7/2}(2) < e^e` from Prop 3.3, which only
+  compares rungs one rank apart; the bracket is interleaving (monotonicity in `z`) and is open. *Hyperoperations*
+  problem text and summary table, *Uniqueness* §9 item corrected; both rebuilt.
+- 2026-09-27 — **B4** closed as numerology (FINDINGS §3). **H** (other cone, pointer only): the tiling
+  obligation's numerical input *is* X1's chord extent (`hgen` of `disjoint_translate_of_generator_extent`);
+  the G120 40×12 orbit file has no consumer (`certified_log_step_of_brackets` is used only by the worked
+  example), so STATE's "tiling, ~45 min" is a stale double count. X1 emission re-costed: `r₀ = 10⁻²`,
+  tol 0.3 → 4 272 certified logs (LEDGER §34).
+- 2026-09-28 — **H** (other cone, pointer only): K1 emission parts A–C done in `~/ocac_2` (LEDGER §35):
+  `problemK1_of_disc_certificates` proved vacuous and replaced; `L` enclosed to `2·10⁻⁷` in Lean;
+  spheres covered by 84 boxes. Part D (per-box `χ` enclosures, ~5.4k certified steps) owed.
+- 2026-09-28 — **H** (other cone, pointer only): **K1 / X1 machine-checked**, `kneser_x1_certified`
+  (`~/ocac_2/OCAC/X1Emit/Final.lean`, axiom-clean), LEDGER §36. The P6 critical path loses X1 and the
+  tiling numerics; remaining: Band's two crude containments + maximum principle, puncture regime, `V ≠ ℂ`,
+  S1, C15.
+- 2026-09-28 — papers renamed (series *Fractional Iteration and Hyperoperations*; README §Renaming);
+  register ids unchanged. **R2**: *Uniqueness* `prop:differ` refined — hypotheses made explicit
+  (regularity of `F` along `γ + 1` to `z_0`; `tet`'s asymptotics at `i∞` from (H)), proof now says why
+  every `slog` branch blows up at `L`; `M_4⁻¹ = A_L ∘ pent_K = id + θ` stated. An external restatement
+  was reviewed (GLUING.md, before Step 2): correct in substance, four errors, nothing new.
+- 2026-09-28 — vocabulary pass on all seven papers' abstracts and 33 section/theorem names (standard
+  terms: Abel equation, hyperoperation/hierarchy, initial function, superfunction step, uniqueness
+  criterion); *Bases*' "ladder theorem" is now **the alternation theorem** (label `thm:ladder` kept).
+- 2026-09-29 — **R2** (e) opened: `plan/SELECTION.md` (choosing between criteria). Rank-4 Kneser has two
+  characterisations, (α) the inverse-basin fixed point and (β) convergence at `±i∞`; at rank 5 (α) → `q₄`
+  (P2), (β) → `P` (P1). Kneser's construction at `q₄` returns `pent_L` (sketch). Fixed-point menu of `tet`
+  computed (`tet_fixed_points_wide.py`, `_count.py`): `P` the only attracting one, `q₄` the only real one;
+  plus repelling complex `Q_j` for `Re ≳ 2.9`, 16 of them already in `Re ∈ [3.2, 3.5]`. Note:
+  `tet_fixed_points.py` still imports `papers/construction/code` (pre-rename path) and no longer runs.
+- 2026-09-29 — reformulation pass (`SELECTION.md` §§4a–4b). **R2** reduced to (α∧β) at the type-F step
+  (real pentation → `q₄` at `±i∞`, branch `k = ±1`), with a necessary condition; **R1** split into (R1-I)/(R1-F),
+  (R1-I) computed at rank 6 on `pent_L`: `pent_L⁻¹` pulls ℝ (via the line `Im w = T/2`) to the repelling
+  `z₆`, Kneser's regime; `pent_L` also has an attracting `w₆ = 1.05778+1.54561i`. **R3** rescoped to rule (α).
+  **R8** recast as a Mather invariant. *Uniqueness* §8's `m* = 2.248184` disagrees with `2.24817449`
+  (`pent_L_fixed_points.py`, stable to `3·10⁻⁸`) — to check before correcting the paper.
+- 2026-09-29 — **R2** (e): (α∧β) **empty in the TK class** (`SELECTION.md` §4c, proof sketch): a holomorphic
+  superfunction tending to a real fixed point with multiplier `λ > 0` at `+i∞` is never injective on a width-1
+  strip (`Re(2πi/ℓ_k) ∈ (0,1)` for every decaying branch; Hurwitz). Holds at every type-F step, so there (α) and
+  TK-(β) are incompatible; what is left of the one-bit choice is existence of each side. Second external proposal
+  reviewed there.
+- 2026-09-29 — *Uniqueness* §8 gains **Thm `thm:disc`** (strip injectivity confines the end exponent to
+  `|ℓ − πi| ≤ π`) and **Cor `cor:realend`** (no TK-type criterion at a real fixed point with multiplier `> 0`);
+  full proofs (periodicity + Laurent estimate, then Rouché). Rebuilt, 13 pp. Closes R2 (e)'s (α∧β) in the TK class.
+- 2026-09-29 — papers upgraded with the day's results. *Uniqueness*: abstract, §3 (odd promotions look like rank 4),
+  §8 (the (α)/(β) reading; computed census + rank-6 box), atlas X12, open problems (item 2 rewritten, new item 3:
+  converse of Thm 8.3); §8 renumbered (basin 8.3→8.5, differ 8.4→8.6). *Hyperoperations* Rem `evenselect`, *Framework*
+  §7 + catalogue, *Abel* §5 (only `P` is attracting), README, GLUING pointer. All seven build; no unresolved refs.
+- 2026-09-29 — section-1 pass (PLAN "what's next"). Import paths fixed (`pent_kneser.py`, `tet_fixed_points.py`; both
+  reproduce). `λ > 1` **reduced**, not certified: *Uniqueness* Lemma `lem:mult`, `tet′(q) = tet′(q+2)e^{−q−e^q}`, so
+  `λ > 1` ⇐ `tet′ > 0.5315` on `[0,1]` (computed min `1.0918`, factor 2); certification needs certified `tet` (owned by H).
+  Literature (web/arXiv/forum, not MathSciNet): Thm 8.3 / Cor 8.4 — no prior found; **P2 = the forum's pentation and
+  `z₆` + Kneser-type hexation at it are sheldonison 2017** (thread 1177) — cited, `sheldonisonhex2017`; *Uniqueness* V-flag
+  in §3 resolved. Rule (α) is the forum's practice; the new content is why it is forced.
+- 2026-09-29 — **Part I rebuild started**: the object of the series is the orbit space `Ω_f` with its ends; draft
+  `abel/abel_next.tex` (§§1–2 written, 6 pp; §§3–8 planned in the file). Swap with `abel.tex` and renumber citations
+  of Part I only when complete.
+- 2026-09-29 — Part I draft complete (`abel/abel_next.tex`, 11 pp, 8 sections): general-`f` versions of the rigidity
+  theorem (TK), tail lemma, basin obstruction, disc theorem + corollary; new Thm `nogo` (no real-analytic-equivariant
+  half-iterate, proof via the centraliser of `T_1`); Prop `regular` (regular iteration ⇔ holomorphic iterates at the end);
+  transition map `M` (Mather-type); tangent structure (kernel = periodic, cokernel 0). Not yet swapped in.
+- 2026-09-29 — **Part I swapped in** (`abel/abel.tex` = *The Orbit Space of a Map*, 11 pp; old version archived in
+  `~/book/sources/composition/archive/`). Citations renumbered across Uniqueness, Linearisation, Framework, README,
+  `fundamental/`. *Uniqueness* 8.1–8.5 now specialisations of *Abel* 4.4, 5.1, 6.1–6.3 (proofs point there; numbering
+  kept). `fundamental/README.md` §6 "Home" rule updated. All seven papers build; no unresolved references.
+- 2026-09-29 — notation standard v1 (`plan/NOTATION.md` §7) written and applied to *Abel* (test pass, 11 pp, clean).
+- 2026-09-29 — *Bases* extended to 10 pp: §4 the rank order (B1 closed), §5 propagation, below-`η` regime, parabolic
+  base, the cascade for every family (B2 reduced to the choice of family; B3 closed for increasing rungs). Checks in
+  `bases/code/rankorder_check.py`. Framework catalogue updated.
+- 2026-09-30 — **H** (other cone, pointer only): K2 steps 1–2 machine-checked in `~/ocac_2` (`BandBranch`,
+  `K2ChordRegion`; LEDGER §38): band fixed at `[−π/2 − ½, Im L − π/2 + ½]`; chord, corner, arc strip from K1 alone.
+  Correction: the old tiling route's `hS` is false at the puncture, so obligation (1) = K2 ∧ Q1. Owed: collar
+  connectivity, exhaustion assembly, seam-strip + puncture numerics.
+- 2026-09-30 — **H** (other cone, pointer only): C15/Q4 discharged in `~/ocac_2` (`Q4FromSeam`, LEDGER §39):
+  injectivity of the reflected chart is the open mapping theorem; `reduction_theorem_of_seam` drops Q4 and
+  asks the seam for `SeamData ∧ SeamExtension`. Obligation (2) is now closed modulo the seam (S1/Q3).
+- 2026-09-30 — **H** (other cone, pointer only): Q2 (`V ≠ ℂ`) proved from `hfib` in `~/ocac_2` (`Q2FromFibres`,
+  LEDGER §40): the omitted value is the seam's boundary value at `1/2`. `reduction_theorem_of_split_seam`:
+  `K2 ∧ Q1 ∧ Seam ⟹ AbelChartData exp` — three antecedents left.
+- 2026-09-30 — **H** (other cone, pointer only): K2 assembled in `~/ocac_2` (`K2Assembly`, LEDGER §41) from two
+  certificates (seam strip — Arb-certified, emission owed; puncture semicircle — uncertified). Top-level:
+  `reduction_theorem_of_certificates`: seam-strip cert ∧ puncture cert ∧ Q1 ∧ Seam ⟹ AbelChartData exp.
+- 2026-09-30 — **H** (other cone, pointer only): both K2 certificates emitted and machine-checked; K2 proved
+  (`problemK2_certified`, LEDGER §43). Top: `reduction_theorem_Q1_seam`: Q1 ∧ Seam ⟹ AbelChartData exp.
+  `framework.tex` §8 paragraph and `fundamental/README.md` §5 table updated.
+- 2026-09-30 — *Bases* §5: Thm 5.3 (the limit `s_∞` of the decreasing fixed points is set by the seeds; `a` attained,
+  lower bounds up to `min(2, a^{a−θ})`, sharp for the piecewise-linear family) and Prop 5.6 (any odd number of fixed
+  points of `tet_a` in `(−2,−1)`, every base: the old "pair inside the bracket" question, answered yes). Remark on
+  `a < 1` gains the oscillation around `x*`. Renumbered: parabolic 5.4, cascade 5.5, small bases 5.7.
+- 2026-09-30 — **R2** (e): `SELECTION.md` §2 extended — restricted equivariance (each principle under the
+  stabiliser of its own data) as a possible structural reason for the rank-5 split; the transition
+  `𝔏_(α)(𝔊(Ψ_β))∘Ψ_β⁻¹` is GLUING's `id + θ`. Also recorded: the integral form `Ψ′ = 1/V` (Julia's iterative logarithm),
+  candidate remark for *Abel*. Prior record checked: *Abel* Thm `nogo`, *Framework* Prop `conj`, SELECTION §2.
+- 2026-09-30 — *Bases* extended to 12 pp: §2 the base as a parameter (Lambert fixed points, table; `Im L_a > 1` iff
+  `a ∈ (1.48970, e^{π/2})`, `L = i` at `e^{π/2}`), §7 the base under the level step (rank 3: crossover `ln a/ln(1+1/a)`,
+  18/64 cells; rank 4: argument wins for `a ≥ 3`, base for `a = 2`, `b ≥ 2` — proved). **B4** confirmed numerology
+  (the `a = 2` rank-4 exception is `3³ > 2^{2²}`, not Lemma `four`). *Speculative* Thm `barch` corrected to a window.
+- 2026-10-01 — **H** (other cone, pointer only): LEDGER §44 reduced Q1 to `hpath` (connectivity of puncture
+  returns); **`hpath` is false as stated** (LEDGER §45, numerical): tile returns from `B(1, 1/1000)` exist at
+  `r = 6, 7, 11, 16`, where the anchor set `G_r` is empty. Q1 itself holds at every return tested (`w = −1, −2`,
+  equal to `−round(r·arg L/2π)`); candidate repair anchors at the corner `L`. P6 = Q1 ∧ Seam; row H's critical
+  path (X1, Band, `V ≠ ℂ`, S1, C15, tiling) is superseded by LEDGER §§43–45.
+- 2026-10-01 — **H** (other cone, pointer only): the corner-`L` anchor of §45 is refuted too (`R_7`, `R_16` have
+  island components around `1`; LEDGER §46). New route for Q1, numerically confirmed (407/407) and sketched:
+  on `ℍ` slit along `{sL, s ≥ 1}` the winding is a visit count, `w_r(t) = −#{j < r : logʲ t ∈ W}`, and every
+  puncture return visits `W`. Owed: the extended branch, the two one-step integers, two elementary orbit facts.
+- 2026-10-01 — **H** (other cone, pointer only): a proposed shortcut for Q1 — `χ(D)` in a half-plane, so
+  `w = −round(r·arg L/2π)` on all of `R_r` — is refuted at `r = 8` (LEDGER §47; it contradicts G209). The visit
+  count of §46 was reproduced independently and stays the route; the slit half-plane is star-shaped about `L/2`.
+- 2026-10-01 — **H** (other cone, pointer only): Q1 machine-checked from the hypothesis `SlitBranch`
+  (`~/ocac_2/OCAC/Q1VisitCount.lean`, LEDGER §48): the winding is minus the number of visits to `W`, and both
+  kinds of puncture return visit it. P6 = `SlitBranch` ∧ Seam; `SlitBranch` is an existence statement about the
+  continued chart logarithm, not proved.
+- 2026-10-01 — **H** (other cone, pointer only): **Q1 machine-checked** (`problemQ1_certified`,
+  `~/ocac_2/OCAC/Q1SlitBranch.lean`, LEDGER §49): the extended branch is `Log(−(z−L)/L) + log(χ/(z−L))`, the
+  one-step integer is `−1` exactly where `arg p + arg q ≤ −π`. Top theorem `reduction_theorem_seam`:
+  **Seam ⟹ `AbelChartData exp`**. P6 owes the seam only.
+- 2026-10-01 — papers upgraded with the day's result. *Abel* Prop 4.5 (the winding of an orbit segment: `χ = (v−q)e^H`,
+  the integer read off the factor `v − q`; 12 pp). *Half-exp* Prop 8.8 + Rem 8.9 (`log χ` along orbits of `log`: the
+  winding is minus a visit count; the estimate at `z = 1`; 30 pp). *Framework*: Example `ex:kneser`, the §8 status
+  paragraph (one named statement left), programme table, catalogue (two rows). README, `fundamental/README.md`,
+  `fundamental/ABEL.md`, PLAN, LAYERS, `refs.bib` (Part I's title). Row H rewritten. All eight build, no unresolved refs.
+- 2026-10-01 — **H** (other cone, pointer only): audit build passed (8551 jobs). Seam strategy recorded, LEDGER §50:
+  heights `Im Ψ → 0` at the real points by fibre rigidity (at `1`: the visit count), then Schwarz reflection without
+  assumed continuity, via a primitive. A plan, nothing proved.
+- 2026-10-01 — **H** (other cone, pointer only): strategy tree upgraded (`~/book/strategy-tree`): registry nodes
+  G231–G247 for LEDGER §34–§50, 30 older nodes discharged or superseded, `STATE.md` no longer stale. **Correction to
+  the seam plan** (LEDGER §50, node G247): the reflection step is already proved (G170, G184); what the seam owes is
+  the boundary limit of `h` off the puncture, the puncture, the assembly and the hypothesis interface.
+- 2026-10-01 — **H** (other cone, pointer only): the seam is split into registry nodes G248–G251 (boundary away from
+  `1`, the puncture, assembly, the interface). One-page status: `~/book/record/SEAM.md`; maps:
+  `~/book/strategy-tree/progress.svg`, `seam.svg`, and two canvases in the Obsidian vault.
+- 2026-10-02 — **H** (other cone, pointer only): S1 split by interval (G252–G254). Its real content is one lemma — the
+  limit of `h` at a general real point, now hard-wired at `p = 1/2`; the three ranges are domain bookkeeping
+  (`~/book/record/SEAM.md`).
+- 2026-10-02 — **H** (other cone, pointer only): seam S1's limit machine-checked (`seam_reach_off_puncture`,
+  `~/ocac_2/OCAC/SeamLimit.lean`, LEDGER §51): at every real `p ∈ (Re L, ‖L‖)`, `p ≠ 1`, the quotient map has a
+  nonzero limit on `∂V`. The interface (S4) is now the gate for the rest of S1 and for S3.
+- 2026-10-02 — **H** (other cone, pointer only): seam S4 done (`SeamContract`, `reduction_theorem_seam_contract`,
+  `~/ocac_2/OCAC/SeamInterface.lean`, LEDGER §52), and with it `Im Ψ → 0` at every real `p ∈ (Re L, ‖L‖)`, `p ≠ 1`.
+  The seam owes: the points `p ≤ Re L`, the puncture `p = 1`, and the assembly.
+- 2026-10-02 — **H** (other cone, pointer only): **P6 closed, audit build pending.** `abelChartData_exp :
+  Nonempty (AbelChartData Complex.exp)`, no hypothesis, standard axioms (`~/ocac_2/OCAC/SeamAssembly.lean`, LEDGER
+  §53–55; registry G257–G259, G4 discharged). The seam: height `→ 0` at every real point (off the puncture by a
+  boundary limit of `h`, at the puncture by properness without a limit), then harmonic reflection. Uncommitted;
+  not independently read. Row H and the papers' status paragraph are to be updated once the audit passes.
+- 2026-10-02 — **H**: audit build passed (8556 jobs, 1330 pins); row H rewritten; *Framework* §8 status paragraph and
+  `fundamental/README.md` updated (the development now constructs the chart; the papers still cite Kneser 1950 and
+  keep (H) as a hypothesis). `~/book` strategy tree, `STATE.md`, maps regenerated. Open decision recorded in row H.
+- 2026-10-02 — **H**: committed. `~/ocac_2` 0782b6d (branch `p6-k1-k2-q2-q4`); `~/book` branch `p6-closed` (record,
+  registry G231–G259, maps as a chapter of `main.pdf`). Not merged, not pushed.
+- 2026-10-02 — papers brought in line with the closed construction. *Speculative* §9: the theorem that reduced the
+  puncture to connectivity of returns was false (it cited `problemQ1_of_return_paths`, whose hypothesis is refuted);
+  replaced by the visit count and the final statement (`abelChartData_exp`); L12 reworded; the ladder integer is now
+  stated, not measured. *Hyperoperations* (HI): a sentence on which clauses are formalised and which is open (22 pp).
+  *Uniqueness* P1, *Half-exp* Rem 8.9(c), `refs.bib` (`ocac2` is a construction, not a reduction), README, PLAN.
+  **Correction:** *Framework* §8 and README said the development, once closed, would turn "one hypothesis in
+  Half-exp" into a theorem. It does not: (H) asks for an invariant domain of holomorphy (C3, *Half-exp* Problem 8.7),
+  which a chart near the real segment does not give. Both now say so. All eight papers build, no unresolved refs.
+- 2026-10-02 — **H**: landed. `~/ocac_2` and `~/book` `master` fast-forwarded to the P6 commits. No remotes.
+- 2026-10-02 — **H**: the constructed chart is orbit-closed on its region and unique there (`OCAC/KneserOrbitClosed.lean`:
+  `orbitClosed_reflectExtend_seamExt`, `abelChart_exp_unique`; LEDGER §57, registry G261). Scope: same region, same
+  base point, competitor orbit-closed; not uniqueness of the half-iterate, and (H) in the papers is untouched.
+  Row H corrected: uniqueness was not "already proved from `AbelChartData`" before today. Uncommitted in `~/ocac_2`
+  and `~/book`. Next in that cone: restate the half-iterate existence without `MapsTo exp U U` (false for this `U`).
+- 2026-10-02 — **H**: Theorem A restated and discharged for `exp` (`OCAC/KneserHalfIterate.lean`,
+  `exists_holomorphic_halfExp`; LEDGER §58, registry G262): a holomorphic half-iterate on an open set containing the
+  real segment `(Re L/2, Re L)`, anchored to Kneser's chart, `φ∘φ = exp` there, the same for every orbit-closed
+  `Criterion1` chart on that region. The original Theorem A hypotheses are machine-checked false at the chart. Local
+  only — **C3 / (H) not addressed** (no invariant domain, no statement on the real line). Uncommitted.
+- 2026-10-02 — **H**: the corner uniqueness theorem of the other cone (`exists_abel_diff_const_near_corner`,
+  "`ker T = ℂ`") is vacuous: an Abel chart cannot contain the fixed point `L` (machine-checked,
+  `OCAC/CornerUniquenessVacuity.lean`; LEDGER §59, registry G263). `fundamental/README.md` §5 said "closed
+  (`ker T = ℂ`)"; corrected to the uniqueness that is proved (same region, orbit-closed). `~/book/paper/abel-kneser.tex`
+  rewritten as a red/green diff view, awaiting reading.
+- 2026-10-03 — **H**: post-P6 work landed on `master` in both repos (`ocac_2` c431f1a). Papers brought in line:
+  *Hyperoperations* (HI) said both of its first two clauses "have been formalised" — overstated; now says a part of
+  each (the chart, not `tet` on `(−2,∞)`; uniqueness on the chart's region). *Framework* §8 and *Uniqueness* §2, §7
+  name the uniqueness and the local half-iterate. `PLAN.md` §0, §8 no longer say the development turns (H) into a
+  theorem. All eight build, no unresolved references.
+- 2026-10-03 — **H** (other cone): Kneser's chart continued to all of `ℝ` by the Abel equation, and the pieces
+  shown to agree (`OCAC/KneserRealAbel.lean`, `exists_kneserRealAbel`; LEDGER §60, registry G264). Step 1 of 3
+  toward Kneser's theorem on `ℝ`; regularity and monotonicity on `ℝ` and the half-iterate on `ℝ` are not done.
+  C3 / (H) unchanged.
+- 2026-10-03 — **H** (other cone): **Kneser's theorem machine-checked** — a real-analytic, strictly increasing
+  half-iterate of `exp` on `ℝ`, canonical in the constructed chart (`OCAC/KneserRealAbel.lean`,
+  `KneserRealAbelRegular.lean`, `KneserHalfExpReal.lean`; `exists_kneser_halfExp`; LEDGER §60–62, G264–G266).
+  The papers still cite Kneser 1950 and say the development is internal and unaudited; whether to change that is
+  the author's decision. **C3 / (H) unchanged**: an invariant domain of holomorphy is not proved.
+- 2026-10-03 — **H** (other cone): Kneser's `tet` machine-checked (`exists_kneser_tet`, G267, LEDGER §63) — the first
+  clause of (HI). Papers refined: *Framework* §8, *Hyperoperations* (HI), *Uniqueness* P1, *Speculative*, *Half-exp*
+  Rem 8.9(c), README, `fundamental/README.md`, `PLAN.md`, `LAYERS.md`. Kneser stays a citation; (H)/C3 open.
+- 2026-10-03 — **H** / **C3** context: *Half-exp* §4 now constructs the canonical rung from Kneser's chart on one
+  fundamental interval (Prop 4.2, Def 4.3, Rem 4.4; read and accepted by the author). Only the chart is imported;
+  (H) unchanged. Book paper `abel-kneser.tex` §9 (Kneser's theorem) accepted.
+- 2026-10-03 — *Half-exp* cut from 32 to 8 pp at the author's request: §1 states the function and what it does (Thm 1.1);
+  §§2–6 keep the classification, smoothness, the canonical construction, shape, the complex plane. Dropped: rung-by-rung
+  displays, status tables, dynamics (invariant measures, escape times, integrals), left-tail expansion, selection-range
+  details. The full version is `halfexp/archive/halfexp-full-2026-10-03.{tex,pdf}`. Cross-references renumbered:
+  Prop 8.8 → 6.5, Problem 8.7 → 6.4, Thm 8.6 → 6.3 (*Framework*, *Hyperoperations*, *Speculative*, *Abel*,
+  `fundamental/ABEL.md`, `PLAN.md`). All eight build.
+
+- 2026-10-04 — literature pass (arXiv Jun 2025–Oct 2026, web, forum), `plan/LITERATURE-2026-10.md`. No
+  register problem closed. **R2** (a), at rank 3 only: Padgett 2022 (arXiv:2211.06736) makes every strictly
+  increasing real-analytic solution of `E(x+1)=e^{E(x)}` Hardy, not just Kneser's (her proof is generic
+  in `E`). With GLUING Step 1(a)'s lemma, no solution lies in `E(ℝ)`, and the hyperserial/formal route
+  (Bagayoko 2025) does not select a germ either. Hilberdink 2023: complete monotonicity at +∞ is empty. So at
+  rank 3 the end-based criteria select nothing. Rank 4 is conjectured the same and needs a Padgett-type
+  theorem for `tet`. **R4**: Hilberdink 2026 (arXiv:2605.18107) states continuous rank in growth form as open.
+- 2026-10-04 (cont.) — tests, `LITERATURE-2026-10.md` §2b. (i) Padgett's proof is generic in `E`: every
+  solution is Hardy, so rank-3 non-selectivity is confirmed. The claim "same eventual sign of every term"
+  was withdrawn the same day (terms with parameters read local values). (ii) Rank 4: growth layer transfers (`P' < P⁹`); open part is rebuilding §§3–5 over
+  `M_R`. (iii) **New measurement**: the Kneser→Szekeres half-iterate transition `D(θ)`, `|c_1| = 7.95e-4`,
+  consistency 4.5e-11 (`~/book/numerics/kneser_szekeres_dressing.py`). This is the rank-3 analogue of R2's `M_4`.
+- 2026-10-04 (cont. 2) — `LITERATURE-2026-10.md` §2b (iv)–(v), `~/book/numerics/szekeres_walker_dressing.py`. Full
+  Kneser→Szekeres Abel dressing `p`: `|p_1| = 3.97e-4`, `|p_2| = 3.5e-6` (even part, new), clean to k = 11.
+  Walker's approximants: nearest singularity at distance `π/(2∏E^k(0))` (0.038 at m = 5, 1e-8 at m = 6).
+  Whether Szekeres's half-iterate is analytic stays open (Walker 1991); conjectured non-analytic,
+  borderline quasi-analytic. Candidate new register item (not yet entered).
+- 2026-10-04 (cont. 3) — **papers edited** (backups in `framework/archive/` and `speculative/archive/`, suffix
+  `-2026-10-04-pre-padgett.tex`). *Framework* (17→20 pp):
+  - the three layers restated in Padgett's format (language `𝓛`, universal theory `T`, models);
+  - new Prop. "selection is invisible at +∞" (graded R, V — regraded from N the same day; part (i) rests on our reading that Padgett's proof
+    is generic in `E`);
+  - new row in the obstruction table and in the main results (X), literature paragraph, catalogue row.
+
+  *Speculative* (11→13 pp):
+  - new §8 "Infinity cannot tune" (models of `T_F`, the drone acts on models, Hardy incompatibility, Walker's
+    approximants, a conjecture that Szekeres' tuning is not analytic);
+  - Thm "rank-four comma" (NUM);
+  - corrected Pythagorean provocation (Szekeres differs already at rank 4);
+  - catalogue L23–L26, two dictionary rows.
+
+  Eight bib entries added (`boshernitzan1986`, `padgett2022`, `fu2026`, `bagayoko2025`, `hilberdink2023`,
+  `hilberdink2026`, `walker1991`, `morrisszekeres1961`).
+- 2026-10-04 (cont. 4) — **R2a audit**, `plan/R2-AUDIT.md`. The milestone "both rank-5 branches exist and are
+  distinct" splits into M1–M4. M3 (relative uniqueness) and M4 (Prop 8.6) are already proved *given* M2 and
+  numerical inputs. **U7 and the monodromy check are off the path** (they concern absolute uniqueness in 𝒦),
+  and a certified `|c₁|` is an alternative to Prop 8.6, not an extra step. The critical path is **C0: a
+  certified evaluator of Kneser's complex `tet`** (gives `λ > 1` and `pent_L`'s regularity), then **C1:
+  Newton–Kantorovich for `pent_K`** (gives M2, M3 and M4's inputs). Also: check whether `tet − L ∼ c_L L^w`
+  needs (H) at all. The `m*` flag in SELECTION.md was stale (fixed 2026-09-29) and is now marked resolved.
+- 2026-10-04 (cont. 5) — **(H) check done:** *Uniqueness* Prop 8.6 no longer cites (H). The proof's "every branch
+  of slog is unbounded at L" needed `tet` to omit `L`, which is not established. The proposition now assumes
+  directly that `F` is unbounded along `γ` (singular at `b₁`), which was measured (monodromy `2πi/L`) and is
+  certifiable by C1. Backup: `uniqueness/archive/uniqueness-2026-10-04-pre-H.tex`. **C0 specified:**
+  `plan/C0-SPEC.md`. The existing rank-4 scheme is overdetermined (least squares), so C0 uses a square *seam*
+  formulation: unknowns `F` on the core strip plus the tail series `p` in the Koenigs form at `L`; equations are
+  the functional equation on the seam, core/tail matching, and `F(0) = 1`. The approximate inverse is the
+  periodic Cauchy (cot) transform conjugated by `F′`, i.e. TK uniqueness read as an inverse. The space is
+  weighted `H¹` on the seam. Next: a floating-point prototype of `G`, `DG`, `A` to measure `‖I − A·DG‖`
+  before any Arb code.
+- 2026-10-04 (cont. 6) — **C0 prototype done** (`C0-SPEC.md` §9). All four design risks are resolved favourably:
+  the approximate inverse is exact up to the defect of the differentiated functional equation (`DG(Ar) = r` to
+  `10⁻¹⁴`), the core is clean to `Y = 6` with the finer solve, and the Koenigs tail at `L` is two numbers
+  (`c = 1.717640195946 − 2.384443011729 i`, stable to 12 digits, no negative modes). The float radii
+  polynomial closes for every `r` from `10⁻¹¹` to `0.67`. Next: Arb enclosures of the residual and of `D` over
+  the continuum.
+- 2026-10-04 (cont. 7) — **C0 step 1 certified** (Arb): on the seam `Re z = −½`, `|Im z| ≤ 6`, the residual of
+  `u₀` is `≤ 2.05·10⁻¹⁶`, the derivative defect `≤ 7.3·10⁻¹⁶`, `|F₀′(z+1)| ≥ 0.00151`, and the weighted residual is
+  `≤ 8.8·10⁻¹⁴`. `u₀` is an exact rational function (`c0_u0.json`). Scripts: `c0_export_u0.py`,
+  `c0_arb_residual.py`. Next: the neighbourhood boundary, an enclosure of `Ψ_L` with the tail matching, and
+  the cot-transform bound.
+- 2026-10-04 (cont. 8) — C0: the residual is certified on the seam *neighbourhood* `|Re z + ½| ≤ 0.1`, `|Im z| ≤ 6`
+  (weighted `≤ 8.8·10⁻¹²`). With these numbers the Newton–Kantorovich closure gives the radius interval
+  `(3.5·10⁻¹⁰, 0.0156)`. Still missing for a proof: the written inverse lemma, the enclosure of `Ψ_L` with the tail
+  matching, and the TK identification.
+- 2026-10-04 (cont. 9) — TK read (arXiv:1006.3981, Def 3, Thms 1, 2, 5, Criteria 1–3). C0's identification with
+  Kneser's tet reduces to one certified computation: a curve `ζ = F⁻¹(ℓ)` (`ℓ` the segment from `L̄` to `L`) with
+  `Im ζ` strictly increasing to `±∞`. Then TK's Criterion 3, then Theorem 1. The Darboux–Picard univalence
+  certificate is no longer needed (`C0-SPEC.md` §11).
+- 2026-10-04 (cont. 10) — C0 tail certified (`c0_arb_tail.py`): `Ψ_L` is univalent on `|v| < 0.0817`; the tail is
+  defined for `Im z ≥ 4`; the core/tail matching defect is `≤ 4.4·10⁻¹²`. Every residual block of C0 is now
+  certified. Left: the inverse lemma with exact constants, `sup|F₀′|`, the NK assembly, the `ζ`-curve
+  certificate, and extraction.
+- 2026-10-04 (cont. 11) — **C0 existence lemma written** (`C0-SPEC.md` §13). It is a contraction for a shift correction
+  `φ` with pointwise jumps. Two defects of the NK sketch are found and repaired: domain loss (removed by
+  pointwise implicit jumps) and log singularities at the seam/interface corners (removed by a corner
+  projection, which vanishes at fixed points because matching and the cap's functional equation are exact).
+  With the certified numbers: `q ≈ 3·10⁻⁷` and `ϱ ≈ 4.5·10⁻⁸`, so `|tet − u₀| ≲ 10⁻⁷`. To certify: `μ` on the
+  interface band, `u₀″`, `β`, and the corner deformation argument.
+- 2026-10-04 (cont. 12) — **C0: every number of the contraction lemma is certified** (`c0_arb_bounds.py`,
+  `c0_assemble.py`): `q ≤ 8.3·10⁻⁶`, `ϱ ≤ 3.3·10⁻⁷`, `|tet − u₀| ≤ 6.1·10⁻⁷` on the core. `u₀′(·+1)` is zero-free on
+  the seam neighbourhood (2-D cover), which closes a gap in the earlier maximum-principle step. Not yet a
+  proof: the lemma's argument (`C0-SPEC.md` §13) needs writing out and an independent check (four items in §14).
+  Then the `ζ` curve and extraction.
+- 2026-10-04 (cont. 13) — **C0 lemma written out** (`C0-SPEC.md` §15: Lemmas A–D and the Theorem). Lemma A (Rouché for
+  the scalar jumps) corrected a missing factor 2 in the Lipschitz bound. Lemma C (the nodes) raised the
+  effective transform constant from 23 to 55, so `C_T ≈ 782`. Reassembled in Arb: `q ≤ 5.8·10⁻⁵`, `ϱ ≤ 1.25·10⁻⁶`,
+  `|tet − u₀| ≤ 2.3·10⁻⁶` on the core. Still ample for `λ > 1`; adequate for Prop 8.6 (to be confirmed in
+  extraction). The interface jump dominates, so a better tail fit or a larger `Y` would tighten it. The proof
+  needs an independent check (§15 checker's list a–d).
+- 2026-10-04 (cont. 14) — **`λ = tet′(q₄) = 6.461 ± 0.0006 > 1` certified** from the C0 enclosure, with
+  `q₄ ∈ [−1.8503564, −1.8503516]` the unique fixed point in its bracket (`c0_extract_lambda.py`). This is R2-AUDIT M1(a).
+  Conditional on the C0 lemma check (§15) and the `ζ`-curve identification (§16; cap half certified, core run
+  in progress).
+- 2026-10-04 (cont. 15) — **Identification curve certified, both halves**: core `t ∈ [0, 0.993]`, 4838 Krawczyk cells,
+  `Re(tet/tet′) ≥ 1.021`; cap `t ∈ [0.993, 1)`, `Re(tet/tet′)·|u| ≥ 0.950`. With TK Theorems 1 and 5, **the C0 function
+  is Kneser's tet**, so `λ = 6.461 ± 0.0006` is a statement about Kneser's tet. The only remaining condition on
+  C0 is the independent check of the existence lemma (`C0-SPEC.md` §15).
+- 2026-10-16 — series notation accepted in every paper (𝔄, 𝔰, 𝔈, 𝔎 in the shared preamble); *Abel* Remark 2.7 accepted. Register statements still quote some old symbols (Φ, χ, σ); read them as the new ones.
+- 2026-10-16 — *Framework* notation pass accepted: 𝔄 (Abel chart), 𝔰 (successor), 𝔈 = E_e (exponential), 𝔎 (Koenigs) alongside 𝔇, 𝔏, 𝔓, 𝔑. Other papers unchanged (Φ, σ) pending a decision.
+- 2026-10-16 — ***Speculative* merged into *Framework*** (accepted): *Framework* §10 the transport calculus (𝔇, 𝔏, 𝔓, 𝔑; rank = depth; transitions a 𝒵-cocycle), App. B the speculative layer (status-marked). No register problem changes; the conjectures formerly in *Speculative* now live in *Framework* App. B.
+- 2026-10-16 — **C3 residual answered on paper**: the vertical star `Ω_v` in closed form (`~/book/record/PHI-DOMAIN.md`, Theorems 1–4). Theorem 4's first-entrance branch `S* = α∘Log^k + k − c` is holomorphic off the chord below `L`, with `Im S* > 0`, and matches the tracked continuation to 1e-16.
+- 2026-10-18 — literature check of the 41 "lit. unchecked" results (`plan/LITERATURE-2026-10.md` §4).
+  **R8 (lit. pass, partial):** Guanghao Li's GitHub preprint (`vaca22/kneser`, not on arXiv, not refereed) proves the
+  confluence `τ_n → B_n e^{2πina}` as `b→η⁻` for the transition `R_b⁻¹∘S_b` between the two regular solutions. Its
+  `B₁ ≠ 0` (inverse horn map of `e^u−1`) gives `t₁ ≠ 0`, so the two regular iterations **differ for `b` near η**:
+  a proof, near the cusp, of the 2026-10-06 measurement. R8's open part, which of the two (α) picks, is untouched.
+  **B2 / ⋄ X7:** Li's Prop `exterior-real-parameter` proves the Kneser chart of `b^x` jointly holomorphic in `(b,z)`
+  along `(η,∞)` (TK chord region + Fischer–Grauert). Existence and analyticity in `b` are thereby literature,
+  pending a refereed source; the ⋄ conditions are not. Paulsen 2019 Prop. 2 is false as stated (Li's
+  counterexample); PC 2017 is unaffected.
+- 2026-10-16 — literature follow-up for the ⋄ theorem's open nodes (`plan/LITERATURE-2026-10.md` §3). Nothing closes a register problem. `paulsen2019` (κ_b analytic in `b`) is relevant to B2 and to existence for `b^x`, and is uncited. The ⋄ map's S4 node is corrected: below η both real ends select (Koenigs), so R8 is the choice between them, not the absence of a selection.
+- 2026-10-06 — **R8 measured** (`~/book/numerics/r8_mather_below_eta.py`, mpmath at 80–220 digits; cross-checked by the
+  Float64 sweep in `papers/lab/abel-lab`, which agrees where resolved). The Mather invariant of `E_a` on `[p, q]` —
+  `Δ(u) = A_q(A_p⁻¹(u)) − u`, `A_p, A_q` the two Koenigs charts — is **non-trivial for every `a` measured in
+  `[1.05, 1.44]`**, with `|c₁(a)| = C(a)·exp(−2π²/ℓ_a)`, `ℓ_a = −ln λ_a = −ln(p ln a)`, and `C(a)` slowly rising
+  `0.0850 → 0.0890` (`a = 1.05 → 1.44`). At `a = √2`: `|c₁| = 3.626087773·10⁻²⁵`. Also `|c₂|/|c₁| = 0.8387·e^{−2π²/ℓ_a}/2`
+  throughout (a singularity of `Δ` near height `π/ℓ_a`, as in `mather_m4.py`). Fitting against `1/ℓ_r`, `1/ℓ_a + 1/ℓ_r`
+  and others: `1/ℓ_a` wins. Consequence for R8: the two regular iterations below `η` are distinct functions, and the
+  difference is exponentially small in `1/ℓ_a` (invisible in double precision from `a ≈ 1.29`). Uncertified; the
+  `e^{−2π²/ℓ}` form is the expected near-parabolic size, so the literature pass (still owed) should look there first.
+  Which one is canonical is unchanged by this.
+- 2026-10-06 (cont.) — **R8: the constant is the horn map.** Literature pass, first round: the frame is the analytic
+  classification of unfoldings of a parabolic point (Mardešić–Roussarie–Rousseau 2004, Moscow Math. J. 4: the
+  unfolded modulus is an unfolding of the Écalle–Voronin modulus; Glutsyuk). Kouznetsov–Trappmann 2010 (√2) and
+  Trappmann–Kouznetsov 2011 (base `η`, arXiv 1105.4735) construct the regular superexponentials but do not quantify
+  their difference. Test made (`~/book/numerics/r8_horn_eta.py`): horn map of `exp(x/e)` at `e`, Fatou coordinates
+  real on their real petals: `b₀ = −iπ/3`, inverse-horn coefficients `|b̃₁, b̃₂, b̃₃| = 0.0890584, 0.0373493, 0.0224638`.
+  R8's `C_k(a) = |c_k(a)|·e^{2π²k/ℓ_a}` → `0.08906` (k = 1, extrapolated), and `C₂/C₁, C₃/C₁` at `a = 1.36` agree with
+  the horn ratios to 2·10⁻⁵ (k = 3 out of sample). **Conjecture (numerical)**: `lim_{a→η} |c_k(a)| e^{2π²k/ℓ_a} = |b̃_k|`
+  — R8's Mather invariant, rescaled, converges to the inverse horn map of the parabolic limit. Probably a consequence
+  of the unfolding theory; read MRR 2004 (and Glutsyuk's convergence theorem) for whether it is stated before using it.
+- 2026-10-06 (cont. 2) — **R8 novelty check.** The limit above is an instance of known theory: in the MRR modulus
+  the unfolded dynamics decomposes into "a wild linear part, which depends only on ε and a(ε) (the formal part) and has
+  no limit when ε → 0" — the Lavaurs map `w ↦ exp(−2πi c(ε)/√ε) w`, here the factor `e^{−2π²k/ℓ_a}` — "and a nonlinear
+  part which has a limit when ε → 0" (C. Rousseau, Zagreb lectures 2018, slides 41–42; MRR 2004). So the conjecture
+  is expected, not new; what is specific to R8 is the explicit data for `a^x` (the constants `|b̃_k|` of `exp(x/e)` at `e`,
+  and `C(a)` within 5% of its limit on all of `1.05 ≤ a < η`). For R8 itself this says: the gap between the two
+  regular iterations below `η` is the unfolding of the Écalle–Voronin modulus of `exp_η` at `e`, never zero for these
+  `a`; choosing between them is a genuine choice (unchanged). Still to read: MRR 2004 itself, for the precise statement.
+- 2026-10-07 — **R8: double precision suffices on the cylinder.** Method (Abel Graph v4.3, `papers/lab/abel-lab`,
+  `CCore.cylinderModes`, test `test_cyl.js`): sample `Δ = A_q − A_p` on lines `Im u = y` of `A_p`'s cylinder, right
+  next to `p`, where `A_p⁻¹` is explicit (`φ = λ^u`, `z = p + φ − b₂φ²`); a DFT in `Re u` gives `ĉ_k(y) = c_k e^{−2πky}`.
+  Near the edge of the strip, `|y| → π/ℓ_a`, the mode `ĉ_{±1}` is large, so `|c₁| = |ĉ₁(y)| e^{2πy}` is read at
+  signal/noise ≈ 10⁷ in Float64 (noise = change under a read-off 10× closer to `p`). Reproduces the mpmath values of
+  `r8_mather_below_eta.py` to ≤ 10⁻⁴ relative for `a = 1.1, 1.2, 1.25, 1.3, √2`; at `√2`: `3.6261·10⁻²⁵` vs
+  `3.626087773·10⁻²⁵`, where the real-line Float64 floor is ~10⁻¹⁰. The lines stay single-valued for `|y|` up to about
+  `0.92 π/ℓ_a` (two of 49 lines fail, at the edge), consistent with a singularity of `Δ` near height `π/ℓ_a`. Requires
+  a backward-orbit fix in the repelling Koenigs chart (monotone approach enforced only inside the local disc). Not a
+  certificate; a cheap independent route to the R8 numbers. Not valid in general: for `z² + c` (attracting vs repelling)
+  and for `eᶻ` at `L` vs `L̄`, no line is single-valued (`A₂` branches along the backward orbits).
+- 2026-10-08 — **C3 / (H): the invariant form is impossible, for every real solution (proposed; read before
+  using).** Suppose `f` is holomorphic on a connected open `Ω ⊇ ℝ` with `f(Ω) ⊆ Ω` and `f∘f = exp` on `ℝ`.
+  (1) `f∘f = exp` on `Ω` (identity theorem), so `exp(Ω) = f(f(Ω)) ⊆ Ω`. (2) `J(exp) = ℂ` (Misiurewicz 1981),
+  so `{expⁿ}` is not normal on `Ω`. By Montel, `⋃ expⁿ(Ω)` omits at most one point, and it lies in `Ω`; so
+  `ℂ \ Ω ⊆ {p}`. (3) `exp(Ω) ⊆ Ω` gives `exp⁻¹(p) ⊆ {p}`. Here `p ≠ 0`, since `0 ∈ ℝ ⊆ Ω`, and then
+  `exp⁻¹(p)` is infinite; so `Ω = ℂ`. (4) Then `f` is entire with `f∘f = exp`, contradicting *Half-exp*
+  Prop `prop:noentire`. Consequences:
+  - *Half-exp* Thm 6.3 (`L, L̄ ∉ Ω`) and its numerics become moot.
+  - `prob:omega` is answered **no**.
+  - Read with invariance, the last clause of (HI) in *Hyperoperations* and (H) in *Framework* are
+    unsatisfiable. *Framework* l.799 states (H) without invariance and l.945 with it; check which form each
+    downstream use needs.
+  - Without invariance the clause is immediate: Kneser's `φ` is real-analytic (machine-checked,
+    `exists_kneser_halfExp`), so it extends holomorphically to a thin neighbourhood of `ℝ` avoiding `L, L̄`.
+  What remains meaningful is the **maximal (non-invariant) domain of holomorphy of `φ`**, and complex `tet` on
+  `ℂ \ (−∞, −2]` (invariance there is in the time variable, so there is no such obstruction). Literature check
+  owed: the argument is elementary given Misiurewicz and is probably known. Found while assessing an external
+  review that ranked "an invariant domain for `φ`" as the best next theorem.
+
+- 2026-10-08 (cont.) — **Accepted by the author**: the red/green diffs of *Half-exp*, *Framework*, *Hyperoperations*,
+  *Speculative* now build the accepted text (`\diffviewfalse`; markup kept in source). C3 row updated.
+- 2026-10-08 (cont. 2) — **Kneser's `tet` holomorphic on `ℂ \ (−∞, −2]`, machine-checked** from the formal
+  chart (`~/ocac_2` `OCAC/KneserTetComplex.lean`, `exists_kneser_tet_complex`; plan and status in
+  `~/book/record/COMPLEX-TET.md`). The left continuation is by principal `Log`. In a half-plane the chain
+  never meets the cut, and on `ℝ` it meets `(−∞, 0]` exactly when `w ≤ −2`. The series cites this as
+  classical (*Uniqueness* l.130); it is now also in `ocac2`, for information. For C0 (`C0-SPEC.md`) this
+  supplies the function, but identifying C0's evaluator with it still needs a uniqueness theorem (TK) or the
+  identification curve. Not done: `tet(w) → L` as `Im w → ∞`, and TK uniqueness of `tet`.
+- 2026-10-08 (cont. 3) — **Cusp limits of the formal complex `tet`**: `T(w) → L` as `Im w → +∞`, and `→ L̄` as
+  `Im w → −∞`, uniformly on bounded `Re w` (`~/ocac_2` `OCAC/KneserCuspAsymptotics.lean`,
+  `exists_kneser_tet_complex_cusp`; plan in `~/book/record/CUSP-ASYMPTOTICS.md`). All hypotheses of
+  Trappmann–Kouznetsov's uniqueness theorem now hold for the formal `tet`. Next: the uniqueness argument
+  itself, which would identify C0's certified evaluator with it.
+- 2026-10-09 — **Structure of the formal complex `tet`, derived and checked numerically**
+  (`~/book/numerics/kneser_complex_tet.py`, built on the strip chart of `kneser_lean_window.py`; not certified).
+  - (a) *Koenigs form.* From the proof of `exists_kneser_tet_complex_cusp`, `χ(T(w)) = e^{Lw} Π(e^{2πiw})` on the
+    upper region, with `Π(q) = exp(L(c + d₀) − (L/2πi) G(Φ⁻¹(λq)))`, so `Π` is zero-free and `Π(0) = κ`.
+    Measured: `κ = 1.71765 − 2.38451i`, `log κ = 1.07798 − 0.94653i`. This appears to match Kouznetsov's (2009)
+    constant `r` in `tet(z) ≈ L + exp(Lz + r)`; that value is recalled from memory and needs checking.
+    Rate: `|T(iy) − L| ≈ |κ| e^{−Im L·y}`.
+  - (b) *No critical points, one zero.* `T(w) = exp T(w−1) ≠ 0` off `(−∞, −1]`, so the only zero is `−1`.
+    Locally `T` is a composition of `α⁻¹`, `exp` and `Log`, so `T′ ≠ 0` everywhere.
+  - (c) *`L` is attained.* `z* = Log Log(L + 2πi) = 0.9333 + 0.6452i ∈ U` has `exp³ z* = L`, so
+    `T(w*) = L` at `w* = 3.03398 + 0.62604i` and at `w* + n` (residual 3e-15). Consequence for *Half-exp*
+    Problem 6.3: continuing `φ = T(T⁻¹ + ½)` from `ℝ` reaches `L` on sheets where `φ` is holomorphic at `L`
+    (through `w*`), and on the cusp sheet, where circling `L` shifts `T⁻¹` by `2πi/L ∉ ℤ` and `L` is a branch
+    point. So "the largest domain `Ω ⊇ ℝ`" is not well-defined, and the problem should be restated for the
+    Riemann surface of `φ` (or its principal branch).
+  - (d) The singular points of that surface lie over the asymptotic values of `T` (`L`, `L̄`, and possibly
+    other fixed points of `exp` on other sheets) and over the values `T(−n − ½)`; the first are `−0.3624 ± iπ`.
+    **Conjecture:** the Taylor radius of `φ` at `0` is `|L| = 1.3746`, the distance to the principal-sheet branch
+    point `L`. Testable.
+- 2026-10-09 (cont.) — **TK's criterion at `L` in its own form, machine-checked**
+  (`~/ocac_2` `OCAC/KneserTKCriterion.lean`, `abelChart_exp_unique_of_log_asymptotics`; plan in
+  `~/book/record/TK-TET.md`). A real `Criterion1` chart on Kneser's region with `β − log χ/L` bounded near
+  `L` (TK's (T3); *Abel* Thm 5.1, *Uniqueness* Thm 8.2) is Kneser's chart, and Kneser's chart satisfies (T3).
+  This is uniqueness *relative to the domain*, as the record defines TK.
+  - Superfunction form still open. It needs (i) the Koenigs form of an arbitrary `F` (*Abel* L.6.1),
+    (ii) exponent confinement (*Abel* Thm 6.2), and (iii) a common domain for the two inverses.
+  - Also: Julia's equation and the flow ODE `∂ₜE = 1/A′(E)` are formal (`AbelFlowGenerator`).
+  - Lab sheet `~/book/lab/diamond.tex`: a notation for canonical charts, graded against the record.
+- 2026-10-09 (cont. 2) — **`∀ f ∈ C, ∃! A⋄,f`, machine-checked for a first infinite class**
+  (`~/ocac_2` `DiamondGeneric`, `DiamondConj`; lab sheet `~/book/lab/diamond.tex` §6).
+  - `diamond_unique`: for *every* map `F`, an orbit-closed, end-proper ⋄-chart (Criterion1, real, (T3) at
+    `q`) agrees with every ⋄-chart, so existence ⇒ `∃!`.
+  - `exists_unique_diamondChart_exp_generic`: Kneser's chart gives `∃! A⋄,exp`.
+  - `diamond_affine_conj`: `A⋄,h⁻¹Fh = A⋄,F ∘ h` for real affine `h`.
+  - Hence `∃!` for every `(e^{az+c} − c)/a`, `a > 0`.
+  - The class is exactly the affine conjugates of `exp`; the multiplier is invariant, so `b^x` with
+    `b ≠ e` is not in it. Next member: `b^x`, `b > e^{1/e}`, which needs a parametric Kneser existence
+    theorem (*Bases*).
+- 2026-10-09 (cont. 3) — **The visit count holds for every base `b > e^{1/e}`, machine-checked**
+  (`~/ocac_2` `OCAC/VisitCountBase.lean`).
+  - `Im q < 0` on `ℍ` for `g = Log/ln b`.
+  - Given any Koenigs datum `χ = μ χ∘g`, winding = −visits (`slitLogB_iterate`).
+  - Kneser's `χ` is the case `b = e`.
+  - Roadmap to `∃! A⋄,b^z` in `~/book/record/BASE-B.md`: fixed point; Koenigs function of `g` on `ℍ`;
+    reach in `N(b)` steps (the rotation `arg μ = λ Im L → 0` as `b ↓ e^{1/e}`); certificates in `b`; then the
+    generic steps.
+- 2026-10-17 — **T** entered (⋄ and time): former *Framework* Conj B.3 withdrawn as ill-posed; first answer
+  in C_end (time-homogeneous for 0 < t < 4.447, gaps without charts, second window open). LEDGER §83–84.
+- 2026-10-17 — **T**: strip injectivity certified (Arb) at width 4 ⇒ ⋄[f_t] = ⋄[𝔈]/t for 0 < t ≤ 4 (conditional on C0's lemma check). LEDGER §84.
+- 2026-10-20 — **B5** entered: ⋄-existence for `bˣ` gets its own row (was only in change-log notes). `KneserInput f` formulated and compiled (`OCAC/KneserInput.lean`, `KneserInputExp.lean`, branch `reach-base`, uncommitted); dependency audit in `~/book/record/KNESER-INPUT.md`. Corrections: BASE-B's `Re L_b > 1` below `b ≈ 2.2` is wrong (threshold 1.88394); X8a "⟹ ∃!" skipped the ⋄ layer; X9 is partial until the `L_b` instantiation is complete (two of its hypotheses now Lean, `fixedPoint_base_bounds`). **R8**: the proposed third selection (⋄ continued in `b`, Li's `K^W_b`) is not real on ℝ, so it is not a real selection rule; reformulated as a monodromy question in `~/book/record/REAL-ENDS-SELECTION.md`.
+- 2026-10-20 — **B5 / U-abs (lab, hand proofs):** `~/book/lab/second-pair.pdf`, `band-lemma.pdf`. The accessible pair is forced (exp: only L; bˣ: the principal pair). U-abs holds for every good chart of exp (Thm 10.3). For bˣ, uniqueness holds given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on [2.3, 4.5]. LEDGER §95–105. Awaiting an independent reading.
+- 2026-10-20 — **R8 (side result):** Reshetnikov's 2016 conjecture (CM-derivative tetration for `1<b<η` is unique) **proved**, `~/book/lab/reshetnikov.pdf`; LEDGER §111. It characterises the forward (Koenigs at the attracting end) rule for tetration by a real condition; on `[p,q]` it rejects both Szekeres flows, so R8 is unchanged. Lean: `OCAC/Accessibility.lean` (label lemma, ladder obstruction), LEDGER §110.
+- 2026-10-21 — **Selection restated on a class** (`~/book/lab/selection-dw.pdf`, LEDGER §117). On `𝒦_DW` (real entire maps
+  with an inverse branch `g: ℍ → ℍ`), the end of every good ⋄-chart is the Denjoy–Wolff point of `g` (THM, hand). So rule (α)
+  is forced on the class, and no interior Denjoy–Wolff point means no chart. `J` is simple off the puncture (THM), so
+  Paulsen–Cowgill / BASE-B item 4 reduces to (P∞). Uniqueness given one injective-ψ chart extends to the class (THM by
+  audit). Existence beyond the exponential family is open; the first test map is `eᶻ + εe²ᶻ`. Also: `band-lemma` U-abs is
+  Thm 9.3 in the current build (cited as 10.3 above).
+- 2026-10-21 (cont.) — **(P∞) is false for exp** (`selection-dw.pdf` Thm 3.4, LEDGER §118). Q has no limit at the puncture: its
+  cluster set contains the outer translate λ₀⁻¹J (κ = −1, proved), so J̄ ⊇ ⋃ λ₀^{−k}J is unbounded. This withdraws the previous entry's "Paulsen–Cowgill / BASE-B
+  item 4 reduces to (P∞)". band-lemma §8's numerical "Q → ∞" was pre-asymptotic.
+- 2026-10-21 — **END entered** (top of file): the programme ends at the Selection Theorem S1–S4 on `{bˣ : b > η}` plus
+  freeze criteria F1–F4. All rows not feeding S1–S4 are reclassified as sequel problems. Their own statuses are unchanged.
+  Open decisions D-END-1 (range of S1) and D-END-2 (rank 5 as a theorem or a remark).
+- 2026-10-21 (cont.) — **(E) for f_ε numerically** (LEDGER §119): Kouznetsov-type real superfunctions of eᶻ + εe²ᶻ (ε up to 2),
+  injective on a width-1.2 strip, ending at the Denjoy–Wolff point. That is a good ⋄-chart outside the exponential family: (E)
+  numerically. Uniqueness there needs injective ψ (audit, LEDGER §120); ψ is injective numerically down to height 0.05 (LEDGER §121). A proof of (E) on 𝒦_DW is still open; it is KNESER-INPUT §6's
+  "new construction".
+- 2026-10-21 (cont.) — **Accessibility = Denjoy–Wolff, machine-checked** for every map with an inverse branch g: ℍ → ℍ
+  (`OCAC/AccessibilityDWChart.lean`, `goodDiamond_end_eq_of_omits`, standard axioms; LEDGER §122). Rule (α) is a Lean theorem
+  on 𝒦_DW.
+- 2026-10-21 (cont.) — audit passed (8554 jobs, 1414 pins); accessibility, KneserInput and AccessibilityDW committed as
+  `57d5620` on `reach-base` (LEDGER §123).
+- 2026-10-21 (cont.) — *Framework* diffs proposed (LEDGER §124): accessibility = Denjoy–Wolff after Def 10.9 (the pair in (I)
+  is forced), and Remark 10.10(e). Awaiting the author; hand-only results held back until read.

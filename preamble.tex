@@ -1,0 +1,130 @@
+% ============================================================================
+%  preamble.tex - shared by every paper in this collection.
+%  Each paper begins:  \documentclass[11pt]{article}\input{../preamble}
+%  and closes with:    \bibliography{../refs}
+% ============================================================================
+% ------------------------------------------------------------------ packages
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[hidelinks,linktoc=all]{hyperref}
+
+\graphicspath{{figures/}{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+% ------------------------------------------------------- theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{note}{Note}
+
+% ------------------------------------------------------------------- notation
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\id}{\operatorname{id}}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\Arg}{Arg}
+\DeclareMathOperator{\Dom}{Dom}
+\DeclareMathOperator{\Ran}{Ran}
+\DeclareMathOperator{\Realpart}{Re}
+\DeclareMathOperator{\Imagpart}{Im}
+\DeclareMathOperator{\tet}{tet}
+\DeclareMathOperator{\slog}{slog}
+\DeclareMathOperator{\pent}{pent}
+\DeclareMathOperator{\hex}{hex}
+\renewcommand{\Re}{\Realpart}
+\renewcommand{\Im}{\Imagpart}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\restr}[2]{\left. #1 \right|_{#2}}
+\newcommand{\Sop}{\mathcal{S}}
+% --- series notation (Fraktur), 2026-10-16: see Framework, Notation ---
+\newcommand{\Ach}{\mathfrak{A}}                       % an Abel chart:  A o f = A + 1
+\newcommand{\suc}{\mathfrak{s}}                       % the successor  x |-> x + 1
+\newcommand{\Exp}{\mathfrak{E}}                       % the exponential map  E_e
+\newcommand{\Koe}{\mathfrak{K}}                       % a Koenigs (Schroeder) function
+\newcommand{\Flow}{\mathfrak{F}}                      % the flow of a chart  F_t = A^{-1} o T_t o A
+\newcommand{\Gen}{\mathfrak{G}}                       % its generator  G = 1/A'
+\newcommand{\Kcl}{\mathcal{K}}
+
+% \code{...} survives underscores, for Lean names and file paths.
+\newcommand{\codeus}{\char`\_\allowbreak}
+\newcommand{\codetext}[1]{{\normalfont\ttfamily\let\_\codeus #1}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\codetext{#1}}\else\codetext{#1}\fi}
+\newcommand{\lean}[1]{{\small\textsc{Lean:} \code{#1}}}
+\newcommand{\file}[1]{{\small\textsc{file:} \code{#1}}}
+
+\newcommand{\Xsp}{\mathcal{X}}
+\newcommand{\Msp}[1]{M_{#1}}
+
+% ----------------------------------------------------------- novelty styling
+% Every numbered statement carries a novelty grade (Framework, App. A):
+%   N  new                                  -> \begin{novel}[tag]    solid green box, tag NEW
+%   R  known statement, new proof or role   -> \begin{newroute}[tag] dashed green box
+%   T  textbook / classical                 -> no box
+%   -- not yet graded                       -> \begin{pending}       dashed grey box
+% The optional tag is appended to the label, e.g. [ \,·\, lit.\ unchecked] for grade V.
+\usepackage{longtable}
+\usepackage[most]{tcolorbox}
+\definecolor{novelgreen}{RGB}{0,122,61}
+\colorlet{routegreen}{novelgreen!65}
+\colorlet{pendinggrey}{black!45}
+\tcbset{noveltag/.style 2 args={overlay unbroken and first={%
+  \node[anchor=west,fill=white,inner xsep=3pt,inner ysep=1pt,
+        font=\scriptsize\sffamily\bfseries,text=#1]
+        at ([xshift=10pt]frame.north west) {#2};}}}
+\newtcolorbox{novel}[1][]{enhanced,breakable,colback=novelgreen!5,colframe=novelgreen,
+  boxrule=1pt,arc=2pt,left=6pt,right=6pt,top=7pt,bottom=3pt,before skip=9pt,after skip=4pt,
+  noveltag={novelgreen}{NEW#1}}
+\newtcolorbox{newroute}[1][]{enhanced,breakable,colback=novelgreen!2,frame hidden,
+  borderline={0.9pt}{0pt}{routegreen,dashed},arc=2pt,left=6pt,right=6pt,top=7pt,bottom=3pt,
+  before skip=9pt,after skip=4pt,noveltag={routegreen}{NEW PROOF OR ROLE#1}}
+\newtcolorbox{pending}[1][]{enhanced,breakable,colback=white,frame hidden,
+  borderline={0.7pt}{0pt}{pendinggrey,dashed},arc=2pt,left=6pt,right=6pt,top=7pt,bottom=3pt,
+  before skip=9pt,after skip=4pt,noveltag={pendinggrey}{GRADE PENDING#1}}
+% grade marks for tables
+\newcommand{\gN}[1]{\textcolor{novelgreen}{\textbf{#1}}}
+\newcommand{\gR}[1]{\textcolor{routegreen}{\textbf{#1}}}
+\newcommand{\gP}[1]{\textcolor{pendinggrey}{#1}}
+% the legend, placed under each abstract
+\newcommand{\swatch}[4]{\tcbox[enhanced,on line,colback=#2,#3,arc=1pt,boxsep=0pt,
+  left=3pt,right=3pt,top=1.5pt,bottom=1.5pt]{\scriptsize\sffamily\bfseries\textcolor{#1}{#4}}}
+\newcommand{\noveltylegend}[1][]{%
+  % The legend is one long line of swatches. Justified, and with \quad between the entries, it
+  % overran the measure by ~9pt in every paper; ragged right plus shrinkable separators fixes it.
+  \par\smallskip\noindent{\small\raggedright\def\legendgap{\hspace{1em plus 1em minus 0.45em}}
+  \swatch{novelgreen}{novelgreen!5}{colframe=novelgreen,boxrule=1pt}{NEW}~new result\legendgap
+  \swatch{routegreen}{novelgreen!2}{frame hidden,borderline={0.9pt}{0pt}{routegreen,dashed}}{NEW PROOF OR ROLE}~known
+    statement, new proof or new role\legendgap
+  \swatch{pendinggrey}{white}{frame hidden,borderline={0.7pt}{0pt}{pendinggrey,dashed}}{GRADE PENDING}~not
+    yet graded\legendgap no box: standard or classical.
+  ``lit.\ unchecked'' marks a new result not yet compared with the literature.#1}\par\smallskip}
+% inline grade tags, for list items that are not numbered statements
+\newcommand{\newtag}[1][]{{\scriptsize\sffamily\bfseries\textcolor{novelgreen}{[NEW#1]}}~}
+\newcommand{\stdtag}[1][]{{\scriptsize\sffamily\bfseries\textcolor{pendinggrey}{[STANDARD#1]}}~}

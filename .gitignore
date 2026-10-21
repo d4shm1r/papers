@@ -1,0 +1,10 @@
+*.aux
+*.log
+*.out
+*.toc
+*.blg
+*.bbl
+*.synctex.gz
+__pycache__/
+.claude/
+lab/abel-lab/node_modules/

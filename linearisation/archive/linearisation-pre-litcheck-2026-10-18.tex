@@ -1,0 +1,839 @@
+% ============================================================================
+%  transport.tex
+%  Build:  ../build.sh transport      (or: ./build.sh from the collection root)
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+\usepackage{comment}
+\newif\ifdiffview
+\providecommand{\tp}{\mathbin{\triangleright}}  % transport  G |> F = G F G^{-1} (Framework, Sec. 10)
+\diffviewtrue
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries The Derivative of the Superfunction Operator\\[2pt]
+       \large\normalfont\itshape transport of the rank tangent along a hyperoperation hierarchy}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 17 October 2026 (notation v3, how a map is written).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.}
+The conventions of \emph{Framework} \S10 are applied: the rank leaves the chart ($\Ach[H_{z}] = H_{z+1}^{-1}$, was $\Ach_{z}$), the
+Abel equation of a rung is also read as the transport $H_{z+1} \tp \suc = H_{z}$, the modes are named as Schr\"oder functions of
+$\suc$, the exponential of base $a$ is $E_{a}$ (was $F_{a}$, $\exp_{a}$), and the periodic freedom is $p$ (was $\pi$). Pure letter changes are green only.}}\end{center}
+\fi
+
+\begin{abstract}
+Let $\Sop$ be the operator carrying an increasing map to its superfunction, normalised at a point,
+so that the hyperoperation hierarchy is one $\Sop$-orbit and $H_{z+1} = \Sop[H_{z}]$. Assuming a
+selected family differentiable in the rank, we study its tangent $V_{z} = \partial_{z}H_{z}$. We
+show that the tangent obeys a recursion of its own, $V_{z+1} = D\Sop_{H_{z}}[V_{z}]$, and that
+$D\Sop$ is a weighted indefinite sum: in the densities $v = V/F'$ and $w = W/S'$ the transport
+equation reads $\Delta w = (v\Ach')\circ S$, with $\Ach$ the chart of the hyperoperation below. We identify
+the tangent space in which this is bounded, namely $\Xsp_{F} = \{V : \norm{V/F'}_{\infty} <
+\infty\}$, prove boundedness with a constant $K_{F} = \sup_{x}\sum_{j}1/S'(x+j)$ that is finite by
+tower growth but exceeds $1$ in the normalised case, and identify the kernel of the transport with
+the $1$-periodic functions of the chart --- so that linearisation \emph{propagates} the selection
+freedom of the nonlinear problem and does not create selection. We then show that the transport
+theory and the known spectral obstruction at the successor are not in conflict, because the
+offending modes lie outside $\Xsp_{F}$; and we give, under a transversal tangency normal form, an
+asymptotic law for the moving domain endpoint at a transition rank, with the constant computed in
+closed form at the one tangency of the subject that is explicit. The variational formula underlying
+all of this is the classical telescoped solution of a cohomological equation and is
+\emph{not} claimed as new; what is new is its rank reading and the four consequences above.
+\end{abstract}
+\begin{added}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\Ach$ an Abel chart, $\suc$ the successor $x \mapsto x+1$.
+\end{added}
+
+\noveltylegend
+
+\section{Introduction}\label{sec:intro}
+
+\subsection*{The object}
+
+For an increasing $F$ on a real interval write $\Sop[F]$ for the solution $S$ of
+\begin{equation}\label{eq:super}
+  S(x+1) \;=\; F\bigl(S(x)\bigr), \qquad S \ \text{increasing},
+\end{equation}
+normalised by an anchor and a seed on one fundamental interval; \eqref{eq:super} determines $S$ from
+the seed and no less, so ``$\Sop[F]$'' presupposes a selection, discussed in~\S\ref{sec:standing}.
+With this notation the hyperoperation hierarchy of a fixed base is one $\Sop$-orbit,
+\begin{equation}\label{eq:ladder}
+  \cdots \ \longmapsto\ \del{H_{3} = \exp_{a}}\add{H_{3} = E_{a}} \ \longmapsto\ H_{4} = \tet_{a}
+        \ \longmapsto\ H_{5} \ \longmapsto\ \cdots, \qquad H_{z+1} = \Sop[H_{z}] ,
+\end{equation}
+and the rung above is the chart of the rung below --- \del{$\Ach_{z} = H_{z+1}^{-1}$ satisfies
+$\Ach_{z}\circ H_{z} = \Ach_{z}+1$}\add{$\Ach[H_{z}] = H_{z+1}^{-1}$ satisfies
+$\Ach[H_{z}]\circ H_{z} = \Ach[H_{z}]+1$, that is, $H_{z+1} \tp \suc = H_{z}$ in the transport notation
+$G \tp F := G \circ F \circ G^{-1}$ of~\cite{framework}, \S10} --- which is the organising identity of the
+programme~\cite{framework} and the reason the two classical devices, superfunction and Abel
+coordinate, are one. The integer ladder is classical~\cite{ackermann1928,goodstein1947}; the
+existence and selection of $\tet$ are Kneser's and Trappmann--Kouznetsov's
+\cite{kneser1950,trappmann2009}; the structure common to \emph{all} solutions is the subject
+of~\cite{halfexp,hyperops}.
+
+This paper asks what happens when the rank is a continuous parameter and one differentiates in it.
+
+\subsection*{Contributions}
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.6em,nosep]
+  \item \emph{Rank tangent ladder.} $V_{z+1} = D\Sop_{H_{z}}[V_{z}]$
+        (Theorem~\ref{thm:rankladder}): the tangent field of a rank family is transported by the
+        linearised successor, so its propagation is completely determined one rank at a time.
+  \item \emph{Weighted tangent formulation.} The natural tangent space is
+        $\Xsp_{F} = \{V : \norm{V/F'}_{\infty} < \infty\}$, in which the transport is bounded with
+        constant $K_{F} < \infty$ (Theorem~\ref{thm:bounded}); the correct unknown is the density
+        $w = W/S'$, not $W$.
+  \item \emph{Kernel identification.} $\ker D\Sop_{F}$ is the set of $1$-periodic functions of the
+        chart (Theorem~\ref{thm:kernel}): the infinitesimal image of the seed freedom. Linearisation
+        propagates selection; it does not create it.
+  \item \emph{Spectral separation.} The multiplier $m(\lambda) = \lambda/(\lambda-1)$ of the
+        linearised step at the successor takes the value $-1$, which forbids a real one-parameter
+        family acting diagonally on that mode (Proposition~\ref{prop:spectral}). Dropping
+        \emph{diagonally} is the embedding problem: the $-1$ eigenspace is infinite-dimensional and
+        has real square roots, but none that is linear over the $1$-periodic functions, which are the
+        seed directions (Proposition~\ref{prop:embedding}, Culver's criterion over that ring); and the
+        nonlinear step resonates on the line $\lambda + \mu = 2$ with non-vanishing coefficient, so it
+        has no formal linearisation at the successor (Proposition~\ref{prop:resonance}); this does not contradict C2, because the modes
+        carrying $\abs{m} \ge 1$ are not in $\Xsp_{F}$ (Remark~\ref{rem:separation}).
+  \item \emph{Transition law.} Under a transversal tangency normal form at a transition rank
+        $t_{0}$, the moving domain endpoint satisfies
+        $d_{z} \sim -\pi/\sqrt{\alpha\beta\,(z-t_{0})}$ (Proposition~\ref{prop:transition}); at the
+        one explicit tangency of the subject the constant is
+        $\pi\sqrt2\,e^{(1/e-1)/2} = 3.2389307\ldots$ (Example~\ref{ex:eta}).
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+\subsection*{What is not claimed}
+
+The variational computation of \S\ref{sec:framework} --- perturb a linearising coordinate, obtain a
+cohomological equation, telescope --- is classical, and appears in the theory of iterative
+functional equations~\cite{kuczma1968,kcg1990} and in one-dimensional dynamics~\cite{milnor2006}. It
+is reproduced here only to fix notation and to make the constants explicit; it is not a result of
+this paper. Nor do we claim the existence of the differentiable rank family: that is the standing
+hypothesis (F) of \S\ref{sec:standing}, and everything below is conditional on it in the sense made
+precise there. We claim no global smooth rank flow: Proposition~\ref{prop:spectral} and the geometry
+of~\cite{hyperops} both say that one does not exist in the naive form.
+
+\section{Standing hypotheses}\label{sec:standing}
+
+\emph{(A) The class.} Fix a base $a \ge e$ and work with rungs $F$ that are increasing $C^{1}$
+homeomorphisms onto their ranges, with $F' > 0$, $F' \to \infty$ at $+\infty$, and $F \ge \id + 1$
+on $[0,\infty)$. These are the normalisation and regularity conditions of~\cite{hyperops}; the
+restriction $a \ge e$ is exactly what makes them consistent at rank~$3$.
+
+\emph{(S) Selection.} $\Sop$ is a fixed choice of superfunction: for each admissible $F$, one seed
+on the fundamental interval has been chosen, and the choice is held fixed under perturbation of $F$.
+Every statement below is a statement about that choice; Theorem~\ref{thm:kernel} measures how much
+the choice matters.
+
+\emph{(F) Rank family.} There is a family $(H_{z})_{z \in J}$ on a rank interval $J$ with
+$H_{z+1} = \Sop[H_{z}]$ whenever $z, z+1 \in J$, with $H_{n}$ the classical rung at integer $n$, and
+with $z \mapsto H_{z}(x)$ differentiable for $x$ in the interior of the common domain. The existence
+of such a family is open~\cite{hyperops}; what follows is its tangent theory.
+
+\section{The framework, and what is classical in it}\label{sec:framework}
+
+Let $F$ be admissible, $S = \Sop[F]$ and $\Ach = S^{-1}$, so that $\Ach \circ F = \Ach + 1$ on
+$\Ran S$. Perturb $F$ to $F + \varepsilon V$ and $\Ach$ to $\Ach + \varepsilon\chi + O(\varepsilon^{2})$.
+Substituting and collecting the first order gives the \emph{cohomological equation}
+\begin{equation}\label{eq:cohom}
+  \chi(y) - \chi\bigl(F(y)\bigr) \;=\; \Ach'\bigl(F(y)\bigr)\,V(y) ,
+\end{equation}
+whose telescoped solution, when the series converges, is
+\begin{equation}\label{eq:classical}
+  \chi(y) \;=\; \sum_{j \ge 0} \frac{V\bigl(F^{\circ j}(y)\bigr)}{\bigl(F^{\circ(j+1)}\bigr)'(y)} .
+\end{equation}
+Equations~\eqref{eq:cohom} and~\eqref{eq:classical} are the standard variational formulae for a
+linearising coordinate~\cite{abel1881,koenigs1884,kuczma1968,kcg1990,milnor2006}. The homogeneous
+equation $\chi = \chi \circ F$ has the $F$-invariant functions as its solutions; that this is the
+whole indeterminacy is Theorem~\ref{thm:kernel} below, in the form the rank problem needs.
+
+Everything in this paper is what~\eqref{eq:cohom} becomes when the perturbed object is not a
+coordinate but \emph{the next rung}, and when the perturbation direction is the rank.
+
+\section{Densities and the tangent space}\label{sec:densities}
+
+The transport equation is not naturally an equation for $W$; it is an equation for a density.
+
+\begin{definition}\label{def:space}
+For admissible $F$ put
+\begin{equation}\label{eq:space}
+  \boxed{\;
+    \Xsp_{F} \;:=\; \Bigl\{\, V \in C(\Dom F) \;:\;
+      \norm{V}_{F} := \sup_{y} \abs{V(y)/F'(y)} < \infty \,\Bigr\} ,
+  \;}
+\end{equation}
+a Banach space under $\norm{\cdot}_{F}$, and write $v := V/F'$ for the \emph{source density} of $V$.
+For $W$ defined on $\Dom S$ write $w := W/S'$ for its \emph{target density}.
+\end{definition}
+
+Three remarks fix why this is the right space and not a convenience. First, an unweighted norm is
+useless here: consecutive rungs are at infinite sup-distance, $\norm{H_{3}-H_{4}}_{\infty} = \infty$,
+so no uniform norm can see the ladder. Second, the weight is forced by the equation: the coefficient
+in the transport recursion is exactly $F'\circ S$, and dividing by $S'$ removes it
+(Corollary~\ref{cor:conjugated}). Third, the weight is the correct \emph{geometric} normalisation:
+$v$ is the density of the perturbation against the map's own derivative, so $\norm{V}_{F} \le C$ says
+that $F$ is perturbed by at most a fixed fraction of its own slope.
+
+\section{Transport}\label{sec:transport}
+
+\begin{newroute}[ \,·\, classical formula, rank reading new]
+\begin{theorem}[transport]\label{thm:transport}
+Let $F$ be admissible, $S = \Sop[F]$, and let $V$ be a perturbation direction for which
+$\varepsilon \mapsto \Sop[F + \varepsilon V]$ is differentiable at $\varepsilon = 0$ with the seed
+held fixed. Then $W := D\Sop_{F}[V]$ satisfies
+\begin{equation}\label{eq:transport}
+  \boxed{\;
+    W(x+1) \;=\; V\bigl(S(x)\bigr) \;+\; F'\bigl(S(x)\bigr)\,W(x),
+    \qquad W \equiv 0 \ \text{on the fundamental interval.}
+  \;}
+\end{equation}
+\end{theorem}
+\end{newroute}
+
+\begin{proof}
+Write $S_{\varepsilon} = \Sop[F+\varepsilon V]$, so $S_{\varepsilon}(x+1) =
+F(S_{\varepsilon}(x)) + \varepsilon V(S_{\varepsilon}(x))$ by~\eqref{eq:super}. Differentiating at
+$\varepsilon = 0$ and writing $W = \partial_{\varepsilon}S_{\varepsilon}|_{0}$ gives
+$W(x+1) = F'(S(x))W(x) + V(S(x))$. On the fundamental interval $S_{\varepsilon}$ is the chosen seed,
+independent of $\varepsilon$, so $W$ vanishes there.
+\end{proof}
+
+\begin{newroute}
+\begin{corollary}[conjugated form]\label{cor:conjugated}
+With $v = V/F'$, $w = W/S'$ and $\Ach = S^{-1}$,
+\begin{equation}\label{eq:conjugated}
+  \boxed{\;
+    w(x+1) - w(x) \;=\; \frac{V(S(x))}{S'(x+1)} \;=\; \frac{v(S(x))}{S'(x)}
+      \;=\; \bigl(v\,\Ach'\bigr)\bigl(S(x)\bigr) ,
+  \;}
+\end{equation}
+that is, $\Delta w = (v\Ach')\circ S$. Equivalently, as an operator identity,
+\begin{equation}\label{eq:opid}
+  D\Sop_{F} \;=\; \Msp{S'} \circ \Delta^{-1} \circ \Msp{1/S'(\cdot+1)} \circ C_{S} ,
+\end{equation}
+where $C_{S}$ is composition with $S$, $\Msp{g}$ is multiplication by $g$, and $\Delta^{-1}$ is the
+indefinite sum anchored to vanish on the fundamental interval.
+\end{corollary}
+\end{newroute}
+
+\begin{proof}
+Differentiating~\eqref{eq:super} gives $S'(x+1) = F'(S(x))S'(x)$. Divide~\eqref{eq:transport} by
+$S'(x+1)$: the left side is $w(x+1)$, the second term on the right is $W(x)/S'(x) = w(x)$, and the
+first is $V(S(x))/S'(x+1)$. The second equality uses $S'(x+1) = F'(S(x))S'(x)$ once more, and the
+third uses $\Ach'(S(x)) = 1/S'(x)$.
+\end{proof}
+
+\begin{corollary}[orbit sum]\label{cor:orbitsum}
+For every $n \ge 1$,
+\begin{equation}\label{eq:orbitsum}
+  \boxed{\;
+    w(x+n) - w(x) \;=\; \sum_{j=0}^{n-1} \frac{v\bigl(S(x+j)\bigr)}{S'(x+j)} ,
+  \;}
+\end{equation}
+and, written at a point $y = S(x)$ of the orbit, the sum is
+$\sum_{j} V(F^{\circ j}(y))\big/\bigl(F^{\circ(j+1)}\bigr)'(y)$ divided by $S'(x)$ --- the classical
+series~\eqref{eq:classical}.
+\end{corollary}
+
+So the linearised successor is a weighted indefinite sum along an orbit, and the rung's derivative
+is the weight. The content that is specific to this hierarchy is how fast that weight grows.
+
+\section{Boundedness, and why it is not a contraction}\label{sec:bounded}
+
+\begin{novel}
+\begin{theorem}[weighted boundedness]\label{thm:bounded}
+Let $F$ be admissible and $S = \Sop[F]$. Then
+\begin{equation}\label{eq:KF}
+  K_{F} \;:=\; \sup_{x} \sum_{j \ge 0} \frac{1}{S'(x+j)} \;<\; \infty ,
+\end{equation}
+and for every $V \in \Xsp_{F}$ the density $w$ of $W = D\Sop_{F}[V]$ satisfies
+\begin{equation}\label{eq:boundedness}
+  \boxed{\; \norm{w}_{\infty} \;\le\; K_{F}\, \norm{V}_{F} . \;}
+\end{equation}
+In particular $D\Sop_{F} \colon \Xsp_{F} \to \Xsp_{S}$ is bounded, with the tail of the orbit sum
+decaying at the rate of $1/S'$, that is, faster than any geometric sequence.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Admissibility gives $S(x) \to \infty$ and $F' \to \infty$ at $+\infty$, so
+$S'(x+j+1)/S'(x+j) = F'(S(x+j)) \to \infty$ as $j \to \infty$: the terms of~\eqref{eq:KF} decay
+faster than any geometric sequence, and the sum converges, uniformly in $x$ on a fundamental
+interval by monotonicity of $S'$ in the relevant range; periodicity of the index shift extends the
+bound to all $x$, giving $K_{F} < \infty$. For~\eqref{eq:boundedness}, apply~\eqref{eq:orbitsum}
+from an $x_{0}$ in the fundamental interval, where $w(x_{0}) = 0$ by Theorem~\ref{thm:transport},
+and bound $\abs{v} \le \norm{V}_{F}$ termwise.
+\end{proof}
+
+\begin{remark}[boundedness, not contraction]\label{rem:notcontraction}
+$K_{F} > 1$ in the normalised case, so~\eqref{eq:boundedness} is a boundedness statement and not a
+contraction. Indeed $K_{F} \ge 1/S'(x_{0}) + 1/S'(x_{0}+1)$ for any $x_{0}$; for the $C^{1}$
+normalisation of~\cite{hyperops}, where the seed has unit slope at both ends of the fundamental
+interval and $F'(0) = 1$ at rank $3$, this gives $K_{F} \ge 2$. The contraction in this problem is
+\emph{asymptotic along the orbit} --- the $j$-th term carries $1/S'(x+j)$, which decays at tower
+rate --- and any statement of the form ``$D\Sop$ is a contraction'' must specify a norm in which the
+first two terms are already small, which the natural normalisation is not.
+\end{remark}
+
+The failure to contract is not only a matter of constants. On the first unit interval after the
+seed the linearised step does nothing at all.
+
+\begin{novel}
+\begin{proposition}[the neutral block]\label{prop:neutral}
+Take the fundamental interval to be $[-1,0]$ with the anchors $S(-1) = 0$, $S(0) = 1$
+of~\cite{hyperops}, and let $h = \restr{S}{[-1,0]}$ be the seed, held fixed as in \textup{(S)}. Then for
+$W = D\Sop_{F}[V]$ and $x \in [0,1]$,
+\begin{equation}\label{eq:neutral}
+  W(x) \;=\; V\bigl(h(x-1)\bigr), \qquad
+  w(x) \;=\; \frac{v\bigl(h(x-1)\bigr)}{h'(x-1)} .
+\end{equation}
+In particular, for the linear seed $h(x) = x+1$, $w = v$ on $[0,1]$. Hence along a ladder built with
+linear seeds, $H_{n+1} = \Sop[H_{n}]$, the densities satisfy $v_{n+1} = v_{n}$ on $[0,1]$ for every
+$n$, and $\norm{V_{n}}_{H_{n}} \ge \sup_{[0,1]} \abs{v_{3}}$ for all $n \ge 3$: no perturbation with
+density on $[0,1]$ is ever damped, and the rank-tangent cocycle of Theorem~\ref{thm:rankladder} is not
+a uniform contraction in the norms $\norm{\cdot}_{H_{n}}$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+For $x \in [-1,0]$, $W(x) = 0$ by Theorem~\ref{thm:transport}, so~\eqref{eq:transport} gives
+$W(x+1) = V(S(x)) = V(h(x))$. Dividing by $S'(x+1) = F'(h(x))\,h'(x)$ gives the density. The
+statements about the ladder follow by induction, since the density of $V_{n+1} = W$ is the source
+density $v_{n+1}$ of the next step, and $\norm{\cdot}_{H_{n}}$ is a supremum over a domain
+containing $[0,1]$.
+\end{proof}
+
+So the contraction of Remark~\ref{rem:notcontraction} lives entirely in the orbit tail, and the
+neutral block is fixed by the seed alone. Any mechanism that makes the ladder contract --- and so
+makes high ranks insensitive to the low rungs --- must come from letting the seed respond to $F$,
+that is, from the derivative of the selection, which \textup{(S)} sets to zero. This is a criterion
+on selections, taken up in Part~V (\emph{Uniqueness}) of~\cite{framework}.
+
+\section{The kernel is the freedom of the initial function}\label{sec:kernel}
+
+\begin{novel}
+\begin{theorem}[kernel]\label{thm:kernel}
+Let $F$ be admissible and $S = \Sop[F]$. Then
+\begin{equation}\label{eq:kernel}
+  \boxed{\;
+    \ker D\Sop_{F} \;=\; \bigl\{\, \del{W = S' \cdot (\pi \circ \Ach_{\!S}) \;:\;}\add{W = S' \cdot (p \circ \Ach) \;:\;}
+\del{      \pi \ \text{$1$-periodic}}\add{      p \ \text{$1$-periodic}} \,\bigr\} ,
+  \;}
+\end{equation}
+\del{where $\Ach_{\!S} = S^{-1}$}\add{where $\Ach = S^{-1}$}; equivalently, in the chart the kernel is exactly the space of
+$1$-periodic functions. Under the normalisation of Theorem~\ref{thm:transport}, which pins $W$ on
+the fundamental interval, the kernel is trivial; without it, the indeterminacy of the transport is
+one periodic function.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+By Corollary~\ref{cor:conjugated} the homogeneous equation is $\Delta w = 0$, i.e. $w(x+1) = w(x)$,
+i.e. $w$ is $1$-periodic; and $w = W/S'$ while the chart coordinate of $S(x)$ is $x$, so
+\del{$W = S' \cdot (\pi \circ \Ach_{\!S})$ with $\pi$ $1$-periodic}\add{$W = S' \cdot (p \circ \Ach)$ with $p$ $1$-periodic}. The seed condition forces $w \equiv 0$
+on a full period, hence everywhere.
+\end{proof}
+
+\begin{novel}
+\begin{corollary}[linearisation propagates the choice of solution, and does not create it]\label{cor:propagate}
+The transport equation determines $V_{z+1}$ from $V_{z}$ uniquely once the seed of
+$\Sop$ is fixed, and determines nothing about $V_{z}$ itself: the restriction of $V_{z}$ to a
+fundamental interval is independent data. The infinitesimal indeterminacy is a $1$-periodic function
+of the chart, which is precisely the derivative of the seed freedom of the nonlinear
+problem~\cite[Thm.~4.2]{hyperops}.
+\end{corollary}
+\end{novel}
+
+\begin{remark}[the cokernel vanishes; the cohomology is relative to a norm]\label{rem:coker}
+One might expect an obstruction theory to accompany Theorem~\ref{thm:kernel}, with
+$\operatorname{coker}\Delta$ measuring which forcing terms are attainable. On the raw space there is
+none: for any $f$ on the orbit, telescoping from a base point solves $\Delta w = f$, so $\Delta$ is
+onto and $\operatorname{coker}\Delta = 0$. The obstruction appears only relative to a growth
+condition --- in $\Xsp$-type norms the image is $\{f : \text{the orbit sums of } f \text{ converge
+and stay bounded}\}$. Any cohomological classification of tangent perturbations is therefore a
+\emph{bounded} cohomology, indexed by the weight, and the choice of weight is part of the statement
+rather than a technicality.
+\end{remark}
+
+This is the linearised form of the non-propagation of canonicity~\cite{framework}: one may
+choose the selection afresh at every rank, and no amount of linear analysis narrows the choice.
+
+\section{The recursion in the rank}\label{sec:rankladder}
+
+\begin{novel}
+\begin{theorem}[the recursion for the rank tangent]\label{thm:rankladder}
+Assume (F) and let $V_{z} := \partial_{z}H_{z}$ on the interior of the common domain. Then
+\begin{equation}\label{eq:rankladder}
+  \boxed{\; V_{z+1} \;=\; D\Sop_{H_{z}}\bigl[V_{z}\bigr] , \;}
+\end{equation}
+and, in densities, \del{with $\Ach_{z} = H_{z+1}^{-1}$,}\add{with $\Ach[H_{z}] = H_{z+1}^{-1}$,}
+\begin{equation}\label{eq:rankdensity}
+  \frac{V_{z+1}(x+1)}{H_{z+1}'(x+1)} - \frac{V_{z+1}(x)}{H_{z+1}'(x)}
+  \;=\; \frac{V_{z}\bigl(H_{z+1}(x)\bigr)}{H_{z+1}'(x+1)} .
+\end{equation}
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Differentiate $H_{z+1} = \Sop[H_{z}]$ with respect to $z$, using (F) and the chain rule for the
+Gâteaux derivative of $\Sop$ at $H_{z}$ in the direction $V_{z}$; then
+apply Corollary~\ref{cor:conjugated} with $F = H_{z}$, $S = H_{z+1}$.
+\end{proof}
+
+The situation is summarised by one square, which is the mathematical content of this paper:
+\begin{equation}\label{eq:square}
+  \boxed{\;
+  \begin{array}{ccc}
+    H_{z} & \xrightarrow{\ \Sop\ } & H_{z+1} \\[3pt]
+    \Big\downarrow{\scriptstyle \partial_{z}} & & \Big\downarrow{\scriptstyle \partial_{z}} \\[3pt]
+    V_{z} & \xrightarrow{\ D\Sop_{H_{z}}\ } & V_{z+1}
+  \end{array}
+  \qquad\qquad
+  D\Sop_{H_{z}} \;=\; \text{weighted orbit sum} \ \eqref{eq:orbitsum} .
+  \;}
+\end{equation}
+
+\begin{pending}
+\begin{corollary}[regularity on a regular component]\label{cor:regular}
+Let $J_{0} \subseteq J$ be a rank interval on which the domains $\Dom H_{z}$ do not degenerate, and
+suppose $V_{z_{0}} \in \Xsp_{H_{z_{0}}}$ for some $z_{0} \in J_{0}$. Then $V_{z_{0}+n}$ is defined
+and bounded in $\Xsp_{H_{z_{0}+n}}$ for every $n \ge 0$, with
+$\norm{V_{z_{0}+n}} \le \bigl(\prod_{k<n} K_{H_{z_{0}+k}}\bigr)\norm{V_{z_{0}}}$.
+\end{corollary}
+\end{pending}
+
+\begin{proof}
+Theorems~\ref{thm:rankladder} and~\ref{thm:bounded}, iterated.
+\end{proof}
+
+So on a regular component the tangent field is analytically unproblematic; the obstructions to a
+rank flow are not questions of convergence. They are of two other kinds, treated next.
+
+\section{The spectral obstruction, and why it does not conflict}\label{sec:spectral}
+
+At the successor $\suc(x) = x+1$ --- the unique injective fixed point of $\Sop$~\cite{hyperops} ---
+the transport~\eqref{eq:transport} degenerates to $\Delta W = V \circ \suc$, since $S = \suc$ and
+$S' \equiv 1$.
+
+\begin{novel}
+\begin{proposition}[multipliers and the value $-1$]\label{prop:spectral}
+On the formal modes $\varphi_{\lambda}(x) = \lambda^{x}$, $\lambda \notin \{0,1\}$\add{ (the Schr\"oder functions of the successor, $\varphi_{\lambda} \circ \suc = M_{\lambda} \circ \varphi_{\lambda}$)}, one has
+$D\Sop_{\suc}[\varphi_{\lambda}] = m(\lambda)(\varphi_{\lambda} - 1)$ with
+\begin{equation}\label{eq:multiplier}
+  \boxed{\; m(\lambda) \;=\; \frac{\lambda}{\lambda-1} , \;}
+\end{equation}
+an involution of $\C \cup \{\infty\}$ onto $\C \setminus \{1\}$, with $\abs{m(\lambda)} = 1$ exactly
+on $\Re\lambda = \tfrac12$. In particular $m(\tfrac12) = -1$. Consequently there is no family
+$(\Sop_{t})_{t \ge 0}$ with $\Sop_{1} = \Sop$, fixing $\suc$, differentiable there, and acting on
+the mode $\varphi_{1/2}$ by a real multiplier depending continuously on $t$: such a multiplier would
+satisfy $c(s+t) = c(s)c(t)$, hence $c(t) = e^{kt} > 0$, contradicting $c(1) = -1$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+Solving $\psi(x+1) - \psi(x) = \lambda^{x+1}$ with $\psi$ of the form $C\lambda^{x} + c$ gives
+$C(\lambda-1) = \lambda$, so $C = m(\lambda)$, and the anchor fixes $c = -m(\lambda)$. That $m$ is an
+involution is $m(m(\lambda)) = \lambda$; $\abs{m(\lambda)} = 1 \iff \abs{\lambda} = \abs{\lambda-1}
+\iff \Re\lambda = \tfrac12$; and $m(\lambda) = 1$ has no solution. The last statement is the
+displayed one-line argument.
+\end{proof}
+
+The diagonal hypothesis in Proposition~\ref{prop:spectral} cannot simply be dropped. This is the
+embedding problem --- when is a map the time-one map of a flow --- in the form it takes for real
+matrices: a real matrix has a real logarithm if and only if the Jordan blocks of each negative
+eigenvalue occur an even number of times~\cite{culver1966}, and a negative eigenvalue alone decides
+nothing~\cite{kingman1962}. The eigenvalue $-1$ of $D\Sop_{\suc}$ has infinite multiplicity, and
+the obstruction returns only when multiplicity is counted over the right ring.
+
+At the formal level we work, as in Proposition~\ref{prop:spectral}, with functions of the form
+$\lambda^{x}p(x)$, $p$ $1$-periodic, and modulo constants, which carry the anchor. Write $\mathcal P$
+for the ring of real continuous $1$-periodic functions and
+$E := \{\, 2^{-x}p(x) : p \in \mathcal P \,\}$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the embedding problem at the successor]\label{prop:embedding}
+Formally and modulo constants:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $D\Sop_{\suc}[\lambda^{x}p] = m(\lambda)\,\lambda^{x}p$ for every $p \in \mathcal P$; so
+    $D\Sop_{\suc}$ is $\mathcal P$-linear on these modes, and $E$ is its entire $-1$ eigenspace.
+  \item $D\Sop_{\suc}$ has real square roots on $E$. For instance, with
+    $e_{0} = 2^{-x}$, $c_{k} = 2^{-x}\cos 2\pi k x$ and $s_{k} = 2^{-x}\sin 2\pi k x$, the rotations by
+    $\pi/2$ in the planes $(e_{0},c_{1}), (s_{1},c_{2}), (s_{2},c_{3}), \ldots$ square to $-\id$ on
+    the span of these modes, and the rotations by $\pi t$ give a real linear flow there with time-one
+    map $-\id$.
+  \item $D\Sop_{\suc}$ has no real $\mathcal P$-linear square root on $E$. Hence there is no family
+    $\Sop_{1/2}$ with $\Sop_{1/2} \circ \Sop_{1/2} = \Sop$ on an injective class, differentiable at
+    $\suc$, whose derivative there is $\mathcal P$-linear on these modes; in particular no such
+    rank semiflow.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) If $V = \lambda^{x}p$ then $W = m(\lambda)\lambda^{x}p$ solves $\Delta W = V \circ \suc$, since
+$W(x+1) - W(x) = m(\lambda)(\lambda - 1)\lambda^{x}p(x) = \lambda^{x+1}p(x+1)$; the anchor adds the
+constant of Proposition~\ref{prop:spectral}. Conversely an eigenfunction with eigenvalue $-1$
+satisfies $-(V(x+1) - V(x)) = V(x+1)$, i.e.\ $V(x+1) = \tfrac12 V(x)$, so $2^{x}V$ is $1$-periodic.
+(ii) Each rotation by $\pi/2$ in a plane squares to $-1$ on it, the planes are disjoint and exhaust
+the listed modes, and $D\Sop_{\suc} = -\id$ on $E$ by (i). (iii) A square root $L$ commutes with
+$D\Sop_{\suc}$, since $L \circ L^{2} = L^{2} \circ L$, so it preserves the eigenspace $E$. If $L$
+is $\mathcal P$-linear, put $c := 2^{x}L(2^{-x}) \in \mathcal P$; then $L(2^{-x}p) = 2^{-x}cp$ and
+$L^{2}(2^{-x}) = 2^{-x}c^{2}$, so $c^{2} = -1$, which no real function satisfies. If $\Sop_{1/2}$ is
+as stated, then $\Sop \circ \Sop_{1/2} = \Sop_{1/2}^{\circ 3} = \Sop_{1/2} \circ \Sop$, so
+$\Sop\bigl(\Sop_{1/2}[\suc]\bigr) = \Sop_{1/2}[\suc]$: an injective fixed point of $\Sop$, hence
+$\suc$ by the uniqueness used in~\cite{hyperops}, Thm.~6.5. The chain rule then makes
+$L = D(\Sop_{1/2})_{\suc}$ a square root of $D\Sop_{\suc}$.
+\end{proof}
+
+So the obstruction is Culver's with the multiplicity counted over $\mathcal P$ rather than over $\R$:
+as a $\mathcal P$-module, $E$ is free of rank one, a single block with eigenvalue $-1$, and a single
+negative block has no real square root. The condition that makes the count right is natural here.
+At $\suc$ the chart is the identity, so by Theorem~\ref{thm:kernel} the seed directions are
+exactly $\mathcal P$, and $D\Sop_{\suc}$ itself treats them equivariantly. A half-rank step that
+does the same --- that does not single out particular seed directions --- cannot exist. One that
+mixes the mode $2^{-x}$ with its periodic modulations, as in (ii), is not excluded by anything
+proved here.
+
+\emph{A continuum of negative multipliers.} Nothing above is special to $\lambda = \tfrac12$. For
+every real $\lambda \in (0,1)$, $m(\lambda) = \lambda/(\lambda - 1) < 0$, and both proofs use only
+the sign: a continuous real multiplicative $c(t)$ cannot reach a negative value, and $c^{2} = m(\lambda)$
+has no real solution. So Propositions~\ref{prop:spectral} and~\ref{prop:embedding} hold for every mode
+$\lambda^{x}$ with $0 < \lambda < 1$; $\lambda = \tfrac12$ is only the mode with multiplier exactly
+$-1$.
+
+The linear part is not the only obstruction. The standard route to fractional iterates at a fixed
+point --- Koenigs' route (\emph{Abel}, \S4) --- is to linearise the map formally, take the $t$-th power of
+the linear part, and conjugate back. At the successor that route is closed by a resonance, already at
+second order, and already for real modes.
+
+Write $F = \suc + V$ and $S = \Sop[F] = \suc + W$, without the anchor, as in
+Propositions~\ref{prop:spectral}--\ref{prop:embedding}. The rank step reads
+\begin{equation}\label{eq:formalstep}
+  \Delta W \;=\; V \circ (\suc + W) ,
+\end{equation}
+and on finite sums of modes $\varphi_{\lambda} = \lambda^{x}$ it is solved order by order in $V$,
+since $\Delta$ is invertible on each mode with $\lambda \neq 1$. Order one is
+$W_{1} = D\Sop_{\suc}[V]$, with $W_{1} = m(\lambda)\varphi_{\lambda}$ on a mode. Order two is
+$\Delta W_{2} = (V' \circ \suc)\,W_{1}$, the second-order transport of \S11 at $F = \suc$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[resonance at the successor]\label{prop:resonance}
+Let $\lambda, \mu \notin \{0,1\}$ with $\lambda\mu \ne 1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For $V = a\varphi_{\lambda} + b\varphi_{\mu}$, the component of the second-order term $W_{2}$ on
+    the mode $\varphi_{\lambda\mu}$ is
+    \begin{equation}\label{eq:quadcoef}
+      ab\,\frac{q(\lambda,\mu)}{\lambda\mu - 1}\,\varphi_{\lambda\mu}, \qquad
+      q(\lambda,\mu) \;=\; \lambda\log\lambda\; m(\mu) + \mu\log\mu\; m(\lambda) .
+    \end{equation}
+  \item The pair is \emph{resonant}, $m(\lambda\mu) = m(\lambda)m(\mu)$, if and only if
+    $\lambda + \mu = 2$.
+  \item On the real resonance line $\mu = 2 - \lambda$, $\lambda \in (0,2) \setminus \{1\}$,
+    \[
+      q(\lambda, 2-\lambda) \;=\; \frac{\lambda(2-\lambda)}{1-\lambda}\,
+      \log\frac{\lambda}{2-\lambda} \;\neq\; 0,
+      \qquad \lambda\mu - 1 = -(\lambda-1)^{2} \neq 0 .
+    \]
+  \item Consequently no formal change of variables $V \mapsto V + B(V,V) + O(V^{3})$, with $B$
+    bilinear on $\operatorname{span}\{\varphi_{\lambda}, \varphi_{\mu}\}$ and values in finite sums of
+    modes, conjugates the second-order jet of~\eqref{eq:formalstep} at $\suc$ to its linear part
+    $D\Sop_{\suc}$, for any resonant real pair. For example, at $(\lambda,\mu) = (\tfrac12, \tfrac32)$,
+    $m(\tfrac12)m(\tfrac32) = (-1)(3) = -3 = m(\tfrac34)$, and the resonant coefficient is
+    $q/(\lambda\mu - 1) = 6.5917\ldots$.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) $V'(x+1)\,W_{1}(x) = \bigl(a\lambda\log\lambda\,\lambda^{x} + b\mu\log\mu\,\mu^{x}\bigr)
+\bigl(a\,m(\lambda)\lambda^{x} + b\,m(\mu)\mu^{x}\bigr)$, whose $(\lambda\mu)^{x}$ part is
+$ab\,q(\lambda,\mu)(\lambda\mu)^{x}$. Since $\Delta\varphi_{\nu} = (\nu - 1)\varphi_{\nu}$, dividing
+by $\lambda\mu - 1$ solves $\Delta W_{2} = \cdot$ on that mode. (ii)
+$m(\lambda\mu) = m(\lambda)m(\mu)$ is equivalent to $\lambda\mu - 1 = (\lambda - 1)(\mu - 1)$, that is,
+$\lambda + \mu = 2$. (iii) Substitute $\mu = 2 - \lambda$, using
+$m(2-\lambda) = (2-\lambda)/(1-\lambda)$ and $m(\lambda) = -\lambda/(1-\lambda)$; the logarithm vanishes
+only at $\lambda = 1$. (iv) Write the jet as $L + Q$ with $L = D\Sop_{\suc}$ diagonal on modes. An
+order-two conjugacy exists if and only if $Q(V,V) = L\,B(V,V) - B(LV,LV)$. On the component
+$\varphi_{\nu}$ with $\nu = \lambda\mu$ and the $ab$ term, the right side is
+$\bigl(m(\nu) - m(\lambda)m(\mu)\bigr)$ times the corresponding coefficient of $B$, which is zero at
+resonance, while the left side is~\eqref{eq:quadcoef}, which is not.
+\end{proof}
+
+This is the Poincar\'e--Dulac obstruction~\cite{milnor2006} in the mode algebra of the indefinite sum.
+The resonances are not isolated: they fill the complex line $\lambda + \mu = 2$, which makes exact
+the heuristic that multipliers filling the plane force resonances. Together with Propositions~\ref{prop:spectral} and~\ref{prop:embedding} it gives three
+independent formal obstructions at the successor: to diagonal real flows of the linear part, to
+seed-equivariant square roots of the linear part, and to linearisation of the nonlinear step. Each is
+formal, subject to the admissible-mode question of Problem~\ref{prob:modes}.
+
+The same multiplier $-1$ reappears one level up, at the level step acting on ladders
+(Appendix~\ref{app:levelstep}, Proposition~\ref{prop:levelstep}): a second instance of the
+mechanism, not a consequence of the successor's particular form. It is kept apart so that the
+rank-level argument reads straight through.
+
+\begin{remark}[separation]\label{rem:separation}
+Proposition~\ref{prop:spectral} and Theorem~\ref{thm:bounded} concern different completions and do
+not conflict. The modes with $\abs{m(\lambda)} \ge 1$ are not admissible perturbations in
+$\Xsp_{F}$: $\lambda^{x}$ is unbounded at one end of the line for every $\lambda \neq 1$, so it
+fails $\norm{\cdot}_{F} < \infty$ for the rungs considered here. The spectral statement is therefore
+formal --- a statement about germs and formal modes at the fixed point --- while the boundedness
+statement is about the weighted space along the orbit. \emph{The rank step is tame where the tangent
+theory lives, and obstructed where the fixed point lives}, and the two regions do not meet.
+\end{remark}
+
+\section{Transitions}\label{sec:transitions}
+
+By~\cite{hyperops}, the set of ranks at which the rung has a real fixed point satisfies $B + 1 = B^{c}$,
+so $B$ is neither open nor closed and its boundary is invariant under $z \mapsto z+1$: there is one
+\emph{transition rank} in every unit rank-interval, and none of $d_{z}$, $p_{z}$, $q_{z}$ is
+continuous. Two consequences shape the local theory.
+
+First, the regular components of the rank axis are the intervals between consecutive transition
+ranks. Since the classical ladder has type I at rank $3$ and type F at rank $4$, a transition lies in
+$(3,4]$; since the transition set is $1$-periodic with one point per unit cell, \emph{each regular
+component contains exactly one integer rank}. The natural domains of the tangent theory therefore
+straddle a classical rung rather than interpolating between two.
+
+Second, what degenerates at a transition is the domain, not the field: $d_{z}$ jumps while
+$V_{z}(x)$ at a fixed interior $x$ need not. The local question is therefore a boundary layer near
+$x = d_{z}$, and the scale is set by the mechanism by which the fixed point is lost.
+
+\begin{novel}[ \,·\, conditional on the normal form]
+\begin{proposition}[transition law]\label{prop:transition}
+Suppose that as $z \downarrow t_{0}$ the rung $H_{z}$ loses a pair of fixed points in a transversal
+tangency, i.e. in suitable local coordinates
+\begin{equation}\label{eq:normalform}
+  u \;\longmapsto\; u + \alpha\,(z-t_{0}) + \beta\,u^{2} + O\bigl(u^{3}, (z-t_{0})u\bigr),
+  \qquad \alpha, \beta > 0 .
+\end{equation}
+Then the number of steps needed for an orbit to traverse the resulting bottleneck is
+$N(z) \sim \pi/\sqrt{\alpha\beta\,(z-t_{0})}$, and since one step of the orbit is one unit of the
+argument of the rung above,
+\begin{equation}\label{eq:transitionlaw}
+  \boxed{\;
+    d_{z} \;\sim\; -\,\frac{\pi}{\sqrt{\alpha\beta\,(z-t_{0})}}
+    \qquad (z \downarrow t_{0}) .
+  \;}
+\end{equation}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+The passage time through a saddle-node bottleneck of the form~\eqref{eq:normalform} is obtained by
+comparing the orbit with the flow of $\dot u = \alpha\varepsilon + \beta u^{2}$, whose transit time
+between two fixed endpoints is $\int \mathrm{d}u/(\alpha\varepsilon+\beta u^{2}) \to
+\pi/\sqrt{\alpha\beta\varepsilon}$ as $\varepsilon \downarrow 0$; this is the classical intermittency
+scaling~\cite{pomeau1980}, and the error terms in~\eqref{eq:normalform} do not affect the leading
+order. The domain endpoint of the rung above is reached after the backward orbit exits the channel,
+which takes $N(z)$ unit steps.
+\end{proof}
+
+The hypothesis of Proposition~\ref{prop:transition} --- that the transition of a \emph{rank} family
+is a transversal tangency --- is not proved here, and cannot be until (F) is. It is, however,
+exactly verifiable on the base axis, where the analogous family exists unconditionally and the
+tangency is explicit.
+
+\begin{example}[the one explicit tangency]\label{ex:eta}
+\del{Take $F_{a}(x) = a^{x}$}\add{Take $E_{a}(x) = a^{x}$} and let $a \downarrow \eta := e^{1/e}$. At $a = \eta$ the two real fixed
+\del{points of $F_{a}$ merge}\add{points of $E_{a}$ merge} at $x_{*} = e$, where $\add{E_{\eta}'}(e) = (\ln\eta)\,\eta^{e} = \tfrac1e \cdot e
+= 1$: a tangency. The normal-form coefficients are exactly
+\[
+  \alpha \;=\; \partial_{a}\bigl(a^{x}\bigr)\Big|_{(\eta,e)} \;=\; e\,\eta^{\,e-1} \;=\; e^{\,2-1/e},
+  \qquad
+  \beta \;=\; \tfrac12 \add{E_{\eta}''}(e) \;=\; \tfrac12 (\ln\eta)^{2}\eta^{e} \;=\; \frac{1}{2e} ,
+\]
+so $\alpha\beta = \tfrac12 e^{\,1-1/e}$ and the passage constant of
+Proposition~\ref{prop:transition} is
+\begin{equation}\label{eq:etaconstant}
+  \boxed{\;
+    \frac{\pi}{\sqrt{\alpha\beta}} \;=\; \pi\sqrt{2}\;e^{(1/e-1)/2} \;=\; 3.2389307\ldots
+  \;}
+\end{equation}
+This is the unique place in the subject where the tangency, its unfolding and its constant are all
+elementary, and it is the natural test of~\eqref{eq:transitionlaw}.
+\end{example}
+
+\section{Higher order}\label{sec:higher}
+
+Differentiating the ladder twice does not produce a new operator. It produces the same one, with a
+forcing term built from the first order --- which is what makes a higher-order rank calculus a
+finite rather than an open-ended construction.
+
+\begin{pending}
+\begin{proposition}[second-order transport]\label{prop:second}
+Let $\varepsilon \mapsto F_{\varepsilon}$ be twice differentiable with $F_{0} = F$,
+$\dot F_{0} = V$, $\ddot F_{0} = U$, and let $S_{\varepsilon} = \Sop[F_{\varepsilon}]$ with the seed
+held fixed. Write $W = \dot S_{0}$ and $Z = \ddot S_{0}$. Then
+\begin{equation}\label{eq:second}
+  \boxed{\;
+    Z(x+1) \;=\; F'\bigl(S(x)\bigr)Z(x)
+      \;+\; \Bigl[\, U\bigl(S(x)\bigr) + 2V'\bigl(S(x)\bigr)W(x)
+                    + F''\bigl(S(x)\bigr)W(x)^{2} \,\Bigr] ,
+  \;}
+\end{equation}
+with $Z \equiv 0$ on the fundamental interval; equivalently, in the density $\zeta = Z/S'$,
+\begin{equation}\label{eq:seconddensity}
+  \Delta\zeta \;=\;
+    \frac{U(S) + 2V'(S)\,W + F''(S)\,W^{2}}{S'(\cdot+1)} .
+\end{equation}
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Differentiate $S_{\varepsilon}(x+1) = F_{\varepsilon}(S_{\varepsilon}(x))$ twice in $\varepsilon$:
+the right-hand side gives $\ddot F(S) + 2\dot F'(S)\dot S + F''(S)\dot S^{2} + F'(S)\ddot S$.
+Evaluate at $\varepsilon = 0$; the seed is independent of $\varepsilon$, so $Z$ vanishes with it.
+Divide by $S'(x+1) = F'(S(x))S'(x)$ for the density form, exactly as in
+Corollary~\ref{cor:conjugated}.
+\end{proof}
+
+\begin{pending}
+\begin{corollary}[the rank form]\label{cor:secondrank}
+Under \textup{(F)}, with $V_{z} = \partial_{z}H_{z}$ and $A_{z} = \partial_{z}^{2}H_{z}$,
+\begin{equation}\label{eq:secondrank}
+  \boxed{\; A_{z+1} \;=\; D\Sop_{H_{z}}[A_{z}] \;+\; D^{2}\Sop_{H_{z}}[V_{z},V_{z}] , \;}
+\end{equation}
+where $D^{2}\Sop_{F}[V,V]$ is the solution of the transport
+recursion~\eqref{eq:transport} with $V(S)$ replaced by $2V'(S)W + F''(S)W^{2}$ and $W =
+D\Sop_{F}[V]$. Inductively, $\partial_{z}^{k}H_{z+1}$ solves the same linear recursion with a
+forcing term polynomial in $\partial_{z}^{j}H_{z}$, $j < k$, and their $x$-derivatives.
+\end{corollary}
+\end{pending}
+
+\begin{remark}[the tangent space does not close at second order]\label{rem:notclosed}
+The forcing in~\eqref{eq:second} contains $V'$, not merely $V$. So $\Xsp_{F}$, which controls
+$V/F'$ alone, is not the right space beyond first order: a second-order theory needs a weighted
+$C^{1}$ space, controlling $V/F'$ and $V'/F''$ or a comparable pair. This is the precise functional
+obstacle to a higher-order rank calculus, and it is an obstacle about \emph{spaces}, not about
+existence --- \eqref{eq:second} holds wherever the derivatives do. Identifying the scale of spaces
+in which the whole tower~\eqref{eq:secondrank} is bounded is Problem~\ref{prob:scale}.
+\end{remark}
+
+\section{Proposals}\label{sec:proposals}
+
+\begin{problem}[the boundary layer]\label{prob:bl}
+Determine the asymptotics of $V_{z}$ near $x = d_{z}$ as $z$ approaches a transition rank. With
+$\xi = (x-d_{z})/\ell(z)$ and $\ell(z)$ the scale implied by~\eqref{eq:transitionlaw}, is there a
+profile $\Psi$ with $V_{z}(x) \sim A(z)\Psi(\xi) + B(z)$, and is $\Psi$ independent of the seed?
+\end{problem}
+
+\begin{problem}[admissible modes]\label{prob:modes}
+Remark~\ref{rem:separation} separates the formal modes from $\Xsp_{F}$ by fiat. Identify the largest
+class of perturbations for which both the spectral computation at $\suc$ and the weighted
+transport are meaningful, and decide whether the obstruction of
+Proposition~\ref{prop:spectral} survives in it.
+\end{problem}
+
+\begin{problem}[sharp transport constant]\label{prob:sharp}
+Compute or bound $K_{F}$ of~\eqref{eq:KF} in terms of the base, and decide whether
+$\inf_{F} K_{F} > 1$ over the admissible class --- that is, whether the failure of contraction in
+Remark~\ref{rem:notcontraction} is a normalisation artefact or intrinsic.
+\end{problem}
+
+\begin{problem}[a scale of spaces for the whole tower]\label{prob:scale}
+Find a scale $\Xsp^{k}_{F}$, $k \ge 0$, with $\Xsp^{0}_{F} = \Xsp_{F}$, such that
+$D\Sop_{F}$ and every higher Fr\'echet derivative $D^{k}\Sop_{F}$ are bounded on it, and the tower
+of rank derivatives~\eqref{eq:secondrank} propagates within it. Remark~\ref{rem:notclosed} shows
+that the naive choice fails at $k = 1$.
+\end{problem}
+
+\begin{conjecture}[non-autonomy]\label{conj:nonauto}
+There is no autonomous vector field $\mathcal{F}$ on the admissible class with
+$\partial_{z}H_{z} = \mathcal{F}(H_{z})$ on a full unit rank-interval. The rank tangent field is
+necessarily non-autonomous, and its $z$-dependence is generated by~\eqref{eq:rankladder}.
+\end{conjecture}
+
+\begin{conjecture}[transport determines the family up to one initial function]\label{conj:determine}
+Under (F), a rank family is determined on $J$ by its restriction to a single regular component
+together with one $1$-periodic function per rank, and the correspondence is given
+by~\eqref{eq:rankladder} and Theorem~\ref{thm:kernel}.
+\end{conjecture}
+
+\appendix
+\section{The same obstruction one level up}\label{app:levelstep}
+
+The rank step acts on maps; the \emph{level step} acts on ladders. Following~\cite{hyperops}, \S6, write
+$\mathcal{D}[H](b) = H_{b}(b)$ for the diagonal of a ladder and $\mathcal{N}$ for the level step: the
+ladder whose rank-$3$ rung is $\mathcal{D}[H]$, the higher rungs generated by $\Sop$ with the seeds
+held fixed. Its fixed point is the successor ladder $\Sigma_{z} \equiv \suc$~\cite{hyperops},
+Prop.~6.8. Perturb it, $X_{z} = \suc + \varepsilon V_{z}$, formally and anchor-free as above.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the linearised level step]\label{prop:levelstep}
+At the successor ladder,
+\begin{equation}\label{eq:levellin}
+  \boxed{\; D\mathcal{N}[V]_{z} \;=\; \bigl(D\Sop_{\suc}\bigr)^{z-3}[u],
+    \qquad u(b) := V_{b}(b) . \;}
+\end{equation}
+So $D\mathcal{N} = S \circ R$ factors through functions of one variable, with
+$R[V](b) = V_{b}(b)$ and $S[u]_{z} = (D\Sop_{\suc})^{z-3}[u]$; its kernel contains every $V$
+vanishing on the diagonal $\{(z,z)\}$. Writing $M := R \circ S$, which carries the non-zero spectrum,
+\begin{equation}\label{eq:levelmode}
+  M[\varphi_{\lambda}] \;=\; m(\lambda)^{-3}\,\varphi_{\mu}, \qquad
+  \mu \;=\; \lambda\,m(\lambda) \;=\; \frac{\lambda^{2}}{\lambda-1} ,
+\end{equation}
+and:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\mu(\lambda) = \lambda$ only for $\lambda = 0$: no mode is an eigenvector, so $M$ has no
+    eigenmodes at all;
+  \item the only cycle of $\mu$ is the $2$-cycle $\{\tfrac{1+i}{2}, \tfrac{1-i}{2}\}$, the roots of
+    $2\lambda^{2} - 2\lambda + 1$;
+  \item on it $m(\tfrac{1+i}{2}) = -i$ and the two weights multiply to $1$, so $M^{2} = \id$ there:
+    on the real plane spanned by $2^{-x/2}\cos(\pi x/4)$ and $2^{-x/2}\sin(\pi x/4)$, $M$ is a
+    reflection, with eigenvalues $+1$ and $-1$.
+\end{enumerate}
+Consequently $D\mathcal{N}$ has the eigenvalue $-1$, and no family $(\mathcal{N}_{t})$ with
+$\mathcal{N}_{1} = \mathcal{N}$, fixing the successor ladder and differentiable there, can act on
+that eigendirection by a real multiplier continuous in $t$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+The diagonal is linear in the family, so its derivative is $R$. The rebuilt ladder has
+$\delta Y_{3} = R[V]$ and $\delta Y_{z+1} = D\Sop_{Y_{z}}[\delta Y_{z}]$, which at the fixed point is
+$(D\Sop_{\suc})^{z-3}$, giving~\eqref{eq:levellin}. For~\eqref{eq:levelmode},
+$(D\Sop_{\suc})^{k}[\varphi_{\lambda}] = m(\lambda)^{k}\varphi_{\lambda}$ by
+Proposition~\ref{prop:embedding}(i), so $M[\varphi_{\lambda}](b) = m(\lambda)^{b-3}\lambda^{b} =
+m(\lambda)^{-3}(m(\lambda)\lambda)^{b}$. (i) $\lambda^{2}/(\lambda-1) = \lambda$ gives $\lambda = 0$.
+(ii) $\mu(\mu(\lambda)) = \lambda$ has numerator $\lambda(2\lambda^{2}-2\lambda+1)$. (iii) At
+$\lambda = \tfrac{1+i}{2}$, $\lambda - 1 = \tfrac{-1+i}{2}$ and $m(\lambda) = -i$; the conjugate mode
+has weight $m(\bar\lambda)^{-3} = i^{-3}$, and $(-i)^{-3}i^{-3} = 1$. Since $\abs{\lambda} = 2^{-1/2}$
+and $\arg\lambda = \pi/4$, the real span is as stated. The last clause is the argument of
+Proposition~\ref{prop:spectral}, applied to $S \circ R$ and $R \circ S$, which share their non-zero
+spectrum.
+\end{proof}
+
+The reading is worth stating plainly: to first order the level step \emph{sees only the diagonal of a
+perturbation}, so unlike $\Sop$, which is injective~\cite{hyperops}, Lem.~6.2, the level step is very far
+from injective; and where the rank step at $\suc$ has no formal linearisation
+(Proposition~\ref{prop:resonance}), the level step has no spectral decomposition on modes at all.
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

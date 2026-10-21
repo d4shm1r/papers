@@ -1,0 +1,447 @@
+# Literature pass, 2026-10-04: selection at +∞
+
+*Scope: arXiv June 2025 to October 2026, plus web and forum searches, read against `REGISTER.md`. Nothing found
+closes a register problem. This note records one consequence for R2 (GLUING Step 1(a)) at rank 3, and
+the references worth adding. Not checked against MathSciNet/zbMATH. Boshernitzan 1986 was not read in
+full (GDZ would not serve the scan); his results are taken from Padgett 2022 and van der Hoeven's
+ICM survey.*
+
+## 1. The sources
+
+| ref | what it gives | bears on |
+|---|---|---|
+| Boshernitzan, *Hardy fields and existence of transexponential functions*, Aequationes Math. 30 (1986) 258–280 | Kneser's `E` (`E(x+1) = e^{E(x)}`) generates a Hardy field ("solutions, including Kneser's", per Padgett) | R2 (a), rank 3 |
+| Padgett, *Sublogarithmic-transexponential series*, arXiv:2211.06736 (2022) | Thm 1.2: germs at +∞ of `L_an(exp,log) ∪ {E^{(d)}, (E^{(d)})^{-1}}`-terms form a **Hardy field closed under composition**. The proof (§2: Lemmas 2.3–2.6, the sequence `E_d`) uses only the functional equation, real analyticity and `E' > 0`. Kneser's `E` enters as a choice ("infinitely many real-analytic solutions, but we will use Kneser's") | R2 (a), rank 3 |
+| Fu, *Towards trans-exponential o-minimal expansion of ℝ*, arXiv:2604.03477 (v2 Aug 2026) | o-minimality of `ℝ_{an,exp,φ}`, with `φ` the inverse of an analytic Abel function of exp (Kneser, Satz 9), reduced to a "many regular values" assumption, which is a necessary condition. The argument is again generic in `φ` | R2 (a); C3 context |
+| Bagayoko, *Ordered groups of formal series, and a conjugacy problem*, arXiv:2509.09186 (2025) | In finitely nested hyperseries, every `h > x` is conjugate to `x+1`. The centraliser of `x+1` is `x+ℝ` (Cor 4.26), so there is a canonical real iteration group `h^{[r]}` (Prop 4.27) and a **unique** formal half-iterate (Prop 4.28), for `exp` and for the formal iterator `E_ω` | GLUING:61–64 ("not transseries") — true for transseries, false for hyperseries |
+| Hilberdink, *Complete monotonicity of solutions of the Abel equation F(eˣ)=F(x)+1*, Bull. Pol. Acad. Sci. Math. 71 (2023) 135–145 | **no** solution has `F'` completely monotone on any `(α, ∞)` | atlas: Szekeres-type monotonicity at +∞ is empty |
+| Hilberdink, *What lies between polynomial and exponential growth?*, arXiv:2605.18107 (2026); *Classifying functions via growth rates of repeated iterations*, Fund. Math. 268 (2025) 23–51 | a tower of Abel functions `Ξ_n = Ξ_n∘Ξ_{n−1} + 1` (the rank ladder at +∞); §5 asks for a continuum `Ξ_α` with strictly ordered growth classes ("Continuum Hypothesis for classes", open) | R4 in growth form |
+
+## 2. Consequence at rank 3: tameness at +∞ does not select
+
+Let `E` be a strictly increasing real-analytic solution of `E(x+1) = e^{E(x)}`, and `A = E^{-1}`.
+Its Szekeres dressings are `E_p = E ∘ (id − r)`, with `r` real-analytic, 1-periodic and `r' < 1`.
+Equivalently `A_p = A + p∘A`. Each `E_p` satisfies the same hypotheses.
+
+1. **Each solution is Hardy.** Padgett's proof applies verbatim to `E_p` (to be confirmed by a line-by-line
+   read of §§3–5; §2 is generic). So `E_p`, `A_p` and the term-closure lie in a Hardy field `K_p`.
+2. **No two share a Hardy field.** This is GLUING Step 1(a)'s lemma: `A_p − A = p∘A` is eventually monotone
+   in a common Hardy field, so `p` is constant.
+3. **Hence `E(ℝ)`, the intersection of all maximal Hardy fields, contains no solution.** If `A ∈ E(ℝ)`, take a
+   maximal Hardy field `M ⊇ K_p` with `p` non-constant. Then `A, A_p ∈ M`, which contradicts 2.
+4. **The formal route does not select either.** Padgett's series field treats `E` as a symbol, so every `K_p`
+   embeds. Bagayoko's unique formal half-iterate is the image of *every* dressed half-iterate under its own
+   embedding. Formal canonicity does not pull back to a germ.
+5. **Monotonicity at +∞ is empty** (Hilberdink 2023).
+
+So at rank 3, every selection criterion at +∞ is either non-selective (Hardy, `E(H)`, hyperserial,
+presumably o-minimal) or empty (complete monotonicity). This sharpens `PROPOSALS.md` §(iii) ("relevant to
+what canonical ought to mean"): at rank 3, a criterion on a single solution's behaviour at +∞
+selects nothing. A criterion must be relative (a shared structure with a given germ) or complex (TK Criterion 1,
+which the record adopted).
+
+**At rank 4 (GLUING's actual setting, the Abel function of `tet` on `(q_4, ∞)`) this is a conjecture.**
+It needs a Padgett-type Hardy theorem for superfunctions of `tet`, which is not in the literature. If
+such a theorem is generic in the same way, Step 1(a) is non-selective at every rank. Existence at rank 4
+stays open as GLUING says.
+
+## 2b. Tests run 2026-10-04 (continued)
+
+**(i) Rank 3, Padgett checked more closely.** The germ ordering (Thm 5.25) is syntactic. A term's germ is
+zero iff `T_transexp` proves it (Lemma 5.24). The order then comes from "every positive element is a
+square". `T_transexp` uses only:
+- the functional equation for `x ≥ 0`;
+- restricted-analytic data on `[0,1]`;
+- derivative and inverse bookkeeping.
+
+The analytic lemmas of §2 (2.3–2.8, Cor 2.9) follow from the functional equation, analyticity and
+`E' > 0`. ~~Stronger corollary: every term has the same eventual sign for every solution.~~ **Withdrawn
+2026-10-04.** Padgett's terms allow real parameters and restricted analytic functions, so a term such as
+`E(c + 1/x) − v` reads off *local* values of `E` near `c`, and these differ between solutions. What is
+true:
+- (a) each solution generates its own Hardy field (the proof uses only the functional equation,
+  analyticity and `E' > 0`);
+- (b) Kneser's half-iterate and a dressed one occupy the same cut against every log-exp function,
+  because Hardy's scale has no half-exponentials;
+- (c) they cross each other infinitely often (`D` changes sign), so they are incomparable and cannot
+  share a Hardy field.
+
+The non-selectivity conclusion of §2 needs only (a) and the uniqueness lemma, and stands. Axiom (5)
+needs `E^{(d)}` invertible from `x ≥ 1`, a normalisation on a bounded set that does not change germs.
+
+**(ii) Rank 4, growth layer.** For `P(x+1) = E(P(x))` (`E = tet`), Padgett's Lemma 2.3 applies with
+`g = log P'` and `h = log P = E(P(x−1)−1)`. We have `g(x+1) − g(x) = log E'(P(x)) < 3E(P(x)−1) = 3h(x+1)`
+(by `E' < E³`) and `h(x+1) ≫ 2h(x)`. Hence **`P' < P⁹`**, the analogue of `E' < E³`. The dominance chain has
+the same shape: `P'/P ≈ (log P)(log log P)···P(x−1)·(P'/P)(x−1)`, where the extra factors are rank-3 germs.
+So nothing in the growth layer obstructs rank 4. The open part is rebuilding §§3–5 over Padgett's rank-3
+field `M_R` with `E` in the role of exp. That is a construction, not a check.
+
+**(iii) The Kneser–Szekeres transition, measured** (`~/book/numerics/kneser_szekeres_dressing.py`). Let
+`D(x) = slog_K(ψ_S(x)) − slog_K(x) − 1/2`. It is 1-periodic in `θ = slog_K(x) mod 1`, and Finch gives 21
+points to 20 digits. Results:
+
+| quantity | value |
+|---|---|
+| mean of `D` | < 1e-11 |
+| `|c_1|` | **7.95e-4** |
+| `|c_2|` | 9.9e-7 |
+| `|c_3|` | 2.2e-7 |
+| `|c_4|`, `|c_5|` | ~1e-9 (table noise) |
+| independent check `D(θ) + D(θ+1/2+D(θ)) = 0` (from `ψ_S∘ψ_S = exp`) | 4.5e-11 on the whole circle |
+| `|c_2|` predicted from `c_1` (`π|c_1|²/2`) | 9.92e-7, equal to the measured value |
+
+With `A_S = A_K + p∘A_K`, the odd part of `p` is fixed (`|p_1| ≈ 4.0e-4`). The even part is invisible to the
+half-iterate, because ½-periodic dressings commute with it. This is the rank-3 counterpart of the rank-5
+transition `M_4` (`|c_1| = 9.44e-6`, GLUING Step 2): one more measured case of "two selections, transition not
+a translation". Together with (i), the two selections differ by an explicit analytic periodic function
+of amplitude 8e-4, yet no comparison at +∞ can see it.
+
+**(iv) Szekeres's own Abel function, the full dressing** (`~/book/numerics/szekeres_walker_dressing.py`).
+`A_S = A∘h∘exp`, where `A` is the regular Abel function of `eʸ−1` and `h` is Walker's conjugacy; it matches
+Finch's constants to 27 digits. Then `p = A_S − slog_K` on a full period, 1000 points:
+
+| k | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| `|p_k|` | 3.97e-4 | 3.51e-6 | 9.95e-8 | 4.83e-9 | 3.16e-10 | 2.53e-11 | 2.34e-12 | 2.45e-13 |
+
+Coefficients are clean to k = 11 (noise floor 4e-17). The odd part reproduces (iii) exactly. The even
+harmonic `|p_2| = 3.5e-6` is new; the half-iterate cannot see it. This is the complete Kneser→Szekeres
+transition: the rank-3 analogue of `M_4`.
+
+**(v) Is Szekeres's half-iterate analytic? (Walker 1991, p. 1: open.)** Walker's approximants
+`h_m = L^m∘E^m` have branch points where `E^m(z) ∈ {−1, e^{−1}−1, …}`. The nearest one to 0:
+
+| m | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| distance | π | 1.944 | 1.152 | 0.456 | 0.0379 | 1.0e-8 |
+
+These are confirmed for m ≤ 4 by the Taylor radii of `h_m` (3.23→π, 2.04, 1.21, 0.488). They match
+`π/(2∏_{k=1}^{m−2} E^k(0))` (0.0381 and 1.0e-8 for m = 5, 6). So the approximants' singularities reach the real
+axis super-exponentially, which is why `h` cannot be continued by this construction.
+
+**This is not a proof that `h` is non-analytic.** Approximant singularities can disappear in the limit.
+Also, `h`'s Taylor coefficients up to order 200 equal `h_4`'s to astronomical accuracy, so analyticity
+can only fail at orders ≳ `E^4(0) ≈ 3.8e6`. A heuristic estimate of the remainder `h − h_4 ≈ e^{−E^4}·(…)` gives
+`|a_n|^{1/n} ≈ ∏_{k<m} E^k(0)` near `n ≈ E^m(0)` (≈ 41, then 1.6e8). That would make `h`:
+- not analytic;
+- with `f^{(n)} ≈ n!(log n · log log n ⋯)^n`, a borderline quasi-analytic Denjoy–Carleman class, the setting
+  of Écalle's quasi-analytic growth scale.
+
+Conjecture only. The earlier "stretched-exponential" fit of the Fourier data was a pre-asymptotic transient
+and is withdrawn. The papers claim only C^∞ for `ψ_S` (`uniqueness.tex` X5), which is correct.
+
+## 3. Other items
+
+- **Finch's δ conjectures** (arXiv:2506.07625 v6, Addendum III) follow from comparing the two
+  normalisations. The EJ chart is `g = 1/(τσx^τ) + b ln x + (power series)` with `b = (τ+1)/2 + ρ/σ²`, and
+  `x_n ~ (τσn)^{-1/τ}`. Together these give `δ = (b/τ) ln(1/(τσ))`. Checked against x(1−x²), sin, x(1−x)², x/(1+x)^p.
+  Outside the series; a short note at most.
+- **Finch arXiv:2510.25606** asks whether real half-iterates of `1+1/x`, `2+1/x`, cos exist. For a
+  decreasing injective map they cannot (halfexp.tex:121 argument).
+- **Finch arXiv:2509.24918**: `√2^x` on `(2,4)`, whose two Koenigs charts differ by ~1e-24, is a worked
+  example of *Abel* §"Two ends and the transition map" (via Kouznetsov–Trappmann 2010, already in refs).
+- **Checked and not useful:**
+  - Nesargi–Roudenko 2509.24049
+  - an anonymous ResearchGate paper on complex-base tetration (Tetration Forum tid=1817)
+  - Eynard-Bontemps–Navas 2607.04001
+  - parabolic implosion 2603.27686 and 2603.28577
+  - Calero-Sanz–Prieto 2509.25972
+
+## 3. Follow-up pass, 2026-10-16: the open nodes of the ⋄ theorem
+
+*Scope: the open nodes of `~/book/strategy-tree2/diamond.svg` (U6, X6–X8, S2–S4, I3–I4), checked against the
+series first and then the web. The arXiv search pages for "tetration", "Abel equation" with iteration, and
+fractional iteration / iterative root / half-iterate were read for August–October 2026. The API was rate-limited.*
+
+- **Nothing new closes a node.** No 2025–2026 paper proves TK uniqueness in superfunction form (U6), maps the
+  singularities of the half-exponential (I3/I4), or treats the Mather invariant of a real-analytic interval map
+  with two hyperbolic ends (S4/R8).
+- **arXiv:2610.18667** (Wen Si, 13 Oct 2026), *Analytic centralisers of quadratic germs and the Brjuno dichotomy*.
+  Irrationally indifferent germs only, so not one of our end types. It does classify the analytic iterative roots
+  there. Recorded as checked.
+- **Paulsen 2019** (`paulsen2019`, Adv. Comput. Math. 45, 243–267). It is in `refs.bib` but cited nowhere. It
+  states that Kneser's `κ_b(z₀)` is real-analytic in `b` for `b > e^{1/e}`, extended from Paulsen–Cowgill
+  2017, which gives existence for every such `b`. This bears on ⋄ node X7 (a stability route near `b = e`)
+  and on *Bases* B2 (a family continuous in `a`). On paper, existence of a Kneser chart for `b^x` is
+  literature. Still to check: whether that chart is orbit-closed and end-proper (the ⋄ conditions), and how the
+  analyticity in `b` is proved.
+- **Correction from the series itself:** ⋄ node S4 said "no selection known" at real hyperbolic ends. That is
+  wrong. Regular (Koenigs) iteration at each real fixed point selects, by monodromy (`SELECTION.md` §1, P2).
+  Below η there are two such selections, and they differ for every base measured (REGISTER change log
+  2026-10-06). The open question is which one, as rule (α) picks `q` (R8). The map node was relabelled.
+- **Parabolic base (S2):** only forum material, Tetration Forum tid 416 (2010) on perturbed Fatou coordinates
+  holomorphic in `b`, plus Trappmann–Kouznetsov 2012 (`trappmannkouznetsov2012`, computation). No new theorem.
+
+### 3a. Paulsen–Cowgill read for existence and analyticity in `b` (2026-10-16)
+
+Source: Cowgill's thesis, `~/Downloads/PaulsenCowgill.pdf` (*Exploring Tetration in the Complex Plane*, 47 pp; the long
+form of Paulsen–Cowgill 2017). The paper itself is paywalled, and the author's page no longer resolves.
+
+- **Existence for every `b > e^{1/e}` (§3).** This is Kneser's method with `b` as a parameter: the Schröder function
+  `σ_b` at `L_b`; the Abel function `ψ_b = ln σ_b / ln s`; the curve `T_b = ψ_b(ℝ)` extended by `−ℤ`; and `R_b`,
+  "the simply connected open set above `T_b′`". Then the Riemann map `ρ_b : R_b → ℍ`, normalised to commute with
+  `+1`, and `κ_b = ψ_b⁻¹ ∘ ρ_b⁻¹`. **Simple connectivity of `R_b` (`T_b′` a simple curve) is assumed**, shown only by a
+  figure for `b = e`. This is exactly the content P6 certified for `exp` (K1 chord, K2 band). So the paper-level
+  existence for `b^x` has the gap that ⋄ nodes X7/X8 face. It is not a shortcut.
+- **Analyticity in `b` (Corollary 1, the source of Paulsen 2019's statement).** The argument is: "Because of
+  uniqueness, each of the Fourier coefficients `d_i` … will be a holomorphic function of `b`". That is a
+  non-sequitur. What is needed is holomorphic dependence of the Riemann map of the moving domain `R_b`, for
+  example via a holomorphic motion of `T_b` (λ-lemma) and Ahlfors–Bers. That in turn needs `T_b` to stay simple
+  for `b` in a complex neighbourhood, so it reduces to the same certificate content. **Asserted, not proved.**
+- **The `c_k = 0` for `k < 0` step** ("fluid flow … approximate a linear flow") is heuristic but easy to repair:
+  `Q(q) = e^{2πiρ_b(z)}` with `q = e^{2πiz}` is a bounded injective holomorphic map near `q = 0`, so `Q(q) = qh(q)`.
+- **Uniqueness (Prop. 2, from the cusp limit)** is the heuristic already flagged (`GLUING.md` Step 6, book paper
+  Rem. `rem:tk`, `TK-TET.md`). No change.
+
+Consequence for the ⋄ map. X7 ("stability near `b = e`") is the right route, and the literature does not supply it.
+The missing statement is an openness lemma: the set of `b` for which `T_b′` is simple and `R_b` is simply connected,
+with uniform control at the spiral ends near `L_b`, is open. The K1/K2 slack at `b = e` (band slack 1.13, all
+inequalities strict) is the evidence that `e` is an interior point.
+
+## 4. Pass 2026-10-18: the 41 results marked "lit. unchecked", and new 2026 work
+
+*Scope:*
+- every `\begin{novel}[… lit. unchecked]` box in the seven papers (41 statements);
+- web search on each topic;
+- the arXiv API (keywords tetration, Abel equation, iterative root, half-iterate, fractional iteration,
+  superfunction, hyperoperation, half-exponential, transexponential; newest first);
+- GitHub.
+
+*Not done:* MathSciNet/zbMATH; full reads of Baker 1955/1958 and Osserman 1957.
+
+### 4.1 New 2026 work that the series must know about
+
+**(a) Guanghao Li, *The separation between Kneser-type tetration and regular iteration for `1<b<e^{1/e}`
+and the inverse horn map of `e^u−1`*.**
+- Where: GitHub `vaca22/kneser`, `docs/paper-submission/main-full.tex`. Not on arXiv as of 2026-10-18.
+  The repository was audited 2026-09-26.
+- Claims, proved there:
+  - For `1<b<η`, a Kneser-type solution is built by sewing the two regular charts.
+  - `Kneser = Regular∘(id+P_b)`, with `c_n/Λ^n → B_n e^{2πina}` as `b→η⁻`. Here `B_n` are the Fourier
+    coefficients of the inverse Écalle–Voronin horn map of `e^u−1`.
+  - The sewn family is holomorphic in `b` near every real `b∈(1,η)`.
+  - Kneser's solution for `b>η` **continues analytically in the base through the upper half-disc about η**,
+    and its boundary values on `(1,η)` equal the sewn solution.
+  - No meromorphic continuation through the cusp, after any finite ramification of the base parameter.
+- Bears on:
+  - *Abel* §"two ends and the transition map", where the transition is computed as a horn-map limit;
+  - R8 and SELECTION §1 (the two regular selections below η, and which one);
+  - ⋄ nodes S2 (parabolic base) and X7 (stability in `b`);
+  - *Bases* B2;
+  - LIT §3a: Paulsen–Cowgill's analyticity in `b` was "asserted, not proved". Li's continuation result is
+    the kind of statement X7 needs.
+- **Read in full and cite.** The repository README also says "Paulsen & Cowgill (2017) settled the
+  conjecture [of TK]". Our record (§3a, GLUING Step 6) disagrees: that uniqueness argument is heuristic.
+
+**(b) `Lightrunnerwastaken/tetration-graph`.**
+- A "verifiable knowledge graph of tetration", in German and English.
+- Public since **2026-10-11**; last commit 2026-10-15. Python/YAML, no Lean.
+- Entries that touch the series:
+  - `kn.beob.eta7_eta8` (NUM): the tangency bases of rank 7 and 8, `η₇ = 1.8397586607…`, `η₈ = 1.8681465773…`.
+    The sequence is 1.44467, 1.63532, 1.73736, 1.79912, 1.83976, 1.86815, for a fixed continuation chain
+    (Kneser-type / regular). It extends *Bases* Rem `rem:prior` (1.6353, 1.738, 1.799).
+  - `kn.satz.schwellen_monoton` (graded "folklore"): (M1) is *Bases* Lemma `propagation` in essence. (M2) is
+    *Bases* Thm `cascade`, but only under monotonicity in `b`, which *Bases* does not need.
+  - `kn.satz.eta_auswahl` (proved, 12 Oct): the critical bases depend on the continuation, shown by a
+    first-order θ-dressing computation. *Bases* (cascade and seeds theorems, written 2026-09-29, BASE.md) is
+    stronger: for every family, with both ends `a_n = b*` and `a_n = 2` attained. *Bases* has priority on
+    record.
+  - Forum problem **TPID 10** ("η_r → 2") is cited there as open. *Bases* shows it is family-dependent.
+    Add the TPID reference to *Bases*.
+  - `kn.satz.halbe_exp_wachstum` ("classical": Hardy 1910, van der Hoeven 2006, Miltersen–Vinodchandran–
+    Watanabe 1999) states only `limsup f/xⁿ = ∞` and `liminf f/e^{x^ε} = 0` for a general solution.
+    *Half-exp* Thm `sharpgrowth` gives full limits for every continuous solution. Its proof was checked
+    (one slip: the product should run over `i ≥ 1`, since `Exp⁰(a) = a < 0`).
+  - `kn.satz.halbexp_singularitaet_L` (2026, "probably new"): Kneser's half-exp at `L` has singular exponents
+    `1+nγ+j` and no logarithms, and `|a_k| ≲ 71.6 k^{−6.45}|L|^{−k}`. This is consistent with *Half-exp*
+    Thm `the domain` (v) (radius exactly `|L|`): concurrent, independent work.
+  - `kn.satz.kneser_e_zertifiziert` (computer-assisted, interval arithmetic): Kneser's sexp at base e to
+    1e-168, and half-exp Taylor coefficients with a tail bound. Compare with P6 (Lean). Cite as an
+    independent certification.
+  - `br.satz.reelle_kennzeichnung`, `kn.satz.theta_mittelwerte` ("new, unchecked"): a real but **non-local**
+    characterisation of Kneser, by infinitely many Fourier equations; no finite list of mean-value
+    formulas suffices. This bears on the selection problem (REGISTER, real-line criteria). Read before
+    claiming that real criteria cannot select.
+  - `kn.beob.halbrang_*`, `kn.satz.halbrang_linear` / `_quadratisch`: a numerical half rank `H_{3.5}(2,x)`
+    built *above* 2^x. Consistent with *Hyperoperations* Cor (a rank semiflow is possible only on ranks
+    bounded away from 0) and with *Linearisation* Prop `embedding` (the obstruction sits at `𝔰`).
+  - `kn.satz.kein_kneser_anziehend` ("folklore"): no real Kneser construction at an attracting complex
+    fixed point. Compare *Abel* Prop `basin obstruction`.
+
+**(c) Other.**
+- `apcooley/kneser-iteration` (GitHub): a general Kneser iterator; states that `κ` has square-root branch
+  points at every integer.
+- `vibemathing/vibe-mathing-problem-public-template` (GitHub, tradecatlabs): a workflow template only, with no
+  results posted.
+- arXiv since 2026-10-04: nothing new on topic. Ripà 2602.00252 (frozen digits) is number theory; Wen Si
+  2610.18667 and Finch were already checked.
+
+### 4.2 Verdicts on the 41 statements
+
+Grades: **K** = known in the literature (cite; downgrade the box); **S** = known in substance or folklore
+(cite; the box may stay with a pointer); **C** = concurrent 2026 work (cite); **N** = no prior statement found
+(change the tag to "lit. checked 2026-10-18").
+
+| paper:line | statement | verdict | source |
+|---|---|---|---|
+| Ab 431 | no equivariant real selection | N | nearest: Zdun, Jarczyk–Łoskot–Zdun 1994, Matkowski 2008 (commuting iteration groups) |
+| Ab 509 | tail at a hyperbolic end | S | Kneser 1950; Kouznetsov–Trappmann 2010 (regular superfunctions `L + κe^{Lz}`); the general lemma form not found |
+| Ab 543 | winding of an orbit segment | N | — |
+| Ab 591 | rigidity at two hyperbolic ends | S | a variant of Trappmann–Kouznetsov 2011 Thm 1 (initial *curve*, Im→±∞) and Paulsen–Cowgill 2017; the strip/two-end asymptotic form is not there |
+| Ab 639 | basin obstruction | K | Milnor 2006 §8 (inverse Koenigs continued by pull-back; the orbit tends to `q`); tetration-graph folklore |
+| Ab 662 | strip injectivity: `|ℓ−πi| ≤ π` | N | TK 2011 has only the principal branch and an arc argument (Lemma 4) |
+| Ab 686 | no injective end at `λ>0` | N | forum remarks only |
+| Ba 216, 245 | (G) for `a≥2`; fixed point of `tet_a`, `a<2` | N | — |
+| Ba 269 | alternation iff `a≥2` | N | — |
+| Ba 338 | the window `b*` | N/C | numerics: TK 2012, Cowgill 2017, forum tid 1177; the exact `b*` = tower threshold is ours |
+| Ba 480 | the rungs at 2 | S | `H_r(2,2)=4`, `H_r(2,k)≥2k`: tetration-graph `basis2_hoehe3` (folklore) |
+| Ba 491 | rank order on the base axis | N | — |
+| Ba 553 | propagation | S | tetration-graph (M1), "folklore"; Euler/Eisenstein for towers |
+| Ba 577, 599 | at and below the window; the limit depends on seeds | N/C | tetration-graph `eta_auswahl` (2026-10-12) is a weaker first-order version; *Bases* first (2026-09-29) |
+| Ba 656 | the cascade is monotone, for every family | S/C | tetration-graph (M2) under monotonicity in `b`; TPID 10 |
+| Ba 687 | fixed points inside the bracket | N | — |
+| Fr 359 | fixed points bound Abel functions | S | Kuczma 1968 (Abel equation on fixed-point-free intervals); *Hyperoperations* Thm 3.4 |
+| Fr 397 | equivariant for one step | N | — |
+| Fr 721 | non-propagation | N | — |
+| Fr 782 | selection invisible at +∞ | S | ingredients: Boshernitzan 1986, Padgett 2022, Hilberdink 2023 (LIT §2); the conclusion not found |
+| HE 353 | growth, full limits | S | weaker limsup form classical (Hardy; MVW 1999); the full-limit form not found; proof checked, index slip |
+| HE 382 | bands (Schwarzian) | N | — |
+| HE 439 | no real solution satisfies (H) | S | the entire case is Thron, *Canad. J. Math.* (1956): no entire `f` with `f∘f = g` when `g` is entire, of finite order, not a polynomial, and takes some value finitely often (`e^z` omits 0); also Baker, Math. Ann. (1955; vol. 120 or 129, to confirm). HE's theorem (any invariant `Ω ⊇ ℝ`, via Misiurewicz) is stronger. Osserman PAMS 8 (1957, `e^z−1`): paywalled, not read |
+| HE 492 | the domain; radius `|L|` | C | tetration-graph `halbexp_singularitaet_L` (2026), numerics-based |
+| HE 575 | the winding is a visit count | N | — |
+| Hy 596, 773 | no normalisation at e; `B+1 = ℝ∖B` | N | — |
+| Hy 947 | injective `F(x+1)=F(F(x))` ⇒ `F = 𝔰` | K | one-line cancellation, olympiad folklore; downgrade to a remark |
+| Hy 975, 995 | no rank semiflow through the successor | N | the problem is posed on the forum (tid 876, 796; Trappmann 2008 Σ^{∘t}); no obstruction found |
+| Hy 1064, 1081 | level step: the only fixed point; no semiflow | N | — |
+| Li 477, 543, 785 | embedding problem, resonance, level step at `𝔰` | N | tetration-graph half-rank jets are above 2^x, consistent |
+| Un 125 | criteria partition the steps | N | series-internal |
+| Un 172 | multiplier at `q_4` | S | a chain-rule computation; no literature needed |
+
+Tally: 2 K, 11 S (some shared with C), 4 C, 24 N.
+
+### 4.3 Paper changes (made as diffs 2026-10-18, LEDGER §93; awaiting the author)
+
+1. *Bases*:
+   - cite tetration-graph (η₇, η₈; M1/M2; `eta_auswahl`) and TPID 10 in Rem `rem:prior`;
+   - say that the cascade theorem answers TPID 10 in family-dependent form.
+2. *Half-exp*:
+   - fix the product index in the proof of Thm `sharpgrowth`;
+   - cite the classical limsup form;
+   - cite Baker (after reading) for the entire case of Thm (H), and Osserman 1957;
+   - note tetration-graph at `L` beside Thm `the domain` (v).
+3. *Abel*:
+   - cite Milnor §8 at Prop `basin obstruction` (grade K → remark);
+   - cite TK 2011 / Paulsen–Cowgill at Thm `rigidity`;
+   - read Li 2026 against §"two ends and the transition map".
+4. *Hyperoperations*: Lemma 947 becomes a remark (folklore cancellation).
+5. *Framework*:
+   - cite Kuczma 1968 at Prop 359;
+   - mention Li 2026 for X7 in App. B / Problem "extend".
+6. The 24 N boxes: change the tag to "lit. checked 2026-10-18, none found".
+
+### 4.4 Further reading, 2026-10-18 (Li's preprint; tetration-graph's characterisation)
+
+**Li, `main-full.tex` (7028 lines; §§1, 6–7, the Paulsen remark, Prop `exterior-real-parameter`, open
+problems).**
+- **Main theorems** (for `1<b<η`, with `R_b` and `S_b` the regular solutions at the attracting `L` and the
+  repelling `L₂`):
+  - A, confluence: the transition `T_b = R_b⁻¹∘S_b` has `τ_n → B_n e^{2πina}` as `b→η⁻`. `B_n` are the
+    inverse-horn-map coefficients of `e^u−1`, and `B₁ ≠ 0` is proved.
+    **Consequence for R8:** `t₁ ≠ 0` for `b` near η, so the two regular selections below η *differ* there.
+    This is a proof, near η, of what the REGISTER change log (2026-10-06) recorded as "differ for every base
+    measured", and *Abel*'s transition map is its object.
+  - B: the sewn solution `K^W_b`, unique in a class fixed by a seam-height condition.
+  - D: first-order term in `p = |log λ| log λ₂`.
+  - F: Kneser's real-normalised solution continues in `b` through the upper half-disc about η, with boundary
+    values `K^W_b`.
+- `K^W_b` is **not real** on ℝ: `Im K^W_{√2}(1/2) = −1.189·10⁻⁴⁸`, matching Paulsen 2019's 120-digit value.
+  So the continuation of Kneser below η is complex; neither real regular solution is its boundary value.
+- **Paulsen 2019, Prop. 2 (uniqueness from analyticity on `Re z > −2`, `F(0)=1` and the two vertical
+  limits) is false as stated.** Counterexample: `F(z) = K(z+c)` with a non-real `c` such that `K(c) = 1` and
+  `K(c−1) = 2πik`; this works for every real `b > η`. Paulsen–Cowgill 2017 is not hit, since it also assumes
+  the cut plane and `F(z̄) = F(z)̄`. This bears on the series wherever "limits at ±i∞ + normalisation" are
+  quoted as selecting: *Uniqueness*, *Abel* Thm `rigidity` (T3), and ⋄ (T4). Our (T3) is an asymptotic
+  normalisation at each end, not only a limit, so it is not hit. Record it beside GLUING Step 6.
+- **Prop `exterior-real-parameter`** (proof read; it looks sound):
+  - For every real `b₀ > η`, Kneser's real-normalised solution extends jointly holomorphically in `(b, z)` to
+    a disc × a neighbourhood of `[0,1]`, and so along all of `(η,∞)`.
+  - Method: TK 2011 Lemma 4's chord-and-arc initial region varies holomorphically. Gluing by `E_b` and
+    filling both ends with puncture coordinates from parameter-dependent Koenigs maps gives a proper
+    holomorphic family of genus-0 surfaces. Fischer–Grauert local triviality and a three-point Möbius
+    normalisation (both ends, `w=1`) then give the family. Identification with Kneser is via TK Thm 1/Thm 5.
+  - **For ⋄ X7:** this proves existence and analytic dependence of the Kneser chart for `b^x`, `b > η`. It
+    replaces Paulsen–Cowgill's unproved Cor 1 (LIT §3a) and avoids the simple-curve assumption on `T_b′`.
+    It does **not** give the ⋄ conditions (orbit-closed, end-proper, (T3) on a strip); injectivity on an
+    unbounded strip is not automatically open in `b`. X7 is helped, not closed.
+- **Status.** Not on arXiv. The proofs were checked by "AI-assisted adversarial review" (Acknowledgements).
+  The numerical sections are not certified; certification is open problem 3. Interval scripts exist for
+  §7 (`certify_interior_*`, `certify_exterior_*`). "Code and data available on request."
+
+**tetration-graph: the real characterisation of Kneser (`br.satz.reelle_kennzeichnung`).**
+- `T = Kneser ⇔ θ_T` has no negative Fourier modes ⇔ the defect `E(T) = 2Σ_{m≥1} m|θ̂_T(−m)|² = 0`. This is
+  a Douglas-energy-minus-area form, a Bohr–Mollerup-type extremal principle.
+- It is Kneser's θ-structure written as a Hardy-space condition. The "⇐" direction cites Paulsen–Cowgill
+  uniqueness, which our record holds heuristic (§3a), so "complete" there is conditional.
+- Also: `br.satz.endlich_viele_reichen_nicht` (no finite list of real mean-value formulas selects Kneser)
+  and `kn.satz.halbexp_beschraenkt` (Kneser's half-exp is the only one mapping a corridor `V₀` into
+  `|z| < |L|`; Bôcher argument; it depends on a numerically checked shape of `slog(D)`).
+- Consistent with LIT §2: a criterion that selects must be relative or complex. `E(T)` is complex
+  information (Hardy space) read on ℝ, non-local. It is not a counterexample to §2, which concerned
+  criteria on one solution's behaviour at +∞.
+- Relevant to the series' θ-on-ℝ note (memory: "θ-on-ℝ … routes fail" for D.1 numerics): their θ is
+  singular exactly at the integers, which explains that failure.
+
+## 5. Pass 2026-10-20: Reshetnikov's conjecture and the uniqueness literature
+
+- **Paulsen–Cowgill 2017** (uniqueness of Kneser's solution under their hypotheses) and **Trappmann–Kouznetsov**
+  (arXiv 1006.3981) are already in the record: TK Criterion 1 is the Lean `TKUniqueness`; PC's hypothesis is
+  `band-lemma.pdf` Thm 11.3 (`λJ_b` winds at most once). The outside note that "uniqueness is not entirely open" agrees
+  with the record; the record's U-abs is uniqueness *across regions*, which neither paper states.
+- **Reshetnikov 2016** (Tetration Forum tid 1102): for `1<b<η`, `F'` completely monotone on `(−2,∞)` + holomorphy on
+  `Re z>−2` characterises one tetration. Thread: Levenstein's sketch that the Schröder solution is CM; Nixon reports an
+  MO answer (`λ^x φ(x)` CM with `φ` 1-periodic forces `φ` constant). No complete proof. **Proved here:**
+  `~/book/lab/reshetnikov.pdf`, LEDGER §111. Cite the thread when written up.
+- The note's "parameter continuation conjecture" (existence, uniqueness, analytic dependence in `b`, monodromy) is
+  already the record's B5 + Framework Conj. B.2 (holonomy) + `OPENNESS-E.md` + `REAL-ENDS-SELECTION.md` (monodromy).
+
+## 6. Pass 2026-10-21: named open problems and conjectures that the record touches
+
+*Scope:* the Tetration Forum open-problem survey (tid=162, all four pages, TPID 1–18 plus untagged posts), Wikipedia
+*Tetration* "Open questions", Trappmann–Kouznetsov (UNIQUE SUPERLOGARITHM, the eretrandre PDF), Kouznetsov 2009
+(abstract and forum draft), the FOM thread "Analyticity of half-exponentials" (2007, quoting Kuczma 1968), the forum
+uniqueness-criterion thread tid=882, and Hilberdink 2605.18107. MathOverflow was not reached directly; the search
+engine returned no MO pages.
+
+**Answered or addressed by the record (each awaits an independent reading):**
+- *TK's stated research goal* (TK p. 2): "put [the numerical methods] on a thorough theoretic base … and to verify
+  the here given uniqueness criterion". The record has this in Lean: P6 `abelChartData_exp`, `abelChart_exp_unique`,
+  `abelChart_exp_unique_of_log_asymptotics` (TK's (T3) form). Paulsen–Cowgill 2017 also claim it; the record (§3a,
+  GLUING Step 6) reads their uniqueness argument as heuristic.
+- *Kouznetsov 2009*: existence and uniqueness of tet (holomorphic off `(−∞,−2]`, → `L` at `i∞`) are inferred from
+  numerics in the abstract. Existence is now machine-checked (P6, `exists_kneser_tet_complex`).
+- *Kuczma 1968* (quoted on FOM 2007): Kneser's solution "is not single-valued and there is no uniqueness attached to
+  it". The record answers this inside a defined class: `∃! 𝔄⋄[exp]` (Lean: `diamond_unique`, end forced
+  `goodDiamond_exp_end_im_le_pi`; by hand: U-abs for all good charts, band-lemma Thm 10.3). It is not uniqueness among
+  all real-analytic solutions; θ-dressings rule that out.
+- *TPID 16* (tommy1729, 2014; not cited anywhere in the series yet): for a real entire `f` whose only primary
+  fixpoints are `L ± Mi`, iterates `f^[t]`, `0<t<1`, are analytic on `Re z > 1 + L²` (where `L` is the real part of the fixpoint), real-analytic on `x > 0`, and have all derivatives `≥ 0`;
+  "are there solutions?". For `f = exp`, `t = 1/2`: *Half-exp* Thm `thm:domain` (vi) (holomorphic on `Re z > Re L`
+  ≈ 0.318, a larger half-plane than `Re z > 1.101`; Lean `exists_kneser_halfPlane`), and real-analytic on all of ℝ
+  (G264–G267). Open: other `t`; the derivative-sign half, which contains C1 (convexity) and more.
+- *Reshetnikov 2016* (tid 1102): `lab/reshetnikov.pdf` (§5). A web search on 2026-10-21 found no published proof.
+- *TPID 10* (η-sequence → 2): already cited (`tpid`); *Bases* shows the limit depends on the family.
+
+**Aligned but not settled by the record:**
+- JmsNxn 2021 (tid 162, post #21): (A) is there a tet with the Paulsen–Cowgill conditions except `→ ∞` at `i∞` (the
+  beta method)? (B) is it unique? The record's "the end is forced" (no good ⋄-chart of exp ends at `L_k`, `k ≥ 1`, Lean)
+  excludes other fixed-point ends but says nothing about an end at ∞.
+- mike3 2014 (tid 882): the derivative signs on `(−2,∞)` (tet^(2n) increasing, tet^(2n+1) convex) as a uniqueness
+  criterion. Open; it is next to C1/C2 and tetration-graph's "no finite real list selects" (§4.1(b)).
+- Hilberdink's "Continuum Hypothesis for classes" ↔ R4 (as on 2026-10-04).
+- Kuczma/Walker: is Szekeres's regular half-iterate of `eˣ` analytic on `x > 0`? Still open; the record has only numerics.
+- o-minimality of `ℝ_{an,exp,φ}` with `φ` = the inverse of a strictly increasing analytic Abel function of exp (Fu 2604.03477 v2, Fact 1.2 cites Kneser Satz 9, so Kneser's tet is the intended example). Fu reduces it to a locally finite (subanalytic) triangulation of one definable set R (Thm 2.8; the assumption is necessary for o-minimality). This is the transexponential problem: no o-minimal expansion of ℝ with a transexponential function is known. Fu uses no canonicity, and the record says selection is invisible at +∞. What could matter is the complex-domain and asymptotic control of `ψ`/`tet` near +∞. Not addressed.
+- TPID 4 (no bounded entire solution of `f(z+1) = b^{f(z)}` for complex `b ∉ [0,∞)`), TPID 18 (Carleman tetration →
+  Kneser). Not on the register.
+
+**Paper actions (proposals):** cite TPID 16 in *Half-exp* next to `thm:domain`; cite TK's research goal and Kuczma's
+sentence where the series states `∃! 𝔄⋄[exp]` (*Framework*); cite JmsNxn's question beside the end-forcing corollary.

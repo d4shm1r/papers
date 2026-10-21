@@ -1,0 +1,9 @@
+# Full-precision constants quoted in construction.tex (Remark on the value of kappa(0)).
+# The paper prints 14 digits: the two independent schemes agree only to 4e-15.
+#
+# kappa(0) = tet(-1/2) = log tet(1/2), from the 50-digit tabulated tet(1/2) of
+# Paulsen & Cowgill (2017), cross-track method. Their method's convergence is not
+# proved, so these digits are a numerical determination, not a certified enclosure.
+
+kappa0 =  0.49856328794111443467961909249
+a      = -0.69602474088608417173296092503

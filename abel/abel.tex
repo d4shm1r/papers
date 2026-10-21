@@ -1,0 +1,792 @@
+% ============================================================================
+%  abel.tex  --- Part I of the collection: the orbit space of a map.
+%  Build:  ../build.sh abel
+%  Shared: ../preamble.tex, ../refs.bib
+%  Rebuilt 2026-09-29 around the orbit space; the 2026-09-21 version (real maps without fixed points)
+%  is archived in ~/book/sources/composition/archive/.
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view -------------------------------------------------------------
+% \diffviewtrue : red = proposed deletion, green = proposed addition.
+% \diffviewfalse: the accepted text (red dropped, green set in black).
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewtrue
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+\DeclareMathOperator{\Homeo}{Homeo}
+
+% ============================================================================
+\title{\bfseries The Orbit Space of a Map\\[2pt]
+       \large\normalfont\itshape Abel functions as uniformisations, and what makes one canonical}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 18 October 2026 (notation v3, as accepted in \emph{Framework}).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.}
+Addition is $A_{t}(u) = u + t$ (was $T_{t}$), so the elementary maps are $A_{c}$, $M_{c}$, $E_{a}$; the unit translation is the successor $\suc$ (was $T_{1}$).
+The group element $\id + p \in \mathcal G$ is $Z$ (was $A$), as in \emph{Framework}'s $\mathcal Z$; the transition map is $\mathsf{T}$ (was $M$, now the letter for multiplication);
+the regular chart is $\Ach_{\Koe}$ (was $\Ach_{K}$); a branch of $\log(v-q)$ is $\Lambda_{0}$ (was $A$). Compositions are written with $\circ$. Pure letter changes are green only. \textbf{Second round, 18 October 2026: literature check} (\texttt{plan/LITERATURE-2026-10.md} \S4). The tag ``lit.\ unchecked'' is removed where the search found no prior statement; the two classical statements lose their box (Prop.~\ref{prop:basin} is now unboxed, Lemma~\ref{lem:tail} is graded ``new proof or role''), and citations are added in green: Kneser and Kouznetsov--Trappmann at the tail lemma, Trappmann--Kouznetsov, Paulsen--Cowgill and Li at the rigidity theorem, Milnor at the basin obstruction, Li at the transition map.}}\end{center}
+\fi
+
+\begin{abstract}
+Part~I of the series \emph{Fractional Iteration and Hyperoperations}~\cite{framework}. It is about one
+object and nothing else: the orbit space $\Omega_{f}$ of a map $f$, the space whose points are the
+orbits of $f$, together with its ends. An Abel function $\Ach$, with $\Ach \circ f = \Ach + 1$, is a
+uniformisation of $\Omega_{f}$. Every structure the series works with is a structure on $\Omega_{f}$:
+seeds, charts, superfunctions, semiflows, fractional iterates and uniqueness criteria. For an
+increasing real map without fixed points $\Omega_{f}$ is a circle. Its uniformisations form a torsor
+under the universal cover of the circle's homeomorphism group. Up to rotation they are the same thing
+as the $f$-invariant measures, so the freedom in an Abel function is the freedom of a measure on a
+circle. For a holomorphic map the orbit spaces are Riemann surfaces: near a hyperbolic fixed point a
+torus, near a parabolic one a pair of cylinders. A holomorphic Abel function is then an invariant
+holomorphic differential, and these form a finite-dimensional family. That contrast, between
+infinitely many invariant measures and finitely many holomorphic differentials, is the mechanism
+behind every uniqueness theorem in the series. Hyperoperations, bases and numerical values are left to
+the later parts.
+\end{abstract}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\Ach$ an Abel chart (Abel function), $\Koe$ a Koenigs function, $\Exp$ the exponential map.
+
+\noveltylegend[ \emph{Sections~1--2 and most of~3--8 are classical material in one language; only the
+boxed statements are not.}]
+
+% ============================================================================
+\section{The orbit space}\label{sec:orbitspace}
+
+\subsection*{The real setting}
+
+Let $I = (\alpha, \beta) \subseteq \R$ be an open interval, $-\infty \le \alpha < \beta \le \infty$, and
+$f \colon I \to I$ continuous and strictly increasing. Then $f$ is a homeomorphism of $I$ onto the open
+interval $f(I)$. If $f$ has a fixed point, it is a point of $\Omega_{f}$ by itself and the structure
+below breaks down there; so assume $f$ has none. Then $f - \id$ has one sign, and conjugating by
+$x \mapsto -x$ if necessary,
+\begin{equation}\label{eq:standing}
+  f(x) \;>\; x \qquad (x \in I).
+\end{equation}
+Fixed points reappear in \S1.2 as the ends of orbit spaces.
+
+\begin{definition}[orbit space]\label{def:orbitspace}
+Points $x, y \in I$ are \emph{in the same orbit}, $x \sim y$, if $f^{\circ m}(x) = f^{\circ n}(y)$ for
+some $m, n \ge 0$. The \emph{orbit space} is $\Omega_{f} = I/{\sim}$ with the quotient topology, and
+$[x] \in \Omega_{f}$ denotes the orbit of $x$.
+\end{definition}
+
+The relation is an equivalence because $f$ is injective. Each class is a two-sided orbit
+$\set{f^{\circ n}(x) : n \in \Z}$, truncated below when $f(I) \ne I$, because then $f^{-1}$ is defined
+only on $f(I)$.
+
+\begin{lemma}[orbits run to the upper end]\label{lem:orbits}
+For every $x \in I$, $f^{\circ n}(x) \uparrow \beta$ as $n \to \infty$.
+\end{lemma}
+
+\begin{proof}
+The sequence increases and is bounded by $\beta$. If its limit $b$ were $< \beta$, then $b \in I$ and
+continuity would give $f(b) = b$.
+\end{proof}
+
+Fix $x_{0} \in I$. The half-open interval $D = [x_{0}, f(x_{0}))$ is a \emph{fundamental interval}.
+
+\begin{lemma}[a fundamental interval meets every orbit once]\label{lem:fundamental}
+Every orbit meets $D$ in exactly one point.
+\end{lemma}
+
+\begin{proof}
+Existence: if $x \ge x_{0}$, let $n \ge 0$ be the largest integer with $f^{\circ n}(x_{0}) \le x$. It
+exists by Lemma~\ref{lem:orbits}, and $x \in f^{\circ n}(D)$ by the intermediate value theorem, so
+$f^{-n}(x) \in D$. If $x < x_{0}$, let $m \ge 1$ be least with $f^{\circ m}(x) \ge x_{0}$. Then
+$f^{\circ (m-1)}(x) < x_{0}$, so $f^{\circ m}(x) \in D$. Uniqueness: let $a \le b$ in $D$ with
+$f^{\circ j}(a) = f^{\circ k}(b)$. By injectivity $f^{\circ (j-k)}(a) = b$ if $j \ge k$, and
+$a = f^{\circ (k-j)}(b) \ge b$ otherwise. In the first case $j = k$, since
+$f^{\circ (j-k)}(a) \ge f(a) \ge f(x_{0}) > b$ as soon as $j > k$. In the second case $a = b$.
+\end{proof}
+
+\begin{proposition}[the real orbit space is a circle]\label{prop:circle}
+Let $S = [x_{0}, f(x_{0})]/(x_{0} \sim f(x_{0}))$, a topological circle. The map
+$\hat\jmath \colon S \to \Omega_{f}$ induced by $x \mapsto [x]$ on $[x_{0}, f(x_{0})]$ is a homeomorphism. In
+particular $\Omega_{f}$ is a compact Hausdorff space homeomorphic to $\R/\Z$, whatever $f$ is.
+\end{proposition}
+
+\begin{proof}
+$\hat\jmath$ is well defined because $f(x_{0}) \sim x_{0}$, continuous, and bijective by
+Lemma~\ref{lem:fundamental}. For the inverse, define $r \colon I \to S$ by sending $x$ to the class of
+the unique point of $D$ in its orbit. On the interior of each $f^{\circ n}(D)$, $n \in \Z$, the map $r$
+is $f^{-n}$, which is continuous. At a node $f^{\circ n}(x_{0})$ the limit from the left is
+$f^{-(n-1)}(f^{\circ n}(x_{0})) = f(x_{0})$, which is identified with $x_{0} = r(f^{\circ n}(x_{0}))$ in
+$S$. So $r$ is continuous. It is constant on orbits, so it induces a continuous
+$\bar r \colon \Omega_{f} \to S$, and $\bar r = \hat\jmath^{-1}$.
+\end{proof}
+
+So the orbit space carries no information about $f$ as a topological space. It is always the
+circle. Everything interesting lies in the extra structure one puts on it, and in what the circle is
+attached to at the two ends of $I$. Forward orbits leave through $\beta$ (Lemma~\ref{lem:orbits}).
+Backward orbits leave through $\alpha$ when $f(I) = I$, and otherwise they stop in finite time, at the
+first iterate that falls outside $f(I)$. Proposition~\ref{prop:range} records how this is seen by an
+Abel function.
+
+\subsection*{Complex orbit spaces, and fixed points as ends}\label{ssec:complex}
+
+Let $f$ be holomorphic on a domain $U \subseteq \C$, and $U_{0} \subseteq U$ open. On $U_{0}$, let $\sim$ be the
+equivalence relation generated by $v \sim f(v)$ whenever $v, f(v) \in U_{0}$, and put
+$\Omega(U_{0}) = U_{0}/{\sim}$. In general $\Omega(U_{0})$ need not be Hausdorff. The cases that matter are those
+in which it is a Riemann surface with the complex structure induced from $U_{0}$. The two local models at a
+fixed point $q$ are classical, and we state them in this language.
+
+\begin{proposition}[a hyperbolic fixed point is a torus]\label{prop:torus}
+Let $f(q) = q$ with multiplier $\lambda = f'(q)$, $0 < \abs{\lambda} < 1$, and let $\Koe$ be the Koenigs function
+(Theorem~\ref{thm:koenigs}). Let $N$ be a disc about $q$ that $\Koe$ maps biholomorphically onto a disc
+$\mathbb D_{\rho} = \set{\abs{y} < \rho}$, so that $f(N) \subseteq N$. Then
+\[
+  \Omega(N \setminus \set{q}) \;\cong\; \C^{*}/\lambda^{\Z},
+\]
+a torus. For every logarithm $\ell$ of $\lambda$, the coordinate $w = (\log y)/\ell$ identifies it with
+$\C/(\Z + \tau\Z)$, where $\tau = 2\pi i/\ell$, and $f$ becomes $w \mapsto w + 1$. For a repelling
+point, $\abs{\lambda} > 1$, the same holds for the local inverse of $f$.
+\end{proposition}
+
+\begin{proof}
+In the Koenigs coordinate $y = \Koe$, $f$ is $y \mapsto \lambda y$ on $\mathbb D_{\rho}$, and
+$\lambda\mathbb D_{\rho} \subseteq \mathbb D_{\rho}$. Two points $y, y' \in \mathbb D_{\rho}^{*}$ are equivalent iff
+$y' = \lambda^{n} y$ for some $n \in \Z$: if $n \ge 0$ this is $y' = f^{\circ n}(y)$ inside $\mathbb D_{\rho}$, and if
+$n < 0$ it is $y = f^{\circ(-n)}(y')$. Every class of $\C^{*}/\lambda^{\Z}$ meets $\mathbb D_{\rho}^{*}$, so
+$\Omega(N \setminus \set{q}) \to \C^{*}/\lambda^{\Z}$ is a bijection. It is a homeomorphism, and biholomorphic,
+because it is locally the identity in $y$. The closed annulus
+$\set{\abs{\lambda}\rho/2 \le \abs{y} \le \rho/2}$ is a fundamental domain, so the quotient is compact. For the
+second statement, $y = e^{\ell w}$ takes $w \mapsto w + 1$ to $y \mapsto \lambda y$. Moreover
+$e^{\ell w} = \lambda^{n}$ iff $\ell w \in n\ell_{0} + 2\pi i\Z$, where $\ell_{0}$ is any fixed logarithm.
+Writing $\ell = \ell_{0} + 2\pi i k$, this set is $\Z + \tau\Z$.
+\end{proof}
+
+The fixed point is not a point of the orbit space. It has been blown up into a whole torus: every orbit
+converges to $q$, and the torus records the direction from which it does so.
+
+\begin{remark}[the branches of $\log\lambda$ are homology classes]\label{rem:branches}
+All logarithms $\ell_{k} = \ell_{0} + 2\pi i k$ give the same torus, but different coordinates on it.
+In $w_{k} = (\log y)/\ell_{k}$ the step of $f$ is always $+1$, and the loop once around $q$ is $+\tau_{k}$.
+So choosing $\ell_{k}$ is choosing which closed curve on the torus an Abel function treats as ``one
+step of $f$''. For a real $f$ and a real fixed point with $\lambda > 0$, the real points on one side of $q$
+project to the curve of the principal branch $\ell_{0} = \ln\lambda$. The translation $w \mapsto w + \tau_k$
+is where non-injectivity enters: Theorem~\ref{thm:disc} says that a superfunction ending at $q$ in
+the class $\ell_{k}$ can be injective on a strip of width~$1$ only if $\Re\tau_{k} \ge 1$.
+\end{remark}
+
+\begin{proposition}[a parabolic fixed point is a pair of cylinders]\label{prop:cylinders}
+Let $f(v) = v + a(v-q)^{2} + O((v-q)^{3})$ near $q$, with $a \ne 0$, and let $\mathcal P_{+}$,
+$\mathcal P_{-}$ be an attracting and a repelling petal. Then $\Omega(\mathcal P_{\pm}) \cong \C/\Z$,
+and the isomorphism is induced by the Fatou coordinate $\Ach_{\pm}$ of Theorem~\ref{thm:fatou}.
+\end{proposition}
+
+\begin{proof}
+See~\cite[\S10]{milnor2006}. $\Ach_{\pm}$ is injective on the petal, conjugates $f$ to $w \mapsto w + 1$,
+and its image contains a right (respectively left) half-plane, whose quotient by $\Z$ is already all
+of $\C/\Z$.
+\end{proof}
+
+Here the orbit space is not compact. The cylinder $\C/\Z$ has two ends, $\Im w \to \pm\infty$. These
+are the \'Ecalle cylinders, and the mismatch between the attracting and the repelling one is the
+\'Ecalle--Voronin invariant. So a hyperbolic fixed point contributes a compact orbit space and a
+parabolic one a cylinder with two ends. The rest of this part is about how a real orbit circle sits in
+spaces of this kind, and what that forces on its uniformisations.
+
+% ============================================================================
+\section{Uniformisations}\label{sec:uniformise}
+
+\begin{definition}\label{def:chart}
+A \emph{chart} (Abel function) of $f$ is a continuous, strictly increasing $\Ach \colon I \to \R$ with
+\begin{equation}\label{eq:chart}
+  \boxed{\; \del{\Ach \circ f \;=\; T_{1} \circ \Ach, \qquad T_{t}(u) = u + t . \;}\add{\Ach \circ f \;=\; \suc \circ \Ach, \qquad \suc(u) = u + 1, \quad A_{t}(u) = u + t . \;}}
+\end{equation}
+A \emph{uniformisation} of $\Omega_{f}$ is an orientation-preserving homeomorphism
+$\Omega_{f} \to \R/\Z$, where $\Omega_{f}$ is oriented by the order of $I$.
+\end{definition}
+
+A chart can exist only when $f$ has no fixed point, since $f(p) = p$ would give
+$\Ach(p) = \Ach(p) + 1$. This is why~\eqref{eq:standing} is the natural setting.
+
+\begin{theorem}[existence, from an initial function]\label{thm:existence}
+Let $s \colon [x_{0}, f(x_{0})] \to [0,1]$ be an increasing homeomorphism (a \emph{seed}). There is
+exactly one chart $\Ach$ with $\restr{\Ach}{D} = \restr{s}{D}$. With $n$ and $m$ as in the proof of
+Lemma~\ref{lem:fundamental},
+\begin{equation}\label{eq:build}
+  \Ach(x) \;=\;
+  \begin{cases}
+    n + s\bigl(f^{-n}(x)\bigr), & x \ge x_{0}, \\[2pt]
+    s\bigl(f^{\circ m}(x)\bigr) - m, & x < x_{0} .
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Each line is continuous and strictly increasing on its pieces. At a node $f^{\circ n}(x_{0})$ the left
+limit is $(n-1) + s(f(x_{0})) = n$, which is the value there. The identity
+$\Ach(f(x)) = \Ach(x) + 1$ is a case check: $f$ raises $n$ by one, or lowers $m$ by one, and leaves the
+point of $D$ unchanged. Uniqueness holds because~\eqref{eq:chart}, read forwards and backwards,
+determines $\Ach$ on every $f^{\circ n}(D)$ and at every point below $x_{0}$ from its values on $D$.
+\end{proof}
+
+\begin{theorem}[charts are lifted uniformisations]\label{thm:lift}
+Every chart $\Ach$ induces a uniformisation $\bar\Ach$ with $\bar\Ach([x]) = \Ach(x) \bmod 1$. The map
+$\Ach \mapsto \bar\Ach$ is onto, and $\bar\Ach_{1} = \bar\Ach_{2}$ iff $\Ach_{2} = \Ach_{1} + n$ for some $n \in \Z$.
+\end{theorem}
+
+\begin{proof}
+$\Ach \bmod 1$ is constant on orbits by~\eqref{eq:chart}, so it descends to a continuous
+$\bar\Ach \colon \Omega_{f} \to \R/\Z$. Under the circle of Proposition~\ref{prop:circle}, $\bar\Ach$ is
+induced by the increasing homeomorphism $\restr{\Ach}{[x_{0}, f(x_{0})]}$ onto
+$[\Ach(x_{0}), \Ach(x_{0}) + 1]$. So it is an orientation-preserving homeomorphism. Onto: given a
+uniformisation $\Theta$, lift $\Theta \circ \hat\jmath$ to an increasing homeomorphism
+$[x_{0}, f(x_{0})] \to [c, c+1]$, subtract $c$, apply Theorem~\ref{thm:existence}, and add $c$ back. Fibres: if
+$\bar\Ach_{1} = \bar\Ach_{2}$, then $\Ach_{2} - \Ach_{1}$ is continuous and integer-valued, hence constant.
+\end{proof}
+
+\begin{theorem}[the torsor]\label{thm:classify}
+Let $\mathcal G$ be the group of increasing homeomorphisms $\add{Z}$ of $\R$ with $\add{Z} \circ \add{\suc} = \add{\suc} \circ \add{Z}$,
+that is, $\add{Z} = \id + p$ with $p$ continuous and $1$-periodic. It is the universal cover of
+$\Homeo_{+}(\R/\Z)$:
+\[
+  0 \longrightarrow \Z \longrightarrow \mathcal G \longrightarrow \Homeo_{+}(\R/\Z) \longrightarrow 1,
+\]
+where $\Z$ is the integer translations. $\mathcal G$ acts on charts by $\Ach \mapsto \add{Z} \circ \Ach$, freely
+and transitively. Under Theorem~\ref{thm:lift} this action covers the simply transitive action of
+$\Homeo_{+}(\R/\Z)$ on uniformisations by post-composition.
+\end{theorem}
+
+\begin{proof}
+Every $\add{Z} \in \mathcal G$ descends to a homeomorphism $\bar{\add{Z}}$ of $\R/\Z$. Conversely, every orientation-preserving
+homeomorphism of the circle lifts to $\R$, uniquely up to integer translation, and every lift commutes with
+$\add{\suc}$. This is the extension. Transitivity: given charts $\Ach_{0}, \Ach$, put $\add{Z} = \Ach \circ \Ach_{0}^{-1}$ on
+$\Ach_{0}(I)$. It commutes with $\add{\suc}$ where defined, and $\Ach_{0}(I)$ contains a unit interval, so $\add{Z}$
+extends uniquely to an element of $\mathcal G$. Freeness: $\add{Z} \circ \Ach = \Ach$ forces $\add{Z} = \id$ on a unit
+interval, hence everywhere. The last sentence holds because $\overline{\add{Z} \circ \Ach} = \bar{\add{Z}} \circ \bar\Ach$.
+\end{proof}
+
+So the whole indeterminacy of an Abel function is the group of the circle. Fixing $\Ach(x_{0}) = 0$
+removes the translations, and what remains is the seed of Theorem~\ref{thm:existence}: one increasing
+homeomorphism of an interval.
+
+\begin{proposition}[the backward end]\label{prop:range}
+Every chart has range $(c, \infty)$, and $c = -\infty$ iff $f(I) = I$.
+\end{proposition}
+
+\begin{proof}
+The range is an interval, unbounded above by~\eqref{eq:chart}. If $f(I) = I$, backward orbits exist
+and $\Ach(f^{-n}(x)) = \Ach(x) - n$. If not, $f(I) = (\gamma, \beta)$ with
+$\gamma = \lim_{x \downarrow \alpha} f(x) > \alpha$. Choose $k$ with $f^{\circ k}(\gamma) \ge x_{0}$. Then
+$f^{\circ (k+1)}(x) > f^{\circ k}(\gamma) \ge x_{0}$ for every $x \in I$, so the integer $m$
+of~\eqref{eq:build} is at most $k + 1$, and $\Ach \ge -(k+1) + \min s$ on $I$.
+\end{proof}
+
+\subsection*{Five readings of one uniformisation}
+
+A uniformisation up to rotation can be presented in five equivalent ways, and the series uses all five.
+The fourth is the one that explains what a uniqueness criterion has to do.
+
+A \emph{superfunction} of $f$ is a continuous, strictly increasing $F \colon (c, \infty) \to I$ onto $I$
+with $F(t + 1) = f(F(t))$. A \emph{semiflow through $f$} is a family $(\Flow_{t})_{t \ge 0}$ of maps
+$I \to I$ with $\Flow_{0} = \id$, $\Flow_{t'} \circ \Flow_{t} = \Flow_{t'+t}$, $\Flow_{1} = f$, $(t, x) \mapsto \Flow_{t}(x)$
+continuous, and $t \mapsto \Flow_{t}(x)$ strictly increasing. An \emph{admissible measure} is a Borel measure
+$\nu$ on $I$ that is $f$-invariant ($\nu(f(E)) = \nu(E)$ for Borel $E \subseteq I$), has no atoms, is
+positive on every non-empty open interval, and gives $\nu([x_{0}, f(x_{0}))) = 1$.
+
+\begin{theorem}[five readings]\label{thm:five}
+There are natural bijections between:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item charts of $f$, modulo additive constants;
+  \item uniformisations of $\Omega_{f}$, modulo rotations of $\R/\Z$;
+  \item superfunctions of $f$, modulo $F \mapsto F \circ \add{A_{c}}$;
+  \item semiflows through $f$;
+  \item admissible measures.
+\end{enumerate}
+They are given by $\Ach \mapsto \bar\Ach$, $F = \Ach^{-1}$, $\Flow_{t} = F \circ \add{A_{t}} \circ \Ach$, and
+$\nu((a, b]) = \Ach(b) - \Ach(a)$. The semiflow extends to a flow iff $f(I) = I$.
+\end{theorem}
+
+\begin{proof}
+(i)$\leftrightarrow$(ii): Theorem~\ref{thm:lift}, since adding $c$ to $\Ach$ rotates $\bar\Ach$ by $c$.
+(i)$\leftrightarrow$(iii): a chart is a homeomorphism $I \to (c, \infty)$, and inverting
+turns~\eqref{eq:chart} into $F(t+1) = f(F(t))$. (i)$\leftrightarrow$(iv): the semiflow is $\add{A_{t}}$
+conjugated by $\Ach$, and $(c, \infty) + t \subseteq (c, \infty)$ for $t \ge 0$. Conversely, an orbit
+$t \mapsto \Flow_{t}(x_{0})$ is a superfunction on $[0, \infty)$. It extends backwards by $f^{-1}$ while it
+stays in $f(I)$, and its range is $I$ by Lemma~\ref{lem:orbits}. The flow clause is
+Proposition~\ref{prop:range}.
+(i)$\leftrightarrow$(v): $\nu_{\Ach}$ has no atoms because $\Ach$ is continuous, and it is positive on
+intervals because $\Ach$ is strictly increasing. It is invariant because $f((a,b]) = (f(a), f(b)]$ and
+$\Ach(f(b)) - \Ach(f(a)) = \Ach(b) - \Ach(a)$, and it is normalised by~\eqref{eq:chart}. Conversely, given
+$\nu$, put $\Ach(x) = \nu([x_{0}, x))$ for $x \ge x_{0}$ and $\Ach(x) = -\nu([x, x_{0}))$ for $x < x_{0}$. It
+is continuous and strictly increasing. For $x_{0} \le x < f(x_{0})$,
+$\nu([x, f(x))) = \nu([x, f(x_{0}))) + \nu([f(x_{0}), f(x))) = \nu([x, f(x_{0}))) + \nu([x_{0}, x)) = 1$ by
+invariance. Hence $\Ach(f(x)) = \Ach(x) + 1$ on $D$, and everywhere by moving along orbits. The two maps
+are mutually inverse, since a chart is determined up to a constant by its increments.
+\end{proof}
+
+\begin{remark}[a formal counterpart, for information]\label{rem:formal}
+On $I = \R$, Theorem~\ref{thm:existence} and the direction (i)$\to$(iv) of Theorem~\ref{thm:five} are
+machine-checked in~\cite{ocac2} (\code{exists\_unique\_abel\_of\_seed}, \code{semiflow\_of\_abel},
+\code{exists\_semiflow\_of\_seed}). The flow part assumes nothing of $f$: any continuous, strictly
+increasing $\Ach$ with $\Ach \circ f = \Ach + 1$ gives $f^{\circ t} = \Ach^{-1} \circ \add{A_{t}} \circ \Ach$, defined on
+$\R$ for $t \ge 0$, with $f^{\circ s} \circ f^{\circ t} = f^{\circ (s+t)}$ and $f^{\circ t} \circ f = f \circ f^{\circ t}$; it is
+real-analytic in $(t, x)$ when $\Ach$ is real-analytic with $\Ach' > 0$. The development is unpublished and
+cited for information only; nothing here depends on it.
+\end{remark}
+
+\emph{What a fractional iterate is.} A chart gives $f^{\circ t} = \Ach^{-1} \circ \add{A_{t}} \circ \Ach$
+wherever $\Ach(x) + t \in \Ach(I)$, and
+\[
+  [f^{\circ t}(x)] \;=\; R_{t}([x]), \qquad
+  R_{t} = \bar\Ach^{-1} \circ (\,\cdot + t) \circ \bar\Ach .
+\]
+So $f$ itself acts trivially on $\Omega_{f}$, and a family of fractional iterates is exactly a free,
+transitive action of the rotation group $\R/\Z$ on the orbit circle. The half-iterate is the half-turn. Replacing
+$\Ach$ by $\add{Z} \circ \Ach$ conjugates the action by $\bar{\add{Z}}$. It leaves the action unchanged iff $\bar{\add{Z}}$ commutes
+with all rotations, that is, iff $p$ is constant.
+
+\emph{What a superfunction is.} By (iii), $[F(t)] = \bar\Ach^{-1}(t \bmod 1)$: a superfunction is
+the universal covering $\R \to \R/\Z \cong \Omega_{f}$, restricted to $(c, \infty)$ and realised inside
+$I$.
+
+\emph{What a uniqueness criterion must do.} By (v), choosing an Abel function up to an additive constant
+is choosing an invariant measure: its distribution function on a fundamental interval is the seed.
+
+\begin{definition}[selection]\label{def:selection}
+A condition $\mathcal C$ on charts of $f$ \emph{selects} if the charts satisfying it form one non-empty
+orbit of the translations $\add{A_{c}}$. Equivalently: some chart satisfies $\mathcal C$, and whenever $\Ach$ and
+$(\id + p) \circ \Ach$ both satisfy it, $p$ is constant; or again, exactly one admissible measure, one
+semiflow, or one uniformisation up to rotation satisfies it.
+\end{definition}
+ On a circle the admissible
+measures form an infinite-dimensional convex set, and no condition on continuity, smoothness or real
+analyticity of $f$ alone cuts it down to a point (\S\ref{sec:classes}).
+
+In the holomorphic setting the measure is replaced by a differential. If $\Ach$ is holomorphic
+with $\Ach \circ f = \Ach + 1$, then $\omega = d\Ach$ satisfies $f^{*}\omega = \omega$. On a domain whose
+orbit space is a Riemann surface $\Omega$, it descends to a holomorphic $1$-form on $\Omega$ whose
+integral along one step of $f$ is $1$. On the torus of Proposition~\ref{prop:torus} the holomorphic
+$1$-forms are the multiples of $dw$: a space of dimension one. On the cylinder of
+Proposition~\ref{prop:cylinders}, the forms with at most the growth of $dw$ at the two ends are again the
+multiples of $dw$. The normalisation along one step then fixes the multiple. \emph{This is the
+mechanism of every uniqueness theorem in the series}: a real orbit circle carries infinitely many
+invariant measures, while an orbit surface with controlled ends carries one invariant differential up
+to scale. Sections~\ref{sec:models}--\ref{sec:embed} make it precise.
+
+% ============================================================================
+\section{Regularity classes}\label{sec:classes}
+
+The circle does not care how smooth $f$ is. A uniformisation, though, can be asked to be smooth, and
+each regularity class cuts the torsor of Theorem~\ref{thm:classify} down to a subgroup. None of them
+cuts it down to the translations.
+
+\begin{proposition}[$C^{k}$ charts]\label{prop:ck}
+Let $f$ be $C^{k}$ with $f' > 0$, $k \ge 1$. The chart of Theorem~\ref{thm:existence} is $C^{k}$ with
+$\Ach' > 0$ iff $s$ is $C^{k}$ on $[x_{0}, f(x_{0})]$ with $s' > 0$ and
+\[
+  s^{(j)}\bigl(f(x_{0})\bigr) \;=\; \frac{d^{j}}{dx^{j}}\Big|_{x = f(x_{0})} s\bigl(f^{-1}(x)\bigr),
+  \qquad 1 \le j \le k .
+\]
+The $C^{k}$ charts form one orbit of the subgroup $\mathcal G^{k} = \set{\add{Z} \in \mathcal G : \add{Z} \in C^{k},\ \add{Z}' > 0}$,
+which is infinite-dimensional.
+\end{proposition}
+
+\begin{proof}
+To the left of the node $f(x_{0})$, $\Ach = s$; to the right, $\Ach = 1 + s \circ f^{-1}$
+by~\eqref{eq:build}. So $\Ach$ is $C^{k}$ at that node iff the displayed jets agree. Since $f$ is a
+$C^{k}$ diffeomorphism onto its image, $\Ach \circ f = \Ach + 1$ carries the same regularity to every other
+node. For the last sentence, $\add{Z} = \Ach_{2} \circ \Ach_{1}^{-1}$ is $C^{k}$ with $\add{Z}' > 0$ whenever both charts
+are. Adding $\varepsilon\psi$, with $\psi \in C^{k}_{c}(x_{0}, f(x_{0}))$, to an admissible seed keeps it
+admissible for small $\varepsilon$.
+\end{proof}
+
+\begin{proposition}[real-analytic charts; Szekeres' dressing]\label{prop:analytic}
+If $\Ach$ is a real-analytic chart with $\Ach' > 0$, the real-analytic charts are exactly
+$(\id + p) \circ \Ach$ with $p$ real-analytic, $1$-periodic and $p' > -1$. So they form one orbit of the
+infinite-dimensional group $\mathcal G^{\omega}$ of real-analytic elements of $\mathcal G$.
+\end{proposition}
+
+\begin{proof}
+$\add{Z} = \Ach_{2} \circ \Ach_{1}^{-1}$ is real-analytic with $\add{Z}' > 0$ and lies in $\mathcal G$. Conversely every such
+$\add{Z} \circ \Ach$ is a real-analytic chart.
+\end{proof}
+
+In the language of Theorem~\ref{thm:five}(v): a $C^{k}$ chart is an admissible measure with a
+$C^{k-1}$ positive density that matches across a fundamental interval, and an analytic chart is one
+with an analytic density. Both are still infinite-dimensional families. The next result shows that this
+cannot be repaired by any rule that respects real-analytic changes of coordinates.
+
+\begin{novel}[\del{ \,·\, lit.\ unchecked}]
+\begin{theorem}[no equivariant real selection]\label{thm:nogo}
+Let $f > \id$ on $I$ with $f(I) = I$, and suppose $f$ has a real-analytic chart $\Ach_{0}$ with
+$\Ach_{0}' > 0$. Let $\mathcal Z$ be the group of real-analytic diffeomorphisms $h$ of $I$ with
+$h \circ f = f \circ h$. No half-iterate $g$ of $f$, that is, no increasing homeomorphism $g$ of $I$
+with $g \circ g = f$ of the form $\Ach^{-1} \circ \add{A_{1/2}} \circ \Ach$, satisfies $h \circ g = g \circ h$
+for all $h \in \mathcal Z$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+In the coordinate $\Ach_{0}$, which maps $I$ onto $\R$ by Proposition~\ref{prop:range}, $f$ is $\add{\suc}$, $\mathcal Z$
+is $\mathcal G^{\omega}$, and $g$ becomes \del{$\tilde g = A^{-1} T_{1/2} A$ for some $A \in \mathcal G$}\add{$\tilde g = Z^{-1} \circ A_{1/2} \circ Z$ for some $Z \in \mathcal G$}, so
+$\tilde g \in \mathcal G$ and $\tilde g \circ \tilde g = \add{\suc}$. Suppose $\tilde g$ commutes with $\mathcal G^{\omega}$.
+The translations $\add{A_{c}}$, $c \in \R$, lie in $\mathcal G^{\omega}$, so $\tilde g(x) = \tilde g(\del{T_{x}0}\add{A_{x}(0)}) = \tilde g(0) + x$:
+$\tilde g = \add{A_{d}}$. Then $d = \tfrac12$. But $h = \id + \varepsilon \sin 2\pi x$, with $0 < \varepsilon < 1/2\pi$,
+lies in $\mathcal G^{\omega}$, and $h \circ \add{A_{1/2}} = \add{A_{1/2}} \circ h$ would give
+$\sin 2\pi(x + \tfrac12) = \sin 2\pi x$ for all $x$, which is false.
+\end{proof}
+
+So a selection has to break the symmetry of the circle, and it cannot do so with real-analytic data
+that is invariant under the symmetries of $f$. The data it can use lives off the real line, at the ends.
+The rest of this part is about those ends.
+
+% ============================================================================
+\section{Local models at an end}\label{sec:models}
+
+\begin{theorem}[Koenigs~\cite{koenigs1884}]\label{thm:koenigs}
+Let $f$ be holomorphic near $q$ with $f(q) = q$ and multiplier $\lambda = f'(q)$, $0 < \abs{\lambda} \ne 1$. There
+is a unique holomorphic $\Koe$ near $q$ with $\Koe(q) = 0$, $\Koe'(q) = 1$ and
+$\Koe \circ f = \lambda\,\Koe$. If $f$ is real on $\R$ near a real $q$, then $\lambda$ and $\Koe$ are real there.
+\end{theorem}
+
+For the proof see~\cite[Thm.~8.2]{milnor2006}. The inverse $\Koe^{-1}$, the \emph{Poincaré function},
+satisfies $\Koe^{-1}(\lambda y) = f(\Koe^{-1}(y))$.
+
+\emph{Regular iteration.} Let $f$ be real-analytic, $q$ a real fixed point with $\lambda > 1$, and
+$J = (q, q')$ the component of $\set{f > \id}$ to the right of $q$. Then $f(J) = J$. On $(q, q + \varepsilon)$
+we have $\Koe > 0$, and $\add{\Ach_{\Koe}} = (\log\Koe)/\ln\lambda$ satisfies $\add{\Ach_{\Koe}} \circ f = \add{\Ach_{\Koe}} + 1$. Since
+backward orbits in $J$ decrease to $q$, $\add{\Ach_{\Koe}}$ extends by~\eqref{eq:chart} to a real-analytic chart
+of $J$ onto $\R$. In the orbit-space picture it is the holomorphic differential $dw = dy/(y\ln\lambda)$ of
+the torus of Proposition~\ref{prop:torus}, restricted to the real circle. The attracting case
+$0 < \lambda < 1$, on the component to the left of $q$, is the same with $\ln\lambda < 0$.
+
+\begin{proposition}[regular iteration is the torus uniformisation]\label{prop:regular}
+In this setting, let $\Ach$ be a chart of $f$ on $J$, and $f^{\circ t} = \Ach^{-1} \circ \add{A_{t}} \circ \Ach$ its
+flow. Then $\Ach - \add{\Ach_{\Koe}}$ is constant iff every $f^{\circ t}$, $0 < t < 1$, extends to a holomorphic map
+on a neighbourhood of $q$.
+\end{proposition}
+
+\begin{proof}
+If $\Ach = \add{\Ach_{\Koe}} + c$, then \del{$f^{\circ t} = \Koe^{-1}(\lambda^{t}\Koe)$}\add{$f^{\circ t} = \Koe^{-1} \circ M_{\lambda^{t}} \circ \Koe$} near $q$, which is holomorphic.
+Conversely, let $h = f^{\circ t}$ extend holomorphically to a neighbourhood of $q$. Then $h(q) = q$, since
+$\Ach(x) \to -\infty$ as $x \downarrow q$. Also $h$ commutes with $f$ on $J$, hence as germs at $q$. In the
+Koenigs coordinate $y = \Koe$, $\hat h = \Koe \circ h \circ \Koe^{-1}$ commutes with $y \mapsto \lambda y$. Writing
+$\hat h(y) = \sum a_{n}y^{n}$, this says $a_{n}\lambda^{n} = \lambda a_{n}$, so $a_{n} = 0$ for $n \ne 1$, since
+$\abs{\lambda} \ne 1$. So $\hat h(y) = \lambda_{t}y$, with $\lambda_{t} > 0$ because $h$ is real and increasing. Hence
+$\add{\Ach_{\Koe}} \circ f^{\circ t} = \add{\Ach_{\Koe}} + b(t)$ near $q$, with $b(t) = \log\lambda_{t}/\ln\lambda$, and on all of $J$
+by~\eqref{eq:chart}. Put $\add{Z} = \add{\Ach_{\Koe}} \circ \Ach^{-1} \in \mathcal G$. Then $\add{Z}(u + t) = \add{Z}(u) + b(t)$ for all
+$u \in \R$ and $0 < t < 1$. So $b(t) = \add{Z}(t) - \add{Z}(0)$ is continuous and additive on $(0,1)$, hence
+$b(t) = ct$, and $\add{Z}(u) = \add{Z}(0) + cu$. From $\add{Z} \circ \add{\suc} = \add{\suc} \circ \add{Z}$ we get $c = 1$. So
+$\add{\Ach_{\Koe}} = \Ach + \add{Z}(0)$.
+\end{proof}
+
+\begin{theorem}[Fatou coordinates~\cite{milnor2006}]\label{thm:fatou}
+Let $f(v) = v + a(v - q)^{2} + O((v-q)^{3})$ be holomorphic near $q$, with $a \ne 0$. There are an
+attracting petal $\mathcal P_{+}$ and a repelling petal $\mathcal P_{-}$ at $q$. On each there is a
+holomorphic injective $\Ach_{\pm}$ with $\Ach_{\pm} \circ f = \Ach_{\pm} + 1$, unique up to an additive constant,
+and $\Ach_{\pm}(v) \sim -1/(a(v - q))$ as $v \to q$ in the petal.
+\end{theorem}
+
+See~\cite[\S10]{milnor2006}. For a real $f$ with real $a > 0$, the petals meet $\R$ in intervals on either
+side of $q$. Each carries a chart that is canonical up to a constant: the cylinder differential of
+Proposition~\ref{prop:cylinders}, restricted to a real circle.
+
+At a hyperbolic end, every superfunction that tends to the fixed point has one of the tails of
+Proposition~\ref{prop:torus}.
+
+\begin{newroute}[\del{ \,·\, lit.\ unchecked}]
+\begin{lemma}[the tail at a hyperbolic end]\label{lem:tail}
+Let $f$ be holomorphic near $q$ with multiplier $\lambda$, $0 < \abs{\lambda} \ne 1$. Let $F$ be holomorphic and
+non-constant on a connected open set containing the half-strip
+$\Sigma = \set{a \le \Re w \le a + 1,\ \Im w \ge Y_{0}}$, with $F(w + 1) = f(F(w))$ on a neighbourhood of the left
+edge of $\Sigma$, and $F(w) \to q$ as $\Im w \to +\infty$, uniformly in $\Sigma$. Then there are a logarithm $\ell$ of
+$\lambda$ with $\Im\ell > 0$ and a constant $c \ne 0$ such that
+\[
+  \Koe(F(w)) \;=\; c\,e^{\ell w}\bigl(1 + O(e^{-2\pi\Im w})\bigr), \qquad \Im w \to +\infty,
+\]
+uniformly in $\Sigma$. In the torus coordinate $w_{\ell}$ of Proposition~\ref{prop:torus}, $F$ is
+$w \mapsto w + \text{const} + O(e^{-2\pi\Im w})$.
+\end{lemma}
+\end{newroute}
+\add{The asymptotic form is that of Kneser for $\Exp$~\cite{kneser1950} and that of the regular superfunctions of~\cite{kouznetsovtrappmann2010}; the lemma states it for any non-constant $F$ on a half-strip.}
+
+
+\begin{proof}
+Take $Y_{1} \ge Y_{0}$ so large that $F$ maps $\Sigma_{1} = \Sigma \cap \set{\Im w > Y_{1}}$ into a disc on which
+$\Koe$ is biholomorphic. Let $\ell_{0}$ be the principal logarithm and $p(w) = \Koe(F(w))e^{-\ell_{0}w}$. Near the
+left edge, $\Koe(F(w+1)) = \lambda\Koe(F(w))$, so $p(w+1) = p(w)$ on an open set, and $p$ extends to a $1$-periodic
+holomorphic function on $\set{\Im w > Y_{1}}$: $p(w) = \hat p(\xi)$, $\xi = e^{2\pi i w}$, with $\hat p$ holomorphic on
+$0 < \abs{\xi} < e^{-2\pi Y_{1}}$. On $\Sigma_{1}$, $\abs{e^{-\ell_{0}w}} \le C\abs{\xi}^{-\vartheta}$ with
+$\vartheta = \arg\lambda/2\pi \in (-\tfrac12, \tfrac12]$, so $\abs{\hat p(\xi)} = o(\abs{\xi}^{-\vartheta})$. For $n \le -1$ the
+Laurent coefficients satisfy $\abs{\hat p_{n}} \le \max_{\abs{\xi}=r}\abs{\hat p}\,r^{-n} = o(r^{-\vartheta-n})$, with
+$-\vartheta - n > 0$, so they vanish, and $\hat p$ is holomorphic at $0$. It is not identically zero, since $F$ is
+not constant. Let $k$ be its order at $0$, $c = \hat p_{k}$ and $\ell = \ell_{0} + 2\pi i k$ (the branch $\ell_{k}$ of
+Remark~\ref{rem:branches}). Then $\Koe(F) = c\,e^{\ell w}(1 + O(\abs{\xi}))$. The left side tends to $0$ uniformly while $\Re w$ is bounded,
+which forces $\Im\ell > 0$.
+\end{proof}
+
+\emph{The logarithm of a Koenigs function.} The torus coordinate $w = (\log\Koe)/\ell$ needs a branch of
+$\log\Koe$, and $\Koe$ vanishes at $q$. On a domain that contains $q$, all of the multivaluedness can be put
+into one explicit factor, and the integer by which a branch fails the Abel equation can then be read off
+without knowing $\Koe$.
+
+\begin{novel}[\del{ \,·\, lit.\ unchecked}]
+\begin{proposition}[the winding of an orbit segment]\label{prop:winding}
+Let $U \subseteq \C$ be a convex domain and $f \colon U \to U$ holomorphic and injective, with a fixed point
+$q \in U$ of multiplier $\lambda$, $0 < \abs{\lambda} < 1$, to which every orbit in $U$ converges. Extend the
+Koenigs function to $U$ by $\Koe = \lambda^{-n}\,\Koe \circ f^{\circ n}$, and fix a logarithm $\ell$ of $\lambda$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\Koe(v) = (v - q)\,e^{H(v)}$ with $H$ holomorphic on $U$ and $H(q) = 0$.
+\item $Q(v) = (f(v) - q)/(v - q)$, $Q(q) = \lambda$, has no zero in $U$, and $H - H \circ f = \log Q - \ell$,
+  where $\log Q$ is the continuous branch on $U$ with $\log Q(q) = \ell$.
+\item Let $\add{\Lambda_{0}}$ be any function on $U \setminus \set{q}$ with $e^{\add{\Lambda_{0}}(v)} = v - q$; it need not be continuous. Then
+  $\Lambda = \add{\Lambda_{0}} + H$ is a logarithm of $\Koe$, and for $v \ne q$
+  \[
+    \Lambda(v) = \Lambda(f(v)) - \ell + 2\pi i\,k(v), \qquad
+    k(v) = \frac{\add{\Lambda_{0}}(v) - \add{\Lambda_{0}}(f(v)) + \log Q(v)}{2\pi i} \in \Z .
+  \]
+  Hence $\Lambda(v) = \Lambda(f^{\circ r}(v)) - r\ell + 2\pi i\sum_{j < r} k(f^{\circ j}(v))$ for every $r \ge 1$.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) If $\Koe(v) = 0$ then $\Koe(f^{\circ n}(v)) = 0$ for all $n$. The orbit converges to $q$, near which $\Koe$
+is injective, so $f^{\circ n}(v) = q$ for large $n$, and $v = q$ because $f$ is injective and fixes $q$. The zero
+at $q$ is simple, since $\Koe'(q) = 1$. So $\Koe(v)/(v - q)$ is holomorphic and zero-free on $U$ with value $1$
+at $q$, and $U$ is simply connected. (ii) $Q$ vanishes only where $f(v) = q$, that is nowhere. Dividing
+$\Koe(f(v)) = \lambda\Koe(v)$ by $v - q$ gives $Q(v)\,e^{H(f(v))} = \lambda\,e^{H(v)}$. So $H - H \circ f$ and
+$\log Q - \ell$ are continuous logarithms of the same function on the connected set $U$, and both vanish
+at $q$. (iii) $e^{\add{\Lambda_{0}}(f(v)) - \add{\Lambda_{0}}(v)} = Q(v)$, so $k(v)$ is an integer, and
+$\Lambda(v) - \Lambda(f(v)) = \add{\Lambda_{0}}(v) - \add{\Lambda_{0}}(f(v)) + \log Q(v) - \ell$ by (ii). The last formula is the sum of this one along
+the orbit, which never meets $q$.
+\end{proof}
+
+The integer $k$ depends on $f$ and on the chosen logarithm of $v - q$ only. In the torus of
+Proposition~\ref{prop:torus} the sum $\sum_{j<r} k(f^{\circ j}(v))$ counts how often the orbit segment goes around
+$q$, measured against the cut of $\add{\Lambda_{0}}$.
+
+When $\log Q$ takes its values in a strip of height less than $2\pi$ and $\add{\Lambda_{0}}$ has a single cut, $k$ takes two
+values, and the sum counts the visits of the orbit to one region. For $f = \Log$ on the upper half-plane,
+at the fixed point of $\Exp$, this is worked out in~\cite[\S6]{halfexp}: the region lies between the cut and
+its image under $\Exp$.
+
+% ============================================================================
+\section{Rigidity}\label{sec:rigidity}
+
+The Liouville mechanism behind every uniqueness theorem can be stated once, for any map and any two
+hyperbolic ends. The two ends are called $q_{+}$ and $q_{-}$. For a real map they are usually a complex
+conjugate pair, but the argument does not need that.
+
+\begin{newroute}[\del{ \,·\, lit.\ unchecked}]
+\begin{theorem}[rigidity at two hyperbolic ends]\label{thm:rigid}
+Let $f$ be holomorphic on a domain $U$, with fixed points $q_{\pm}$ of multipliers $\lambda_{\pm}$,
+$0 < \abs{\lambda_{\pm}} \ne 1$, Koenigs functions $\Koe_{\pm}$ and chosen logarithms $\ell_{\pm}$. Let
+$U_{0} \subseteq U$ be a domain containing a base point $v_{0}$, and let $\Ach_{1}, \Ach_{2} \colon U_{0} \to \C$ be
+holomorphic and injective, with:
+\begin{enumerate}[label=\textup{(T\arabic*)},nosep]
+  \item $\Ach_{i}(f(v)) = \Ach_{i}(v) + 1$ whenever $v, f(v) \in U_{0}$;
+  \item $\Ach_{i}(U_{0})$ contains a closed vertical strip $\Sigma_{i}$ of width $1$, on which $F_{i} = \Ach_{i}^{-1}$
+    satisfies $F_{i}(w + 1) = f(F_{i}(w))$ between the two edges;
+  \item $F_{i}(w) \to q_{\pm}$ as $\Im w \to \pm\infty$ in $\Sigma_{i}$, and
+    $\Ach_{i}(v) = \log\Koe_{\pm}(v)/\ell_{\pm} + c_{i,\pm} + o(1)$ as $v \to q_{\pm}$ in $U_{0}$, for one branch of
+    $\log\Koe_{\pm}$ on $U_{0}$ near $q_{\pm}$;
+  \item $\Ach_{1}(v_{0}) = \Ach_{2}(v_{0})$.
+\end{enumerate}
+Then $\Ach_{1} = \Ach_{2}$.
+\end{theorem}
+\end{newroute}
+\add{Compare the initial-region criterion of~\cite{trappmann2009}, an injective Abel function on a region bounded by a curve and its image, and the uniqueness theorem of~\cite{paulsencowgill2017}. Here the hypotheses are a strip and an asymptotic normalisation (T3) at each end. The two limits at the ends do not select by themselves: \cite{li2026} shows that Prop.~2 of~\cite{paulsen2019}, which assumes only these and $F(0) = 1$, is false as stated.}
+
+
+\begin{proof}
+$p = \Ach_{2} \circ F_{1} - \id$ is holomorphic on $\Sigma_{1}$, since $F_{1}(\Sigma_{1}) \subseteq U_{0}$. By (T1) and
+(T2), $p(w + 1) = \Ach_{2}(f(F_{1}(w))) - w - 1 = p(w)$, so $p$ extends to an entire $1$-periodic function: it is
+the periodic freedom between the two charts, $\Ach_{2} = (\id + p) \circ \Ach_{1}$. As $\Im w \to +\infty$ in
+$\Sigma_{1}$, $v = F_{1}(w) \to q_{+}$, and by (T3) $p(w) = \Ach_{2}(v) - \Ach_{1}(v) \to c_{2,+} - c_{1,+}$; likewise
+at $-i\infty$. So $p$ is bounded, hence constant, and $\Ach_{2} = \Ach_{1} + \text{const}$ on $F_{1}(\Sigma_{1})$, and
+on $U_{0}$ by the identity theorem. (T4) makes the constant zero.
+\end{proof}
+
+This is Trappmann--Kouznetsov's Criterion~1~\cite{trappmann2009}, stated for a general map. On the orbit
+space the proof reads as follows. The periodic freedom $p$ is a holomorphic function on the cylinder
+$\C/\Z \cong \C^{*}$, bounded at both ends, and so constant. Equivalently, $d\Ach_{2}$ and $d\Ach_{1}$ are two
+invariant differentials on the same orbit cylinder with the same growth at its ends, and such
+differentials are proportional. Koenigs' uniqueness (Theorem~\ref{thm:koenigs}) and Fatou's
+(Theorem~\ref{thm:fatou}) are the same statement on a torus and on a petal cylinder. The theorem is
+uniqueness \emph{relative to $U_{0}$}. It says nothing about a competitor whose Abel function is not defined
+on all of $U_{0}$.
+
+% ============================================================================
+\section{A real circle in a complex orbit surface}\label{sec:embed}
+
+For a real map, the real orbit circle of \S\ref{sec:orbitspace} and the complex orbit surfaces of its ends
+are different objects. A holomorphic uniformisation of the circle comes from placing the circle inside
+one of the surfaces. Kneser's construction does this at a complex \emph{repelling} pair $q, \bar q$ into
+whose basin, under a branch of $f^{-1}$, the real line falls. There the regular superfunction
+$\Koe^{-1}(\lambda^{w})$ is defined on a half-plane and takes real values along a curve. That curve is the real
+circle drawn on the torus. Conformal welding of the region it bounds with its mirror image then yields
+a real chart~\cite{kneser1950}. This section records what can prevent that.
+
+\begin{proposition}[the basin obstruction]\label{prop:basin}
+Let $q$ be an attracting fixed point of $f$, $0 < \abs{\lambda} < 1$, with basin $B$ and Poincaré function
+$\Koe^{-1}$, and let $F_{q}(w) = \Koe^{-1}(\lambda^{w})$ on the half-plane $\Pi = \set{\abs{\lambda^{w}} < r}$. Every value of every
+analytic continuation of $F_{q}$ lies in $B$. In particular no continuation takes a value whose forward
+orbit does not converge to $q$.
+\end{proposition}
+\add{This is classical: the inverse Koenigs function is continued by pulling back along $f$, and every orbit through a value of a continuation tends to $q$; cf.~\cite[\S8]{milnor2006}.}
+
+
+\begin{proof}
+Continue along a compact path $\gamma$ starting in $\Pi$. Since $\Re(\ell(w + n)) = \Re(\ell w) + n\ln\abs{\lambda}$,
+for $n$ large the whole path $\gamma + n$ lies in $\Pi$, which is convex. There the continuation of
+$F_{q}(\cdot + n)$ is the original function, with values in a disc about $q$ inside $B$. The identity
+$F_{q}(w + n) = f^{\circ n}(F_{q}(w))$ holds at the start of $\gamma$ and is preserved by continuation. So
+$f^{\circ n}$ maps every value along $\gamma$ into $B$, and those values lie in $B$.
+\end{proof}
+
+So at an attracting end, a real circle whose points escape can never be drawn on the torus by the
+regular superfunction. A holomorphic uniformisation ending there must meet the real circle at the
+boundary of the basin, not inside it.
+
+A real end with positive multiplier fails for a different reason, which is geometric.
+
+\begin{novel}[\del{ \,·\, lit.\ unchecked}]
+\begin{theorem}[strip injectivity confines the end exponent]\label{thm:disc}
+In the setting of Lemma~\ref{lem:tail}, if $F$ is injective on $\Sigma$, then $\abs{\ell - \pi i} \le \pi$;
+equivalently, $\Re(2\pi i/\ell) \ge 1$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Put $\tau = 2\pi i/\ell$, so that $e^{\ell(\zeta + \tau)} = e^{\ell\zeta}$ and $\Re\tau = 2\pi\Im\ell/\abs{\ell}^{2} > 0$.
+Suppose $\Re\tau < 1$. Choose a real $\zeta_{0}$ and $r > 0$ with $a < \zeta_{0} - r$, $\zeta_{0} + \Re\tau + r < a + 1$ and
+$2r < \abs{\tau}$. Let $\mathbb D_{1}, \mathbb D_{2}$ be the closed discs of radius $r$ about $\zeta_{0}$ and $\zeta_{0} + \tau$;
+they are disjoint. For large $Y$ put $E_{Y}(\zeta) = \Koe(F(\zeta + iY))/(c\,e^{i\ell Y}) = e^{\ell\zeta}(1 + \varepsilon_{Y}(\zeta))$,
+with $\varepsilon_{Y} \to 0$ uniformly on $\mathbb D_{1} \cup \mathbb D_{2}$ by Lemma~\ref{lem:tail}. With $b = e^{\ell \zeta_{0}}$, the
+function $e^{\ell\zeta} - b$ has exactly one zero in each $\mathbb D_{j}$, a simple one at its centre. By Rouché, so does
+$E_{Y} - b$ for $Y$ large. So $\Koe \circ F$ takes one value at two distinct points of $\Sigma$, and so does $F$.
+Hence $\Re\tau \ge 1$, that is $2\pi\Im\ell \ge \abs{\ell}^{2}$, which is
+$\abs{\ell - \pi i}^{2} = \abs{\ell}^{2} - 2\pi\Im\ell + \pi^{2} \le \pi^{2}$.
+\end{proof}
+
+In the torus coordinate the theorem reads as follows. The second period $\tau$ of
+Proposition~\ref{prop:torus} must reach at least one full step of $f$ in the direction of the strip, or else
+the strip wraps onto itself. The logarithms $\ell_{k}$ are the homology classes of
+Remark~\ref{rem:branches}, so the theorem says which classes can carry an injective end.
+
+\begin{novel}[\del{ \,·\, lit.\ unchecked}]
+\begin{corollary}[no injective end at a real point with positive multiplier]\label{cor:realend}
+If $q$ is a real fixed point with $\lambda > 0$, $\lambda \ne 1$, no $F$ as in Lemma~\ref{lem:tail} is injective on
+$\Sigma$.
+\end{corollary}
+\end{novel}
+
+\begin{proof}
+The logarithms of $\lambda$ are $\ln\lambda + 2\pi ik$, and $\Im\ell > 0$ means $k \ge 1$. Then
+$\abs{\ell - \pi i}^{2} = (\ln\lambda)^{2} + \pi^{2}(2k - 1)^{2} > \pi^{2}$.
+\end{proof}
+
+\emph{Criteria classified by mechanism.} Write the periodic freedom as $p(u) = \sum_{n} a_{n}e^{2\pi i n u}$.
+A criterion selects when it forces $a_{n} = 0$ for $n \ne 0$, and the known ones do this in two ways. The
+first is growth at the ends of a cylinder: the mode $e^{2\pi i n u}$ grows like $e^{2\pi\abs{n}\abs{\Im u}}$ at
+one end, and boundedness together with Theorem~\ref{thm:rigid} kills it (Trappmann--Kouznetsov, Fatou).
+The second is single-valuedness at a point: near a real hyperbolic end the mode is
+$\Koe^{2\pi i n/\ln\lambda}$, which branches around $q$ unless $n = 0$ (Koenigs,
+Proposition~\ref{prop:regular}). Real-variable conditions use neither mechanism, and by
+Theorem~\ref{thm:nogo} no invariant one can. Corollary~\ref{cor:realend} says that the two mechanisms
+cannot be combined at one real end: the first needs an injective strip, and a real end with positive
+multiplier never provides one.
+
+% ============================================================================
+\section{Two ends and the transition map}\label{sec:transition}
+
+Let $f$ be real-analytic, and let $J = (q_{-}, q_{+})$ be an interval with $f(q_{\pm}) = q_{\pm}$ and $f > \id$ on $J$.
+Orbits in $J$ run from $q_{-}$ to $q_{+}$. So $\lambda_{-} = f'(q_{-}) \ge 1$ and $\lambda_{+} = f'(q_{+}) \le 1$; assume both
+ends are hyperbolic. Regular iteration at each end gives a real-analytic chart of $J$ onto $\R$: $\Ach_{-}$ from
+$q_{-}$ and $\Ach_{+}$ from $q_{+}$. Each is canonical up to a constant, by Proposition~\ref{prop:regular}.
+
+\begin{definition}\label{def:transition}
+The \emph{transition map} of $f$ on $J$ \del{is $M = \Ach_{+} \circ \Ach_{-}^{-1} \in \mathcal G^{\omega}$}\add{is $\mathsf{T} = \Ach_{+} \circ \Ach_{-}^{-1} \in \mathcal G^{\omega}$}. It is defined up to
+\del{$M \mapsto T_{b} \circ M \circ T_{a}$}\add{$\mathsf{T} \mapsto A_{b} \circ \mathsf{T} \circ A_{a}$}.
+\end{definition}
+
+\begin{proposition}[the transition map is the obstruction to one canonical chart]\label{prop:transition}
+The following are equivalent: (a) \add{$\mathsf{T}$} is a translation; (b) $\Ach_{+} - \Ach_{-}$ is constant; (c) the
+fractional iterates of the regular iteration at $q_{-}$ extend holomorphically to neighbourhoods of both
+$q_{-}$ and $q_{+}$. Moreover \add{$\mathsf{T}$} is unchanged, up to the stated normalisation, when $f$ is conjugated by a
+real-analytic diffeomorphism of $[q_{-}, q_{+}]$.
+\end{proposition}
+
+\begin{proof}
+(a)$\Leftrightarrow$(b) is the definition. (b)$\Rightarrow$(c) holds by Proposition~\ref{prop:regular} at each end.
+(c)$\Rightarrow$(b) holds by Proposition~\ref{prop:regular} applied at $q_{+}$ to the chart $\Ach_{-}$. For
+invariance: Koenigs functions transform by the conjugacy (Theorem~\ref{thm:koenigs} is natural), so
+$\Ach_{-}$ and $\Ach_{+}$ are both replaced by their compositions with $h^{-1}$, and \add{$\mathsf{T}$} is unchanged.
+\end{proof}
+
+This is the real-analytic counterpart of Mather's invariant for diffeomorphisms of an interval with two
+fixed ends. It measures the mismatch of the two canonical flows. More generally, any two criteria that
+select on the same orbit circle define a transition $\Ach_{2} \circ \Ach_{1}^{-1} \in \mathcal G$. Its class modulo
+translations on both sides is the discrepancy between them, and it vanishes iff they agree.
+\add{For $E_{b}$, $1 < b < \eta$, the transition between the two regular solutions is not a translation once $b$ is close to $\eta$: as $b \to \eta^{-}$ its Fourier coefficients tend to those of the inverse horn map of $e^{u} - 1$, and the first of these is non-zero~\cite{li2026} (a preprint).}
+
+% ============================================================================
+\section{Tangent structure}\label{sec:tangent}
+
+Deforming $f$ deforms its orbit space and the torsor of its uniformisations. Let
+$f_{\varepsilon} = f + \varepsilon V + o(\varepsilon)$ and let $\Ach_{\varepsilon}$ be charts of $f_{\varepsilon}$, differentiable in
+$\varepsilon$ at $0$, with $W = \partial_{\varepsilon}\Ach_{\varepsilon}|_{0}$. Differentiating
+$\Ach_{\varepsilon} \circ f_{\varepsilon} = \Ach_{\varepsilon} + 1$ gives the \emph{cohomological equation}
+\begin{equation}\label{eq:cohom}
+  \boxed{\; W - W \circ f \;=\; (\Ach' \circ f)\,V . \;}
+\end{equation}
+
+\begin{proposition}[kernel, cokernel and gauge directions]\label{prop:tangent}
+Let $\delta_{f}W = W - W \circ f$ act on functions on $I$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\mathfrak g_{f} := \ker\delta_{f} = \set{p \circ \Ach : p \ \text{$1$-periodic}}$, the Lie algebra of $\mathcal G$
+    transported by $\Ach$: the tangent space of the torsor.
+  \item $\delta_{f}$ is onto: for every $\psi$ on $I$, the equation $\delta_{f}W = \psi$ has a solution, unique once $W$
+    is prescribed on a fundamental interval.
+  \item If $V = X \circ f - f'X$ is the infinitesimal conjugacy by $\id + \varepsilon X$, then $W = -\Ach'X$
+    solves~\eqref{eq:cohom}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $W \circ f = W$ says $W$ is constant on orbits, that is, $W(x) = \bar W([x])$ for a function $\bar W$ on
+$\Omega_{f}$. By Theorem~\ref{thm:lift} such functions are $p \circ \Ach$ with $p$ $1$-periodic.
+(ii) Prescribe $W$ on $D$ and use $W(f(x)) = W(x) - \psi(x)$ forwards and backwards along orbits, as in
+Theorem~\ref{thm:existence}. (iii) $\delta_{f}(-\Ach'X) = -\Ach'X + (\Ach' \circ f)(X \circ f)$, and
+$(\Ach' \circ f)f' = \Ach'$ by differentiating~\eqref{eq:chart}. So this equals
+$(\Ach' \circ f)(X \circ f - f'X)$.
+\end{proof}
+
+So on the raw function space the tangent theory has a large kernel and no cokernel. The kernel is the
+periodic freedom, the infinitesimal form of Theorem~\ref{thm:classify}. Every forcing term is attained,
+and conjugacy directions are trivially absorbed. An obstruction appears only relative to a growth
+condition: in a weighted space the image of $\delta_{f}$ is the set of $\psi$ whose orbit sums converge. A
+cohomology of deformations is therefore always relative to a chosen weight, and the choice of weight is
+part of the statement (\emph{Linearisation}, Theorem~7.1 and Remark~7.3). In the holomorphic setting the
+weight is the growth at the ends of the orbit surface, and~(i) becomes the statement of
+\S\ref{sec:rigidity}: bounded periodic functions on the orbit cylinder are constant.
+
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

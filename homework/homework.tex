@@ -1,0 +1,142 @@
+% ============================================================================
+%  homework.tex  —  "Solve f(f(x)) = e^x": the question and its answer, 2 pp.
+%  Standalone (own preamble and references); condensed from Half-exp.
+%  Build:  pdflatex homework.tex   (twice)
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{0pt}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tet}{\operatorname{tet}}
+\newcommand{\step}[1]{\par\medskip\textbf{#1}\quad}
+
+\title{\vspace{-2.2em}\bfseries Solve $f(f(x)) = e^{x}$}
+\author{Dashmir Mejdi}
+\date{\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{Question.} Find a function $f\colon\R\to\R$ with $f(f(x)) = e^{x}$ for every real $x$.
+
+\textbf{Short answer.} There are infinitely many continuous solutions, and none of them is an elementary
+closed formula on all of $\R$. Every one is built from one freely chosen piece on a single interval
+(Steps~1--3). Exactly one of them is \emph{canonical}: Kneser's real-analytic solution
+(Step~4), with $f(0) = 0.4985632879\ldots$. The same construction gives $f_{t}$ with
+$f_{t}\circ f_{s} = f_{t+s}$ for every real $t \ge 0$ (Step~5).}}
+
+\step{Step 1. What any solution must do.} Let $f$ be continuous with $f\circ f = \exp$.
+\begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
+  \item $f$ is injective, since $f(x)=f(y)$ gives $e^{x}=e^{y}$. A continuous injective function is monotone.
+  \item $f$ is \emph{increasing}. A continuous decreasing $f$ has a fixed point $p$ (because $f(x)-x$ runs
+        from $+\infty$ to $-\infty$), and then $e^{p}=f(f(p))=p$, which has no real solution.
+  \item $x < f(x) < e^{x}$. There is no fixed point, so either $f>\mathrm{id}$ or $f<\mathrm{id}$, and $f<\mathrm{id}$
+        would give $e^{x}=f(f(x))<f(x)<x$. Then $e^{x}=f(f(x))>f(x)$.
+  \item $f$ commutes with $\exp$: $f(e^{x}) = f(f(f(x))) = e^{f(x)}$. Equivalently
+        $f(x) = e^{f(\ln x)}$ for $x>0$.
+  \item Let $a=\lim_{x\to-\infty} f(x)$. Letting $x\to-\infty$ in $f(f(x))=e^{x}$ gives $f(a)=0$, so $a<0$
+        and $f(0)=f(f(a))=e^{a}$. The points
+        $a \mapsto 0 \mapsto e^{a} \mapsto 1 \mapsto e^{e^{a}} \mapsto e \mapsto\cdots$
+        are one orbit of $f$, and $f$ maps each gap between neighbouring points onto the next gap.
+\end{enumerate}
+
+\step{Step 2. A concrete solution (homework level).} Choose $f$ linear on $[a,0]$, sending $a\mapsto 0$
+and $0\mapsto e^{a}$. Rule (d) then forces the rest. Matching the slopes at both ends ($C^{1}$) fixes $a$:
+write $c=-a>0$. The slope on $[-c,0]$ is $e^{-c}/c$, the slope just right of $0$ comes out as $c$, and these
+agree iff $c^{2}=e^{-c}$, i.e.\ $c = 2W(\tfrac12) = 0.7034674225\ldots$ ($W$ the Lambert function). With
+this $c$,
+\[
+  \boxed{\;
+  f(x) =
+  \begin{cases}
+    e^{x}/c - c, & x \le -c,\\[1pt]
+    c\,(x + c),  & -c \le x \le 0,\\[1pt]
+    e^{\,f(\ln x)}, & x > 0 .
+  \end{cases}}
+\]
+The last line is a finite recursion: each $\ln$ moves $x$ down, and after finitely many steps the
+argument is $\le 0$. \emph{Check} $f(f(x)) = e^{x}$ on the two explicit pieces:
+\begin{itemize}[nosep,leftmargin=*]
+  \item $x\le -c$: $y=f(x)=e^{x}/c-c\in(-c,0]$, so $f(y)=c(y+c)=e^{x}$.
+  \item $-c\le x\le 0$: $y=c(x+c)\in[0,c^{2}]$. Since $\ln y\le \ln c^{2}=-c$,
+        $f(y)=e^{f(\ln y)}=e^{y/c-c}=e^{x}$.
+  \item $x>0$: by (d) the identity moves up from $\ln x$ to $x$.
+\end{itemize}
+It is $C^{1}$ (both one-sided slopes equal $c$ at $-c$ and at $0$, and the recursion carries this up)
+but not $C^{2}$. Values: $f(0)=c^{2}=0.4948664145$, $f(1)=1.6402791069$.
+
+\step{Step 3. Why there is no unique answer yet.} In Step~2 the linear piece can be replaced by
+\emph{any} increasing map $h$ of $[a,0]$ onto $[0,e^{a}]$, and $a<0$ is free too. Rule~(d) extends
+each choice to exactly one continuous solution, and every continuous solution arises this way. A clean way
+to say it: call $A$ an \emph{Abel function} if it is continuous, increasing and
+\[
+  A(e^{x}) = A(x) + 1 .
+\]
+Then $f = A^{-1}\bigl(A(x)+\tfrac12\bigr)$ solves the problem, because $f$ adds $\tfrac12$ to $A$, so $f\circ f$
+adds $1$, which is what $\exp$ does. Every continuous solution has this form. In the coordinate $A$ the problem
+is ``translate by $\tfrac12$''. Requiring more smoothness does not remove the freedom: there are
+$C^{\infty}$ solutions for every $a<0$, and infinitely many real-analytic ones. If $A$ is real-analytic and $\theta$ is
+any small real-analytic function of period~$1$, then $A + \theta(A)$ is another real-analytic Abel function,
+and it gives a different $f$ unless $\theta$ has period $\tfrac12$. So ``solve'' needs one more condition,
+and it is a complex-analytic one.
+
+\step{Step 4. The canonical solution (Kneser 1950).}
+\begin{enumerate}[label=(\roman*),nosep,leftmargin=*]
+  \item \emph{The fixed point.} $e^{z}=z$ has no real root but has complex ones. The one nearest $0$ is
+        \[ L = -\overline{W_{0}(-1)} = 0.3181315052 + 1.3372357014\,i, \qquad |L| = e^{\operatorname{Re}L} = 1.3745570107 . \]
+  \item \emph{Linearise there.} Near $L$, $e^{z}-L \approx L\,(z-L)$. Since $|L|>1$, $\ln$ pulls points
+        toward $L$, and the Koenigs limit $\chi(z)=\lim_{n\to\infty} L^{n}\bigl(\ln^{\circ n}z - L\bigr)$ exists
+        and satisfies $\chi(e^{z}) = L\,\chi(z)$. Taking logarithms,
+        $\alpha_{0}(z) = \ln\chi(z)/\ln L$ satisfies $\alpha_{0}(e^{z}) = \alpha_{0}(z)+1$. Here $\ln L = L$.
+  \item \emph{Make it real.} $\alpha_{0}$ is not real on the real axis. Kneser showed that one $1$-periodic
+        holomorphic correction $\theta$ (obtained by the Riemann mapping theorem on the quotient by $z\mapsto z+1$)
+        makes $\alpha = \alpha_{0}+\theta(\alpha_{0})$ real and increasing on the interval
+        $(\tfrac12\operatorname{Re}L,\ |L|)$. That interval contains a full step $x\mapsto e^{x}$.
+  \item \emph{Spread it over $\R$.} Rule~(d) carries $\alpha$ from that interval to the whole line,
+        $A(x) = \alpha(\ln^{\circ n}x)+n$ or $\alpha(\exp^{\circ n}x)-n$. The result is a real-analytic Abel
+        function with $A'>0$, and
+        \[
+          \boxed{\; f(x) = A^{-1}\!\bigl(A(x)+\tfrac12\bigr)\;}\qquad
+          \begin{aligned}
+            &f(0) = 0.4985632879\ldots, \quad f(1)=e^{f(0)}=1.6463542338\ldots,\\
+            &a = \ln f(0) = -0.6960247409\ldots
+          \end{aligned}
+        \]
+        In terms of the superexponential $\tet$ ($\tet(x+1)=e^{\tet(x)}$, $\tet(0)=1$), $f(x)=\tet(\tet^{-1}(x)+\tfrac12)$,
+        and $f(0)=\tet(-\tfrac12)$.
+\end{enumerate}
+\emph{Why this one.} $\tet$ extends holomorphically to $\mathbb{C}\setminus(-\infty,-2]$ and tends to $L$
+as $\operatorname{Im}z\to+\infty$ (and to $\bar L$ as $\operatorname{Im}z\to-\infty$). These conditions
+determine it uniquely (Trappmann--Kouznetsov 2011; Paulsen--Cowgill 2017). No real-variable condition on
+$f$ alone (analytic, convex, monotone derivatives) does this.
+
+\step{Step 5. Every fractional iterate.} With the same $A$,
+\[
+  f_{t}(x) = A^{-1}\bigl(A(x)+t\bigr),\qquad f_{t}\circ f_{s}=f_{t+s},\qquad
+  f_{0}=\mathrm{id},\ f_{1/2}=f,\ f_{1}=\exp,\ f_{2}=e^{e^{x}} .
+\]
+$f_{t}$ is defined on all of $\R$ for $t\ge0$. For $t<0$ it is defined on the range of $f_{-t}$; for example
+$f_{-1}=\ln$ on $(0,\infty)$. The family is real-analytic jointly in $(t,x)$.
+
+\step{Answer.} \emph{Any} continuous $f$ with $f\circ f=\exp$ is $A^{-1}(A+\tfrac12)$ for an Abel function
+$A(e^{x})=A(x)+1$. The formula in Step~2 is one explicit $C^{1}$ example. The canonical solution is
+Kneser's, $f(0)=0.4985632879\ldots$, unique under the complex conditions of Step~4.
+
+\medskip
+{\small\textbf{References.}
+H.~Kneser, \emph{Reelle analytische L\"osungen der Gleichung $\varphi(\varphi(x))=e^{x}$}, J.\ reine angew.\ Math.\ 187 (1950) 56--67.
+\;H.~Trappmann, D.~Kouznetsov, \emph{Uniqueness of holomorphic Abel functions at a complex fixed point pair}, Aequationes Math.\ 81 (2011) 65--76.
+\;W.~Paulsen, S.~Cowgill, \emph{Solving $F(z+1)=b^{F(z)}$ in the complex plane}, Adv.\ Comput.\ Math.\ 43 (2017) 1261--1282.
+\;M.~Kuczma, \emph{Functional Equations in a Single Variable}, PWN, 1968.
+\;G.~Szekeres, \emph{Regular iteration of real and complex functions}, Acta Math.\ 100 (1958) 203--258.\par}
+
+\end{document}

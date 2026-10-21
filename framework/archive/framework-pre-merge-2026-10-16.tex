@@ -1,0 +1,1155 @@
+% ============================================================================
+%  composition.tex
+%  Build:  ../build.sh composition      (or: ./build.sh from the collection root)
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view -------------------------------------------------------------
+% \diffviewtrue : red = proposed deletion, green = proposed addition.
+% \diffviewfalse: the accepted text (red dropped, green set in black).
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewfalse
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Fractional Iteration and the Hyperoperation Hierarchy\\[2pt]
+       \large\normalfont\itshape a framework\\[2pt]
+       \normalsize Abel equation $\cdot$ superfunction operator $\cdot$ real rank $\cdot$ uniqueness}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 8 October 2026.} {\color{delred}Red: proposed deletion.}
+{\color{addgreen}Green: proposed addition.} Hypothesis~(H) is unsatisfiable when read with invariance (\emph{Half-exp}, Theorem~6.2) and true by real-analyticity without it, so it is withdrawn as a hypothesis. \emph{Half-exp} citations renumbered.}}\end{center}
+\fi
+
+
+\begin{abstract}
+Addition, multiplication, exponentiation, tetration: each is built by iterating the one before.
+This is the framework paper of the series \emph{Fractional Iteration and Hyperoperations}, in which
+fractional iteration of a map, the superfunction operator (which carries an operation to the next
+rank of the hyperoperation hierarchy), and hyperoperations of real rank are treated as three
+manifestations of one compositional mechanism. The
+mechanism is the Abel equation $\Phi \circ f = \Phi + 1$, and the organising identity is
+$\Phi_{z} = F_{z+1}^{-1}$: \emph{the operation one rank up is the inverse Abel coordinate of the
+operation below it.} From this, the apparent three-variable object $H(z,a,b)$ --- rank, base,
+argument --- poses two interpolation problems, not three: for continuous increasing hyperoperations, extending a hyperoperation in its
+argument and choosing a flow of the hyperoperation below are the same act. The base carries two distinguished
+values that do different jobs: $\eta = e^{1/e}$ is a bifurcation value that changes the local model
+of the chart, and $e$ is the threshold of the normalisation under which the hierarchy's theorems are
+proved. Every statement of the subject then falls into one of three layers, by
+quantifier. \emph{Structure}: what every solution satisfies. \emph{Obstruction}: what no solution
+satisfies --- four impossibility theorems, topological, analytic and spectral. \emph{Selection}:
+what chooses one solution, which the recursion alone does not determine. For the chart of $\exp$ the
+selection layer is moreover invisible at $+\infty$: every real-analytic superexponential generates a
+Hardy field and no two share one, so no criterion stated in germs at $+\infty$ picks out Kneser's. The organising identities
+are classical; the paper states them with their domains, proves the structural propositions it
+needs, and places each result of the programme --- most of them proved in the companion parts ---
+in one cell of a single map.
+\end{abstract}
+\noveltylegend
+
+% ============================================================================
+\section{The theory at a glance}\label{sec:onepage}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.56\textwidth}l@{}}
+\toprule
+\textbf{one question}       & what is a fractional power under composition?
+                            & \eqref{eq:frac} \\
+\textbf{one master object}  & $H(z,a,b)$: the rank-$z$ operation of base $a$, applied to $b$
+                            & \eqref{eq:master} \\
+\textbf{one identification} & $\Phi_{z} = F_{z+1}^{-1}$: a rung is the inverse chart of the rung below
+                            & Prop.~\ref{prop:chartisrung} \\
+\textbf{one consequence}    & promotion and fractional iteration are one choice, made once per floor
+                            & Prop.~\ref{prop:twoaxis} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Around that spine sit two interpolation problems (argument and rank), two distinguished bases
+($\eta$ and $e$), three layers of statement (structure, obstruction, selection), four obstruction
+theorems, and one layer --- selection --- that is open and that the recursion alone does not
+determine.
+
+\clearpage
+\subsection*{Main results}
+
+Each result carries a novelty grade: \textbf{T} textbook, \textbf{R} known statement by a new
+route or in a new role, \textbf{N} new, with \textbf{V} marking what has not been checked against
+the literature. The grades are part of the claim: the organising identity is classical, and the
+weight of the theory lies in the rows graded~N.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rp{0.50\textwidth}lll@{}}
+\toprule
+ & result & layer & grade & where \\
+\midrule
+I    & \emph{Promotion is Abel linearisation}: $\Phi_{z} = F_{z+1}^{-1}$
+     & structure & T & Prop.~\ref{prop:chartisrung} \\
+II   & \emph{Two interpolation problems, not three}: argument at rank $z+1$ $\equiv$ flow at rank $z$
+     & structure & T & Prop.~\ref{prop:twoaxis} \\
+III  & \emph{Fixed points bound charts}: the real chart of a rung lives between consecutive fixed points
+     & structure & \gR{R}, V & Prop.~\ref{cor:chartdomain} \\
+IV   & \emph{Threshold separation}: $\eta$ is a bifurcation, $e$ a normalisation threshold
+     & structure & T & Prop.~\ref{prop:thresholds} \\
+V    & \emph{The ladder's invariants}: staircase, pivot, alternation, end brackets
+     & structure & \gR{R} & \cite{hyperops}, \S\S2--3 \\
+VI   & \emph{Four obstructions}: no holomorphic half-iterate through $L$; no continuous rank
+       geometry; no rank semiflow through the successor; no real rank flow on the modes at the
+       successor
+     & obstruction & \gN{N} & Table~\ref{tab:impossible} \\
+VII  & \emph{Non-propagation}: the recursion constrains the next seed but never determines it
+     & selection & \gR{R}, V & Prop.~\ref{prop:nopropagate} \\
+VIII & \emph{Linearisation}: the rank tangent obeys a linear ladder whose kernel is the seed freedom
+     & structure & \gN{N} & \cite{linearisation}, Thms.~7.1, 8.1 \\
+IX   & \emph{Symmetry does not climb}: promotion is equivariant for one step, and conjugacy classes
+       do not determine the class of the promotion
+     & obstruction & \gR{R}, V & Prop.~\ref{prop:conj} \\
+X    & \emph{Selection is invisible at $+\infty$}: the Abel functions of $\exp$ lie in pairwise disjoint
+       Hardy fields, so no criterion on germs at $+\infty$ selects one
+     & obstruction & \gR{R}, V & Prop.~\ref{prop:infinity} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Rows I, II, IV, VII, IX and X are proved here (X with~\cite{padgett2022}), III with~\cite{hyperops}, Thm.~3.4. Rows V, VI and VIII are
+proved in the parts cited and are summarised, not reproved, here; their hypotheses are stated there.
+Appendix~\ref{app:catalogue} lists every theorem of the written parts by cell, mode and grade. The
+grades are provisional: \S\ref{sec:literature} says what literature comparison has and has not been
+done.
+
+% ============================================================================
+\section{The primitive notion}\label{sec:primitive}
+
+Composition is the primitive. Everything below is generated from it by one move applied
+repeatedly: \emph{iterate, then ask what happens between the integers}.
+
+Self-composition of a map gives iteration, $f^{\circ n} = f \circ \cdots \circ f$, and the first
+generalisation is the only one this subject ever makes:
+\begin{equation}\label{eq:frac}
+  \boxed{\;\text{what is } f^{\circ t} \text{ for } t \notin \Z ? \;}
+\end{equation}
+An answer must satisfy $f^{\circ 0} = \id$, $f^{\circ 1} = f$ and
+$f^{\circ(s+t)} = f^{\circ s} \circ f^{\circ t}$; that is, \emph{fractional iteration is continuous
+composition}, and nothing else is being asked.
+
+The same move applies one level up. Iteration does not only produce new \emph{values} of an
+operation; it produces a new \emph{operation}. With $\sigma(x) = x+1$ the successor,
+\begin{equation}\label{eq:ladder}
+  \begin{aligned}
+    a + b   &= \sigma^{\circ b}(a),  &&\quad \sigma(x) = x+1,   \\
+    a\,b    &= A_{a}^{\circ b}(0), &&\quad A_{a}(x) = x+a, \\
+    a^{b}   &= M_{a}^{\circ b}(1), &&\quad M_{a}(x) = a\,x, \\
+    {}^{b}a &= E_{a}^{\circ b}(1), &&\quad E_{a}(x) = a^{x},
+  \end{aligned}
+\end{equation}
+and so on, each line iterating the operation of the line above:
+\begin{equation}\label{eq:arrows}
+  \sigma \;\xrightarrow{\ \text{iterate}\ }\; +
+    \;\xrightarrow{\ \text{iterate}\ }\; \times
+    \;\xrightarrow{\ \text{iterate}\ }\; \uparrow
+    \;\xrightarrow{\ \text{iterate}\ }\; \uparrow\uparrow
+    \;\xrightarrow{\ \text{iterate}\ }\; \cdots
+\end{equation}
+The hierarchy is a tower of compositional dynamical systems, and~\eqref{eq:frac} can be asked of
+every floor of it --- and, once the floors are seen as points of a space, of the tower itself.
+
+\emph{Why a theory is needed.} The conventional view treats~\eqref{eq:arrows} as a list of separate
+operations and asks two separate questions of it: interpolate each operation in its argument ($b
+\notin \Z$), and interpolate the list itself ($z \notin \Z$). A treatment of fractional iteration
+adds a third, the flow of each operation under composition. The claim of this paper is that these
+are not independent problems. The flow of one floor \emph{is} the argument interpolation of the next
+(Proposition~\ref{prop:twoaxis}), and the device that produces both is the same one that produces
+the next floor (Proposition~\ref{prop:chartisrung}). What remains after that identification is
+small enough to map completely: two interpolation problems, a parameter with two critical values,
+and three layers of statement.
+
+\emph{One feature of~\eqref{eq:ladder} is not decoration.} The seeds run $a, 0, 1, 1, 1, \ldots$:
+the base enters exactly once, at the first step, and every later step is anchored at $1$. That
+single irregularity is the reason rank $0$ is unreachable (\S\ref{sec:layers}), and it is the
+only place in the whole subject where the base is used as data rather than as a parameter.
+
+% ============================================================================
+\section{The Abel equation}\label{sec:chart}
+
+The device that answers~\eqref{eq:frac} is a coordinate in which $f$ becomes a translation. Call
+$\Phi$ a \emph{chart} for $f$ if
+\begin{equation}\label{eq:chartform}
+  \boxed{\; \Phi \circ f \;=\; T_{1} \circ \Phi, \qquad T_{t}(x) = x + t, \;}
+\end{equation}
+that is, $\Phi(f(x)) = \Phi(x) + 1$. Then fractional iteration is free:
+\begin{equation}\label{eq:fracchart}
+  \boxed{\; f^{\circ t} \;=\; \Phi^{-1} \circ T_{t} \circ \Phi, \qquad
+           f^{\circ t}(x) = \Phi^{-1}\bigl(\Phi(x) + t\bigr), \;}
+\end{equation}
+because the nonlinear composition law has become $T_{s} \circ T_{t} = T_{s+t}$. This is the whole
+method~\cite{abel1881,kuczma1968}, and its limitation is visible in the same line:
+\begin{equation}\label{eq:twoquestions}
+  \boxed{\; \text{a chart can exist without being selected.} \;}
+\end{equation}
+Existence, classification and canonical selection are three different questions, and only the
+third is hard. Existence holds with a seed's worth of freedom --- one free function on one
+fundamental interval; classification says that is \emph{all} the freedom there is; selection needs
+a principle from outside the equation, and the only principles known are
+analytic~\cite{kneser1950,trappmann2009}.
+
+For the real, increasing rungs of this programme three local models suffice, and which one applies
+is decided by the fixed-point behaviour of $f$: translation $T_{1}$ itself where $f$ has no fixed
+point (Abel), multiplication $\lambda\,\cdot$ at a hyperbolic fixed point (Koenigs~\cite{koenigs1884}),
+and translation at infinity near a parabolic one (\'Ecalle--Fatou). This is not a claim about
+iteration theory in general: superattracting points need B\"ottcher coordinates, complex parabolic
+points have several petals, and global charts meet obstructions from singular values that no local
+model sees. For $E_{a}(x) = a^{x}$ on $\R$ the base $a$ decides which of the three applies
+(\S\ref{sec:thresholds}).
+
+% ============================================================================
+\section{Promotion is Abel linearisation}\label{sec:identify}
+
+Write $H(z,a,\cdot)$ for the rank-$z$ operation of base $a$ and $F_{z,a} := H(z,a,\cdot)$, so that
+$F_{3,a} = E_{a}$, $F_{4,a} = \tet_{a}$, and $F_{3,e} = \exp$. Where $a$ is fixed we drop it and
+write $F_{z}$. The hierarchy~\eqref{eq:arrows} is the recursion
+\begin{equation}\label{eq:rec}
+  F_{z+1}(b+1) \;=\; F_{z}\bigl(F_{z+1}(b)\bigr) ,
+\end{equation}
+with the anchor $F_{z+1}(0) = s_{z+1}$ given by the seeds of~\eqref{eq:ladder}.
+
+\emph{Standing setting for \S\S\ref{sec:identify}--\ref{sec:master}.} The base $a > 1$ is fixed.
+A \emph{rung} is a continuous, strictly increasing map $F \colon (d,\infty) \to \R$ with
+$d \in [-\infty,\infty)$, and~\eqref{eq:rec} is required for every $b$ in the domain of $F_{z+1}$.
+Domains of this form satisfy $I + 1 \subseteq I$, which is all that the one-step identities
+use. Everything in these two sections is real and continuous; statements about holomorphic charts are
+marked as such where they occur and are not consequences of what is proved here.
+
+\begin{proposition}[the superfunction operator is Abel linearisation]\label{prop:chartisrung}
+Let $F_{z+1} \colon I = (d,\infty) \to \R$ be a rung satisfying~\eqref{eq:rec} on $I$, and put
+$J := F_{z+1}(I)$ and $\Phi_{z} := F_{z+1}^{-1} \colon J \to I$. Then $F_{z}(J) \subseteq J$, and on
+$J$
+\begin{equation}\label{eq:chartisrung}
+  \boxed{\; \Phi_{z} \;=\; F_{z+1}^{-1}, \qquad \Phi_{z} \circ F_{z} = T_{1} \circ \Phi_{z} . \;}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $y = F_{z+1}(b)$ with $b \in I$. Then $b + 1 \in I$ and, by~\eqref{eq:rec},
+$F_{z}(y) = F_{z+1}(b+1) \in J$, so $\Phi_{z}(F_{z}(y)) = b+1 = \Phi_{z}(y)+1$.
+\end{proof}
+
+The chart is global on $J$ in the sense of~\eqref{eq:chartform}, but $J$ need not be all of the
+domain of $F_{z}$, and $\Phi_{z}(J) = I$ is a half-line unless $d = -\infty$. Both restrictions matter
+below.
+
+The proof is two lines and the statement is classical --- $\slog = \tet^{-1}$ is the Abel function
+of $\exp$, and the inverse of any superfunction is an Abel function of the map it is built
+from~\cite{kuczma1968,kouznetsov2009,trappmann2009}. What the programme adds is to make it the organising identity
+rather than one fact among many. Read as a statement about the ladder, it says that the next rung
+is, simultaneously and by the same formula, four things:
+\begin{equation}\label{eq:fourroles}
+  \boxed{\;
+    F_{z+1} \;=\;
+    \begin{cases}
+      \text{the next hyperoperation,} \\
+      \text{the inverse Abel coordinate of } F_{z}, \\
+      \text{the device that linearises composition of } F_{z}, \\
+      \text{the object that produces the fractional iterates of } F_{z} .
+    \end{cases}
+  \;}
+\end{equation}
+Three consequences follow, and they are the spine of the programme.
+
+\emph{(i) Finding a coordinate and building the next operation are the same act}, so the tower of
+hyperoperations is the tower of Abel charts. There is one construction in this subject, not two.
+
+\emph{(ii) Fractional iteration at rank $z$ is written with the rung at rank $z+1$}: combining
+\eqref{eq:fracchart} and~\eqref{eq:chartisrung},
+\begin{equation}\label{eq:fracbyrung}
+  \boxed{\; F_{z}^{\circ t}(x) \;=\; F_{z+1}\bigl(F_{z+1}^{-1}(x) + t\bigr) , \;}
+\end{equation}
+for $x \in J$ and $\Phi_{z}(x) + t \in I$; of this $E_{a}^{\circ t}(x) = \tet_{a}(\slog_{a}(x)+t)$
+is the case $z=3$. The hierarchy is needed to express its own lower floors, and the converse holds
+too (Proposition~\ref{prop:twoaxis}).
+
+\emph{(iii) The chart stops where the rung has a fixed point.} Since $\Phi_{z} = F_{z+1}^{-1}$, the
+chart is defined exactly on $J = \Ran F_{z+1}$. Proposition~\ref{prop:chartisrung} alone says nothing
+about the shape of $J$; the following does.
+
+\begin{newroute}[ \,·\, lit.\ unchecked]
+\begin{proposition}[fixed points bound Abel functions]\label{cor:chartdomain}
+In the standing setting, let $F_{z}$ be continuous on an interval containing $J = \Ran F_{z+1}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $F_{z} > \id$ on $J$, and $J$ contains no fixed point of $F_{z}$. Its right end is $+\infty$
+    or a fixed point of $F_{z}$, and its left end is $-\infty$ or a fixed point of $F_{z}$. So $J$ lies
+    between two consecutive fixed points of $F_{z}$, which may be infinite.
+  \item \textup{(the ladder)} For the continuous increasing rungs of~\cite{hyperops} with their anchors,
+    at base $e$ under \textup{(N2)}: $J = (q_{z}, \infty)$ where $q_{z}$ is the largest real fixed
+    point of $F_{z}$ if $F_{z}$ has one above the floor of its range, and $J = \R$ otherwise.
+\end{enumerate}
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+(i) If $y = F_{z+1}(b)$ then $F_{z}(y) = F_{z+1}(b+1) > F_{z+1}(b) = y$, since $F_{z+1}$ is strictly
+increasing. As $b \to \infty$, $F_{z+1}(b)$ increases to a limit $P \in (-\infty,\infty]$, and if $P$
+is finite then letting $b \to \infty$ in~\eqref{eq:rec} gives $F_{z}(P) = P$. The left end is
+treated the same way, letting $b \downarrow d$~\cite{hyperops}, Thm.~3.4. (ii) is~\cite{hyperops}, Thm.~3.4,
+cases (a)--(c), with the indices shifted by one.
+\end{proof}
+
+Part (i) cannot be sharpened without more hypotheses. An injective solution can have a bounded range
+--- a rung of a map with two fixed points $p < P$ and $F > \id$ between them has range $(p,P)$ ---
+and the half-line in (ii) is a theorem about the ladder, not a consequence of injectivity. At base
+$e$, $F_{3} = \exp$ has no real fixed point and $\slog$ is defined on all of $\R$, while
+$F_{4} = \tet$ has one at $q_{4} \in (-2,-1)$, and the real chart $\Phi_{4} = \pent^{-1}$ reaches
+down to $q_{4}$ and no further. A holomorphic continuation of a chart may of course pass around a
+fixed point in $\C$; the statement is about the real chart that the rung above provides. So on the ladder of~\cite{hyperops} the alternation of fixed points --- a statement about
+rungs --- is simultaneously a statement about \emph{charts}: at every other rank the real
+linearising coordinate covers only a half-line. This is the first place where the geometry of the ladder
+constrains the method of \S\ref{sec:chart}, rather than merely accompanying it.
+
+\subsection*{Promotion and conjugacy}
+
+A natural hope is that promotion is functorial: that conjugate maps have conjugate promotions, so
+that the ladder can be studied up to change of coordinates. It is, for exactly one step.
+
+\begin{newroute}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the superfunction operator is equivariant for one step, and no further]\label{prop:conj}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Let $f = h \circ g \circ h^{-1}$ with $h$ a bijection, and let $G$ satisfy
+    $G(t+1) = g(G(t))$. Then $F := h \circ G$ satisfies $F(t+1) = f(F(t))$, with anchor
+    $F(0) = h(G(0))$; if $G$ is injective, the charts are related by $\Phi_{f} = \Phi_{g} \circ h^{-1}$.
+  \item The relation induced at the next rank, $F = h \circ G$, is left composition, not
+    conjugacy, and it does not imply conjugacy: the class of a promotion up to conjugacy is not a
+    function of the class of the map promoted. Explicitly, the rank-$2$ rungs
+    $M_{\sqrt2}(x) = \sqrt2\,x$ and $M_{e}(x) = e\,x$ are conjugate by the homeomorphism
+    $h(x) = \operatorname{sgn}(x)\,\abs{x}^{2/\ln 2}$ of $\R$, which fixes the anchor $1$; their
+    promotions with anchor $1$ satisfy $E_{e} = h \circ E_{\sqrt2}$ exactly; and yet $E_{\sqrt2}$ has
+    the fixed points $2$ and $4$ while $E_{e}$ has none, so $E_{\sqrt2}$ and $E_{e}$ are not conjugate
+    by any bijection of $\R$.
+\end{enumerate}
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+(i) $F(t+1) = h(g(G(t))) = h g h^{-1}(h(G(t))) = f(F(t))$, and $\Phi_{f} = F^{-1} = G^{-1} \circ
+h^{-1}$. (ii) With $p = 2/\ln 2$ one has $(\sqrt2)^{p} = e$, so $h(\sqrt2\,x) = e\,h(x)$, i.e.\
+$h \circ M_{\sqrt2} \circ h^{-1} = M_{e}$; and $h(1) = 1$. By (i), $h \circ E_{\sqrt2}$ is the
+promotion of $M_{e}$ with anchor $1$, and indeed $h\bigl((\sqrt2)^{t}\bigr) = (\sqrt2)^{pt} = e^{t}$.
+A conjugacy $k \circ E_{\sqrt2} \circ k^{-1} = E_{e}$ would carry the fixed point $2$ of $E_{\sqrt2}$
+to a fixed point $k(2)$ of $E_{e}$, which has none.
+\end{proof}
+
+The mechanism is visible in the proof. Conjugation $f = h g h^{-1}$ acts on the promotion by
+$G \mapsto h \circ G$; and $h \circ G = h \circ (G \circ h) \circ h^{-1}$ is a conjugate of
+$G \circ h$, not of $G$. So one promotion turns a conjugacy into a reparametrisation of the values,
+and the next promotion sees a different map. The example also locates where the base becomes
+visible. Up to topological conjugacy the rank-$1$ rungs $x \mapsto x + a$ are all alike, and so,
+for $a > 1$, are the rank-$2$ rungs $x \mapsto a x$; the base first becomes visible to topological
+conjugacy at rank $3$ --- at least through the side of $\eta$ on which it lies --- which is why the
+bifurcation value of Proposition~\ref{prop:thresholds} lives there and not lower. (Under $C^{1}$
+conjugacy the multiplier of $M_{a}$ already distinguishes bases at rank~$2$; the statement is
+topological.) Promotion --- a correspondence, because of the seed freedom, rather than a function ---
+therefore carries conjugacies to left compositions and does not act on conjugacy classes of rungs,
+so the ladder cannot be studied up to conjugacy of its rungs. The same conclusion as
+Proposition~\ref{prop:nopropagate}, reached from the other side: what does not propagate up the
+ladder is not only canonicity but symmetry.
+
+% ============================================================================
+\section{The master object: two interpolation problems, not three}\label{sec:master}
+
+Take as the object of study the single function
+\begin{equation}\label{eq:master}
+  \boxed{\; H(z,a,b), \;}
+\end{equation}
+with $z$ the \emph{rank} (which operation), $a$ the \emph{base} (which dynamical system), $b$ the
+\emph{argument} (how many times the operation below is applied), subject to~\eqref{eq:rec} and the
+seeds of~\eqref{eq:ladder}. Two fractionalisations must never be conflated:
+\begin{equation}\label{eq:twofrac}
+  \begin{aligned}
+    \text{\emph{argument}:}&\quad b \notin \Z
+      &&\quad \text{a fractional number of applications of a fixed operation,} \\
+    \text{\emph{rank}:}&\quad z \notin \Z
+      &&\quad \text{a fractional promotion of the operation itself.}
+  \end{aligned}
+\end{equation}
+A third problem --- the flow $t \mapsto F_{z}^{\circ t}$ of each operation --- looks independent of
+both. In the standing setting it is not.
+
+\begin{proposition}[argument at rank $z+1$ is flow at rank $z$]\label{prop:twoaxis}
+Fix $z$ and $a$, write $c := s_{z+1}$ for the anchor, and let $J$ be an interval containing $c$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Let $F_{z+1} \colon (d,\infty) \to J$ be a rung onto $J$ satisfying~\eqref{eq:rec}, with
+    $F_{z+1}(0) = c$, and $\Phi = F_{z+1}^{-1}$. Then
+    $G_{t}(x) := F_{z+1}\bigl(\Phi(x) + t\bigr)$ is defined for all $x \in J$ and $t \ge 0$, and
+    $(G_{t})_{t \ge 0}$ is a continuous semiflow on $J$ with $G_{1} = F_{z}$:
+    $G_{0} = \id$ and $G_{t} \circ G_{u} = G_{t+u}$. If $d = -\infty$ it extends to a continuous
+    action of the group $(\R,+)$ on $J$; if $d > -\infty$, $G_{t}(x)$ for $t < 0$ is defined only
+    while $\Phi(x) + t > d$.
+  \item Conversely, let $(G_{t})_{t \ge 0}$ be a semiflow on $J$ with $G_{1} = F_{z}$ on $J$,
+    $(t,x) \mapsto G_{t}(x)$ continuous, and $t \mapsto G_{t}(c)$ strictly increasing. Then
+    $F_{z+1}(b) := G_{b}(c)$, $b \ge 0$, is continuous, strictly increasing and satisfies~\eqref{eq:rec}
+    with $F_{z+1}(0) = c$; by~\cite{hyperops}, Thm.~4.2, it extends uniquely to a rung on some
+    $(d,\infty)$.
+  \item On $b \ge 0$ and $t \ge 0$ the two constructions are mutually inverse.
+\end{enumerate}
+In the notation of the master object,
+\begin{equation}\label{eq:star}
+  \boxed{\;
+    H(z+1,a,b) \;=\; \bigl[H(z,a,\cdot)\bigr]^{\circ b}(s_{z+1})
+    \qquad\Longrightarrow\qquad
+    \begin{gathered}
+      \text{the argument axis at rank } z+1 \\
+      \text{is the flow of the rung at rank } z .
+    \end{gathered}
+  \;}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+(i) For $t \ge 0$, $\Phi(x) + t \in (d,\infty)$, so $G_{t}$ is defined on $J$ and maps into $J$. The
+semigroup law is $T_{t} \circ T_{u} = T_{t+u}$ conjugated by $F_{z+1}$, continuity is that of
+$F_{z+1}$ and $\Phi$, and $G_{1} = F_{z}$ is Proposition~\ref{prop:chartisrung}. When $d = -\infty$
+every $T_{t}$ preserves $(d,\infty)$ and the same computation holds for all $t \in \R$. (ii)
+$F_{z+1}(b+1) = G_{1}(G_{b}(c)) = F_{z}(F_{z+1}(b))$ and $F_{z+1}(0) = G_{0}(c) = c$; monotonicity
+and continuity are assumed. (iii) Starting from $F_{z+1}$, $G_{b}(c) = F_{z+1}(\Phi(c)+b) =
+F_{z+1}(b)$. Starting from $G$, if $x = F_{z+1}(u) = G_{u}(c)$ then
+$F_{z+1}(\Phi(x) + t) = G_{u+t}(c) = G_{t}(G_{u}(c)) = G_{t}(x)$.
+\end{proof}
+
+So, for continuous increasing rungs and with the anchor fixed, the three variables of $H$ pose
+\emph{two} interpolation problems: the argument, which is the same problem as the flow one floor
+down, and the rank. Proposition~\ref{prop:twoaxis} is classical in substance --- it is the standard
+passage between superfunctions and continuous iteration~\cite{kuczma1968,kouznetsov2009} --- and its
+use here is the reading it gives of $H$. The base is not an interpolation problem for integer ranks
+--- every integer rung is already defined for real $a > 1$ --- but a parameter on which both are
+posed (joint regularity in $a$ of a family of selected rungs is a separate question, deferred to
+Part~IV), and which decides which classical machinery applies (\S\ref{sec:thresholds}). The surface is
+therefore best read over the $(z,a)$ half-plane: each point carries a rung, and the rung's argument
+direction is the flow of the rung below. $H$ is not an interpolation problem with three sliders
+but a \emph{self-generating hierarchy of dynamical systems}: each floor is the coordinate of the
+floor below, and the recursion generates the next floor from the flow of the last.
+
+Proposition~\ref{prop:twoaxis} is also the reason \emph{Half-exp}~\cite{halfexp} is part of
+this subject rather than beside it: by part (i) with $F_{z+1} = \tet$, the half-iterate
+$G_{1/2}(x) = \tet(\slog x + \tfrac12)$ is read off the argument axis of $\tet$, and
+$\kappa(0) = G_{1/2}(0) = \tet(-\tfrac12)$.
+
+% ============================================================================
+\section{Threshold separation: a bifurcation and a normalisation}\label{sec:thresholds}
+
+The base is not a passive parameter: it decides which model of~\eqref{eq:chartform} applies, hence
+which classical machinery is available. Two of its values are distinguished, for different reasons,
+and they must not be merged. Only the first is a bifurcation value.
+
+\begin{proposition}[threshold separation]\label{prop:thresholds}
+Let $a > 1$ and $\eta := e^{1/e} = 1.4446678\ldots$. Then
+\begin{equation}\label{eq:thresholds}
+  \boxed{\;
+  \begin{aligned}
+    E_{a} &\text{ has a real fixed point} &&\iff a \le \eta
+      &&\quad \text{(the \emph{bifurcation} value),} \\
+    E_{a}(x) &\ge x+1 \text{ on } [0,1] &&\iff a \ge e
+      &&\quad \text{(the \emph{normalisation} threshold).}
+  \end{aligned}
+  \;}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Put $\ell = \ln a > 0$. The function $a^{x} - x$ is strictly convex with minimum at
+$x_{*} = -\ln \ell / \ell$, where it equals $(1 + \ln \ell)/\ell$; this is $\le 0$ iff
+$\ell \le 1/e$, i.e.\ $a \le \eta$. For the second line, if $\ell \ge 1$ then
+$a^{x} \ge e^{x} \ge 1+x$ for $x \ge 0$. If $\ell < 1$, the function $a^{x} - 1 - x$ vanishes at
+$0$ with derivative $\ell - 1 < 0$ there, so it is negative on some $(0,\varepsilon)$.
+\end{proof}
+
+The two thresholds do different jobs:
+\begin{equation}\label{eq:twojobs}
+  \boxed{\;
+    \begin{gathered}
+      \eta \text{ changes the local model of the chart;} \\
+      e \text{ decides whether rank } 3 \text{ satisfies the ladder's normalisation.}
+    \end{gathered}
+  \;}
+\end{equation}
+The first decides which of the three models of \S\ref{sec:chart} applies to $E_{a}$: Abel's for
+$a > \eta$, \'Ecalle--Fatou's at $a = \eta$, Koenigs' at each of the two fixed points for
+$1 < a < \eta$. The second is the base at which $E_{a}$ dominates the
+successor on the fundamental interval, which is condition (N2) of~\cite{hyperops} at rank $3$. Both lines
+of~\eqref{eq:thresholds} are elementary, and the first is classical.
+
+What~\eqref{eq:thresholds} does \emph{not} say is that $e$ is a threshold for the ladder's
+theorems, and it is not one. \emph{Hyperoperations} proves the staircase, the alternation and the end brackets
+at base $e$ under (N2)~\cite{hyperops}, Thms.~3.5, 3.6; but those proofs use (N2) only to keep every rung
+above the identity on $[1,\infty)$, and for $a \ge 2$ that holds for every continuous ladder. The
+alternation theorem of Part~IV~\cite{bases}, Thm.~2.5, is that every continuous integer ladder of base $a$
+alternates, with the brackets, if and only if $a \ge 2$. So the second line of~\eqref{eq:thresholds}
+is a statement about (N2), and through it about the rank order, and about nothing else.
+
+Two consequences are easy to state and easy to get wrong.
+\begin{itemize}[nosep]
+  \item \emph{Below $\eta$ the alternation breaks; it does not reverse.} ``A rung has a real fixed
+    point exactly at even ranks'' is a theorem for every continuous ladder of base $a \ge 2$~\cite{bases}.
+    Below $\eta$ the rank-$3$ rung already has a pair, and so does rank $4$ --- at $a = \sqrt2$ the
+    fixed points of $a^{x}$ are $2$ and $4$ while $\tet_{a}$ has one near $-1.380$ --- so two
+    consecutive ranks carry fixed points and the partition $B + 1 = B^{c}$ fails outright. The
+    parity is not reversed; the statement loses its hypothesis. Between $\eta$ and $2$ the rungs
+    acquire further fixed points. One is seed-free: for $a < 1.5596104\ldots$, the root of $a^{a} = 2$,
+    every continuous $\tet_{a}$ with $\tet_{a}(1) = a$ has $\tet_{a}(1) - 1 > 0$ and
+    $\tet_{a}(2) - 2 = a^{a} - 2 < 0$, hence a fixed point in $(1,2)$; for $a^{a} > 2$ and $a < 2$
+    some continuous $\tet_{a}$ still has one~\cite{bases}, Prop.~2.4. The forced range is sharp at
+    $b^{*} = 1.6350\ldots$, the root of $a^{a^{a}} = 3$: at and below it every continuous $\tet_{a}$
+    has a fixed point in $(1,3]$, above it some continuous ladder alternates at every
+    rank~\cite{bases}, Thm.~3.2. Whether the rungs of a chosen family acquire fixed points rank by
+    rank in a cascade is conjectural (Part~IV).
+  \item \emph{$e$ is structural, but only for the normalisation.} It is not a dynamical
+    threshold and nothing bifurcates there; it is the least base at which rank $3$ satisfies (N2).
+    Stating ``the threshold $a = e$ is structural'' without naming what it is a threshold \emph{for}
+    would merge it with $\eta$, which governs something else entirely.
+\end{itemize}
+For $0 < a \le 1$ the map $a^{x}$ always has a fixed point, the rungs decrease, and the entire
+increasing-rung frame is void; at $a = 1$ the hierarchy degenerates. So the base axis carries three
+regimes and one degenerate point, and the programme's hardest case, $a = \eta$, is the one where the
+classical machinery is \'Ecalle's and where resurgence applies as designed rather than by analogy.
+
+% ============================================================================
+\section{Three layers: structure, obstruction, selection}\label{sec:layers}
+
+Every statement in the subject belongs to exactly one of three layers, and the layer is decided by
+which quantifier it carries.
+\begin{equation}\label{eq:layers}
+  \boxed{\;
+    \underbrace{\text{Structure}}_{\text{what \emph{every} solution satisfies}}
+    \quad\Big|\quad
+    \underbrace{\text{Obstruction}}_{\text{what \emph{no} solution satisfies}}
+    \quad\Big|\quad
+    \underbrace{\text{Selection}}_{\text{what chooses \emph{one}}}
+  \;}
+\end{equation}
+The theory does not only construct fractional powers; it determines where they cannot exist. The
+layers are ordered by quantifier, not by difficulty, and the middle one is the reason the subject
+is not open-ended: obstruction results are what make the space of possible answers small.
+
+\emph{The quantifiers can be made literal.} Fix a rank and a regularity class. Let $\mathcal L$ be a
+language with the field operations, $\exp$, $\log$ and restricted analytic functions, together with
+new function symbols for $F_{z+1}$, its derivatives, and the compositional inverses of these. Let $T$
+be the universal theory whose axioms are the recursion~\eqref{eq:rec} on $[0,\infty)$, the derivative
+relations, and the inverse relations. An interpretation of the new symbols by real functions of the
+chosen class that satisfies $T$ is exactly a solution. Then:
+\begin{itemize}[nosep]
+  \item \emph{structure} is what holds in every such interpretation, and the sentences that $T$ proves
+    are the clean case;
+  \item \emph{obstruction} is what holds in none;
+  \item \emph{selection} is an extra axiom that leaves exactly one interpretation, up to the anchor.
+\end{itemize}
+This is the format in which Padgett treats the superexponential~\cite{padgett2022}. Her language is
+$\mathcal L_{\mathrm{an}}(\exp,\log)$ with symbols $E^{(d)}$, $(E^{(d)})^{-1}$, and her theory is
+$E(x+1) = \exp E(x)$ with the derivative and inverse axioms. Its main use here is
+Proposition~\ref{prop:infinity}: in that format the selection layer for the chart of $\exp$ has
+nothing to read at $+\infty$.
+
+\subsection{Structure}
+
+The chart equation and its seed freedom; the classification of continuous solutions by a seed on
+one interval; the Abel-translation form; two-sided collars, sharp growth and the propagation laws
+for the logarithmic derivative and the Schwarzian~\cite{halfexp}; on the rank axis, the
+staircase whose depth is the rank, the pivot through which every rung passes, the alternation, and
+endpoint brackets of length one receding half a unit per rank~\cite{hyperops}; and, infinitesimally, the
+linear ladder satisfied by the rank tangent $\partial_{z} H_{z}$~\cite{linearisation}. None of these
+mentions a canonical object, and all of them survive whatever becomes of selection.
+
+\subsection{Obstruction: the impossibility map}
+
+Four natural wishes are impossible, each by a theorem, and each leaves a precise residue that the
+programme keeps.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.29\textwidth}p{0.10\textwidth}p{0.21\textwidth}p{0.30\textwidth}@{}}
+\toprule
+one might want & kind & proved in & what survives \\
+\midrule
+a real half-iterate of $\exp$ holomorphic on a connected domain containing \del{$\R$ and $L$}\add{$\R$
+  that it maps into itself}
+  & analytic & \cite{halfexp}, Thm.~\del{6.3}\add{6.2}
+  & holomorphy on a \del{domain omitting $L, \bar L$: hypothesis (H), open}\add{neighbourhood of $\R$,
+  by real-analyticity; the largest such domain is open (\cite{halfexp}, Problem~6.3)} \\[3pt]
+a criterion on germs at $+\infty$ that selects one Abel function of $\exp$ (Hardy-field membership, all
+maximal Hardy fields, complete monotonicity)
+  & asymptotic & Prop.~\ref{prop:infinity}; \cite{padgett2022,hilberdink2023}
+  & criteria relative to a Hardy field fixed in advance; criteria at finite or complex points (Szekeres,
+    Trappmann--Kouznetsov) \\[3pt]
+a rank ladder whose endpoints, asymptotes and fixed points move continuously with $z$
+  & topological & \cite{hyperops}, Thm.~5.1
+  & jointly continuous ladders, whose geometry jumps once per unit of rank: \cite{hyperops}, Thm.~5.3 \\[3pt]
+a rank semiflow through the successor, reaching rank $0$
+  & topological & \cite{hyperops}, Thm.~6.5, Cor.~6.6
+  & a semiflow on ranks $\ge 3$: hypothesis (F), open \\[3pt]
+a real half-rank step at the successor whose derivative treats the seed directions equivariantly
+  & spectral & \cite{linearisation}, Props.~9.1, 9.2
+  & half-steps that mix $2^{-x}$ with its periodic modulations, which exist formally; the admissible mode class is still to be fixed \\[3pt]
+a level semiflow carrying a family of ladders through the successor ladder
+  & topological & \cite{hyperops}, Prop.~6.8, Cor.~6.9
+  & level steps on classes of ladders bounded away from it; the level axis is otherwise untouched \\
+\bottomrule
+\end{tabular}
+\caption{The impossibility map. The first two obstructions are at level $0$, the next three at
+level $1$, the last at level $2$; the third and fourth are one obstruction seen topologically and
+spectrally, and each survives the other's removal. The last is the third read one level up.}
+\label{tab:impossible}
+\end{table}
+
+\begin{remark}[a negative multiplier, and what it forbids]\label{rem:negmult}
+The fourth row is visible in one line. On the mode $\varphi(x) = \lambda^{x}$ the linearised rank
+step at the successor has multiplier $m(\lambda) = \lambda/(\lambda-1)$, and
+\[
+  m(\lambda) = -1 \iff \lambda = \tfrac12 ,
+\]
+so the mode $2^{-x}$ is carried to \emph{minus} itself. A continuous one-parameter family $c(t)$ of
+real multipliers with $c(s+t) = c(s)c(t)$ is $c(t) = e^{kt} > 0$, and cannot have $c(1) = -1$:
+\emph{no real flow of the rank step can act diagonally on that mode}. A negative eigenvalue alone
+does not forbid a real square root --- a rotation by a right angle squares to $-\id$ --- and here it
+does not: the $-1$ eigenspace is $\{2^{-x}p : p \text{ $1$-periodic}\}$, infinite-dimensional, and
+pairing its modes gives real square roots, exactly as Culver's criterion for matrices
+predicts~\cite{culver1966}. What survives is sharper: the linearised step is linear over the
+$1$-periodic functions, which at the successor are the seed directions, and over that ring the
+eigenspace has rank one, so no real square root with the same symmetry
+exists~\cite{linearisation}, Prop.~9.2. It is also at the formal level ---
+$\lambda^{x}$ is not an admissible perturbation of $\sigma$ on all of $\R$, since it is unbounded at
+one end --- so it constrains formal and germ-level flows; the precise form is~\cite{linearisation},
+Prop.~9.1.
+\end{remark}
+
+\subsection{Selection, and why the recursion does not supply it}
+
+What is open is whether the canonical rung is holomorphic anywhere; whether a non-integer rank
+exists at all; which of the two principles available at the even ranks is the right one --- regular
+iteration at the real fixed point, or Trappmann--Kouznetsov's criterion at a complex fixed point pair,
+which at rank $5$ select different functions~\cite{uniqueness}, \S8, and provably cannot be merged,
+since the real fixed point never carries the second~\cite{uniqueness}, Cor.~8.4; and the value of the half-rank
+operation at $2$, bracketed between $e^{2}$ and $e^{e}$ and unknown to a single digit. An atlas of
+some fifteen refuted routes records what selection is \emph{not}.
+
+Proposition~\ref{prop:chartisrung} makes the reach of a selection exact, and the statement is
+worth getting right, because it is easy to overclaim.
+
+\begin{newroute}[ \,·\, lit.\ unchecked]
+\begin{proposition}[non-propagation]\label{prop:nopropagate}
+Let $F_{z+1}$ be a continuous increasing rung with $\Ran F_{z+1} = (p,\infty)$ --- canonical by
+whatever principle --- and consider rungs $F_{z+2}$ with the anchors $F_{z+2}(-1) = 0$,
+$F_{z+2}(0) = 1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \textup{(continuous category)} The continuous solutions $F_{z+2}$ of~\eqref{eq:rec} are in
+    bijection with the increasing homeomorphisms $h \colon [-1,0] \to [0,1]$, by
+    $F_{z+2} \mapsto \restr{F_{z+2}}{[-1,0]}$. The seed space is the same for every $F_{z+1}$.
+  \item \textup{($C^{1}$ category)} If $F_{z+1}$ is $C^{1}$, the $C^{1}$ solutions correspond to
+    the $C^{1}$ seeds with $h' > 0$ and $h'(0) = F_{z+1}'(0)\,h'(-1)$. The seed space now depends on
+    $F_{z+1}$, but only through the one number $F_{z+1}'(0)$, and it is infinite-dimensional.
+  \item \textup{(the known principles do not give one answer)} At the even promotions, where the
+    promoted rung has a real fixed point by the alternation~\cite{hyperops}, Thm.~3.5, two principles
+    apply: regular iteration there, and Trappmann--Kouznetsov's criterion~\cite{trappmann2009} at a
+    complex fixed point pair. At rank $5$ they select different functions~\cite{uniqueness}, \S8
+    (computed; proved conditionally on the existence of the second), and no criterion of the second
+kind can sit at the real point~\cite{uniqueness}, Cor.~8.4. At the odd promotions only the
+    second can apply. So no classical principle determines the next seed, with one answer, at every
+    promotion.
+\end{enumerate}
+In particular the recursion constrains the next seed, in the smooth categories, but never determines
+it: choosing $F_{z+1}$ chooses the chart of $F_{z}$ and does not choose $F_{z+2}$.
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+(i) is~\cite{hyperops}, Thm.~4.2, applied with $H_{z-1} = F_{z+1}$. (ii) is~\cite{hyperops}, Cor.~4.3. The condition involves only the end
+slopes. An increasing $C^{1}$ seed with any prescribed positive end slopes exists (a monotone Hermite
+interpolant), and adding $\varepsilon\psi$ with $\psi \in C^{1}_{c}(-1,0)$ and $\varepsilon$ small
+keeps it an admissible seed, which exhibits an infinite-dimensional family. (iii) combines the alternation
+with~\cite{uniqueness}, Prop.~3.1 and \S8.
+\end{proof}
+
+What is \emph{not} claimed is that no principle propagates: (i) and (ii) are theorems about the
+recursion in two categories, and (iii) is a fact about the principles currently available. In
+the real-analytic and holomorphic categories the seed space is smaller still and is not classified
+here. Whether some other condition ---
+imposed on the rank variable rather than on the argument, or a regular-iteration condition at the
+fixed points of the even ranks --- descends along the whole ladder is open, and is the substance of
+Part~V. With that caveat stated once, the conclusion is:
+\begin{equation}\label{eq:nopropagate}
+  \boxed{\;
+    \begin{gathered}
+      \text{the recursion generates the hierarchy; on its own it does not determine}\\
+      \text{the next seed, so canonicity must be supplied at every promotion.}
+    \end{gathered}
+  \;}
+\end{equation}
+The infinitesimal version is the same statement: the kernel of the linearised rank step is the
+$1$-periodic functions of the chart, the tangent image of the seed~\cite{linearisation}, Thm.~7.1.
+Linearising computes; it does not select.
+
+\subsection*{Selection is not visible at infinity}
+
+One might hope to select the chart of $\exp$ by its behaviour at $+\infty$ alone, in the way regularity
+at a fixed point selects regular iteration. In the format above, the natural candidates are
+membership in a Hardy field, membership in every maximal Hardy field, and complete monotonicity. Call
+a \emph{superexponential} a strictly increasing real-analytic $E$ on a half-line with $E' > 0$ and
+$E(x+1) = e^{E(x)}$, and $A = E^{-1}$ its Abel function.
+
+\begin{newroute}[ \,·\, lit.\ unchecked]
+\begin{proposition}[selection is invisible at $+\infty$]\label{prop:infinity}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Every superexponential generates a Hardy field: the germs at $+\infty$ of the
+    $\mathcal L_{\mathrm{transexp}}$-terms in $E$ form a Hardy field closed under
+    composition~\cite{padgett2022}, Thm.~1.2.
+  \item If the Abel functions $A_{1}, A_{2}$ of two superexponentials lie in a common Hardy field, then
+    $A_{2} - A_{1}$ is constant.
+  \item For every real-analytic $1$-periodic $p$ with $\abs{p'} < 1$, $A + p \circ A$ is the Abel
+    function of a superexponential. Hence no Abel function of $\exp$ lies in every maximal Hardy
+    field.
+  \item No Abel function of $\exp$ has a derivative that is completely monotone on any
+    $(\alpha,\infty)$~\cite{hilberdink2023}.
+\end{enumerate}
+So each of the three criteria either holds for a family of solutions that differ by non-constant
+periodic dressings, or holds for none.
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+(i) Padgett states and proves this for Kneser's $\tet$; Boshernitzan proved earlier that $\tet$
+generates a Hardy field~\cite{boshernitzan1986}. Her axioms are the functional equation, the derivative
+and inverse relations, and the identification of each $E^{(d)}$ on $[0,1]$ with a restricted analytic
+function. Her analytic lemmas (\S2 there) use only the functional equation, analyticity and $E' > 0$. So
+the proof applies to every superexponential, after normalising the inverse symbols on a bounded set,
+which does not change germs. This reading of~\cite{padgett2022} is ours.
+(ii) $A_{2} \circ A_{1}^{-1}$ commutes with $T_{1}$, so $A_{2} = A_{1} + p \circ A_{1}$ with $p$
+$1$-periodic. In a Hardy field $p \circ A_{1}$ is eventually monotone. Since $A_{1}$ increases to
+$\infty$, $p$ is monotone on a half-line, and a periodic function that is monotone on a half-line is
+constant.
+(iii) $(A + p \circ A)' = A'\,(1 + p' \circ A) > 0$ and $(A + p\circ A)(e^{x}) = (A + p \circ A)(x) + 1$,
+so the inverse is a superexponential, and by (i) it generates a Hardy field. Extend that Hardy field to
+a maximal one. If some Abel function $A_{*}$ lay in every maximal Hardy field, it would share one with
+$A + p \circ A$ for every $p$. By (ii) all the $A + p\circ A$ would then differ from $A_{*}$, hence from
+each other, by constants, which is false for non-constant $p$. (iv) is Hilberdink's theorem.
+\end{proof}
+
+The same examples show what the criteria do see. Kneser's half-iterate and a dressed one lie in the
+same cut against every log-exp function, because Hardy's scale contains no half-exponential. They
+cross each other infinitely often, so they are not comparable and cannot share a Hardy field. Two
+kinds of criterion survive, and neither is asymptotic:
+\begin{itemize}[nosep]
+  \item a criterion relative to a Hardy field fixed in advance, which selects at most one solution but
+    moves the choice into the field;
+  \item a criterion at finite or complex points: Szekeres' total monotonicity at the parabolic point of
+    $e^{x} - 1$, and Trappmann--Kouznetsov's at $L, \bar L$.
+\end{itemize}
+These two select different functions. Their transition is a $1$-periodic function of the Kneser phase
+whose first Fourier coefficient has modulus $3.97 \cdot 10^{-4}$ (computed from the tabulated
+values of~\cite{finch2025,morrisszekeres1961}). For the chart of $\tet$ the analogue of (i) is open: it
+needs a Hardy field built over Padgett's in the same way, and the growth lemmas carry over.
+
+Selection is not an embarrassment in an otherwise finished construction. It is a distinct layer,
+and the honest description of the programme is that it maps the space in which canonicity could ---
+or could not --- exist.
+
+% ============================================================================
+\section{The assumptions, once}\label{sec:assumptions}
+
+The programme can be closed now, conditionally, and there is no dishonesty in that provided every
+hypothesis obeys one protocol.
+
+\begin{center}
+\fbox{\begin{minipage}{0.90\textwidth}
+\textbf{Assumption protocol.} Every standing hypothesis of the programme is stated with
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item a \emph{non-vacuity witness}: an assumption that no object satisfies makes its consequences
+    true and worthless. The structure layer supplies the witnesses: it proves the relevant spaces
+    non-empty, so a hypothesis that selects an element of a non-empty space can be unverifiable but
+    never vacuous;
+  \item its \emph{consumers}: every hypothesis is used and none implies another, since an unused
+    hypothesis hides which theorem needs what and a redundant one makes the architecture lie;
+  \item its \emph{falsifier}: a reader must be able to see, per theorem, what dies if it fails.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+The danger is not that a hypothesis is unproved; it is that a hypothesis is \emph{already refuted}
+and the edifice above it is vacuous rather than wrong. That failure is not hypothetical: it has
+occurred once in this project, when two routes to an injectivity statement were found to consume a
+band that a later computation had refuted --- the arguments were valid and empty. The obstruction
+layer is the guard against a repetition, and it is unusual to have one. Three natural-sounding
+hypotheses are illegal, and each is illegal by a theorem of Table~\ref{tab:impossible}:
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+illegal --- do not assume & legal replacement \\
+\midrule
+a rank semiflow on the whole hierarchy, reaching rank $0$
+  & a semiflow on ranks $\ge 3$, bounded away from the successor \\
+a family jointly continuous \emph{with continuously varying endpoints and asymptotes}
+  & a family jointly continuous on $\mathcal{D}$, whose geometry jumps once per unit of rank \\
+``the classically selected superfunction, at every rank''
+  & a selection $\mathcal{C}$ whose principle is \emph{stated}, since at the even ranks two classical principles apply and select different functions~\cite{uniqueness}, \S8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With those excluded, the whole programme closes on the following list, and on nothing else.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.40\textwidth}p{0.22\textwidth}p{0.22\textwidth}@{}}
+\toprule
+ & hypothesis & non-vacuity witness & consumers \\
+\midrule
+\ifdiffview
+\del{\textbf{(H)}} & \del{the canonical rung is holomorphic on a domain $\Omega \supset \R$ omitting $L, \bar L$}
+  & \del{numerical only} & \del{Part II, analytic half} \\[2pt]
+\fi
+\textbf{(S)} & a coherent selection $\mathcal{C}$ on a class $\Kcl \ni \exp$, with $\mathcal{C}[\exp] = \tet$
+    and $\mathcal{C}[\Kcl] \subseteq \Kcl$
+  & superfunctions exist at every rank (classification thm.) & Parts III--V, integer ranks; (HI)'s reach \\[2pt]
+\textbf{(N)} & the canonical rungs satisfy the seed normalisation $H_{z} \ge \id+1$ on $[0,1]$, $\le$ on $[-1,0]$
+  & $\exp$ satisfies it iff $a \ge e$; $\tet$ verified numerically & rank order (alternation and brackets need only $a \ge 2$) \\[2pt]
+\textbf{(F)} & a rank semiflow $(\Sop_{t})_{t \ge 0}$ with $\Sop_{1} = \mathcal{C}$, on ranks $\ge 3$
+  & continuous ladders exist in abundance (existence thm.) & the conditional theory of fractional rank \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two remarks fix how these are to be used, and they are the difference between an elegant
+conditional theory and a hollow one.
+
+\add{\emph{(H) is withdrawn.} It asked that the canonical rung be holomorphic on a domain
+$\Omega \supset \R$ omitting $L, \bar L$. Read as \emph{Half-exp} states it, with $f(\Omega) \subseteq \Omega$, no
+real solution satisfies it (\cite{halfexp}, Theorem~6.2: $\exp(\Omega) \subseteq \Omega$ and the Julia set of $\exp$
+is $\C$ force $\Omega = \C$). Read without invariance, it holds for every real-analytic solution. Its only
+consumers were the two statements of \emph{Half-exp} \S6 that assumed it, now withdrawn.}
+
+\emph{\del{(H) and (S)}\add{(S)} may be assumed globally; (F) may not.} \del{(H) and (S) have}\add{(S) has}
+independent content --- \del{each is}\add{it is} a statement someone would find natural without this
+programme, and \del{each is}\add{it is} falsifiable on its own terms. (F) is the principal open question itself. Assuming it globally would make Part~V
+vacuous as a contribution: one cannot both assume the selection and claim to study it. (F)
+therefore appears only inside a chapter marked conditional, whose theorems read ``if a rank flow
+exists, then \ldots'' and which is the right place for the numerics, the half-rank value, and the
+shape of the flow.
+
+\emph{(N) is a normalisation, not a conjecture.} It fixes which family is being discussed and can be
+imposed by fiat; the content is Proposition~\ref{prop:thresholds}, that it holds at rank $3$
+exactly when $a \ge e$, which is why the base-$e$ ladder is the regular one.
+
+So the programme rests on \textbf{\del{two}\add{one}} \del{hypotheses}\add{hypothesis}, one normalisation and one clearly-marked
+conditional chapter. Everything in the structure and obstruction layers is unconditional and stays
+true whatever becomes of \del{(H), }(S) and (F) --- which is why closing the programme under assumptions
+costs nothing: the assumptions sit at the top, not at the bottom, and no theorem below them depends
+on their fate.
+
+% ============================================================================
+\section{The programme}\label{sec:parts}
+
+Two coordinates place any statement. The first is the layer~\eqref{eq:layers}. The second is the
+cell of a grid: the \emph{level} --- $0$ for fractional powers of a map, $1$ for fractional powers
+of the operator that promotes a map to the next rung --- against the \emph{category} in which the
+question is asked.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.22\textwidth}p{0.22\textwidth}p{0.22\textwidth}@{}}
+\toprule
+ & formal (series, Gevrey, resurgence) & topological (continuous, seeds) & analytic (holomorphic) \\
+\midrule
+level $0$ (maps)      & closed: majorants, resurgence & \emph{Half-exp}, \S\S2--3 & \emph{Half-exp}, \S\S4--6 \\
+level $1$ (operators) & \textbf{begun}: \emph{Linearisation} \S9 & \emph{Hyperoperations}; \emph{Linearisation} & open (conjectural) \\
+level $2$ (ladders)   & \emph{Linearisation}, Prop.~A.1 & \emph{Hyperoperations}, Prop.~6.8, Cor.~6.9 & not begun \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal level-$1$ cell was empty until recently, and is now begun. At the successor the
+linearised rank step is the indefinite-sum operator. Its multipliers $m(\lambda) = \lambda/(\lambda-1)$
+are negative on the whole interval $0 < \lambda < 1$, and they resonate along the line
+$\lambda + \mu = 2$ with a non-vanishing quadratic coefficient, so the rank step has no formal
+linearisation there~\cite{linearisation}, Props.~9.1--9.3. What remains open in this cell is a formal
+rank series around an integer rank, with its Gevrey order, and resurgence at the parabolic base
+$a = \eta$.
+
+A third level appeared with it. The \emph{level step} acts on ladders: take the diagonal
+$\mathcal{D}[H](b) = H_{b}(b)$ and rebuild a ladder from it. Its unique fixed point is the successor
+ladder, no level semiflow passes through that point~\cite{hyperops}, Prop.~6.8 and Cor.~6.9, and its
+linearisation there factors through functions of one variable and carries the eigenvalue
+$-1$~\cite{linearisation}, Prop.~9.4. So the obstructions of this programme recur one level up, by the
+same arguments. The discrete side of that axis --- its place in the fast-growing hierarchy, and the
+numbers it does and does not reach --- is elementary and is recorded separately~\cite{diagonalnote}.
+
+The series consists of five parts, this framework, and one research paper,
+\emph{Linearisation}~\cite{linearisation}, which sits between Parts~III and~V. All are written.
+\begin{center}
+\small
+\begin{tabular}{@{}llp{0.50\textwidth}@{}}
+\toprule
+ & short name & title and content \\
+\midrule
+I   & \emph{Abel}            & \emph{The orbit space of a map}: Abel functions as uniformisations, invariant measures and differentials, local models at the ends, the winding of a Koenigs logarithm, rigidity, the disc condition~\cite{abel} \\
+II  & \emph{Half-exp}        & \emph{Iterative square roots of the exponential function}: all real solutions of $f \circ f = \exp$~\cite{halfexp} \\
+III & \emph{Hyperoperations} & \emph{Hyperoperations of real rank}: domains, real fixed points, three obstruction theorems~\cite{hyperops} \\
+IV  & \emph{Bases}           & \emph{Fixed points of continuous hyperoperation hierarchies of base $a$}: the thresholds $2$ and $a^{a^{a}} = 3$~\cite{bases} \\
+V   & \emph{Uniqueness}      & \emph{Uniqueness criteria for superfunctions}: which criterion applies where, the refuted routes, pentation~\cite{uniqueness} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[terminology]\label{rem:terminology}
+The series uses a few words of its own. Their standard equivalents are:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+here & standard \\
+\midrule
+chart equation, chart $\Phi$ & Abel equation, Abel function \\
+promotion $\Sop$, promoted map & superfunction operator, superfunction \\
+rung $H_{n}$, ladder & hyperoperation of rank $n$, hyperoperation hierarchy \\
+continuous rank & hyperoperations of real (non-integer) rank \\
+seed & initial function on a fundamental interval \\
+selection principle & uniqueness criterion \\
+half-iterate of $\exp$ & iterative (functional) square root of $\exp$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{remark}
+
+\begin{example}[Kneser's chart as an instance of the three models]\label{ex:kneser}
+The deepest worked instance of the chart equation is the classical one at rank $3$, base $e$. The map
+$\exp$ has no real fixed point but a repelling complex one, $L = e^{L}$ with
+$L = 0.3181\ldots + 1.3372\ldots i$, so the Koenigs model applies near $L$: a Schröder function
+$\chi$ with $\chi(e^{w}) = L\,\chi(w)$. Since $e^{L} = L$, the number $L$ is a logarithm of $L$, and
+as $\abs{\Im L} < \pi$ it is the principal one: $\Log L = L$. Wherever a branch $\lambda$ of
+$\log\chi$ satisfies $\lambda(e^{w}) = \lambda(w) + L$ exactly --- not merely modulo $2\pi i$ ---
+the function $\Psi := \lambda / L$ satisfies $\Psi(e^{w}) = \Psi(w) + 1$, an Abel chart in the sense
+of~\eqref{eq:chartform}. Where that happens is known exactly: with $\log\chi$ cut along the ray
+$\set{sL : s \ge 1}$, the defect of one step is $-2\pi i$ on the region between that ray and its image under
+$\exp$, and $0$ elsewhere, so along an orbit it counts the visits to that region
+(\cite[Proposition~4.5]{abel}, \cite[Proposition~\del{6.5}\add{6.4}]{halfexp}). None of this is global. Choosing branches consistently on a region that
+reaches $\R$, and correcting the result to be real there, is the content of Kneser's
+theorem~\cite{kneser1950}. It is cited, not derived, here; so is its uniqueness under the conditions
+of Trappmann--Kouznetsov~\cite{trappmann2009}, the selection principle that
+Proposition~\ref{prop:nopropagate}(iii) restricts to every other rank. The Koenigs model thus feeds
+the Abel model through a change of coordinates, so the three models of \S\ref{sec:chart} are
+stages, not alternatives.
+\end{example}
+
+A separate, machine-checked development constructs Kneser's chart for $\exp$: as of 3 October 2026
+it contains a formal proof that a chart exists which is holomorphic and injective on a neighbourhood of
+Kneser's region, solves the Abel equation, is normalised, and whose integer translates cover the
+plane, with no hypothesis left; that this chart is the only one of its class on its region for
+which the region is orbit-closed; and, continuing the chart along the real axis by the Abel equation,
+\emph{Kneser's theorem}: a real-analytic, strictly increasing Abel function on $\R$, the
+superexponential $\tet$, real-analytic and increasing from $(-2,\infty)$ onto $\R$ with
+$\tet(x+1) = e^{\tet(x)}$ and $\tet(0) = 1$, and the half-iterate of $\exp$ canonical in that chart,
+real-analytic on $\R$. Its ingredients are the Koenigs chart on a
+half-disk, a band estimate for its argument with every numerical input certified by interval
+arithmetic, the winding estimate at the puncture $z = 1$, where the iterated logarithm reaches $0$
+(its mathematical content is \cite[Proposition~\del{6.5}\add{6.4}]{halfexp}),
+the omitted value of the quotient domain, its Riemann map, injectivity of the
+reflected chart, and the continuous real extension of the normalised chart to the segment
+$[\mathrm{Re}\,L, \norm{L}]$ by harmonic reflection. It is independent of this programme in both
+directions: nothing here depends on it, and it does not check the statements proved here. It is
+internal, unpublished and has not been read by anyone but its authors, so it is cited for information
+and never as authority: here Kneser's theorem remains a citation of~\cite{kneser1950}. \del{It also does
+not touch hypothesis~(H): that asks for an invariant domain of holomorphy of the canonical rung
+containing $\R$, which neither a chart on a neighbourhood of Kneser's region nor its real-analytic
+continuation along the axis provides, and which stays open (\cite{halfexp}, Problem~6.4).}
+\add{An invariant domain of holomorphy of the canonical rung containing $\R$, which hypothesis~(H) asked for,
+does not exist for any real solution (\cite{halfexp}, Theorem~6.2); the largest domain of holomorphy,
+without invariance, is open (\cite{halfexp}, Problem~6.3).}
+
+\bigskip
+\begin{center}
+\fbox{\begin{minipage}{0.90\textwidth}
+\textbf{The programme in one sentence.} A hyperoperation is an Abel coordinate for the operation
+below it; fractional hyperoperation is fractional composition in that coordinate; and continuous
+rank asks whether the resulting hierarchy of coordinates can itself be flowed.
+
+\medskip
+\textbf{Or, as one chain.}
+\[
+  \text{composition} \to \text{iteration} \to \text{promotion}
+  \to \text{Abel coordinate} \to \text{fractional composition.}
+\]
+Structure says what this recursion generates; obstruction says what it cannot generate; selection
+asks which of the surviving possibilities deserves to be called canonical --- and the recursion,
+by Proposition~\ref{prop:nopropagate}, cannot answer that on its own.
+\end{minipage}}
+\end{center}
+\bigskip
+
+% ============================================================================
+\section{Relation to the literature, and what remains to check}\label{sec:literature}
+
+The identities of \S\S\ref{sec:chart}--\ref{sec:master} are classical: the Abel equation and its
+seed freedom~\cite{abel1881,kuczma1968,kcg1990}, the duality between superfunctions and Abel
+functions and the formula $f^{\circ t} = F \circ T_{t} \circ F^{-1}$~\cite{kouznetsov2009}, the
+fixed-point threshold $\eta$ for $E_{a}$, the existence of several regular superexponentials below
+$\eta$~\cite{kouznetsovtrappmann2010}, and the uniqueness of holomorphic Abel functions without a real fixed
+point~\cite{trappmann2009}. Nothing here claims them. What the programme claims is the systematic use
+of them as a tower --- the reading of $H(z,a,b)$ in Proposition~\ref{prop:twoaxis}, the
+fixed-point/chart dictionary of Proposition~\ref{cor:chartdomain} along the ladder, and the
+dependence of the seed space on the rung below in Proposition~\ref{prop:nopropagate} --- together
+with the results proved in the parts.
+
+For the ladder itself the comparison (September 2026) regraded several results of \emph{Hyperoperations}. The
+staircase, the parity alternation of domains and ranges, and the even-rank end bracket are folklore
+due to Trappmann on the Tetration Forum, stated for every continuous monotone solution in Appendix~A
+of Nixon~\cite{nixon2021hyper}; \emph{Hyperoperations} supplies their proofs, the fixed-point formulation and
+the odd-rank bracket, and they are graded R. Nixon~\cite{nixon2021bounded} constructs bounded
+analytic integer-rank operations for bases in $(1,\eta)$, which bears on Part~IV. No earlier
+statement was found of the obstruction results of \emph{Hyperoperations} \S\S5--6 or of \emph{Linearisation}.
+Continuous rank is classical only for ladders built by exp/log conjugation, Bennett's commutative
+operations~\cite{bennett1915} and their variants~\cite{trappmannrobbins2008}, where a flow of
+$\exp$ interpolates the rank. That is the contrast Theorem~6.5 of~\cite{hyperops} explains.
+
+Proposition~\ref{prop:infinity} rests on work from model theory and asymptotic analysis:
+\begin{itemize}[nosep]
+  \item Boshernitzan's Hardy fields of transexponential functions~\cite{boshernitzan1986};
+  \item Padgett's sublogarithmic-transexponential series~\cite{padgett2022}, which give a Hardy field
+    closed under composition;
+  \item Fu's reduction of the o-minimality of $\mathbb R_{\mathrm{an},\exp}$ with a superexponential to a
+    regular-value condition~\cite{fu2026};
+  \item Hilberdink's theorem on complete monotonicity~\cite{hilberdink2023}.
+\end{itemize}
+In hyperseries the Abel equation of every positive infinite element has a solution, unique up to a
+constant, so $\exp$ has a unique formal half-iterate there~\cite{bagayoko2025}. Every superexponential's
+Hardy field embeds into a formal field of Padgett's kind, so this formal uniqueness does not select a
+germ. Hilberdink's tower of Abel functions, with its open question of a continuum of growth
+classes~\cite{hilberdink2026}, is the rank axis read at $+\infty$. Szekeres' half-iterate is $C^{\infty}$;
+whether it is real-analytic was left open by Walker~\cite{walker1991} and is still open.
+
+The remaining \textbf{N} grades are provisional. The search was not exhaustive: Crespo et al.\ (2016)
+on a continuous spectrum of operations could not be retrieved, and Tetration Forum threads were not
+searched systematically. The \textbf{V} marks record this.
+
+% ============================================================================
+\appendix
+\section{Theorem catalogue}\label{app:catalogue}
+
+Every numbered theorem of the written parts, with its grade --- \gN{N} new, \gR{R} known
+statement by a new route or in a new role, T standard, \gP{--} not yet graded --- and its cell (level $0/1$; \textsf{f}ormal,
+\textsf{t}opological, \textsf{a}nalytic; level $2$ is the space of ladders), mode (\emph{free}: true of every solution; \emph{given}:
+assumes the canonical object) and grade. A dash marks a grade not yet assigned; assigning one is
+part of finishing the part. Numbers refer to the current builds.
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lp{0.41\textwidth}llll@{}}
+\toprule
+where & statement & layer & cell & mode & grade \\
+\midrule
+\endfirsthead
+\toprule
+where & statement & layer & cell & mode & grade \\
+\midrule
+\endhead
+\multicolumn{6}{@{}l}{\emph{this paper}} \\
+Prop.~\ref{prop:chartisrung}   & promotion is Abel linearisation & str. & 1t & free & T \\
+Prop.~\ref{cor:chartdomain}    & fixed points bound charts & str. & 1t & free & \gR{R}, V \\
+Prop.~\ref{prop:conj}          & promotion is equivariant for one step, and no further & obs. & 1t & free & \gR{R}, V \\
+Prop.~\ref{prop:twoaxis}       & argument at rank $z+1$ $\equiv$ flow at rank $z$ & str. & 1t & free & T \\
+Prop.~\ref{prop:thresholds}    & threshold separation, $\eta$ versus $e$ & str. & 0t & free & T \\
+Prop.~\ref{prop:nopropagate}   & non-propagation: the seed is constrained, not determined & sel. & 1t & free & \gR{R}, V \\
+Prop.~\ref{prop:infinity}      & selection is invisible at $+\infty$: Hardy-field criteria select no Abel function of $\exp$ & obs. & 0a & free & \gR{R}, V \\[3pt]
+\multicolumn{6}{@{}l}{\emph{Abel}~\cite{abel}} \\
+Prop.~1.4  & the real orbit space of a fixed-point-free increasing map is a circle & str. & 0t & free & T \\
+Thm.~2.6   & charts, uniformisations, superfunctions, semiflows and invariant measures are one datum & str. & 0t & free & T \\
+Thm.~3.3   & no half-iterate is equivariant under the real-analytic centraliser of $f$ & obs. & 0a & free & \gN{N}, V \\
+Prop.~4.2  & regular iteration is the chart whose iterates are holomorphic at the end & sel. & 0a & free & T \\
+Lemma~4.4  & the tail of a superfunction at a hyperbolic end & str. & 0a & free & \gR{R}, V \\
+Prop.~4.5  & the logarithm of a Koenigs function: the winding of an orbit segment is read off the factor $v - q$ & str. & 0a & free & \gN{N}, V \\
+Thm.~5.1   & rigidity at two hyperbolic ends (Trappmann--Kouznetsov, any map), relative to a domain & sel. & 0a & free & \gR{R}, V \\
+Prop.~6.1  & the basin obstruction at an attracting end & obs. & 0a & free & \gN{N}, V \\
+Thm.~6.2   & strip injectivity confines the end exponent to $\abs{\ell - \pi i} \le \pi$ & obs. & 0a & free & \gN{N}, V \\
+Cor.~6.3   & no injective end at a real fixed point with positive multiplier & obs. & 0a & free & \gN{N}, V \\
+Prop.~7.2  & the transition map between two ends is the obstruction to one canonical chart & sel. & 0a & free & T \\
+Prop.~8.1  & tangent structure: kernel the periodic functions, cokernel zero & str. & 0f & free & \gR{R} \\[3pt]
+\multicolumn{6}{@{}l}{\emph{Half-exp}~\cite{halfexp}} \\
+Thm.~2.3   & classification of continuous half-iterates by a seed; Abel-translation form & str. & 0t & free & T \\
+Thm.~3.1   & $C^{k}$ gluing: the jet condition on the seed & str. & 0t & free & \gP{--} \\
+Prop.~4.1  & an Abel coordinate is determined by one window; analytic there, analytic on $\R$ & str. & 0a & free & T \\
+Thm.~5.1   & sharp growth; two-sided collars & str. & 0t & free & \gN{N}, V \\
+Prop.~5.2  & propagation laws; convexity and Schwarzian bands & str. & 0t & free & \gN{N}, V \\
+Thm.~6.3   & $L, \bar L \notin \Omega$ & obs. & 0a & given & \gN{N}, V \\
+Prop.~6.5  & $\log\chi$ along orbits of $\log$: the winding is minus a visit count; the estimate at $z = 1$ & str. & 0a & free & \gN{N}, V \\[3pt]
+\multicolumn{6}{@{}l}{\emph{Hyperoperations}~\cite{hyperops}} \\
+Props.~2.5, 2.6 & the pivot; the staircase & str. & 1t & free & T; \gR{R} \\
+Prop.~3.3  & rank order & str. & 1t & free & \gP{--} \\
+Thm.~3.4   & the left end of a range is a fixed point of the rung below & str. & 1t & free & \gR{R} \\
+Thm.~3.5, Cor.~3.6 & alternation and end brackets & str. & 1t & free & \gR{R}; odd bracket \gN{N} \\
+Cor.~3.7   & no normalisation needed: the integer ladder at base $e$ & str. & 1t & free & \gN{N}, V \\
+Thm.~4.2   & classification of rungs by a seed & str. & 1t & free & T \\
+Thm.~5.1   & rank geometry is not continuous in $z$ & obs. & 1t & free & \gN{N} \\
+Thm.~5.3   & continuous ladders exist & str. & 1t & free & \gP{--} \\
+Thm.~6.5, Cor.~6.6 & no rank semiflow through the successor & obs. & 1t & free & \gN{N} \\
+Props.~6.8, 6.9 & the diagonal of a ladder: only the successor ladder is fixed, and no level semiflow passes it & obs. & 2t & free & \gN{N}, V \\[3pt]
+\multicolumn{6}{@{}l}{\emph{Bases}~\cite{bases}} \\
+Thm.~2.5   & the alternation theorem: every hierarchy alternates iff $a \ge 2$ & str. & 1t & free & \gN{N}, V \\
+Thm.~3.2   & the window: some seed alternates iff $a > b^{*}$ & str. & 1t & free & \gN{N}, V \\
+Prop.~4.2  & the rungs at $2$: $H_{n}(2) - H_{n-1}(2)$ has the sign of $a - 2$, for every seed & obs. & 1t & free & \gN{N}, V \\
+Thm.~4.3   & the rank order: possible on $(1,\infty)$ iff $a \ge 2$; $e$ governs rank $4$ vs $3$ on $(0,1)$ only & str. & 1t & free & \gN{N}, V \\
+Lemma~5.1  & propagation: a fixed point right of $1$ persists upward, decreasing; higher rungs bounded & str. & 1t & free & \gN{N}, V \\
+Thm.~5.2   & at and below the window: fixed points at every rank; below $\eta$ the alternation never starts & str. & 1t & free & \gN{N}, V \\
+Thm.~5.3   & the limit of the decreasing fixed points is set by the seeds: $a$, or above any $c < \min(2,a^{a})$ & str. & 1t & free & \gN{N}, V \\
+Prop.~5.4  & the parabolic base: ${}^{n}\eta = e - 2e/n + O(\log n/n^{2})$ & str. & 1a & free & T \\
+Thm.~5.5   & the cascade: $\eta < b^{*} \le a_{4} \le a_{5} \le \cdots \le 2$ for every family, ends attained & str. & 1t & free & \gN{N}, V \\
+Prop.~5.6  & any odd number of fixed points of $\tet_{a}$ in $(-2,-1)$, at every base & obs. & 1t & free & \gN{N}, V \\[3pt]
+\multicolumn{6}{@{}l}{\emph{Linearisation}~\cite{linearisation}} \\
+Thm.~5.1   & the transport formula & str. & 1t & free & \gR{R} \\
+Thm.~6.1   & weighted boundedness & str. & 1t & free & \gN{N} \\
+Prop.~6.3  & the neutral block: no contraction with the seed held fixed & obs. & 1t & free & \gN{N} \\
+Thm.~7.1, Cor.~7.2 & the kernel is the seed freedom & sel. & 1t & free & \gN{N} \\
+Thm.~8.1   & the rank tangent ladder & str. & 1t & free & \gN{N} \\
+Prop.~9.1  & multipliers; the value $-1$ & obs. & 1f & free & \gN{N} \\
+Prop.~9.2  & embedding problem: no seed-equivariant real square root at $\sigma$ & obs. & 1f & free & \gN{N}, V \\
+Prop.~9.3  & resonance on $\lambda + \mu = 2$: no formal linearisation at $\sigma$ & obs. & 1f & free & \gN{N}, V \\
+Prop.~A.1  & the linearised level step: factors through one variable; eigenvalue $-1$ & obs. & 2f & free & \gN{N}, V \\
+Prop.~10.1 & transition law (under a stated normal form) & str. & 1t & free & \gN{N}, cond. \\
+Prop.~11.1 & second-order transport & str. & 1t & free & \gP{--} \\
+\multicolumn{6}{@{}l}{\emph{Uniqueness}~\cite{uniqueness}} \\
+Prop.~3.1  & the three principles partition the promotions by type & sel. & 1a & given & \gN{N}, V \\
+\S3        & $q_{4} = -1.8503545$, $\tet'(q_{4}) = 6.4607$: regular iteration selects pentation & sel. & 1a & given & \gN{N}, computed \\
+Prop.~5.1  & the next seed, by regularity class & sel. & 1t & free & \gR{R} \\
+Lemma~8.1  & asymptotic form of a Kneser-type pentation at $P$ & str. & 1a & given & T, via \emph{Abel} Lemma~4.4 \\
+Thm.~8.2   & Trappmann--Kouznetsov's criterion at $\tet$'s attracting pair, relative to a domain & sel. & 1a & given & T, via \emph{Abel} Thm.~5.1 \\
+Thm.~8.3   & strip injectivity confines the end exponent to $\abs{\ell - \pi i} \le \pi$ & obs. & 1a & free & T, via \emph{Abel} Thm.~6.2 \\
+Cor.~8.4   & no Trappmann--Kouznetsov-type criterion at a real fixed point with positive multiplier & obs. & 1a & free & T, via \emph{Abel} Cor.~6.3 \\
+Prop.~8.5  & the regular superfunction at an attracting point stays in its basin: Kneser's construction cannot give pentation & obs. & 1a & given & T, via \emph{Abel} Prop.~6.1 \\
+Prop.~8.6  & the regular and the Kneser-type pentation differ & sel. & 1a & given & \gN{N}, cond. \\
+\S8        & $\pent_{K}$ computed: univalent on a strip, log branch points at $z_{0} - n$; $\abs{c_{1}} = 9.44 \cdot 10^{-6}$ & sel. & 1a & given & \gN{N}, computed \\
+\S8        & $P$ is $\tet$'s only attracting fixed point; $\pent_{L}^{-1}$ pulls $\R$ to a repelling point $z_{6}$ in the disc & sel. & 1a & given & \gN{N}, computed \\
+\bottomrule
+\end{longtable}}
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

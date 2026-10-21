@@ -1,0 +1,779 @@
+% ============================================================================
+%  selection.tex  --- Part V of the collection: selection.
+%  Build:  ../build.sh selection
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewtrue
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Uniqueness Criteria for Superfunctions\\[2pt]
+       \large\normalfont\itshape regular iteration, Kneser--Trappmann--Kouznetsov, and pentation}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 17 October 2026 (notation v2).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.} The Abel charts, written $A$, $A_{i}$, $A_{L}$, $A_{K}$, are written $\Ach$ as in the rest of the series (shown in green without the red $A$). The rank-$4$ transition is $\mathsf{T}_{4}$, the transition of \emph{Framework}~\S10, and its periodic part is $p$, the series' name for the periodic freedom.}}\end{center}
+\fi
+
+\begin{abstract}
+Part~V of the series \emph{Fractional Iteration and Hyperoperations}~\cite{framework}. Every hyperoperation of the hierarchy, and every
+fractional iterate, is determined by the recursion only up to one free function, and a selection
+principle is a condition that removes it. This part collects what is known about such conditions. It
+has four findings. The three classical principles --- Kneser--Trappmann--Kouznetsov, Koenigs' regular
+iteration and the Fatou coordinate --- are attached to the type of the hyperoperation whose superfunction is taken. At base
+$e$, tetration's only real fixed point $q_{4} = -1.8503545\ldots$ has multiplier $6.4607\ldots$
+(computed), which makes regular iteration available for pentation. Second, the recursion constrains
+the next free function in every regularity class but determines it in none, and neither canonicity nor
+symmetry climbs the hierarchy. Third, about a dozen routes to a principle are refuted, and the atlas
+records them. Fourth, the first even superfunction step carries \emph{two} principles. Tetration also has an
+attracting complex fixed point $P$, and Trappmann--Kouznetsov's uniqueness criterion holds there,
+relative to a domain. Kneser's existence construction cannot be transported to it, because the regular
+superfunction at an attracting point never leaves its basin and the real line is not in it. And the
+Kneser-type pentation, which exists numerically, is not a shift of the regular one: they differ by an
+oscillation of amplitude $9.44 \cdot 10^{-6}$ (computed), and provably so if it exists. The two cannot be
+merged. A superfunction that is injective on a strip and tends to a fixed point must have its tail
+exponent in the disc $\abs{\ell - \pi i} \le \pi$, and at a real fixed point with positive multiplier no
+logarithm of the multiplier is. So Trappmann--Kouznetsov's criterion can never sit at the real fixed
+point of an even step, and the choice there is forced. The part ends with
+the shape a principle on the rank variable would have to take, and the open problems.
+\end{abstract}
+\begin{added}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\Ach$ an Abel chart, $\Koe$ a Koenigs function, $\Exp$ the exponential map.
+\end{added}
+
+\noveltylegend
+
+% ============================================================================
+\section{What a selection must do}\label{sec:must}
+
+For a map $f$ without fixed points on an interval, the continuous charts form a torsor under the
+increasing maps $\id + p$ with $p$ $1$-periodic (\emph{Abel}, Thm.~2.4). Superfunctions, charts and
+semiflows through $f$ are one datum (\emph{Abel}, Thm.~2.6). A condition \emph{selects} if the
+charts satisfying it form one non-empty orbit of the translations, that is, if it forces $p$ to be
+constant (\emph{Abel}, Def.~2.7).
+
+On the ladder the same freedom recurs at every promotion. The rung $F_{z+1}$ is a superfunction of
+$F_{z}$ with anchors $F_{z+1}(-1) = 0$, $F_{z+1}(0) = 1$, and the continuous ones are in bijection with
+seeds $h \colon [-1,0] \to [0,1]$ (\emph{Hyperoperations}, Thm.~4.2). A \emph{selection on a class} $\Kcl$ is a
+map $\mathcal C$ assigning to each $F \in \Kcl$ one superfunction $\mathcal C[F]$; it is
+\emph{coherent} if $\mathcal C[\Kcl] \subseteq \Kcl$, so that it can be iterated along the ladder.
+Hypothesis~(S) of Framework~\S8 asks for a coherent selection with $\mathcal C[\Exp] = \tet$.
+Everything below is about what can supply one.
+
+% ============================================================================
+\section{Three principles}\label{sec:three}
+
+The three principles are local in the sense of \emph{Abel}~\S1: each is attached to the fixed-point
+structure of the map being promoted.
+
+\begin{enumerate}[label=\textbf{P\arabic*},leftmargin=2.4em,itemsep=3pt]
+  \item \emph{A complex fixed point pair: Kneser--Trappmann--Kouznetsov.} For $\Exp$ there is a
+    real-analytic superfunction $\tet$~\cite{kneser1950}. It is unique among holomorphic Abel functions
+    satisfying Trappmann--Kouznetsov's criterion at the complex fixed points $L, \bar
+    L$~\cite{trappmann2009}: an injective holomorphic Abel function on an initial region whose image
+    translates cover $\C$ (their Criterion~1; formalised in~\cite{ocac2}, which also constructs a chart
+    satisfying it, proves it unique on its region among charts for which that region is
+    orbit-closed, and derives $\tet$ from it). The condition lives off the
+    real line. On the line the class is still infinite-dimensional, by Szekeres' dressing (atlas
+    entry~X2). P1 has two halves that behave differently along the ladder: Kneser's \emph{existence}
+    construction fails when the pair is attracting, and TK's \emph{uniqueness} criterion does not
+    care (\S\ref{sec:rankfive}).
+  \item \emph{A real hyperbolic fixed point: regular iteration.} If $F$ is holomorphic at a real fixed
+    point $q$ with multiplier $\lambda = F'(q) > 1$, Koenigs' $\Koe$ gives the chart
+    $\Ach_{K} = \log\Koe / \log\lambda$ on the component $(q, q')$ of $\{F > \id\}$ to the right of $q$.
+    It is the unique chart whose iterates extend holomorphically across $q$ with multiplier
+    $\lambda^{t}$ (\emph{Abel}, Prop.~4.2; \cite{szekeres1958}).
+  \item \emph{A parabolic fixed point: the Fatou coordinate.} At a fixed point with multiplier $1$ and
+    non-zero second-order term, each petal carries a chart that is unique up to a constant
+    (\emph{Abel}, Thm.~4.3).
+\end{enumerate}
+
+A fourth condition, Szekeres' total monotonicity of the chart's derivative~\cite{szekeres1958}, is
+real and non-local, and selects a function different from~P1 (atlas entry~X5). It is recorded here
+but is not attached to any fixed point.
+
+% ============================================================================
+\section{Where each applies}\label{sec:where}
+
+Along the integer ladder at any base $a \ge 2$, the type of the rung decides which principle can
+select its superfunction. By the alternation, unconditional for $a \ge 2$ (\emph{Bases}, Thm.~2.5;
+at $a = e$ also \emph{Hyperoperations}, Cor.~3.7), a rung $H_{n}$, $n \ge 3$, is of type~I (no
+real fixed point) for odd $n$ and of type~F (a largest real fixed point $q_{n}$) for even $n$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the criteria partition the superfunction steps, any base $a \ge 2$]\label{prop:partition}
+Let $H_{n}$ be a rung of a continuous integer ladder of base $a \ge 2$, $n \ge 3$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $n$ is odd, the chart of $H_{n}$ is defined on all of $\R$ (Framework, Prop.~4.2), and
+    of the three principles only P1 can apply. P2 and P3 need a real fixed point.
+  \item If $n$ is even, the chart of $H_{n}$ lives on $(q_{n}, \infty)$, where $H_{n} > \id$, so
+    $H_{n}'(q_{n}) \ge 1$. If $H_{n}$ is holomorphic at $q_{n}$ and $H_{n}'(q_{n}) > 1$, P2 applies, and
+    it selects $H_{n+1}$ as the inverse of the normalised Koenigs chart, a map $\R \to (q_{n}, \infty)$.
+    A P1-type principle at a complex fixed point pair of $H_{n}$ is not excluded by the real fixed
+    point; at $n = 4$ it is the subject of \S\ref{sec:rankfive}.
+  \item P3 applies where $H'(q) = 1$ at a fixed point. On the integer ladder at base $a \ge 2$ this does
+    not occur for $n = 3$, which has no real fixed point. In a continuous-rank family it is expected exactly at the transition ranks,
+    where a fixed-point pair is born by tangency (\emph{Linearisation}, Prop.~10.1).
+\end{enumerate}
+In particular no \emph{real} principle applies at two consecutive integer promotions: P2 needs the
+real fixed point of the even ones, and the odd ones have none.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) and the first half of (ii) combine the alternation with \emph{Abel}, Prop.~2.5 and \S4.
+Since $H_{n}(q_{n}) = q_{n}$ and $H_{n} > \id$ on $(q_{n}, \infty)$, the right difference quotients
+of $H_{n}$ at $q_{n}$ are $> 1$, so $H_{n}'(q_{n}) \ge 1$. The rest is~P2 applied on
+$(q_{n}, \infty)$, which $H_{n}$ maps onto itself, so the chart has range $\R$ (\emph{Abel},
+Prop.~2.5). (iii) is the statement that a multiplier-$1$ fixed point is a tangency, which is the
+normal form assumed in \emph{Linearisation}, Prop.~10.1.
+\end{proof}
+
+\begin{novel}[ \,·\, computed, not certified]
+\emph{The first even promotion, computed (base $e$).} For Kneser's $\tet$, which is holomorphic on
+$\C \setminus (-\infty, -2]$, a Cauchy-integral evaluation at double precision (the scheme
+of~\cite{selreg}, reproducing $\tet(-\tfrac12) = \kappa(0) = 0.4985632879\ldots$) finds exactly one real
+fixed point,
+\[
+  q_{4} \;=\; -1.850354529\ldots, \qquad \tet'(q_{4}) \;=\; 6.4606713\ldots, \qquad
+  \tet''(q_{4}) \;=\; -44.19\ldots .
+\]
+So $q_{4}$ is repelling and hyperbolic, and P2 selects a pentation $\R \to (q_{4}, \infty)$, by regular
+iteration of $\tet$ at $q_{4}$. That is the route by which ``natural pentation'' is constructed in the
+tetration literature~\cite{sheldonisonhex2017}. The multiplier is \emph{computed}, not
+certified. That it exceeds $1$ is not a numerical accident --- it is $\ge 1$ by
+Proposition~\ref{prop:partition}(ii) --- but the strict inequality is only measured.
+\end{novel}
+
+The strict inequality reduces to a bound on $\tet'$ over one unit interval, with room to spare.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{lemma}[the multiplier at $q_{4}$ from one unit interval]\label{lem:mult}
+Let $\tet$ be any $C^{1}$ solution of $\tet(x + 1) = e^{\tet(x)}$ on $(-2, \infty)$, and let
+$q \in (-2,-1)$ be a fixed point. Then
+\[
+  \tet'(q) \;=\; \tet'(q + 2)\, e^{-q - e^{q}} .
+\]
+Hence $\tet'(q) > 1$ as soon as $\tet' > e^{e^{-1} - 1} = 0.53146\ldots$ on $[0,1]$.
+\end{lemma}
+\end{novel}
+
+\begin{proof}
+$\tet(q + 1) = e^{q}$ and $\tet(q + 2) = e^{e^{q}}$. Differentiating $\tet(x + 1) = e^{\tet(x)}$ at
+$x = q$ and at $x = q + 1$ gives $\tet'(q + 1) = e^{q}\,\tet'(q)$ and
+$\tet'(q + 2) = e^{e^{q}}\,\tet'(q + 1)$. Since $x \mapsto x + e^{x}$ is increasing and $q < -1$,
+$e^{q + e^{q}} < e^{-1 + e^{-1}}$, and $q + 2 \in (0,1)$.
+\end{proof}
+
+For Kneser's $\tet$ the Cauchy scheme gives $\min_{[0,1]}\tet' = \tet'(0) = 1.0918$, about twice the
+threshold. At the point that matters, $\tet'(q_{4} + 2) = 1.1883$ against $e^{q_{4} + e^{q_{4}}} = 0.1839$
+(computed). So certifying $\tet'(q_{4}) > 1$ needs only a certified lower bound on $\tet'$ over $[0,1]$
+with a factor-$2$ margin, rather than the value of the multiplier. Such a bound follows from any certified
+enclosure of Kneser's $\tet$ on a complex neighbourhood of $[0,1]$, by Cauchy's estimate.
+
+So the ladder can be selected up to rank $5$ by the classical principles: $\tet$ by P1, pentation by P2
+at $q_{4}$. But rank $5$ has a second candidate. $\tet$ also has a complex fixed point pair, and a
+P1-type principle there selects a different pentation (\S\ref{sec:rankfive}), so \emph{Hyperoperations},
+Problem~7.2 --- which superfunction of $\tet$ is pentation --- is a choice between two principles at one
+promotion, not a question of which one applies. At rank $6$ the promoted map is pentation, which is of
+type~I, so P1 would be needed for a map that is not $\Exp$; its extension to $\operatorname{pent}$ is
+\emph{Hyperoperations}, Conj.~7.1. For the regular pentation the fixed point that P1 would use is repelling,
+as $L$ is for $\Exp$ (\S\ref{sec:rankfive}, computed). So the odd promotions look like rank $4$, and the
+split is confined to the even ones.
+
+\section{The refutation atlas}\label{sec:atlas}
+
+This section records the routes to a selection principle that were believed, stated or pursued, and
+that are refuted. For each: what was believed, what refutes it, of what kind the refutation is, and
+what survives. Three kinds occur. \textsf{Lean} means machine-checked in the construction
+development~\cite{ocac2} --- internal, unpublished and unaudited --- with the theorem name given. \textsf{Proof} means
+proved on paper. \textsf{Computed} means a floating-point computation, reproducible from the source
+note~\cite{selreg}, and evidence only. The tag at the head of each entry grades the refutation itself: \newtag
+refutes a belief that is not in the literature; \stdtag the refutation is classical. Except in group~E, every entry concerns the selection problem
+of Part~II: which increasing $\varphi$ with $\varphi \circ \varphi = \Exp$ is canonical. ``The height
+chart'' is the piecewise-smooth Abel coordinate
+$h(x) = \mathrm{level}(x) + \Exp(\mathrm{source}(x))$ of~\cite{selreg}, a bijection
+$\R \to (0,\infty)$ with $h \circ \Exp = h + 1$, and $\varphi_{h} := h^{-1}(h + \tfrac12)$ is the
+half-iterate that is a pure half-step in it. It is not Kneser's $\kappa$.
+
+\subsection*{A. Selection by a global object}
+
+\begin{enumerate}[label=\textbf{X\arabic*},leftmargin=2.4em,itemsep=4pt]
+  \item \stdtag[ \,·\, elementary]\emph{Believed:} the canonical $\varphi$ is the time-$\tfrac12$ map of the canonical flow of
+    $\Exp$, or the half-step in a global real Abel function. \emph{Refuted:} there is no flow
+    $\{\Exp^{[t]}\}_{t \in \R}$ of real maps, and no Abel function that is a bijection
+    $\R \to \R$ (\textsf{Lean}: \code{not\_nonempty\_expFlow}, \code{not\_nonempty\_abelExp}).
+    Backward orbits of $\Exp$ leave $\R$ in finite time. \emph{Survives:} charts onto proper
+    intervals, e.g.\ $\slog \colon \R \to (-2,\infty)$ and $h \colon \R \to (0,\infty)$ --- the
+    half-line of Framework, Prop.~4.1.
+  \item \stdtag[ \,·\, Szekeres 1961]\emph{Believed:} there is at most one real-analytic strictly increasing half-iterate of
+    $\Exp$. The program's ``end ladder'' of selection statements (\code{P6End},
+    \code{P6EndAnalytic}, \code{P6EndHolomorphic}, \code{P6Common}) each reduced to this.
+    \emph{Refuted:} by Szekeres (1961), as quoted in~\cite[\S1]{trappmann2009}: if $B$ is a
+    real-analytic Abel function and $g$ is real-analytic, $1$-periodic, with $g' + 1 > 0$, then
+    $B + g \circ B$ is another, and its half-iterate is again real-analytic and increasing
+    (\textsf{Proof}, classical). Every assembly on the end ladder is a true theorem with an empty
+    antecedent. \emph{Survives:} the statement of record is Trappmann--Kouznetsov's complex
+    criterion. The lesson is that the real-analytic class is still infinite-dimensional (the
+    periodic reparametrisations of Part~I, with $g$ analytic), so no real regularity class alone can
+    select.
+\end{enumerate}
+
+\subsection*{B. Selection by a regularity class}
+
+\begin{enumerate}[label=\textbf{X\arabic*},resume,leftmargin=2.4em,itemsep=4pt]
+  \item \newtag\emph{Believed:} half-iterates are Gevrey-$1$, hence resurgent, and resurgence selects.
+    \emph{Refuted:} no half-iterate is uniformly Gevrey-$1$. The order-$0$ bound
+    $\norm{\varphi} \le C$ contradicts $\varphi(\varphi(C)) = e^{C} > C$ (\textsf{Lean}:
+    \code{no\_halfExp\_gevrey1}). The selector is empty. \emph{Survives:} resurgence itself, which
+    tolerates growth; whether any half-iterate is resurgent (\emph{inhabitation}) is open.
+  \item \newtag\emph{Believed:} every resurgent half-iterate is canonical in the height chart
+    (\code{Resurgent\-Implies\-Canonical}). \emph{Refuted:} $\varphi_{h}$ is $C^{1}$ but not $C^{2}$ at
+    $x^{*} = -\log 2$, where its one-sided second derivatives are $\tfrac12$ and $\tfrac14$
+    (\textsf{Lean}: \code{IsCanonical.not\_contDiff\_two}). So the statement is false if some
+    half-iterate is resurgent, and vacuous if none is. \emph{Survives:} the same statement in an
+    analytic chart (Bridge$'$), conjectural; and rigidity in any injective chart, which is free
+    (\textsf{Lean}: \code{canonical\_halfExp\_unique\_abel}).
+  \item \newtag[ \,·\, computed]\emph{Believed:} ``the canonical half-iterate'' names one function, whatever the criterion.
+    \emph{Refuted:} three criteria give three functions: $\kappa(0) = 0.498563\ldots$ (Kneser,
+    analytic), $\psi_{\mathrm S}(0) = 0.497832\ldots$ (Szekeres 1958, total monotonicity), and
+    $\varphi_{h}(0) = \tfrac12$ exactly (height chart; \textsf{Lean}: \code{phiH\_zero}). The
+    first two values are \textsf{Computed}. That $\varphi_{h}$ differs from both is not numerical:
+    it has non-zero $C^{2}$ jumps, and the other two are $C^{\infty}$. \emph{Survives:} canonicity
+    is criterion-relative, and a criterion must be named before the word is used.
+\end{enumerate}
+
+\subsection*{C. Selection by rigidity}
+
+\begin{enumerate}[label=\textbf{X\arabic*},resume,leftmargin=2.4em,itemsep=4pt]
+  \item \newtag\emph{Believed:} a $1$-periodic perturbation of an Abel chart whose translate is monotone and
+    which has uniform Borel radius is constant --- which would kill the seed freedom directly.
+    \emph{Refuted:} false as stated, with a witness built from $\sin 2\pi x$ (\textsf{Lean}:
+    \code{se\_false\_as\_stated}). \emph{Survives:} the missing hypothesis is dynamical, not analytic
+    --- the half-translation equation $p(x) + p(x + \tfrac12 + p(x)) = 0$ --- and the Liouville half
+    of the corrected statement is proved (\textsf{Lean}: \code{periodic\_entire\_strip\_const}). Open:
+    the strip bound.
+  \item \newtag\emph{Believed:} Gevrey control propagates along the fixed-point constructions by a
+    finite-dimensional majorant scheme (a transfer matrix, a spectral-radius bound).
+    \emph{Refuted:} the geometric ansatz $c\rho^{n}n!$ is never a supersolution of the majorant
+    recursion, and every supersolution obeys a rate floor $\rho \ge 2D(1 + (1-K)^{-1}BD) > 2D$
+    (\textsf{Lean}: \code{no\_geometric\_supersolution}, \code{supersolution\_rate\_floor}). The rate
+    inflation is intrinsic. \emph{Survives:} arguments that absorb an inflated rate rather than tune
+    it away.
+\end{enumerate}
+
+\subsection*{D. Selection by compatibility with a rank interpolation}
+
+These entries test whether the half-iterate can be selected by agreement with a principle that
+interpolates the \emph{rank} between $+$ and $\times$: the variational (minimal $z$-curvature)
+principle of the program, whose rank-$1.5$ operation is $\tfrac12(a + b + ab)$.
+
+\begin{enumerate}[label=\textbf{X\arabic*},resume,leftmargin=2.4em,itemsep=4pt]
+  \item \newtag[ \,·\, computed]\emph{Believed:} the two problems are orthogonal. The variational principle fixes the rank
+    dependence, a half-iterate fixes the chart, and the answers compose. \emph{Refuted:} the
+    conjugacy operation $\varphi(\varphi^{-1}a + \varphi^{-1}b)$ at rank $1.5$ is not the
+    variational one. At $(2,3)$ it is $6.200579\ldots$ against $5.5$, forcing curvature energy
+    $\ge 48d^{2} = 23.55$ where the minimiser pays $0$, and at $(8,8)$ every half-iterate forces
+    energy $\ge 3643$ (\textsf{Computed}; the bound $48d^{2}$ is a \textsf{Proof}).
+    \emph{Survives:} the variational principle answers the rank question and overrules, rather than
+    extends to, the chart question.
+  \item \newtag\emph{Believed:} some half-iterate makes the zero set of the discrepancy
+    $d_{\varphi} = \varphi(\varphi^{-1}a + \varphi^{-1}b) - \tfrac12(a + b + ab)$ equal to the zero
+    set of the ladder's invariant $\Delta(x,y) = x^{y} - 2xy + x + y$. \emph{Refuted:} for every pair
+    $\varphi, \psi$ whatsoever, by parity: $d_{\varphi}$ is symmetric in $(a,b)$, while
+    $\Delta(1,2) = 0 \ne 1 = \Delta(2,1)$ (\textsf{Lean}:
+    \code{chartDiscrepancy\_zeroLocus\_ne\_Delta}).
+  \item \newtag\emph{Believed:} matching against the symmetrised invariant $\Delta_{\mathrm{sym}}$, or any
+    algebraic field, selects. \emph{Refuted:} for $\Delta_{\mathrm{sym}}$ the diagonal conditions are
+    solvable, but the off-diagonal residual is $2.53$ (\textsf{Computed}). For every algebraic field
+    at once, $Z(d_{\varphi})$ has one unbounded branch, approaching $a = 1$ more slowly than any
+    power of $1/b$, so it lies on no algebraic curve, for every increasing half-iterate
+    (\textsf{Proof}, in~\cite{selreg}, not formalised; part~(iv) of that proof is compressed and
+    should be written out). \emph{Survives:} matching against a transcendental field of
+    half-exponential type. For the height field $u'_{h}$, $\varphi_{h}$ is infinitesimally rigid,
+    modulo a computed bound on the location of the branch.
+  \item \newtag[ \,·\, computed]\emph{Believed:} the maximum-principle argument that gives infinitesimal rigidity for
+    $u'_{h}$ extends to global uniqueness. \emph{Refuted, as a route:} run on the difference of two
+    genuine solutions, it yields a uniqueness radius of $6.8 \times 10^{-4}$ against a zoo of
+    diameter $1$ --- short by a factor of $1466$, of which $266$ is lost to covering residues mod $1$
+    (\textsf{Computed}). \emph{Survives:} local uniqueness with an explicit radius. Any global
+    argument must use the branch relation at all points jointly, or a constraint on the difference
+    beyond periodicity and $|e| < 1$.
+\end{enumerate}
+
+\subsection*{E. Selection along the hierarchy}
+
+\begin{enumerate}[label=\textbf{X\arabic*},resume,leftmargin=2.4em,itemsep=4pt]
+  \item \newtag\emph{Believed:} the rungs can all be taken to be ``the classically selected superfunction''.
+    \emph{Refuted:} at the first even promotion there is no single such function. Regular iteration
+    at $q_{4}$ (P2) and the P1-type principle at the attracting pair $P, \bar P$ select pentations that
+    are not shifts of one another --- proved conditionally on the existence of the second
+    (Proposition~\ref{prop:differ}), and \textsf{Computed}: they differ by an oscillation of amplitude
+    $9.44 \cdot 10^{-6}$. And Kneser's construction cannot produce the second
+    (Proposition~\ref{prop:basin}; \textsf{Proof}). \emph{Corrected 2026-09-26:} an earlier version
+    refuted the belief by saying that~\cite{trappmann2009} needs the absence of a real fixed point.
+    That rested on a mis-titled citation. The criterion is stated at a complex fixed point pair, and it
+    holds for $\tet$ at $P$ (Theorem~\ref{thm:tkP}). \emph{Survives:} a selection whose principle is
+    stated rank by rank, and at the even ranks a choice between two of them. The two cannot be merged,
+because the real fixed point never carries a TK-type criterion (Corollary~\ref{cor:realend}). The illegal-hypothesis
+    table of Framework~\S8 records this entry.
+\end{enumerate}
+
+The further negative results about selection along the ladder --- non-propagation of the seed
+(\S\ref{sec:nonprop}), and the neutral block together with the obstructions at the successor
+(\S\ref{sec:criterion}) --- are theorems of the programme rather than refuted beliefs, and are stated
+there.
+
+\emph{Joint reading.} No global real object selects (A). Regularity classes are either empty or pick
+different functions (B). Rigidity needs a dynamical hypothesis, not an analytic one, and quantitative
+closure cannot be finite-dimensional (C). Compatibility with a rank interpolation is possible only
+against transcendental partners (D). And the one known principle works at every other rank (E). The
+surviving routes are four: Trappmann--Kouznetsov's criterion; Bridge$'$ with its inhabitation
+question; the strip bound for the corrected periodicity rigidity; and global uniqueness for the height
+matching field.
+
+\emph{Excluded by cone.} About as many refutations again concern the \emph{construction} of
+Kneser's chart, not its selection: Routes A (the Koenigs--Poincaré chart is never injective on an
+Abel end) and B (dressing collisions), the chord band, the width of the puncture spike, the half-disk
+and metric-level readings, closed-tile injectivity, and two misdirected sub-goals of the strategy
+tree. They are \code{builds}-mode, and their atlas belongs with the formal development~\cite{ocac2}.
+The refutation of the Gevrey invariance hypothesis A3 belongs to its own paper.
+
+\section{Non-propagation, by category}\label{sec:nonprop}
+
+Fix a rung $F = F_{z+1}$ (continuous, increasing, $\Ran F = (p,\infty)$, anchor $F(0) = 1$), and ask how
+much of the next rung $F_{z+2}$ it determines.
+
+\begin{newroute}
+\begin{proposition}[the next initial function, by regularity class]\label{prop:nextseed}
+Consider superfunctions $S$ of $F$ with the anchors $S(-1) = 0$, $S(0) = 1$, and write $h = \restr{S}{[-1,0]}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Continuous.} $S \mapsto h$ is a bijection onto the increasing homeomorphisms
+    $[-1,0] \to [0,1]$. The seed space does not depend on $F$.
+  \item \emph{$C^{k}$, $k \ge 1$, with $F \in C^{k}$ and $h' > 0$.} $S$ is $C^{k}$ if and only if, for
+    $1 \le j \le k$,
+    \[
+      h^{(j)}(0) \;=\; \frac{d^{j}}{dx^{j}}\Big|_{x=0} F\bigl(h(x-1)\bigr),
+    \]
+    a condition on the $k$-jets of $h$ at $-1$ and $0$ that involves $F$ only through its $k$-jet at
+    $h(-1) = 0$. The seed space is infinite-dimensional for every $F$.
+  \item \emph{Real-analytic, with $S' > 0$.} If one such $S$ exists, all of them are $S \circ (\id + g)$
+    with $g$ real-analytic, $1$-periodic, $g(0) = 0$, $g' > -1$. $F$ enters only through the existence
+    of one.
+\end{enumerate}
+In each class the recursion constrains the next rung, but never determines it.
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+(i) is \emph{Hyperoperations}, Thm.~4.2. (ii) On $[0,1]$, $S(x) = F(h(x-1))$, and $S = h$ on $[-1,0]$, so the
+node $x = 0$ is $C^{k}$ exactly when the displayed jets agree. By Fa\`a di Bruno the right side
+involves $F^{(i)}(h(-1)) = F^{(i)}(0)$ and $h^{(i)}(-1)$, $i \le j$. Differentiating
+$S(x+1) = F(S(x))$ carries the match to every other node, as in \emph{Hyperoperations}, Cor.~4.3, which is the
+case $k = 1$. Given any $C^{k}$ seed with the required end jets, adding $\varepsilon\psi$ with
+$\psi \in C^{k}_{c}(-1,0)$ keeps it admissible for small $\varepsilon$. (iii) If $S_{1}, S_{2}$ are two
+such, $P = S_{1}^{-1} \circ S_{2}$ is real-analytic, increasing, and commutes with $T_{1}$, so
+$P = \id + g$ with $g$ $1$-periodic. The anchor gives $g(0) = 0$. Conversely $S \circ (\id + g)$ is a
+superfunction with the same anchors.
+\end{proof}
+
+This refines Framework, Prop.~7.2. Two companions complete it. Symmetry does not climb:
+conjugacy of $F_{z}$ induces only left composition on $F_{z+1}$, and conjugacy classes of rungs do not
+determine conjugacy classes of their promotions (Framework, Prop.~4.3). Nor does the
+linearisation select: the kernel of the linearised rank step is the $1$-periodic functions of the
+chart (\emph{Linearisation}, Thm.~7.1).
+
+% ============================================================================
+\section{A criterion from the linearisation}\label{sec:criterion}
+
+The linearised rank step with the seed held fixed does nothing at all on the first unit interval
+after the seed. Its density there is copied from rank to rank, so the rank-tangent cocycle is never a
+uniform contraction (\emph{Linearisation}, Prop.~6.3). Contraction along the ladder would mean that high
+ranks forget the low rungs --- a universality statement, and the property that makes renormalization
+fixed points canonical in one-dimensional dynamics. So it is a natural test for a selection, and only
+the selection can supply it.
+
+Let $\mathcal C$ be a selection differentiable at $F$, and write $\delta h = D\mathcal C_{F}[V]$ for the
+response of the seed on $[-1,0]$. The linearised step is then
+\[
+  W \;=\; \delta h \ \text{on } [-1,0], \qquad
+  W(x) \;=\; V\bigl(h(x-1)\bigr) + F'\bigl(h(x-1)\bigr)\,\delta h(x-1) \ \text{on } [0,1],
+\]
+continued by the transport equation. The seed-fixed case $\delta h = 0$ is \emph{Linearisation},
+Prop.~6.3.
+
+\begin{quote}
+\textbf{Damping criterion.} $\mathcal C$ \emph{damps the neutral block} if there is $\theta < 1$ with
+$\sup_{[0,1]} \abs{W/S'} \le \theta \sup \abs{V/F'}$ for all admissible $V$, along the ladder.
+\end{quote}
+
+Nothing is known about which principles satisfy it. For P2 the seed response is the derivative of the
+Koenigs chart in $F$, which is explicit at the fixed point and could be computed. For P1 it requires
+the derivative of Kneser's construction. At the successor two further constraints hold for any
+half-rank step: it cannot treat the seed directions equivariantly (\emph{Linearisation}, Prop.~9.2), and
+the rank step cannot be linearised formally there (\emph{Linearisation}, Prop.~9.3). A rank semiflow, if
+one exists, must therefore live on ranks bounded away from $0$. That is hypothesis (F), and it is
+consistent with \emph{Hyperoperations}, Thm.~6.5.
+
+% ============================================================================
+\section{A conjectural principle on the rank variable}\label{sec:conj}
+
+The classical principles select along the argument axis, one promotion at a time; no real one covers
+two consecutive promotions (Proposition~\ref{prop:partition}), and where two apply at once they can
+disagree (\S\ref{sec:rankfive}). A principle that selects the
+whole ladder at once has to be imposed on the rank variable. Three facts constrain its shape.
+\begin{itemize}[nosep]
+  \item It cannot reach rank~$0$ (\emph{Hyperoperations}, Thm.~6.5, Cor.~6.6), so it lives on ranks $z \ge 3$ or on
+    some half-line bounded away from the successor.
+  \item It cannot ask for the geometry $d_{z}, p_{z}, q_{z}$ to be continuous in $z$ (\emph{Hyperoperations},
+    Thm.~5.1). So any analyticity in $z$ can be asked of $z \mapsto H_{z}(x)$ only for $x$ in compact
+    sets away from the moving endpoint, on each regular component between transition ranks.
+  \item At the transition ranks the local model changes (Proposition~\ref{prop:partition}(iii)), so the
+    principle must glue across a parabolic point, where the Fatou coordinate is canonical only up to
+    a constant.
+\end{itemize}
+
+\begin{conjecture}[rank-analytic selection]\label{conj:rankanalytic}
+There is a rank semiflow $(\Sop_{t})_{t \ge 0}$ on a class $\Kcl \ni \Exp$ with $\Sop_{1} = \mathcal C$
+coherent, carrying the classical ladder from rank~$3$, such that for each regular component
+$J$ and each compact $K$ inside the common domain, $z \mapsto H_{z}(x)$ extends holomorphically to a
+strip around $J$, uniformly for $x \in K$. It is unique under a bound on that strip that forces
+every $1$-periodic reparametrisation in the rank variable to be constant.
+\end{conjecture}
+
+This refines \emph{Hyperoperations}, Conj.~7.3 by saying where analyticity in $z$ can and cannot be asked for.
+The uniqueness clause is of Trappmann--Kouznetsov's Liouville type, transposed from the argument to the
+rank. Whether it is consistent with the damping criterion of \S\ref{sec:criterion} is part of the
+conjecture.
+
+% ============================================================================
+\section{The first superfunction step with two criteria}\label{sec:rankfive}
+
+Proposition~\ref{prop:partition} attaches P2 to the real fixed point $q_{4}$ of $\tet$. But $\tet$ also
+has a complex fixed point pair, and a P1-type principle can be attached to it. This section shows that
+the uniqueness half of P1 holds there, that the existence half cannot be done Kneser's way, and that
+the two principles select different pentations. Proofs are on paper; the numbers are from the Cauchy
+scheme of~\cite{selreg} run one rank up, and they are evidence only~\cite{gluingnote}.
+
+\emph{The fixed point.} Numerically $\tet$ has, in the scanned rectangle $\Re z \in [-1.95, 1.9]$,
+$\Im z \in (0, 6]$, exactly one fixed point, $P = 0.7648667181 + 1.5298974234\,i$. It is attracting:
+$\mu = \tet'(P) = -0.0156955 + 0.6723973\,i$, $\abs{\mu} = 0.6726$ (computed). Write
+$\ell = \log\mu = -0.396634 + 1.594135\,i$ (principal), $\Koe_{P}$ for the Koenigs function
+($\Koe_{P} \circ \tet = \mu\,\Koe_{P}$, \emph{Abel}, Thm.~4.1), and $q = e^{2\pi i z}$. A
+\emph{Kneser-type pentation} is a superfunction $F$ of $\tet$, real and increasing on $\R$ onto
+$(q_{4}, \infty)$, with $F(0) = 1$, holomorphic on a neighbourhood of a closed vertical strip of
+width $1$, and $F(z) \to P$ as $\Im z \to +\infty$ uniformly on it.
+
+\begin{lemma}[the asymptotic form; \emph{Abel}, Lemma~4.4]\label{lem:asympP}
+If $F$ is a Kneser-type pentation, then $F(z) = \Koe_{P}^{-1}\bigl(\mu^{z} g(q)\bigr)$ for $\Im z$ large,
+with $g$ holomorphic on a disc $\abs{q} < \rho$.
+\end{lemma}
+
+\begin{proof}
+\emph{Abel}, Lemma~4.4, with $f = \tet$ and $q = P$. The only input is that $g = \Koe_{P}(F)\,\mu^{-z}$ is $1$-periodic and cannot have negative Fourier modes, since $\Im\ell/2\pi = 0.2537 < 1$.
+\end{proof}
+
+So $F - P \sim c\,\mu^{z}$ with $c = g(0)$. \emph{Nondegeneracy} is the condition $c \ne 0$. Without it
+the leading term could be $c\,e^{(\ell + 2\pi i k)z}$, $k \ge 1$: another branch of $\log\mu$, the
+analogue of the branch of $\log L$ that TK's criterion also has to fix.
+
+\begin{theorem}[Trappmann--Kouznetsov's criterion at $P$, relative to a domain; \emph{Abel}, Thm.~5.1]\label{thm:tkP}
+Let $G \subset \C$ be a domain with $1 \in G$, and let $\add{\Ach}_{1}, \add{\Ach}_{2} \colon G \to \C$ be holomorphic and
+injective, with
+\begin{enumerate}[label=\textup{(T\arabic*)},nosep]
+  \item $\add{\Ach}_{i}(\tet v) = \add{\Ach}_{i}(v) + 1$ whenever $v, \tet v \in G$;
+  \item $\add{\Ach}_{i}(G)$ contains a closed vertical strip $V_{i}$ of width $1$, on which $F_{i} = \add{\Ach}_{i}^{-1}$
+    satisfies $F_{i}(w + 1) = \tet(F_{i}(w))$ between the two edges;
+  \item $F_{i}(w) \to P$ as $\Im w \to +\infty$ in $V_{i}$, and $\add{\Ach}_{i}(v) = \log\Koe_{P}(v)/\ell + c_{i} +
+    o(1)$ as $v \to P$ in $G$, for one branch of $\log\Koe_{P}$ on $G$ near $P$; and the conjugate
+    statements at $\bar P$;
+  \item $\add{\Ach}_{1}(1) = \add{\Ach}_{2}(1) = 0$.
+\end{enumerate}
+Then $\add{\Ach}_{1} = \add{\Ach}_{2}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Abel}, Theorem~5.1, with $f = \tet$, $q_{\pm} = P, \bar P$ and $v_{0} = 1$.
+\end{proof}
+
+This is TK's Criterion~1 with its Liouville route --- formalised in~\cite{ocac2} in two forms, as a bound on
+the deviation at the two cusps and, for the constructed chart, with orbit-closedness of the region in
+its place --- transposed from $\Exp$ at $L$ to $\tet$ at $P$. (T2) is the covering
+condition $\bigcup_{k}(\add{\Ach}(G) + k) = \C$ in its simplest form. The real fixed point $q_{4}$ plays no role:
+$G$ avoids it. Like TK's theorem, it is uniqueness \emph{relative to $G$}: it does not exclude a
+competitor whose Abel function is not defined on all of $G$. Excluding one needs the finite asymptotic
+values of a Kneser-type pentation along paths with $\Re z \to +\infty$, which are not known
+(\cite{gluingnote}, Step~4).
+
+Hypothesis (T2) asks for an injective superfunction on a strip of width $1$ that tends to the fixed
+point at the top. That is a real restriction on which fixed points can serve, and it can be stated
+through the exponent of the tail alone.
+
+\begin{theorem}[strip injectivity confines the end exponent; \emph{Abel}, Thm.~6.2]\label{thm:disc}
+Let $f$ be holomorphic near a fixed point $q$ with multiplier $\mu = f'(q)$, $0 < \abs{\mu} \ne 1$, and
+let $\Koe_{q}$ be its Koenigs function ($\Koe_{q} \circ f = \mu\,\Koe_{q}$, $\Koe_{q}'(q) = 1$). Let $F$ be
+holomorphic and non-constant on a connected open set containing the half-strip
+$V = \set{a \le \Re w \le a + 1,\ \Im w \ge Y_{0}}$, with $F(w + 1) = f(F(w))$ on a neighbourhood of the
+left edge of $V$, and $F(w) \to q$ as $\Im w \to +\infty$, uniformly in $V$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item There are a logarithm $\ell$ of $\mu$ with $\Im \ell > 0$ and a constant $c \ne 0$ such that
+    $\Koe_{q}(F(w)) = c\,e^{\ell w}\bigl(1 + O(e^{-2\pi \Im w})\bigr)$ as $\Im w \to +\infty$, uniformly in $V$.
+  \item If $F$ is injective on $V$, then $\abs{\ell - \pi i} \le \pi$; equivalently $\Re(2\pi i/\ell) \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Abel}, Lemma~4.4 for~(i) and Theorem~6.2 for~(ii).
+\end{proof}
+
+The mechanism is geometric. One period of $F$ turns $\Koe_{q}(F)$ through the angle $\Im\ell$, and
+climbing by $\Re\delta$ periods closes a full turn. When a full turn is closed inside the strip, the
+strip overlaps itself. The condition is necessary only; the theorem does not say that exponents inside
+the disc give injective functions. At the known ends: $\abs{L - \pi i} = 1.832$ for $\Exp$ at $L$, and
+$\abs{\ell - \pi i} = 1.598$ for $\tet$ at $P$, both inside, as they must be, since $\tet$ and $\pent_{K}$
+satisfy (T2) (computed for $\pent_{K}$).
+
+\begin{corollary}[no TK-type criterion at a real fixed point with positive multiplier; \emph{Abel}, Cor.~6.3]\label{cor:realend}
+If $q$ is a real fixed point of $f$ with multiplier $\mu > 0$, $\mu \ne 1$, then no $F$ as in
+Theorem~\ref{thm:disc} is injective on $V$. In particular hypotheses \textup{(T2)} and \textup{(T3)} of
+Theorem~\ref{thm:tkP}, with $P$ replaced by such a $q$, are never satisfied together.
+\end{corollary}
+
+\begin{proof}
+\emph{Abel}, Corollary~6.3.
+\end{proof}
+
+At an even superfunction step this applies to the real fixed point $q_{n}$ of $H_{n}$, whose multiplier
+is $\ge 1$ (Proposition~\ref{prop:partition}(ii)) and, when P2 applies, $> 1$. So a TK-type criterion at
+an even step can only be attached to a non-real fixed point, and the real point $q_{n}$ carries P2 and
+nothing of P1 type. At $q_{4}$: $\ln\lambda = 1.8657$, and every branch $k \ge 1$ has
+$\abs{\ell - \pi i} \ge 3.654 > \pi$, with $\Re\delta = 0.919$ for $k = 1$. The real-line pentation $\pent_{L}$ is
+outside the class for a simpler reason: it has the imaginary period $2\pi i/\ln\lambda$, as every
+regular superfunction at a hyperbolic fixed point does~\cite{kouznetsovtrappmann2010}. A negative real
+multiplier is not covered: there $\ell = \ln\abs{\mu} + i\pi$ lies in the disc when $\abs{\ln\abs{\mu}} \le \pi$.
+
+\begin{proposition}[the regular superfunction at an attracting point stays in its basin; \emph{Abel}, Prop.~6.1]\label{prop:basin}
+Let $B$ be the basin of $P$ under $\tet$, and
+$F_{P}(w) = \Koe_{P}^{-1}(\mu^{w})$ on $\Pi = \set{\abs{\mu^{w}} < r}$. Every value of every analytic
+continuation of $F_{P}$ lies in $B$. In particular no continuation of $F_{P}$ takes a value in
+$(q_{4}, \infty)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Abel}, Proposition~6.1, with $f = \tet$; a real $x > q_{4}$ has $\tet^{\circ n}(x) \to +\infty$, so $x \notin B$.
+\end{proof}
+
+This is exactly where Kneser's construction stops. Kneser's curve for $\Exp$ is the preimage of $\R$
+under the regular superfunction at $L$. That superfunction is entire, because $L$ is repelling for the
+entire map $\Exp$. Equivalently, $\log$-iterates of reals converge to $L$: the real line lies in the
+basin of $L$ under $\log$. At $P$ the corresponding preimage of $(q_{4}, \infty)$ is empty on every
+continuation surface. A Kneser-type pentation meets $\R$ at the \emph{boundary} of $B$, not inside it.
+Numerically, $\pent_{K}(z) \in B$ for every sampled $z$ of the strip with $\Im z \ge 0.3$ (the function
+of the next box), while orbits from
+$\Im z \le 0.05$ all leave the computable range. So any existence proof has to be a boundary-value problem
+at $\partial B$, not a welding along a curve inside a chart. The Cauchy scheme is of that kind.
+
+\begin{novel}[ \,·\, computed, not certified]
+\emph{The Kneser-type pentation, computed.} The Cauchy scheme with $\Exp \to \tet$, $\log \to \slog$,
+$L \to P$ converges to $\abs{R}_{\infty} \le 6 \cdot 10^{-13}$ and gives a function $\pent_{K}$ with:
+the functional equation off the node lines to $1.4 \cdot 10^{-13}$; $\abs{\pent_{K}(z) - P} = 1.5 \cdot
+10^{-12}$ at $\Im z = 18$; $c = 1.90504 - 4.08638\,i \ne 0$. By the argument principle on the strip
+$\abs{\Re z} \le \tfrac12$, $\abs{\Im z} \le 8$, it has no critical points and takes neither $P$, $\bar P$ nor
+$q_{4}$. By Darboux--Picard (the boundary image is a simple closed curve, winding $+1$, up to $14\,000$
+boundary points) it is injective on that closed width-$1$ strip, and above it by
+Lemma~\ref{lem:asympP}. So it satisfies the hypotheses of Theorem~\ref{thm:tkP} with
+$G = \pent_{K}(V)$, and on that domain it is the only Abel function with the $P, \bar P$ asymptotics.
+
+\emph{Its singularities.} $\slog$ is singular at $L$, the asymptotic value of $\tet$ at $i\infty$, and
+$\pent_{K}(z_{0}) = L$ at $z_{0} = -0.934916 + 1.516142\,i$. Hence $b_{1} = z_{0} - 1$ is a logarithmic
+branch point. The monodromy of $\pent_{K}$ around it is $4.44695072 + 1.05793999\,i = 2\pi i / L$ to all
+digits printed, and the blow-up rate per decade on approach is $-\log 10 / L$ to three digits. The same
+holds at $b_{1} - n$ and at the conjugates. So $\pent_{K}$ is holomorphic on a neighbourhood of $\R$, but
+not on the upper half-plane: it is the analogue of $\tet$, which is singular at $-2, -3, \ldots$
+because $\tet(-1) = 0$, with the singular value moved off the axis.
+\end{novel}
+
+\begin{novel}[ \,·\, conditional]
+\begin{proposition}[the two pentations differ]\label{prop:differ}
+Let $\add{\Ach}_{L}$ be the Koenigs chart of $\tet$ at $q_{4}$ and $\pent_{L} = \add{\Ach}_{L}^{-1}$ the regular pentation
+(P2), and put $m^{*} = \add{\Ach}_{L}(1)$ ($= 2.2481745\ldots$, computed). Let $\gamma$ be the vertical segment from
+$\Re b_{1}$ to $b_{1}$, endpoint excluded. Suppose a Kneser-type pentation $F$ exists, real and increasing
+on $\R$ with $F(0) = 1$, holomorphic on a neighbourhood of $\R \cup \gamma$, and unbounded along
+$\gamma$ as $z \to b_{1}$; and suppose $\pent_{L}$ is regular along $\gamma + m^{*}$ up to and including
+$b_{1} + m^{*}$. Then $F$ is not $\pent_{L}(\cdot + c)$ for any $c$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+If $F = \pent_{L}(\cdot + c)$ on $\R$, then $F(0) = 1$ forces $c = \add{\Ach}_{L}(1) = m^{*}$. Analytic
+continuation along a path is unique, so $F = \pent_{L}(\cdot + m^{*})$ along $\gamma$. The left side is
+unbounded as $z \to b_{1}$, and the right side stays bounded, since $\pent_{L}$ is regular at
+$b_{1} + m^{*}$. Contradiction.
+\end{proof}
+
+\emph{What the proposition uses.} The existence of $F$ (open); one singular point of $F$, at $b_{1}$
+(computed); and the regularity of $\pent_{L}$ on one compact set (computed, below). It does not use
+uniqueness of $F$, the asymptotics of $F$ or of $\tet$ at $i\infty$, hypothesis (H), or any half-plane.
+
+\emph{Why $F$ is singular at $b_{1}$.} Since $F(z+1) = \tet(F(z))$, the function $F$ continues along $\gamma$
+as a branch of $\slog \circ F(\cdot + 1)$, and $F(z + 1) \to L$ as $z \to b_{1}$ along $\gamma$, where
+$F(z_{0}) = L$ at $z_{0} = b_{1} + 1$. Kneser's $\tet$ tends to $L$ as $\Im w \to +\infty$, so by the tail lemma
+(\emph{Abel}, Lemma~4.4), with $\Koe_{L}$ the Koenigs function of $\Exp$ at $L$ and $\ell$ a logarithm of $L$
+with $\Im\ell > 0$, the branch of $\slog$ that comes down from $+i\infty$ is
+$\bigl(\log\Koe_{L}(v) - \log c\bigr)/\ell + O(1)$, which is unbounded at $L$. A branch that is a local inverse
+of $\tet$ at a finite point $w^{*}$ with $\tet(w^{*}) = L$ would be bounded. So the unboundedness is the statement
+that the continuation reaches the first kind of branch. Numerically it does: along $\gamma$, $F$ changes by
+$-\log 10/L$ per decade of distance to $b_{1}$, and its monodromy around $b_{1}$ is $2\pi i/L$ to eight
+digits~\cite{gluingnote}. This is a finite computation on $F$. \emph{Changed 2026-10-04:} an earlier version
+derived the unboundedness from ``every branch of $\slog$ is unbounded at $L$'', citing (H). That needs $\tet$
+to omit the value $L$, which is not established, and (H) is not the relevant hypothesis. The argument is the
+analogue of the classical fact that two Abel functions with different singularity structure cannot be
+translates: a translation in the chart carries singularities to singularities of the same type.
+
+The hypotheses on $\pent_{L}$ concern a classical object on a compact set, and they are checked
+numerically: along $\gamma + m^{*}$ and on circles of radius $0.05$ and $0.1$ about
+$0.313268 + 1.516142\,i$, which contain $b_{1} + m^{*} = 0.313259 + 1.516142\,i$, $\pent_{L}$ is
+single-valued and bounded, and the Cauchy mean over each circle reproduces the centre value to
+$7.5 \cdot 10^{-11}$ (computed). \emph{Corrected 2026-09-29:} $m^{*}$ was printed as $2.248184$, the mean
+of $\del{\theta}\add{p}$ below rather than $\del{\theta}\add{p}(0) = \add{\Ach}_{L}(1)$; the two differ by $9.5 \cdot 10^{-6}$, the size of
+the oscillation measured there. The proof uses neither
+the asymptotics at $i\infty$ nor any half-plane. An earlier argument that used the upper half-plane is
+withdrawn, since $\pent_{K}$ is not holomorphic there~\cite{gluingnote}.
+
+\begin{novel}[ \,·\, computed, not certified]
+\emph{The difference, measured.} $\del{\theta}\add{p} = \add{\Ach}_{L} \circ \pent_{K} - \id$ is $1$-periodic, and constant
+exactly when the two pentations differ by a shift. Its Fourier coefficients over one period are
+$\abs{c_{1}} = 9.437785 \cdot 10^{-6}$, the same to seven digits in four solves (varying the tails, the
+panel width and the Gauss order), $\abs{c_{2}} = 3.4417 \cdot 10^{-10}$, and $\abs{c_{k}} \lesssim 10^{-13}$
+for $k \ge 3$. The ratio $\abs{c_{2}}/\abs{c_{1}} = 3.6467 \cdot 10^{-5}$ is the signature of a
+logarithmic singularity of $\del{\theta}\add{p}$ at height $\Im z_{0}$: $e^{-2\pi\Im z_{0}}/2 = 3.6458 \cdot 10^{-5}$. So
+the rank-$4$ transition $\del{M_{4}}\add{\mathsf{T}_{4}} = \add{\Ach}_{K} \circ \add{\Ach}_{L}^{-1}$ between the two selections --- an element of the
+group of \emph{Abel}, Thm.~2.4 --- is not a translation (note $\del{M_{4}}\add{\mathsf{T}_{4}}^{-1} = \add{\Ach}_{L} \circ \pent_{K} =
+\id + \del{\theta}\add{p}$), and it is small. The two pentations differ by
+an oscillation of peak-to-peak size $3.8 \cdot 10^{-5}$ in the chart, too small to see in a plot.
+\end{novel}
+
+So the first even promotion carries two principles, P2 at $q_{4}$ and a P1-type principle at $P$, and
+they select different functions. \emph{Hyperoperations}, Problem~7.2 is therefore not a question of which
+principle applies. It is a choice between two that do, and $\del{M_{4}}\add{\mathsf{T}_{4}}$ is the gluing datum that records the
+choice. It is the analogue of the Mather invariant of a diffeomorphism of an interval with two fixed
+ends, which measures the mismatch of the two Szekeres flows and is generically non-trivial.
+
+\emph{Why rank $4$ has one answer and rank $5$ two.} Kneser's $\tet$ has two properties that single out
+$L$. $(\alpha)$ $L$ is where the inverse map pulls the real line: $\log$-iterates of reals converge to it, and
+Kneser builds $\tet$ from the regular superfunction there. $(\beta)$ $\tet$ tends to $L$ at the top of a strip
+on which it is injective, which is Trappmann--Kouznetsov's criterion. At rank $5$ the two part company.
+$\tet > \id$ on $(q_{4}, \infty)$ and $q_{4}$ is its only real fixed point, so $\slog$-iterates of every real
+$x > q_{4}$ decrease to $q_{4}$, and $(\alpha)$ points to $q_{4}$. That gives P2, since the regular superfunction
+there is already real, so nothing needs to be welded. But by Corollary~\ref{cor:realend} no superfunction
+tending to $q_{4}$ is injective on a strip, so $(\beta)$ cannot be attached there, and it goes to a non-real
+fixed point. The disagreement at rank $5$ is therefore forced, and not a gap in the computation. The same
+holds at every even promotion, whose $(\alpha)$-point is always the real point $q_{n}$.
+
+\begin{novel}[ \,·\, computed, not certified]
+\emph{Which fixed points are on offer, and what happens one rank up.} Argument-principle counts of the
+zeros of $\tet(z) - z$ over $\Re z \in [-6, 3.5]$, $\Im z \in (0, 10]$ find one in
+$\Re z \le 2.5$, namely $P$, and none in $\Re z \in [2.5, 2.9]$. To the right the count grows fast: $1$
+in $[2.9, 3.0]$, $1$ in $[3.0, 3.2]$ and $16$ in $[3.2, 3.5]$. All the fixed points found there are
+repelling, with multipliers of modulus $41$ to $241$. The real inverse orbit reaches none of them. So
+$P$ is the only attracting fixed point and $q_{4}$ the only real one.
+
+One rank up, the regular pentation $\pent_{L}$ has an attracting fixed point
+$1.0577779 + 1.5456110\,i$, the analogue of $P$. It also has a repelling one,
+$z_{6} = -2.2597544 + 1.3844244\,i$, with multiplier $1.7752 + 2.9458\,i$. The point $z_{6}$ is
+not new. Sheldonison found it to thirty digits and built hexation from it by Kneser's theta
+mapping~\cite{sheldonisonhex2017}, on top of exactly this pentation. So the forum's working
+construction is rule $(\alpha)$. What is added here is why that choice is forced. On the line
+$\Im w = \pi/\ln\lambda$ the function $\pent_{L}$ is real and below $q_{4}$, so $\pent_{L}^{-1}$ carries
+reals below $q_{4}$ onto that line. From there the inverse orbit converges to $z_{6}$. That is Kneser's
+situation at $L$: the end exponent lies in the disc of Theorem~\ref{thm:disc}
+($\abs{\ell - \pi i} = 2.448$), and Proposition~\ref{prop:basin} does not apply, because $z_{6}$ repels. So
+at the odd promotion $\pent_{L} \mapsto \hex$, $(\alpha)$ and $(\beta)$ can point to the same fixed point.
+\end{novel}
+
+% ============================================================================
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}[label=\arabic*.,itemsep=2pt]
+  \item \emph{Coherence} (\emph{Hyperoperations}, Conj.~7.1). A class $\Kcl \ni \Exp$ closed under a coherent
+    selection with Trappmann--Kouznetsov-type uniqueness; in particular, P1 for $\operatorname{pent}$.
+  \item \emph{Agreement} (\emph{Hyperoperations}, Problem~7.2). At the first even promotion the P2 and P1-type
+    choices differ (\S\ref{sec:rankfive}: computed, and proved conditionally), and they cannot be merged:
+    no Trappmann--Kouznetsov-type criterion sits at the real point $q_{n}$
+    (Corollary~\ref{cor:realend}). What is left is a choice at each even promotion, between keeping $(\alpha)$
+    (P2, which needs $H_{n}'(q_{n}) > 1$) and keeping $(\beta)$ (a Kneser-type function at a non-real fixed
+    point, whose existence is item~\ref{op:exist}). Which is pentation, and is $M_{n}$ non-trivial at every even $n$?
+    A third outcome, that neither exists, is not yet excluded.
+  \item \emph{The converse of Theorem~\ref{thm:disc}.} Does an end exponent inside the disc
+    $\abs{\ell - \pi i} \le \pi$, together with the right geometry of the real inverse orbit, give an
+    injective Kneser-type superfunction? At the odd promotions this is the existence half of
+    \emph{Coherence}. The first test is $\pent_{L}$ at $z_{6}$, where a numerical hexation of this kind
+exists~\cite{sheldonisonhex2017}; what is open is a proof, and its certification.
+  \item \emph{Hyperbolicity at every even rank.} Is $H_{n}'(q_{n}) > 1$ for every even $n$, for the
+    selected ladder? Measured for $n = 4$ only.
+  \item \emph{Two regular iterations below $\eta$.} For $1 < a < \eta$, $E_{a}$ has an attracting and a
+    repelling fixed point, P2 applies at each, and the two superexponentials
+    differ~\cite{kouznetsovtrappmann2010}. Which, if either, is canonical for the ladder? Nixon's
+    bounded analytic hyper-operators on $(1,\eta)$~\cite{nixon2021bounded} are a candidate principle
+    there.
+  \item \emph{Inhabitation.} Is any half-iterate of $\Exp$ resurgent (atlas, surviving routes)?
+  \item \emph{The strip bound} in the corrected periodicity rigidity (atlas X6).
+  \item \emph{Global uniqueness} for the height matching field (atlas X10--X11).
+  \item \emph{The damping criterion} (\S\ref{sec:criterion}) for P2 at $q_{4}$: computable, and not
+    computed.
+  \item \emph{The half-rank value} $H_{7/2}(2) \in (e^{2}, e^{e})$ under
+    Conjecture~\ref{conj:rankanalytic} (\emph{Hyperoperations}, Problem~7.4).
+
+    \emph{What the pivot already gives (2026-09-23).} Put $x = 1$ in the rank recursion and use
+    $H_{7/2}(1) = e$, which Problem~7.4 asserts alongside the bracket (\emph{Hyperoperations}, Prop.~2.5):
+    \[
+      H_{7/2}(2) \;=\; H_{5/2}\bigl(H_{7/2}(1)\bigr) \;=\; H_{5/2}(e) .
+    \]
+    Rank $5/2$ lies in the strip $(2,3]$, so \emph{the half-rank value at argument $2$ is a value of
+    the seed at the single point $x = e$}. The stated bracket is then
+    $H_{2}(e) < H_{5/2}(e) < H_{3}(e)$, because $H_{2}(e) = e^{2}$ and $H_{3}(e) = e^{e}$ exactly:
+    it is monotonicity in $z$ at that one point. \emph{Hyperoperations}, Prop.~3.3 does not give it: it compares
+    rungs exactly one rank apart ($H_{z}$ with $H_{z-1}$, for $z \ge 3$), whereas the bracket
+    interleaves rank $5/2$ between ranks $2$ and $3$. So it is a condition the seed must satisfy
+    rather than a consequence \textup{(}corrected 2026-09-27: \emph{Hyperoperations}, Problem~7.4 had cited
+    Prop.~3.3 for the bracket\textup{)}. This reframes the problem --- from an interpolation at rank $7/2$ to a pointwise
+    normalisation of the seed --- and does not settle it.
+  \item\label{op:exist} \emph{Existence of the Kneser-type pentation.} By Proposition~\ref{prop:basin} it is a
+    boundary-value problem at the boundary of the basin of $P$, not a welding. Candidates: an existence
+    argument native to the Cauchy formulation, or a computer-assisted one around the computed solution
+    (which needs certified complex $\tet$).
+  \item \emph{Uniqueness without a domain.} Theorem~\ref{thm:tkP} excludes competitors defined on
+    $G$. Excluding all of them needs the finite asymptotic values of a Kneser-type pentation along paths
+    with $\Re z \to +\infty$, a question about the dynamics of $\tet$.
+  \item \emph{Certification.} The univalence of $\pent_{K}$ on a width-$1$ strip and the regularity of
+    $\pent_{L}$ at $b_{1} + m^{*}$ are finite computations; certified, they would make
+    Proposition~\ref{prop:differ} conditional on existence alone.
+\end{enumerate}
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

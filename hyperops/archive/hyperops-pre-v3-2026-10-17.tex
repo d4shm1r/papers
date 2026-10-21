@@ -1,0 +1,1405 @@
+% ============================================================================
+%  rank.tex
+%  Build:  ../build.sh rank      (or: ./build.sh from the collection root)
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view -------------------------------------------------------------
+% \diffviewtrue : red = proposed deletion, green = proposed addition.
+% \diffviewfalse: the accepted text (red dropped, green set in black).
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewfalse
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Hyperoperations of Real Rank\\[2pt]
+       \large\normalfont\itshape domains, real fixed points and obstructions along the hierarchy}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 17 October 2026 (notation v2).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.} The flow of a chart is written $\Flow_{t} = \Ach^{-1} \circ T_{t} \circ \Ach$, as in \emph{Framework} (three places). The rank semiflow $\Sop_{t}$ is a different object and keeps its name.}}\end{center}
+\fi
+
+\begin{abstract}
+The half-iterate of $\Exp$ interpolates the \emph{iteration count}; this document interpolates
+the \emph{rank}, one level up. The hyperoperations are $H_{1}(x) = e + x$, $H_{2}(x) = e\,x$,
+$H_{3}(x) = e^{x}$, $H_{4} = \tet$, $H_{5} = \pent$, \ldots, each the superfunction of the one
+below, and the object is a family $H_{z}$ carrying the rank through the integers. We assume
+throughout that the half-iterate construction is resolved --- Kneser's $\tet$ exists, is selected,
+and is holomorphic on an admissible domain --- and ask what that buys.
+From the rank recursion alone each hyperoperation conjugates the one below to the unit translation;
+$H_{z}(x+n) = H_{z-1}^{\circ n}(H_{z}(x))$; the base $e$ enters exactly once, as the anchor of the
+first step; and every rank above $2$ passes through the pivot $(1, e)$ and carries a staircase
+$H_{z}(-k) = -(k-1)$ whose depth grows with $z$. With continuity the left end of each hyperoperation is a
+fixed point of the hyperoperation below or $-\infty$, never anything else; this forces a strict alternation
+--- $H_{n}$ has a real fixed point if and only if $n$ is even $(n \ge 2)$ --- and localises every end
+to an interval of length one: $\Dom H_{n} = (d_{n},\infty)$ with $d_{n} \in [-(n-2), -(n-3))$ for
+even $n$, and $\Ran H_{n} = (p_{n}, \infty)$ with $p_{n} \in (-(n-3), -(n-4))$ for odd $n$, so both
+ends recede at half a unit per rank. Continuous families exist and are classified by a seed on a
+fundamental square, but the alternation obstructs continuity of the \emph{geometry}: the endpoint
+$d_{z}$ cannot be continuous in $z$, and the region on which $H$ is defined is never open, although
+$H$ itself can be jointly continuous there. At the operator level the rank step $\Sop$ is injective,
+the successor $x \mapsto x+1$ is its unique injective fixed point, and its derivative there is the
+indefinite-sum operator, whose exponential modes $\lambda^{x}$ carry the multiplier
+$\lambda/(\lambda-1)$ --- an involution, neutral exactly on $\Re \lambda = \tfrac12$. The classical
+hierarchy leaves the successor along the degenerate constant mode, injected by the base; consequently
+no rank semiflow passes through rank $0$, and continuous rank is a half-iterate problem for $\Sop$
+--- the equation of the companion document, read on function space.
+Everything here is at base $e$. Which statements hold at other bases is the subject of Part~IV of
+the programme: the normalisation used here holds at rank $3$ exactly when $a \ge e$, while the
+alternation and end brackets of \S3 hold for every continuous hierarchy of base $a$ if and only if
+$a \ge 2$, without the normalisation~\cite{bases}, Thm.~2.5.
+\end{abstract}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\suc$ the successor $x \mapsto x+1$, $\Exp$ the exponential map.
+
+\noveltylegend
+
+\section{Definition}\label{sec:def}
+
+The companion document~\cite{halfexp} studies one ladder: $\Exp$ at the top, the identity at
+the bottom, and between them a half-iterate. Its index counts \emph{how many times $\Exp$ is
+applied}. This document studies the ladder one level up, whose index counts \emph{which operation is
+applied}: addition, multiplication, exponentiation, tetration, and onwards. Its integer rungs are
+classical~\cite{ackermann1928,goodstein1947}; the question is again what lies between them.
+
+\emph{What is already known.} The staircase (Proposition~\ref{prop:stair}), the parity alternation of
+domains and ranges, and the even-rank bracket on the left end (Theorem~\ref{thm:alternation}) are
+folklore of the tetration community. They are due to H.~Trappmann in discussions on the Tetration
+Forum, and are stated --- as inherent to every continuous monotone solution, but without a proof
+written out --- in Appendix~A of Nixon~\cite{nixon2021hyper}, whose Theorem~8.1 also constructs a
+$C^{\infty}$ integer-rank ladder at base $e$ with these properties. What this document adds to them
+is proof under stated hypotheses, the formulation through fixed points (the left end is a fixed
+point of the rung below, Theorem~\ref{thm:leftend}), and the odd-rank bracket
+$p_{n} \in (-(n-3), -(n-4))$, which~\cite{nixon2021hyper} does not state and which a uniform bracket
+$[-k, 1-k]$ in his indexing would misplace: for pentation it would put the floor of the range in
+$[-3,-2]$, whereas it is the fixed point $q_{4} \in (-2,-1)$ of every continuous $\tet$. We found no
+earlier statement of the results of \S\S5--6: the obstruction to continuity of the geometry, the
+rank operator, the successor as its unique injective fixed point, and the unreachability of rank
+$0$. The Tetration FAQ~\cite{trappmannrobbins2008} lists real rank as a topic without results.
+Continuous rank is easy on ladders built by conjugation --- Bennett's commutative
+operations~\cite{bennett1915}, Trappmann's and Robbins' variants~\cite{trappmannrobbins2008}, in
+which the rank-$s$ operation is $\Exp^{\circ s}$ applied to an operation on $\log^{\circ s}$ of the
+arguments, so a flow of $\Exp$ interpolates the rank --- and \S6 explains why the standard ladder,
+built by promotion rather than conjugation, is not of that kind.
+
+Fix the base $e$ once and for all and write the rank-$z$ operation of $e$ as a function of one
+real variable,
+\begin{equation}\label{eq:rungs}
+  \begin{aligned}
+    H_{0}(x) &\;=\; x + 1,   &&\quad\text{successor,}        \\
+    H_{1}(x) &\;=\; e + x,   &&\quad\text{addition,}         \\
+    H_{2}(x) &\;=\; e\,x,    &&\quad\text{multiplication,}   \\
+    H_{3}(x) &\;=\; e^{x},   &&\quad\text{exponentiation,}   \\
+    H_{4}    &\;=\; \tet,    &&\quad\text{tetration,}        \\
+    H_{5}    &\;=\; \pent,   &&\quad\text{pentation,}        \\
+             &\ \ \vdots
+  \end{aligned}
+\end{equation}
+Each rung is the \emph{superfunction} of the one below it: applying the rank-$z$ operation once more
+is applying the rank-$(z-1)$ operation to the result. That is the whole of the problem, and it is
+demanded at every rank, integer or not:
+\begin{equation}\label{eq:main}
+  \boxed{\;
+    H_{z}(x+1) \;=\; H_{z-1}\bigl(H_{z}(x)\bigr) \qquad \text{(R)} .
+  \;}
+\end{equation}
+Equation~\eqref{eq:main} relates \emph{two} rungs, one unit of rank apart. It does not determine
+$H_{z}$ from $H_{z-1}$: it is a constraint, not a definition, and Theorem~\ref{thm:classify} says
+exactly how much of $H_{z}$ is left free once $H_{z-1}$ is known. The rungs
+of~\eqref{eq:rungs} do satisfy it:
+$H_{2}(x+1) = e(x+1) = e + ex = H_{1}(H_{2}(x))$, $H_{3}(x+1) = e\cdot e^{x} = H_{2}(H_{3}(x))$, and
+tetration is defined by $\tet(x+1) = e^{\tet(x)} = H_{3}(\tet(x))$.
+
+Two further inputs are needed, and they are inputs, not consequences.
+\begin{equation}\label{eq:anchors}
+  \begin{aligned}
+    H_{1}(0) &\;=\; e, &\qquad H_{2}(0) &\;=\; 0,
+      &\qquad H_{z}(0) &\;=\; 1 \quad (z > 2) &&\quad \text{(N)},
+  \end{aligned}
+\end{equation}
+the classical anchors of the hierarchy, and, from Section~\ref{sec:cont} onwards, continuity of
+$x \mapsto H_{z}(x)$. The anchor is where the base enters: Proposition~\ref{prop:anchor} shows
+that~\eqref{eq:main} and~\eqref{eq:anchors} make $e$ the datum of \emph{one} step and nothing else.
+
+\begin{note}
+Throughout, \emph{rung} means a single $H_{z}$ as a function of $x$, and \emph{ladder} or
+\emph{family} means the whole of $z \mapsto H_{z}$. The companion document's index $t$ and this
+document's index $z$ measure different things and are never to be identified: $t = \tfrac12$ is a
+half-iterate of a fixed operation, $z = \tfrac12$ would be an operation halfway between two
+operations.
+\end{note}
+
+\subsection*{Domain and range}
+
+Unlike the ladder of~\cite{halfexp}, whose three rungs all have domain $\R$, the rungs
+here do \emph{not} share a domain, and this is the first thing to get right. Provisionally,
+\begin{equation}\label{eq:domran}
+  \begin{aligned}
+    \Dom(H_{z}) &\;=\; (d_{z},\, \infty), &&\quad d_{z} \in [-\infty,\, \infty), \\
+    \Ran(H_{z}) &\;=\; (p_{z},\, \infty), &&\quad p_{z} \in [-\infty,\, \infty),
+  \end{aligned}
+\end{equation}
+with the convention that $(-\infty,\infty) = \R$. For the classical rungs,
+\begin{equation}\label{eq:domrantable}
+  \begin{aligned}
+    H_{1} &= e + x: &\quad d_{1} &= -\infty, &\quad p_{1} &= -\infty, \\
+    H_{2} &= e\,x:  &\quad d_{2} &= -\infty, &\quad p_{2} &= -\infty, \\
+    H_{3} &= e^{x}: &\quad d_{3} &= -\infty, &\quad p_{3} &= 0,       \\
+    H_{4} &= \tet:  &\quad d_{4} &= -2,      &\quad p_{4} &= -\infty, \\
+    H_{5} &= \pent: &\quad d_{5} &= -\infty, &\quad p_{5} &= q_{4},
+  \end{aligned}
+\end{equation}
+where $q_{4} \in (-2,-1)$ is the fixed point of tetration. The alternation visible in the last
+three lines is not an accident of small cases: Theorem~\ref{thm:alternation} proves it holds at
+every rank, and Corollary~\ref{thm:ends} localises $d_{n}$ and $p_{n}$ to an interval of length one.
+That alternation is also the obstruction of Section~\ref{sec:rankcont}: it is what prevents the
+geometry of the ladder from varying continuously with $z$.
+
+\section{Consequences of the rank recursion}\label{sec:rec}
+
+This section uses~\eqref{eq:main} and~\eqref{eq:anchors} and nothing else. No continuity, no
+monotonicity, no differentiability; the rungs are bare maps. The only standing assumption is that
+each rung is injective on its domain, which for the classical rungs is immediate and which,
+by Lemma~\ref{lem:injstep}, propagates up the ladder by unit steps.
+
+\subsection*{The master identity}
+
+The recursion says that each rung \emph{conjugates the unit translation into the rung below}. This
+one identity carries most of what follows.
+
+\begin{lemma}\label{lem:conj}
+Let $T(x) = x+1$. If $H_{z}$ is injective, then on $\Ran(H_{z})$
+\begin{equation}\label{eq:conj}
+  \boxed{\;
+    H_{z-1} \;=\; H_{z} \circ T \circ H_{z}^{-1} .
+  \;}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $y = H_{z}(x) \in \Ran(H_{z})$. Then $H_{z-1}(y) = H_{z-1}(H_{z}(x)) = H_{z}(x+1)
+= H_{z}(T(H_{z}^{-1}(y)))$.
+\end{proof}
+
+Everything that is invariant under conjugacy therefore transfers from the unit translation to
+$H_{z-1}$, \emph{on the range of $H_{z}$ and nowhere else}. Three immediate consequences:
+\begin{equation}\label{eq:conjconseq}
+  \begin{aligned}
+    \Fix(H_{z-1}) \cap \Ran(H_{z}) &\;=\; \varnothing,
+      &&\quad T \ \text{has no fixed point,}  \\
+    H_{z-1} \ \text{has no periodic point in} \ \Ran(H_{z}),
+      &&&\quad T \ \text{has none,}           \\
+    \text{every } H_{z-1}\text{-orbit in } \Ran(H_{z}) \ \text{is infinite and wandering,}
+      &&&\quad \text{likewise.}
+  \end{aligned}
+\end{equation}
+The first line is the one that does the work later: \emph{a fixed point of a rung can only be
+approached, never attained, by the rung above}. Section~\ref{sec:cont} turns that into
+Theorem~\ref{thm:leftend}.
+
+Iterating~\eqref{eq:main} gives the exact relation between a rung and the iterates of the rung
+below --- the analogue of $\Flow_{1/2}^{\circ 2n} = \Exp^{\circ n}$ in~\cite{halfexp}.
+
+\begin{proposition}\label{prop:iterate}
+For every integer $n \ge 0$, whenever both sides are defined,
+\begin{equation}\label{eq:iterate}
+  \boxed{\; H_{z}(x+n) \;=\; H_{z-1}^{\circ n}\bigl(H_{z}(x)\bigr) . \;}
+\end{equation}
+In particular, with $x = 0$ and~\eqref{eq:anchors}, $H_{z}(n) = H_{z-1}^{\circ n}(1)$ for $z > 2$:
+the integer values of any rung are the orbit of $1$ under the rung below.
+\end{proposition}
+
+\begin{proof}
+Induction on $n$. For $n = 0$ both sides are $H_{z}(x)$; the step is~\eqref{eq:main} applied at
+$x + n$.
+\end{proof}
+
+So a rung is not merely larger than the one below: it is the \emph{iteration count} of the one
+below, read off along its own argument. Shifting $x$ by one at rank $z$ costs one application of
+rank $z-1$. This is why the ladder accelerates so violently and why nothing about rank $z$ can be
+inferred from rank $z-1$ without a choice on one unit interval.
+
+\begin{lemma}\label{lem:injstep}
+If $H_{z-1}$ is injective, then for all $x, y$ in the domain of $H_{z}$,
+\[
+  H_{z}(x) = H_{z}(y) \iff H_{z}(x+1) = H_{z}(y+1) .
+\]
+Hence $H_{z}$ is injective as soon as it is injective on one interval $[c, c+1)$ meeting every
+$T$-orbit of its domain.
+\end{lemma}
+
+\begin{proof}
+$(\Rightarrow)$ apply $H_{z-1}$ to~\eqref{eq:main}; $(\Leftarrow)$ $H_{z-1}(H_{z}(x)) =
+H_{z-1}(H_{z}(y))$ and $H_{z-1}$ is injective.
+\end{proof}
+
+\subsection*{Where the base enters}
+
+The base $e$ appears in~\eqref{eq:rungs} at every rank, but~\eqref{eq:main} never mentions it. The
+following says that it is injected once, by the anchor of the first step, and then propagated.
+
+\begin{proposition}\label{prop:anchor}
+Let $\suc(x) = x+1$ be the successor. For any $c$, the unique solution $F$ of
+$F(x+1) = \suc(F(x))$ with $F(0) = c$ is $F(x) = x + c$. Hence:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $H_{1} = e + x$ is obtained from $H_{0} = \suc$ by the step~\eqref{eq:main} with the
+        anchor $c = e$, and by no other datum;
+  \item with the anchor $c = 1$ the same step returns $\suc$ itself: $\suc$ is a fixed point of
+        the rank step;
+  \item $H_{2} = e\,x$ from $H_{1}$, and $H_{3} = e^{x}$ from $H_{2}$, are determined by their
+        anchors alone, with no further freedom, because $\suc$, $e+x$ and $e\,x$ are affine.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$F(x+1) = F(x) + 1$ and $F(0) = c$ determine $F$ on $\Z$ only; on $\R$ the solutions are
+$F(x) = x + c + \pi(x)$ with $\pi$ any $1$-periodic function vanishing at $0$, and $F(x) = x+c$ is
+the one with $\pi = 0$. (i) and (ii) are the cases $c = e$ and $c = 1$. For (iii), if
+$H(x+1) = e + H(x)$ and $H(0) = 0$ then $H(x) - ex$ is $1$-periodic and vanishes at $0$; taking it
+to vanish identically gives $H_{2}$. Likewise $H(x+1) = e\,H(x)$, $H(0) = 1$ gives
+$H(x) = e^{x}\,\pi(x)$ with $\pi$ $1$-periodic, $\pi(0) = 1$, and $\pi \equiv 1$ gives $H_{3}$.
+\end{proof}
+
+Two things are worth extracting. First, \emph{the free $1$-periodic function is present already at
+the bottom of the ladder}: the affine rungs are singled out among the solutions
+of~\eqref{eq:main} by fiat, not by the equation, exactly as the canonical half-iterate is singled
+out among continuous ones in~\cite{halfexp}. Second, the anchor $c = e$ is the only place the
+base occurs; with $c = 1$ the ladder never starts. Section~\ref{sec:op} shows this is the whole
+explanation of the anomaly at the bottom of the hierarchy, and that it obstructs continuous rank
+at $z = 0$.
+
+\subsection*{The pivot and the staircase}
+
+Two families of exact values follow from~\eqref{eq:main} and~\eqref{eq:anchors} with no regularity
+at all. They are the analogue of the orbit $a \to 0 \to e^{a} \to 1 \to \cdots$
+of~\cite{halfexp}, and they are what the rank variable can be read off.
+
+\begin{proposition}[the pivot]\label{prop:pivot}
+$H_{z}(1) = H_{z-1}(1)$ for every $z > 3$, and $H_{n}(1) = e$ for every integer $n \ge 2$. If the
+family is normalised by~\eqref{eq:anchors} on all of $z > 2$, then
+\begin{equation}\label{eq:pivot}
+  \boxed{\; H_{z}(1) \;=\; e \qquad (z \ge 2) . \;}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Put $x = 0$ in~\eqref{eq:main}: $H_{z}(1) = H_{z-1}(H_{z}(0)) = H_{z-1}(1)$, using $H_{z}(0) = 1$,
+which is available for $z > 2$. Descending in unit steps while $z - k > 2$, and $H_{2}(1) = e$,
+$H_{3}(1) = e$, gives the claim at every integer; for non-integer $z$ the descent terminates in the
+strip $(2,3]$, where $H_{w}(1) = e$ is part of the seed data, and~\eqref{eq:pivot} is then a
+condition on the seed rather than a theorem.
+\end{proof}
+
+So all the rungs cross at a single point $(1,e)$, whatever the rank --- visible in
+Figure~\ref{fig:rungs}. The rank variable is invisible there and only there.
+
+\begin{newroute}[ \,·\, folklore: Trappmann, Nixon]
+\begin{proposition}[the staircase]\label{prop:stair}
+Assume~\eqref{eq:main}, \eqref{eq:anchors} and injectivity. Then for every integer $k \ge 0$,
+\begin{equation}\label{eq:stair}
+  \boxed{\; H_{z}(-k) \;=\; -(k-1) \qquad\text{whenever}\quad k < z - 2 . \;}
+\end{equation}
+\end{proposition}
+\end{newroute}
+
+\begin{proof}
+Induction on $k$. For $k = 0$ this is $H_{z}(0) = 1$, valid for $z > 2$. Assume the statement for
+$k$ and let $z > k + 3$. Then $z - 1 > k + 2$, so $H_{z-1}(-k) = -(k-1)$; and $z > k+2$, so
+$H_{z}(-k) = -(k-1)$ as well. Equation~\eqref{eq:main} at $x = -(k+1)$ reads
+$H_{z}(-k) = H_{z-1}(H_{z}(-(k+1)))$, i.e. $H_{z-1}(H_{z}(-(k+1))) = -(k-1) = H_{z-1}(-k)$;
+injectivity of $H_{z-1}$ gives $H_{z}(-(k+1)) = -k$, which is the statement for $k+1$.
+\end{proof}
+
+The staircase is the rank ladder's clock. Each rung carries the same sequence of values
+\begin{equation}\label{eq:stairvalues}
+  H_{z}(0) = 1, \quad H_{z}(-1) = 0, \quad H_{z}(-2) = -1, \quad H_{z}(-3) = -2, \ \ \ldots
+\end{equation}
+but only down to depth $\lceil z \rceil - 3$: tetration has $\tet(-1) = 0$ and nothing below,
+pentation has $\pent(-2) = -1$, hexation has $\hex(-3) = -2$. \emph{The depth of the staircase is
+the rank}, and it is the only invariant of the ladder that reads $z$ off the graph of a single
+rung. Where the staircase stops, the rung stops too, or turns into an asymptote:
+Theorem~\ref{thm:alternation} makes this exact.
+
+\section{With continuity}\label{sec:cont}
+
+\emph{From here on, assume every rung is continuous on its domain.} As in~\cite{halfexp} this
+is a genuine extra hypothesis: \eqref{eq:main} does not imply it, and the periodic freedom exhibited
+in Proposition~\ref{prop:anchor} already produces discontinuous solutions at rank $2$. What it buys
+is the entire geometry of the ladder: monotonicity, the left ends, the alternation, and the
+localisation of Theorem~\ref{thm:alternation}.
+
+\subsection*{Monotonicity}
+
+A continuous injective map of an interval is strictly monotone, and the direction is fixed by two
+staircase values: $H_{z}(0) = 1 > 0 = H_{z}(-1)$ for $z > 3$, and $H_{z}(1) = e > 1 = H_{z}(0)$ for
+$z > 2$. Hence
+\begin{equation}\label{eq:increasing}
+  \boxed{\; \text{every rung is strictly increasing on its domain.} \;}
+\end{equation}
+Consequently $\Dom(H_{z})$ and $\Ran(H_{z})$ are the intervals recorded
+in~\eqref{eq:domran}, each rung is a homeomorphism between them, and~\eqref{eq:conj} is a genuine
+topological conjugacy on $\Ran(H_{z})$.
+
+The staircase now gives a band for free. Write $\suc(x) = x+1$ for the successor, and let
+$K_{z} := \max\{k \in \Z_{\ge 0} : k < z-2\}$ be the depth of the staircase at rank $z$.
+
+\begin{pending}
+\begin{lemma}\label{lem:aboveid}
+For every rank $z > 3$, \ $H_{z}(x) > x$ on $[-K_{z},\, 1]$.
+\end{lemma}
+\end{pending}
+
+\begin{proof}
+For $0 \le k \le K_{z}-1$ and $x \in [-k-1, -k]$, monotonicity and~\eqref{eq:stair} --- available at
+depth $k+1 \le K_{z}$ --- give $H_{z}(x) \ge H_{z}(-k-1) = -k \ge x$, with equality throughout only
+if $x = -k$, where $H_{z}(-k) = -(k-1) > -k$. These intervals cover $[-K_{z}, 0]$. For
+$x \in [0,1]$, $H_{z}(x) \ge H_{z}(0) = 1 \ge x$, with equality only if $x = 1$, where
+$H_{z}(1) = e > 1$.
+\end{proof}
+
+So a rung can only meet the diagonal to the left of its staircase --- in the last gap, between
+$d_{z}$ and $-K_{z}$. That is where all the fixed points of the ladder live, and
+Theorem~\ref{thm:alternation} says each one is there and nowhere else.
+
+\subsection*{The normalisation of the initial function}
+
+One mild condition on the one interval that the recursion leaves free is used from here on.
+
+\begin{equation}\label{eq:N2}
+  \boxed{\;
+    H_{z}(x) \;\ge\; x+1 \ \ \text{on } [0,1], \qquad
+    H_{z}(x) \;\le\; x+1 \ \ \text{on } [-1,0]
+    \qquad \text{(N2)} .
+  \;}
+\end{equation}
+In words: on the fundamental interval the rung lies above the successor to the right of $0$ and
+below it to the left, the two pieces meeting the successor exactly at the staircase nodes
+$H_{z}(-1) = 0$ and $H_{z}(0) = 1$. It holds for $H_{3} = \Exp$, where $e^{x} \ge x+1$ everywhere
+and $e^{x} \le x+1$ nowhere but $x=0$ --- so the second half of (N2) is vacuous at rank $3$, which
+has no staircase --- and it holds for the canonical tetration, where
+$\tet(-\tfrac12) = \kappa(0) = 0.4985632879\ldots < \tfrac12$ and
+$\tet(\tfrac12) = 1.6463542337\ldots > \tfrac32$ by~\cite{halfexp}. It is a
+condition on the seed and on nothing else.
+
+\begin{pending}
+\begin{proposition}\label{prop:N2prop}
+Under~(N2), $H_{z}(x) \ge x+1$ for all $x \ge 0$ and every rank $z \ge 3$ of the family.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Induction on the integer part of $x$, with the rank as an inner induction. On $[0,1]$ this is (N2).
+For $x \ge 1$, $H_{z}(x) = H_{z-1}(H_{z}(x-1)) \ge H_{z-1}(x) \ge x+1$, the first inequality by the
+inductive hypothesis at $x-1$ and monotonicity of $H_{z-1}$, the second by the inductive hypothesis
+one rank down, whose base case $z-1 = 3$ is $e^{x} \ge x+1$.
+\end{proof}
+
+\begin{pending}
+\begin{proposition}[rank order]\label{prop:rankorder}
+Under~(N2), for every $z \ge 3$ in the family,
+\begin{equation}\label{eq:rankorder}
+  \boxed{\;
+    H_{z}(x) > H_{z-1}(x) \ \ (x > 1), \quad
+    H_{z}(1) = H_{z-1}(1) = e, \quad
+    H_{z}(x) < H_{z-1}(x) \ \ (0 \le x < 1) .
+  \;}
+\end{equation}
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+For $x > 1$, Proposition~\ref{prop:N2prop} gives $H_{z}(x-1) \ge x > x - 1 \ge 0$, in fact
+$H_{z}(x-1) > x$ unless $x - 1 = 0$; so $H_{z}(x) = H_{z-1}(H_{z}(x-1)) > H_{z-1}(x)$. For
+$0 \le x < 1$ the second half of (N2) gives $H_{z}(x-1) \le x$, with equality only at $x = 0$, so
+$H_{z}(x) = H_{z-1}(H_{z}(x-1)) < H_{z-1}(x)$. The middle is Proposition~\ref{prop:pivot}.
+\end{proof}
+
+The ladder is therefore ordered by rank on $(1,\infty)$ and ordered the \emph{other way} on $[0,1)$,
+the two orders exchanging at the pivot. Numerically, at $x = \tfrac12$ the canonical rungs give
+$e^{1/2} = 1.6487\ldots > \tet(\tfrac12) = 1.6463\ldots$, and at $x = 2$ they give
+$e^{2} = 7.389\ldots < \tet(2) = e^{e} = 15.15\ldots$; the crossing at $x=1$ is exact.
+
+\subsection*{The left end of a hyperoperation}
+
+This is the central structural theorem. It says that a rung's left end is never a free number: it is
+a fixed point of the rung below, or $-\infty$, and which of the two occurs is decided by the rung
+below alone.
+
+\begin{newroute}
+\begin{theorem}\label{thm:leftend}
+Let $H_{z-1}$, $H_{z}$ be continuous increasing rungs satisfying~\eqref{eq:main} and the anchors,
+with $\Dom H_{z-1} = (d_{z-1},\infty)$, $\Ran H_{z-1} = (p_{z-1},\infty)$. Then
+\[
+  p_{z} \;=\; \lim_{x \downarrow d_{z}} H_{z}(x) \;\in\; \Fix(H_{z-1}) \cup \{-\infty\},
+\]
+and exactly one of the following holds.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \textup{(fixed point below)} $H_{z-1}$ has a fixed point in $(p_{z-1}, \infty)$. Let
+    $q_{z-1}$ be the largest one. Then
+    \[
+      d_{z} = -\infty, \qquad p_{z} = q_{z-1}, \qquad \Ran H_{z} = (q_{z-1}, \infty) .
+    \]
+  \item \textup{(no fixed point below, floor finite)} $H_{z-1} > \id$ on $(p_{z-1},\infty)$ and
+    $p_{z-1} > -\infty$. Then
+    \[
+      d_{z} \;=\; H_{z}^{-1}(p_{z-1}) - 1 \;>\; -\infty, \qquad
+      \lim_{x \downarrow d_{z}} H_{z}(x) = -\infty, \qquad \Ran H_{z} = \R .
+    \]
+  \item \textup{(no fixed point below, floor infinite)} $H_{z-1} > \id$ on $\R$ and
+    $p_{z-1} = -\infty$. Then $d_{z} = -\infty$, $p_{z} = -\infty$, $\Ran H_{z} = \R$.
+\end{enumerate}
+\end{theorem}
+\end{newroute}
+
+\begin{proof}
+If $p_{z} > -\infty$ then, letting $x \downarrow d_{z}$ in~\eqref{eq:main},
+$H_{z-1}(p_{z}) = \lim H_{z-1}(H_{z}(x)) = \lim H_{z}(x+1) = p_{z}$ by continuity of $H_{z-1}$ at
+$p_{z}$; so $p_{z}$ is a fixed point of $H_{z-1}$. This proves the first display, and the three
+cases are exhaustive because $H_{z-1} - \id$ is continuous on $(p_{z-1},\infty)$ and, by
+Lemma~\ref{lem:aboveid} and Proposition~\ref{prop:N2prop}, positive at $1$: either it vanishes
+somewhere, which is~(a), or it is positive throughout, which is~(b) or~(c) according to $p_{z-1}$.
+
+\emph{(a).} Continue $H_{z}$ leftwards by $H_{z}(x) = H_{z-1}^{-1}(H_{z}(x+1))$. Since
+$H_{z-1} > \id$ on $(q_{z-1}, \infty)$ --- no fixed point there, and $H_{z-1}(1) = e > 1$ with
+$q_{z-1} < 1$ by Lemma~\ref{lem:aboveid} --- the map $H_{z-1}^{-1}$ carries $(q_{z-1}, \infty)$
+strictly into itself and decreases every point of it. The backward orbit of $1$ is therefore
+decreasing and bounded below by $q_{z-1}$, so the continuation never leaves the domain and
+$d_{z} = -\infty$. Its limit is a fixed point of $H_{z-1}$ in $[q_{z-1}, \infty)$, hence
+$q_{z-1}$ itself, and $H_{z}$ decreases to it.
+
+\emph{(b).} Now $H_{z-1}^{-1}$ decreases every point of $(p_{z-1},\infty)$ with no fixed point to
+stop at, so the backward orbit of $1$ decreases to $p_{z-1}$; the continuation is possible exactly
+while the value stays above $p_{z-1}$. Let $x^{*} = H_{z}^{-1}(p_{z-1})$, which exists and is finite
+because $H_{z}$ is an increasing homeomorphism onto an interval whose closure contains $p_{z-1}$.
+For $x$ slightly above $x^{*} - 1$ we have $H_{z}(x+1)$ slightly above $p_{z-1}$, so
+$H_{z}(x) = H_{z-1}^{-1}(H_{z}(x+1))$ descends towards $d_{z-1}$, and $d_{z-1} = -\infty$: a rung
+with a finite floor $p_{z-1}$ and no fixed point is one produced by case~(a) at its own rank, or is
+$\Exp$ itself, and in both $d_{z-1} = -\infty$. Hence $H_{z}(x) \to -\infty$ as
+$x \downarrow x^{*}-1$, so $d_{z} = x^{*}-1$ and $\Ran H_{z} = \R$.
+
+\emph{(c).} As in~(b) the backward orbit decreases without a fixed point, but now there is no floor:
+$H_{z-1}^{-1}$ is defined on all of $\R$ and the orbit decreases to $-\infty$ in infinitely many
+steps, so $d_{z} = -\infty$ and $p_{z} = -\infty$.
+\end{proof}
+
+Case~(c) occurs exactly once, at the bottom: $H_{1} = e + x$ is the only rung of the classical
+ladder that is above the identity with no floor, and it produces $H_{2} = e\,x$, which has the fixed
+point $0$. From rank $2$ upwards only (a) and (b) occur, and they must alternate.
+
+\begin{newroute}[ \,·\, odd-rank bracket NEW]
+\begin{theorem}[alternation and ends]\label{thm:alternation}
+Call a rank $z$ of the family \emph{of type} \textup{I} if $H_{z}$ has no fixed point --- hence
+$H_{z} > \id$ on its domain, that being an interval on which $H_{z} - \id$ is continuous and
+positive at $x = 1$ by~\eqref{eq:pivot} --- and \emph{of type} \textup{F} if it has one, and let $q_{z}$ denote the largest fixed point in the
+second case. Suppose some rank $z_{0} > 2$ is of type \textup{I} with
+\begin{equation}\label{eq:base}
+  -K_{z_{0}} \;\le\; p_{z_{0}} \;<\; -K_{z_{0}} + 1 \qquad \text{(B)} ,
+\end{equation}
+as rank $3$ is, with $K_{3} = 0$ and $p_{3} = 0$. Then for every $z \ge z_{0}$ with
+$z - z_{0} \in \Z_{\ge 0}$, the type alternates and the ends are bracketed:
+\begin{equation}\label{eq:ends}
+  \boxed{\;
+    \begin{aligned}
+      \text{type \textup{I}:}&\quad d_{z} = -\infty,
+        &&\quad -K_{z} \le p_{z} < -K_{z}+1, &&\quad H_{z} > \id \ \text{on } \Dom H_{z} ; \\
+      \text{type \textup{F}:}&\quad -(K_{z}+1) \le d_{z} < -K_{z},
+        &&\quad p_{z} = -\infty, &&\quad q_{z} \in (d_{z},\, -K_{z}) .
+    \end{aligned}
+  \;}
+\end{equation}
+Since $K_{z+1} = K_{z}+1$, both brackets move one unit to the left every two ranks.
+\end{theorem}
+\end{newroute}
+
+\begin{proof}
+Induction along the chain $z_{0}, z_{0}+1, z_{0}+2, \ldots$, the type and the brackets proved
+together; the base case is (B).
+
+\emph{Type \textup{I} at $z$ $\Rightarrow$ type \textup{F} at $z+1$.} $H_{z}$ has no fixed point and
+$p_{z}$ is finite, so Theorem~\ref{thm:leftend}(b) applies at rank $z+1$:
+$d_{z+1} = H_{z+1}^{-1}(p_{z}) - 1$ is finite, $p_{z+1} = -\infty$ and $\Ran H_{z+1} = \R$. The
+staircase at rank $z+1$ has depth $K_{z+1} = K_{z}+1$, so~\eqref{eq:stair} gives
+$H_{z+1}(-K_{z+1}) = -K_{z}$ and $H_{z+1}(-K_{z+1}+1) = -K_{z}+1$. Monotonicity and
+$-K_{z} \le p_{z} < -K_{z}+1$ therefore place $H_{z+1}^{-1}(p_{z})$ in $[-K_{z+1}, -K_{z+1}+1)$, so
+$d_{z+1} \in [-(K_{z+1}+1), -K_{z+1})$. Since $H_{z+1}(x) \to -\infty$ as $x \downarrow d_{z+1}$
+while $H_{z+1}(-K_{z+1}) = -K_{z} > -K_{z+1}$, the function $H_{z+1} - \id$ changes sign and
+$H_{z+1}$ has a fixed point; by Lemma~\ref{lem:aboveid} and Proposition~\ref{prop:N2prop},
+$H_{z+1} > \id$ on $[-K_{z+1}, \infty)$, so every fixed point lies in $(d_{z+1}, -K_{z+1})$.
+
+\emph{Type \textup{F} at $z$ $\Rightarrow$ type \textup{I} at $z+1$.} $H_{z}$ has a fixed point, so
+Theorem~\ref{thm:leftend}(a) applies at rank $z+1$: $d_{z+1} = -\infty$ and
+$p_{z+1} = q_{z} \in (d_{z}, -K_{z}) \subseteq [-(K_{z}+1), -K_{z}) = [-K_{z+1}, -K_{z+1}+1)$,
+which is the type-\textup{I} bracket at rank $z+1$. It remains to see that $H_{z+1}$ has no fixed
+point: on $[-K_{z+1}, \infty)$ it is above the identity by Lemma~\ref{lem:aboveid} and
+Proposition~\ref{prop:N2prop}, and for $x < -K_{z+1}$ we have
+$H_{z+1}(x) > p_{z+1} \ge -K_{z+1} > x$.
+\end{proof}
+
+The alternation is a fact about \emph{every} continuous family satisfying~\eqref{eq:main},
+\eqref{eq:anchors}, (N2) and the base condition (B), not about the canonical one; and (B) is a
+condition on the seed strip only, satisfied at rank $3$ by $\Exp$ itself. It is drawn in
+Figure~\ref{fig:ends}, and Section~\ref{sec:rankcont} shows that it is the sole obstruction to
+continuity in rank.
+
+\subsection*{Where the ends are}
+
+For the classical ladder the chain of Theorem~\ref{thm:alternation} starts at $z_{0} = 3$ and runs
+through the integers, where $K_{n} = n-3$, so the brackets read as follows.
+
+\begin{newroute}[ \,·\, odd-rank bracket NEW]
+\begin{corollary}\label{thm:ends}
+For every integer $n \ge 4$, with $q_{n}$ the largest fixed point of $H_{n}$,
+\begin{equation}\label{eq:endsint}
+  \boxed{\;
+    \begin{aligned}
+      d_{n} &\in \bigl[-(n-2),\, -(n-3)\bigr), \quad
+      q_{n} \in \bigl(d_{n},\, -(n-3)\bigr)   &&\quad (n \ \text{even}), \\
+      p_{n} &= q_{n-1} \in \bigl[-(n-3),\, -(n-4)\bigr) &&\quad (n \ \text{odd}),
+    \end{aligned}
+  \;}
+\end{equation}
+and $H_{n}$ has a real fixed point if and only if $n$ is even. In particular $d_{4} = -2$ exactly,
+$q_{4} \in (-2,-1)$, $p_{5} = q_{4}$, $d_{6} \in (-4,-3)$, $q_{6} \in (d_{6}, -3)$: each end loses
+one unit of ground every two ranks.
+\end{corollary}
+\end{newroute}
+
+\begin{proof}
+Theorem~\ref{thm:alternation} with $z_{0} = 3$, $p_{3} = 0 = -K_{3}$, rank $3$ being of type
+\textup{I} because $e^{x} > x$ on $\R$. The value $d_{4} = \tet^{-1}(p_{3}) - 1 = \tet^{-1}(0) - 1
+= -2$ is exact, by the staircase $\tet(-1) = 0$; below rank $4$ the ladder is elementary, $H_{2}$
+being of type \textup{F} with $q_{2} = 0$ and $H_{3}$ of type \textup{I}.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{corollary}[no normalisation at base $e$]\label{cor:noN2}
+For the integer ladder at base $e$, Theorem~\ref{thm:alternation} and Corollary~\ref{thm:ends} hold
+for every continuous family satisfying~\eqref{eq:main} and~\eqref{eq:anchors}, without~(N2).
+\end{corollary}
+\end{novel}
+
+\begin{proof}
+The proofs of Theorems~\ref{thm:leftend} and~\ref{thm:alternation} use (N2) only through
+Proposition~\ref{prop:N2prop}, and use that only to conclude $H_{n}(x) > x$ for $x \ge 1$
+(\emph{Bases}~\cite{bases}, Remark~2.1). \emph{Bases}, Proposition~2.3 proves this at every rank of
+the integer ladder for every base $a \ge 2$, in particular $a = e$, with no hypothesis on the seeds.
+\end{proof}
+
+This is the form in which the alternation is stated in the folklore --- ``inherent to every
+continuous monotone solution''~\cite{nixon2021hyper} --- and the corollary supplies the proof. It
+does not extend to a chain beginning at a non-integer $z_{0} \in (2,3]$ under~(B): the induction of
+\emph{Bases}, Proposition~2.3 starts from the fixed rung $H_{3} = e^{x}$, whereas the first rung of
+such a chain is a free seed, on which $H_{z_{0}}(x) > x$ for $x \ge 1$ is an assumption. Theorem~\ref{thm:alternation}
+is therefore stated with (N2) and should stay so; only its integer case is unconditional.
+
+\begin{remark}[the numbers]\label{rem:endnumbers}
+The ends are seed-dependent, like $\kappa(0)$ in~\cite{halfexp}: the brackets
+of~\eqref{eq:endsint} are theorems, the values inside them are not. For the family drawn in the
+figures --- linear seeds above rank $4$, and a $C^{1}$ seed at rank $4$ tuned so that
+$\tet(-\tfrac12) = \kappa(0)$ --- \code{code/hyperops.py} returns
+\[
+  q_{4} = -1.8410139\ldots, \qquad
+  d_{6} = -3.8406831\ldots, \qquad
+  q_{6} = -3.7849682\ldots,
+\]
+each inside the bracket~\eqref{eq:endsint} predicts, and none of them certified.
+\end{remark}
+
+\section{All continuous hyperoperations}\label{sec:class}
+
+\emph{Continuity in $x$ remains the only hypothesis.} The recursion determines a rung from the rung
+below only up to a choice on one unit interval. This section makes that exact --- the rank analogue
+of the classification theorem of~\cite{halfexp} --- and records what it costs: the ladder carries one free function
+\emph{per rank}, not one function in total.
+
+\subsection*{Growth across ranks}
+
+First, how far apart two neighbouring rungs are. By Proposition~\ref{prop:iterate} with $x = 0$, the
+integer values of a rung are an orbit of the rung below,
+\begin{equation}\label{eq:integervalues}
+  \boxed{\; H_{z}(k) \;=\; H_{z-1}^{\circ k}(1) \qquad (k \in \Z_{\ge 0},\ z > 2) , \;}
+\end{equation}
+so that \emph{the argument of a rung is an iteration count for the rung below}. Combined with the
+rank order of Proposition~\ref{prop:rankorder}, which gives $H_{z-1} \ge H_{3} = \Exp$ on
+$(1,\infty)$, this already forces tower growth:
+\begin{equation}\label{eq:towergrowth}
+  H_{z}(k) \;=\; H_{z-1}^{\circ k}(1) \;\ge\; \Exp^{\circ (k-1)}(e) \qquad (k \ge 1,\ z \ge 4) .
+\end{equation}
+
+\begin{pending}
+\begin{proposition}[rank beats iteration]\label{prop:rankbeats}
+Let $z \ge 4$ be a rank of the family. Then $H_{z}(x) - x \to +\infty$ as $x \to \infty$, and for
+every $m \ge 1$ there is $X_{m}$ with
+\begin{equation}\label{eq:rankbeats}
+  \boxed{\; H_{z}(x) \;\ge\; H_{z-1}^{\circ m}(x) \qquad (x \ge X_{m}) . \;}
+\end{equation}
+One step up in rank therefore outgrows every fixed number of steps of the rung below.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+For $x \ge k$, $H_{z}(x) \ge H_{z}(k) \ge \Exp^{\circ(k-1)}(e)$ by~\eqref{eq:towergrowth}, which
+exceeds $x + M$ for all $x \in [k, k+1]$ once $k$ is large; hence $H_{z} - \id \to \infty$. Given
+$m$, choose $X_{m}$ with $H_{z}(x-m) \ge x$ for $x \ge X_{m}$; then, by
+Proposition~\ref{prop:iterate} and monotonicity,
+$H_{z}(x) = H_{z-1}^{\circ m}(H_{z}(x-m)) \ge H_{z-1}^{\circ m}(x)$.
+\end{proof}
+
+\subsection*{The initial-function theorem}
+
+\begin{theorem}\label{thm:classify}
+Fix a continuous increasing rung $H_{z-1}$ with $\Ran H_{z-1} = (p_{z-1}, \infty)$, and let
+$h \colon [-1,0] \to [0,1]$ be an increasing homeomorphism. There is exactly one continuous solution
+$H_{z}$ of~\eqref{eq:main} with $\restr{H_{z}}{[-1,0]} = h$, namely
+\begin{equation}\label{eq:build}
+  H_{z}(x) \;=\;
+  \begin{cases}
+    H_{z-1}\bigl(H_{z}(x-1)\bigr), & x > 0, \\
+    h(x),                          & -1 \le x \le 0, \\
+    H_{z-1}^{-1}\bigl(H_{z}(x+1)\bigr), & x < -1 ,
+  \end{cases}
+\end{equation}
+both outer lines read recursively, the last one continued only while its argument stays in
+$(p_{z-1}, \infty)$. Conversely every continuous solution of~\eqref{eq:main} normalised
+by~\eqref{eq:anchors} arises this way, with $h = \restr{H_{z}}{[-1,0]}$. In closed form, with
+$k = \lceil x \rceil$ for $x > 0$ and $k = -\lfloor x \rfloor - 1$ for $x < -1$,
+\begin{equation}\label{eq:tower}
+  \boxed{\;
+    H_{z}(x) \;=\;
+    \begin{cases}
+      H_{z-1}^{\circ k}\bigl(h(x-k)\bigr),          & x > 0, \\[2pt]
+      \bigl(H_{z-1}^{-1}\bigr)^{\circ k}\bigl(h(x+k)\bigr), & x < -1 .
+    \end{cases}
+  \;}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Uniqueness and the converse.} A continuous solution is increasing~\eqref{eq:increasing} and
+satisfies $H_{z}(-1) = 0$, $H_{z}(0) = 1$ by~\eqref{eq:stair}, so $h := \restr{H_{z}}{[-1,0]}$ is an
+increasing homeomorphism onto $[0,1]$; and~\eqref{eq:main}, read forwards and backwards, is the
+first and third line of~\eqref{eq:build}. So $H_{z}$ is determined by $h$.
+
+\emph{Existence.} Define $H_{z}$ on $[k-1,k]$ for $k \ge 1$ by $H_{z-1}^{\circ k} \circ h(\cdot - k)$
+and on $[-k-1,-k]$ for $k \ge 1$ by $(H_{z-1}^{-1})^{\circ k} \circ h(\cdot + k)$, as far as the
+latter is defined. Each piece is an increasing homeomorphism onto its image; neighbouring pieces
+agree at the shared node, since at $x = k$ both formulas give
+$H_{z-1}^{\circ k}(h(0)) = H_{z-1}^{\circ k}(1)$, and likewise at the negative nodes. Hence $H_{z}$
+is continuous and increasing on the interval where it is defined, and satisfies~\eqref{eq:main} by
+construction. That interval is $(d_{z}, \infty)$ with $d_{z}$ as in Theorem~\ref{thm:leftend}.
+\end{proof}
+
+\begin{corollary}[$C^{1}$ gluing]\label{cor:C1}
+Let $h \in C^{1}[-1,0]$ with $h' > 0$ and let $H_{z-1}$ be $C^{1}$. The solution~\eqref{eq:build} is
+$C^{1}$ if and only if
+\begin{equation}\label{eq:C1glue}
+  \boxed{\; h'(0) \;=\; H_{z-1}'(0)\, h'(-1) . \;}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Only the nodes can fail. At $x = 0$ the one-sided derivatives are $h'(0)$ from the left and, from the
+right, $\frac{d}{dx}H_{z-1}(h(x-1))\big|_{x=0^{+}} = H_{z-1}'(h(-1))h'(-1) = H_{z-1}'(0)h'(-1)$.
+Differentiating~\eqref{eq:main} shows that a match at one node propagates to the next:
+$H_{z}'(x+1) = H_{z-1}'(H_{z}(x))H_{z}'(x)$.
+\end{proof}
+
+At rank $4$, $H_{3}' = \Exp$ and $H_{3}'(0) = 1$, so~\eqref{eq:C1glue} reads $h'(0) = h'(-1)$: the
+linear seed $h(x) = x+1$ satisfies it, which is why the elementary ``linear approximation'' to
+tetration is $C^{1}$ and why \code{code/hyperops.py} can use linear seeds at every rank
+(there $H_{z-1}'(0) = 1$ at each stage as well).
+
+\subsection*{The freedom of the hierarchy}
+
+Theorem~\ref{thm:classify} is a statement about one rank. Collecting it over all ranks gives the
+shape of the whole problem, and the contrast with~\cite{halfexp} is sharp. There, continuity
+left a function's worth of freedom \emph{once}, because the equation propagated a seed over the
+whole line. Here~\eqref{eq:main} propagates in $x$ but says nothing in $z$: it relates rank $z$ to
+rank $z-1$ without determining either. Hence
+\begin{equation}\label{eq:freedom}
+  \boxed{\;
+    \begin{gathered}
+      \bigl\{\text{continuous ladders on } z > 2 \bigr\}
+      \;\longleftrightarrow\;
+      \bigl\{\text{a continuous family on the strip } (2,3]\bigr\}
+      \times
+      \prod_{z > 3} \bigl\{ h_{z} \bigr\} , \\[2pt]
+      h_{z} \colon [-1,0] \to [0,1] \ \text{an increasing homeomorphism} ,
+    \end{gathered}
+  \;}
+\end{equation}
+one free seed for every rank above the strip. Requiring the classical rungs at the integers fixes
+$h_{n}$ for $n \in \{4,5,6,\ldots\}$ and leaves every non-integer rank entirely free. \emph{Fixing
+the integer ladder --- even fixing it canonically, by Kneser --- does not begin to determine the
+ranks in between.} That is the selection problem of Section~\ref{sec:select}, and it is strictly
+larger than the one solved in~\cite{halfexp}.
+
+\section{Continuity in rank}\label{sec:rankcont}
+
+Everything so far was continuity in $x$ at a fixed rank. The object asked for is a
+\emph{hyperoperation function} $H_{z}(x)$ of two variables, continuous in both. Write
+\begin{equation}\label{eq:Dregion}
+  \mathcal{D} \;:=\; \bigl\{ (z,x) \;:\; z > 2,\ x \in \Dom(H_{z}) \bigr\}
+    \;=\; \bigl\{ (z,x) \;:\; x > d_{z} \bigr\} ,
+\end{equation}
+and call the family \emph{jointly continuous} if $H \colon \mathcal{D} \to \R$ is continuous. The
+alternation of Theorem~\ref{thm:alternation} now becomes an obstruction --- not to joint continuity
+of $H$, but to continuity of the ladder's \emph{geometry}.
+
+\subsection*{The geometry cannot be continuous}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:nocontgeom}
+Let $(H_{z})_{z>2}$ satisfy~\eqref{eq:main}, \eqref{eq:anchors}, \textup{(N2)} and continuity in
+$x$, and let every rank of the strip $(2,3]$ be of type \textup{I} with
+$0 \le p_{z} < 1$ --- condition \textup{(B)} of Theorem~\ref{thm:alternation}, which at those ranks
+reads $K_{z} = 0$, and which $H_{3} = \Exp$ satisfies. Put
+\[
+  B \;:=\; \bigl\{ z \;:\; H_{z} \ \text{has a real fixed point} \bigr\} .
+\]
+Then $B + 1 = \R \setminus B$. Consequently $B$ is neither open nor closed, its boundary $\partial B$
+is non-empty and invariant under $z \mapsto z+1$, hence meets every interval of length $1$; and none
+of
+\[
+  z \mapsto d_{z}, \qquad z \mapsto p_{z}, \qquad z \mapsto q_{z}
+\]
+is continuous as a map into $[-\infty,\infty)$. In particular $\mathcal{D}$ is not open.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Every rank $z > 2$ lies on a chain $z_{0}, z_{0}+1, \ldots, z$ whose foot
+$z_{0} \in (2,3]$ satisfies (B), so Theorem~\ref{thm:alternation} applies to it; its two halves say
+precisely $z \in B \Rightarrow z+1 \notin B$ and $z \notin B \Rightarrow z+1 \in B$, i.e.
+$B + 1 = B^{c}$. Nothing in that proof used the rank being an integer.
+
+If $B$ were open, so would $B^{c} = B+1$ be, and $\R = B \sqcup B^{c}$ would disconnect $\R$; both
+parts are non-empty, since $4 \in B$ and $3 \notin B$. So $B$ is not open, and the same argument
+applied to $B^{c}$ shows $B$ is not closed. Hence $\partial B \neq \varnothing$; and
+$\partial(B+1) = \partial B + 1$ while $\partial B^{c} = \partial B$, so $\partial B + 1 = \partial
+B$. A non-empty set invariant under integer translation meets every interval of length $1$.
+
+By Theorem~\ref{thm:leftend}, $d_{z}$ is finite exactly when $z - 1 \notin B$, i.e. exactly when
+$z \in B^{c}+1 = B+2$. If $d$ were continuous, $\{d > -\infty\} = d^{-1}\bigl((-\infty,\infty)\bigr)$
+would be open, i.e. $B+2$ and hence $B$ would be open. Likewise $p_{z}$ is finite exactly when
+$z-1 \in B$, so continuity of $p$ would make $B+1$ open; and $q_{z}$ is defined exactly on $B$, so
+its continuity as an extended-real function with the convention $q_{z} = -\infty$ off $B$ would make
+$B$ open. Finally, $\mathcal{D}$ open would force $d$ to be upper semicontinuous, which is not by
+itself a contradiction, but at a rank $z_{0} \in \partial B$ approached from inside $B+2$ the
+endpoint $d$ jumps from finite to $-\infty$ or back; in the second direction
+$\Dom H_{z}$ shrinks as $z$ increases through $z_{0}$, and no neighbourhood of
+$(z_{0}, x)$ with $x < \inf_{z > z_{0}} d_{z}$ lies in $\mathcal{D}$.
+\end{proof}
+
+Two readings are justified and one is not. The theorem says that the ladder's \emph{ends} ---
+where a rung starts, where it levels off, where it crosses the diagonal --- move discontinuously
+with the rank, at least once in every unit of rank. It does \emph{not} say that $H$ is
+discontinuous: a rung's domain may enlarge abruptly without any value moving abruptly, and the
+region $\mathcal{D}$ then simply fails to be a neighbourhood of the points that have just been
+added. The distinction matters, because it is the difference between ``continuous hyperoperation
+exists'' and ``continuous hyperoperation exists with continuously varying geometry'': the second is
+false, by Theorem~\ref{thm:nocontgeom}, and only the first is being asked for.
+
+\begin{remark}[how the transitions must happen]\label{rem:transitions}
+$B+1 = B^{c}$ forces the two transitions in each unit strip to be of different kinds, and both kinds
+are realisable in principle.
+\begin{itemize}[nosep]
+  \item \emph{Loss of the fixed point, by tangency.} As $z$ increases through a rank where
+    $H_{z} - \id$ has a double zero, the fixed point disappears; backward orbits of $H_{z+1}$ then
+    pass through the narrow channel left behind, taking longer and longer, so $d_{z+1}$ recedes
+    continuously to $-\infty$. Nothing jumps.
+  \item \emph{Gain of the fixed point, from the end.} The fixed point cannot reappear by tangency
+    on the other side --- that would make $B$ closed as well as not open. It must enter from the
+    left end of the domain: $d_{z}$ becomes finite, $H_{z} \to -\infty$ there, and a fixed point
+    appears at the edge. This is the discontinuity the theorem insists on.
+\end{itemize}
+The classical ladder puts the discontinuities at the odd integers: $d_{3} = -\infty$ and $d_{4} = -2$,
+$d_{5} = -\infty$ and $d_{6} \in (-4,-3)$.
+\end{remark}
+
+\subsection*{Existence}
+
+With the geometry disposed of, existence of the family itself is a matter of choosing the seeds
+of~\eqref{eq:freedom} continuously.
+
+\begin{pending}
+\begin{theorem}\label{thm:exist}
+Let $(H_{z})_{2 < z \le 3}$ be any family of continuous increasing rungs with $H_{3} = \Exp$,
+continuous in $z$, and let $(h_{z})_{z>3}$ be seeds as in~\eqref{eq:freedom}, depending continuously
+on $z$ in the uniform norm, with $h_{n} = \restr{H_{n}}{[-1,0]}$ the classical seed at every integer
+$n \ge 4$. Then~\eqref{eq:tower} defines a family $(H_{z})_{z>2}$ with
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item each $H_{z}$ a continuous increasing solution of~\eqref{eq:main} with the
+        anchors~\eqref{eq:anchors};
+  \item $H_{n}$ the classical rank-$n$ operation of $e$ at every integer $n \ge 3$;
+  \item $H$ jointly continuous at every $(z_{0},x_{0}) \in \mathcal{D}$ at which $d$ is continuous
+        --- hence, by Theorem~\ref{thm:nocontgeom}, off a set of ranks meeting each unit interval at
+        most in its boundary points.
+\end{enumerate}
+\end{theorem}
+\end{pending}
+
+\begin{proof}
+(i) and (ii) are Theorem~\ref{thm:classify} applied at each rank in turn, the descent from $z$
+terminating in the strip $(2,3]$ after $\lceil z \rceil - 3$ steps. For (iii), fix
+$(z_{0},x_{0}) \in \mathcal{D}$ with $d$ continuous at $z_{0}$. Then $x_{0} > d_{z}$ for all $z$ near
+$z_{0}$, and the depth $k$ in~\eqref{eq:tower} is locally constant in $x$ near $x_{0}$ (or changes
+at a node, where the two formulas agree), so $H_{z}(x)$ is a fixed finite composition
+\[
+  H_{z-1}^{\circ k} \circ h_{z}(\cdot - k)
+\]
+of maps each continuous in $z$, uniformly on compacts; the descent to the strip is finite and each
+stage inherits continuity from the previous one.
+\end{proof}
+
+So continuous hyperoperation \emph{exists} --- in abundance, one for every continuous choice of
+seeds --- and nothing in~\eqref{eq:main} distinguishes any of them. What Theorem~\ref{thm:exist}
+does not supply is joint continuity \emph{across} the transition ranks of
+Remark~\ref{rem:transitions}, where the mechanism has to be arranged rather than chosen.
+
+\begin{problem}[continuity across the transitions]\label{prob:transitions}
+Is there a family as in Theorem~\ref{thm:exist} with $H$ jointly continuous on all of
+$\mathcal{D}$? Equivalently: can the seeds be chosen so that, in each unit rank-strip, the fixed
+point is lost by tangency and regained from the end, with the escape time diverging fast enough for
+$d_{z}$ to recede to $-\infty$ continuously?
+\end{problem}
+
+\subsection*{Complex rank}
+
+Rank is a count, and~\eqref{eq:integervalues} says it is a count of \emph{iterations of the rung
+below}: $H_{z}(k) = H_{z-1}^{\circ k}(1)$. Continuing $z$ into $\C$ therefore means continuing an
+iteration count, which is the problem of~\cite{halfexp} --- except that the map being iterated
+changes with $z$. Nothing in this document decides it, and two features make it harder than the
+half-iterate problem rather than easier: the domains move (Theorem~\ref{thm:nocontgeom}), and the
+growth~\eqref{eq:towergrowth} is a tower in the argument, so the usual normal-families machinery has
+nothing bounded to work with.
+
+\begin{problem}[complex rank]\label{prob:complexrank}
+Is there a family $H_{z}(x)$, holomorphic in $z$ on a domain meeting $(3,5)$, satisfying
+\eqref{eq:main} and~\eqref{eq:anchors}, with the classical rungs at the integers? If so, is the
+pivot $H_{z}(1) = e$ still forced, and what is the natural domain in $z$?
+\end{problem}
+
+\section{The rank operator}\label{sec:op}
+
+The recursion~\eqref{eq:main} is a relation between two rungs; read as a map from one rung to the
+next it becomes a single operator, and the rank ladder becomes one of its orbits. Everything in this
+section is about that operator. The pay-off is Theorem~\ref{thm:norankflow}, which says that rank
+$0$ is not merely unknown but unreachable, and Remark~\ref{rem:whyescape}, which says why.
+
+\subsection*{The operator and its fixed point}
+
+\begin{definition}\label{def:Sop}
+Let $\Kcl$ be a class of increasing continuous functions on which, for every $F \in \Kcl$, the
+equation
+\begin{equation}\label{eq:Sdef}
+  S(x+1) \;=\; F\bigl(S(x)\bigr), \qquad S(0) \;=\; 1
+\end{equation}
+has exactly one solution $S \in \Kcl$. Write $\Sop[F] := S$ for it, and $\Sop_{c}$ for the variant
+with the anchor $S(0) = c$. By Theorem~\ref{thm:classify}, \emph{the uniqueness is a selection, not a
+theorem}: the solutions of~\eqref{eq:Sdef} form a family parametrised by a seed, and $\Kcl$ is where
+one of them has been chosen.
+\end{definition}
+
+With this notation the ladder is an orbit,
+\begin{equation}\label{eq:ladderorbit}
+  \boxed{\;
+    H_{0} \xrightarrow{\ \Sop_{e}\ } H_{1} \xrightarrow{\ \Sop_{0}\ } H_{2}
+           \xrightarrow{\ \Sop\ } H_{3} \xrightarrow{\ \Sop\ } H_{4}
+           \xrightarrow{\ \Sop\ } H_{5} \xrightarrow{\ \Sop\ } \cdots ,
+  \;}
+\end{equation}
+with the anchor equal to $1$ from the third arrow onwards. The two exceptional anchors at the bottom
+are the classical anomaly of the hierarchy and, by Proposition~\ref{prop:anchor}, the only place the
+base $e$ is used.
+
+\begin{lemma}\label{lem:Sinj}
+$\Sop$ is injective: $\Sop[F]$ determines $F$ on $\Ran \Sop[F]$, by $F = S \circ T \circ S^{-1}$
+with $S = \Sop[F]$ and $T(x) = x+1$.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:conj}.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{lemma}\label{lem:successorfixed}
+The successor $\suc(x) = x+1$ is a fixed point of $\Sop$, and it is the only injective one: an
+injective $F$ with $F(x+1) = F(F(x))$ for all $x$ satisfies $F = \suc$.
+\end{lemma}
+\end{novel}
+
+\begin{proof}
+$\suc(x+1) = x+2 = \suc(\suc(x))$ and $\suc(0) = 1$, so $\Sop[\suc] = \suc$. Conversely
+$F(F(x)) = F(x+1)$ and injectivity give $F(x) = x+1$.
+\end{proof}
+
+That two-line lemma is the structural difference between this problem and the one
+in~\cite{halfexp}. There, the map being iterated --- $\Exp$ on $\R$ --- has \emph{no} fixed
+point, which is precisely why Kneser's construction has to leave the real line and why the whole
+apparatus of~\cite{halfexp} is needed. Here the map being iterated --- $\Sop$ on $\Kcl$
+--- \emph{has} one, sitting at rank $0$. Regular iteration at a fixed point is the classical route to
+fractional iterates~\cite{szekeres1958}; the next two results say why it is unavailable anyway.
+
+\subsection*{Rank $0$ is unreachable}
+
+\begin{definition}\label{def:rankflow}
+A \emph{rank semiflow} on $\Kcl$ is a family $(\Sop_{t})_{t \ge 0}$ of maps $\Kcl \to \Kcl$ with
+$\Sop_{0} = \id$, $\Sop_{s} \circ \Sop_{t} = \Sop_{s+t}$ and $\Sop_{1} = \Sop$. A ladder
+\emph{is carried by} the semiflow if $H_{z} = \Sop_{z - z_{0}}[H_{z_{0}}]$ for some $z_{0}$ and all
+$z \ge z_{0}$.
+\end{definition}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:norankflow}
+Let $(\Sop_{t})$ be a rank semiflow on a class $\Kcl$ of injective functions. Then
+$\Sop_{t}[\suc] = \suc$ for every $t \ge 0$. Consequently no rank semiflow carries a ladder
+through the successor: if $H_{z_{0}} = \suc$ then $H_{z} = \suc$ for all $z \ge z_{0}$, whereas
+the classical ladder has $H_{0} = \suc$ and $H_{3} = \Exp \neq \suc$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+$\Sop\bigl(\Sop_{t}[\suc]\bigr) = \Sop_{1+t}[\suc] = \Sop_{t}\bigl(\Sop[\suc]\bigr)
+ = \Sop_{t}[\suc]$, so $\Sop_{t}[\suc]$ is a fixed point of $\Sop$ in $\Kcl$, hence equals
+$\suc$ by Lemma~\ref{lem:successorfixed}. The rest is immediate.
+\end{proof}
+
+The classical ladder does reach the successor going down: solving~\eqref{eq:main} backwards with no
+anchor, $\Sop^{-1}[\Exp] = e\,x$, $\Sop^{-1}[e\,x] = e + x$, $\Sop^{-1}[e+x] = \suc$ and
+$\Sop^{-1}[\suc] = \suc$, so the backward integer ladder is eventually constant. Together with
+Theorem~\ref{thm:norankflow}:
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{corollary}\label{cor:noflowladder}
+The classical integer ladder $(H_{n})_{n \in \Z}$ is not carried by any rank semiflow. A
+continuous-rank family with the semigroup property in $z$ can exist only on a half-line of ranks
+bounded away from $0$, and cannot be continued down to the successor.
+\end{corollary}
+\end{novel}
+
+This is the rank analogue of a familiar feature of the half-iterate problem --- there, the
+obstruction is at the ends of the line ($\Exp$ has no real fixed point, so the
+iteration semiflow $\Flow_{t}$ of~\cite{halfexp} exists only for $t \ge 0$ on all of $\R$); here, the obstruction is
+at the bottom of the ladder, and it is a fixed point rather than the absence of one.
+
+\begin{remark}[why the hierarchy escapes, and along what]\label{rem:whyescape}
+Linearise $\Sop$ at $\suc$. Put $F = \suc + \varepsilon \varphi$ and $\Sop[F] = \suc +
+\varepsilon \psi + O(\varepsilon^{2})$ in~\eqref{eq:Sdef}:
+\[
+  x + 2 + \varepsilon \psi(x+1)
+  \;=\; \suc\bigl(x+1+\varepsilon\psi(x)\bigr) + \varepsilon\varphi(x+1) + O(\varepsilon^{2}),
+\]
+so the linearised equation is the difference equation
+\begin{equation}\label{eq:linearised}
+  \boxed{\; \psi(x+1) - \psi(x) \;=\; \varphi(x+1), \qquad \psi(0) = 0 . \;}
+\end{equation}
+Its solution is unique only up to a $1$-periodic function vanishing at $0$ --- the same freedom as
+in Theorem~\ref{thm:classify}, now at the level of tangent vectors --- and the selection built into
+$\Kcl$ makes $D\Sop$ the indefinite sum. On exponential modes it is diagonal up to a constant: for
+$\lambda \notin \{0,1\}$,
+\begin{equation}\label{eq:multiplier}
+  \varphi(x) = \lambda^{x}
+  \;\Longrightarrow\;
+  \psi(x) = m(\lambda)\bigl(\lambda^{x} - 1\bigr), \qquad
+  \boxed{\; m(\lambda) \;=\; \frac{\lambda}{\lambda - 1} \;}
+\end{equation}
+so that, modulo constants, $\lambda^{x}$ is an eigenmode with multiplier $m(\lambda)$. Three
+features of $m$:
+\begin{itemize}[nosep]
+  \item $m \circ m = \id$: the multiplier map is an involution, exchanging $\lambda$ and
+        $\lambda/(\lambda-1)$, with fixed points $\lambda \in \{0,2\}$ ($m(2)=2$);
+  \item $\abs{m(\lambda)} = 1 \iff \abs{\lambda} = \abs{\lambda-1} \iff \Re \lambda = \tfrac12$: the
+        neutral modes form a vertical line, the expanding ones the half-plane
+        $\Re \lambda > \tfrac12$ (which contains $\lambda = e$, with $m(e) = e/(e-1) =
+        1.5819\ldots$), the contracting ones $\Re \lambda < \tfrac12$;
+  \item on the constants and polynomials $D\Sop$ is \emph{not} diagonalisable: $1 \mapsto x$,
+        $x \mapsto \tfrac12 x(x+1)$, and the degree climbs by one at each application.
+\end{itemize}
+Now $H_{1} - \suc = e - 1$ is a \emph{constant}: the classical ladder leaves the successor exactly
+along the degenerate direction, injected by the anchor $c = e$ of
+Proposition~\ref{prop:anchor}, and in that direction $\Sop$ does not act by a multiplier at all. So
+the fixed point of Lemma~\ref{lem:successorfixed} is present but useless: it is hyperbolic in the
+exponential directions and parabolic in the direction the ladder actually uses, and
+Theorem~\ref{thm:norankflow} is the global form of that.
+\end{remark}
+
+\subsection*{One level up: the diagonal of a hierarchy}
+
+The rank step acts on maps. There is one further step of the same kind, acting on \emph{ladders},
+and the two theorems above transpose to it verbatim. Define the \emph{diagonal} of a family and the
+\emph{level step}
+\begin{equation}\label{eq:diagonal}
+  \boxed{\;
+    \mathcal{D}[H](b) \;:=\; H_{b}(b), \qquad
+    \mathcal{N}[H] \;:=\; \text{the ladder with rank-$3$ rung } \mathcal{D}[H] ,
+  \;}
+\end{equation}
+the higher rungs of $\mathcal{N}[H]$ being generated from that one by $\Sop$, with a seed at each
+rank as in Theorem~\ref{thm:classify}. The diagonal is not a rung of the original ladder: by
+Proposition~\ref{prop:rankbeats} it outgrows every one of them.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the successor hierarchy is the only fixed point]\label{prop:diagfixed}
+Let $(H_{z})_{z \ge 3}$ be a ladder of continuous increasing rungs satisfying~\eqref{eq:main}, the
+anchors~\eqref{eq:anchors} and \textup{(N2)}, with every rung injective. If
+$\mathcal{N}[H] = H$ --- equivalently $H_{b}(b) = H_{3}(b)$ for all $b \ge 3$ --- then
+$H_{z} = \suc$ for every $z$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+By Proposition~\ref{prop:rankorder}, $H_{z}(x) > H_{z-1}(x)$ for $x > 1$. Chaining from $z = b$ down
+to $z = 4$ gives $H_{b}(b) > H_{b-1}(b) > \cdots > H_{3}(b)$ for $b \ge 4$ unless every inequality
+is an equality, which forces $H_{z} = H_{z-1}$ on $x > 1$ for all $z \le b$. Equal rungs at
+consecutive ranks make~\eqref{eq:main} read $F(x+1) = F(F(x))$, whose injective solutions are
+$F = \suc$ by Lemma~\ref{lem:successorfixed}.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{corollary}[no level semiflow through it]\label{cor:nolevelflow}
+Let $(\mathcal{N}_{t})_{t \ge 0}$ be a semiflow with $\mathcal{N}_{1} = \mathcal{N}$ on a class of
+ladders as above. Then $\mathcal{N}_{t}$ fixes the successor ladder for every $t$, and no level
+semiflow carries a family of ladders through it.
+\end{corollary}
+\end{novel}
+
+\begin{proof}
+$\mathcal{N}\bigl(\mathcal{N}_{t}[X]\bigr) = \mathcal{N}_{1+t}[X] =
+\mathcal{N}_{t}\bigl(\mathcal{N}[X]\bigr) = \mathcal{N}_{t}[X]$, so $\mathcal{N}_{t}[X]$ is a fixed
+point of $\mathcal{N}$, hence the successor ladder by Proposition~\ref{prop:diagfixed}. The rest is
+Theorem~\ref{thm:norankflow} read one level up.
+\end{proof}
+
+So the obstruction of \S\ref{sec:op} is not special to the rank axis: it recurs at the bottom
+of the level axis, with the same proof. The tangent theory of the level step, and the spectral
+obstruction that comes with it, are in~\cite{linearisation}, \S9; the discrete theory of the level axis
+--- where it sits in the fast-growing hierarchy, and what it does and does not reach --- is
+elementary and is recorded separately~\cite{diagonalnote}.
+
+\section{Selection, with the half-iterate resolved}\label{sec:select}
+
+Everything up to here is independent of~\cite{halfexp}: it holds for any continuous ladder,
+canonical or not. This section adds the companion document's conclusion as a hypothesis and asks
+what it buys.
+
+\begin{center}
+\fbox{\begin{minipage}{0.90\textwidth}
+\textbf{(HI) The half-iterate construction is resolved.} Kneser's superexponential $\tet$ exists, is
+real-analytic and strictly increasing from $(-2,\infty)$ onto $\R$ with $\tet(x+1) = e^{\tet(x)}$
+and $\tet(0) = 1$~\cite{kneser1950}; it is the unique such function satisfying the conditions of
+Trappmann and Kouznetsov~\cite{trappmann2009}; and the last open problem of~\cite{halfexp} ---
+whether the canonical rung admits a holomorphic extension at all --- is settled affirmatively, so
+that rung is holomorphic on a domain $\Omega \supset \R$ omitting the fixed points $L, \bar L$ of
+$\Exp$, though on no such domain that it maps into itself.
+\end{minipage}}
+\end{center}
+
+\subsection*{What (HI) gives, and what it does not}
+
+(HI) is a statement about \emph{one} application of the rank step: it selects $\Sop[\Exp] = \tet$
+and makes that selection complex-analytic. Its first two clauses are literature. A formal development~\cite{ocac2}
+contains, since October 2026, the first in full --- $\tet$ real-analytic and strictly increasing from
+$(-2,\infty)$ onto $\R$, $\tet(x+1) = e^{\tet(x)}$, $\tet(0) = 1$, obtained from Kneser's chart --- and
+a part of the second: the uniqueness of that chart on its own region, among charts for which the
+region is orbit-closed, not uniqueness of $\tet$ under Trappmann and Kouznetsov's conditions as
+stated. That is recorded for information and changes nothing here. Its third clause holds: a
+real-analytic function extends holomorphically to a neighbourhood of $\R$, which can be taken to omit
+$L, \bar L$; and an extension to a domain the rung maps into itself is impossible for every real
+solution~\cite[Theorem~6.2]{halfexp}. The largest domain of holomorphy is open~\cite[Problem~6.3]{halfexp}. It says nothing about $\Sop[\tet]$. Extending it is the
+first conjecture.
+
+\begin{conjecture}[the class is closed]\label{conj:closed}
+There is a class $\Kcl$ of real-analytic increasing functions with $\Exp \in \Kcl$, a
+Trappmann--Kouznetsov-type uniqueness holding on $\Kcl$, and $\Sop[\Kcl] \subseteq \Kcl$. In
+particular each $H_{n} = \Sop^{\,n-3}[\Exp]$, $n \ge 3$, is canonically determined.
+\end{conjecture}
+
+The obstruction to reading Conjecture~\ref{conj:closed} off (HI) is structural, not technical, and
+Theorem~\ref{thm:alternation} names it: by the alternation exactly half the rungs of the ladder have
+a real fixed point $q_{n}$. At those even ranks --- $\tet$, $\hex$, \ldots --- regular iteration at
+$q_{n}$ becomes available beside the Kneser--Trappmann--Kouznetsov principle at a complex fixed point
+pair, and nothing in the recursion says which to use. (An earlier version said that the uniqueness
+theorem of~\cite{trappmann2009} is stated in the absence of a real fixed point. That rested on a
+mis-titled citation: the criterion is stated at a complex fixed point pair, and it holds for $\tet$ at
+its attracting pair~\cite{uniqueness}, Thm.~8.2.) So:
+
+\begin{problem}[selection at the even ranks]\label{prob:evenselect}
+Which superfunction of $\tet$ is pentation? The ranks with a real fixed point $q_{n}$ admit regular
+iteration at $q_{n}$; the ranks without one need a Kneser-type construction in $\C$. Do the two
+selections agree along the ladder, in the sense that the regular choice at rank $n+1$ is the
+Kneser-type choice at rank $n+2$?
+\end{problem}
+
+\begin{remark}[the first case]\label{rem:evenselect}
+At $n = 4$ both selections apply to the same promotion. $\tet$ has, besides $q_{4}$, an attracting
+complex fixed point pair $P, \bar P$ ($P = 0.76487 + 1.52990\,i$, computed), and a Kneser-type pentation
+tending to $P$ is unique relative to a domain~\cite{uniqueness}, Thm.~8.2. It is not a shift of the
+regular pentation at $q_{4}$: the two differ by an oscillation of amplitude $9.44 \cdot 10^{-6}$
+(computed), and provably so if the Kneser-type one exists~\cite{uniqueness}, Prop.~8.6. So the first
+question of Problem~\ref{prob:evenselect} has two candidate answers, and the transition between them is
+a non-trivial element of the seed group. Its existence is open, and Kneser's construction cannot
+supply it~\cite{uniqueness}, Prop.~8.5. The two cannot be merged. No superfunction tending to a real
+fixed point with positive multiplier is injective on a strip of width~$1$~\cite{uniqueness},
+Thm.~8.3, Cor.~8.4, so a Trappmann--Kouznetsov-type criterion never sits at $q_{n}$. The disagreement
+is forced at every even rank, not only at $n = 4$, and Problem~\ref{prob:evenselect} asks for a
+choice, not a computation.
+\end{remark}
+
+\subsection*{Continuous rank is the same equation, one level up}
+
+Grant Conjecture~\ref{conj:closed}. Then the integer ladder is canonical, and the question of
+continuous rank becomes a question about $\Sop$ alone, in the very form of the
+equation solved in~\cite{halfexp}:
+\begin{equation}\label{eq:sameequation}
+  \boxed{\;
+    \begin{aligned}
+      \text{\cite{halfexp}:}&\quad f \circ f = \Exp
+        &&\text{on } \R, &&\quad f = \Exp^{1/2}, \\
+      \text{here:}&\quad \Sop_{1/2} \circ \Sop_{1/2} = \Sop
+        &&\text{on } \Kcl, &&\quad H_{z+1/2} = \Sop_{1/2}[H_{z}] .
+    \end{aligned}
+  \;}
+\end{equation}
+The dictionary is exact where the arguments of~\cite{halfexp} use nothing but the
+functional equation, and it breaks exactly where they use the real line.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\cite{halfexp}, on $\R$ & here, on $\Kcl$ & status \\
+\midrule
+$\Exp$ is injective                    & $\Sop$ is injective              & Lemma~\ref{lem:Sinj} \\
+$f$ injective, $f^{-1} = \log \circ f$ & $\Sop_{1/2}$ injective, same identity & transposes \\
+$f \circ \Exp = \Exp \circ f$          & $\Sop_{1/2} \circ \Sop = \Sop \circ \Sop_{1/2}$ & transposes \\
+$\Exp$ has no real fixed point         & $\Sop$ fixes the successor $\suc$ & \emph{fails}, Lem.~\ref{lem:successorfixed} \\
+$f$ has no fixed point, no period      & $\Sop_{1/2}$ fixes $\suc$ too   & \emph{fails} \\
+flow $\Flow_{t} = \Ach^{-1}(\Ach+t)$ exists      & rank semiflow through $\suc$    & \emph{fails}, Thm.~\ref{thm:norankflow} \\
+continuous solutions $\leftrightarrow$ a seed & ladders $\leftrightarrow$ a seed \emph{per rank} & Thm.~\ref{thm:classify}, \eqref{eq:freedom} \\
+selection is complex-analytic          & selection is \emph{conjectural}   & Conj.~\ref{conj:closed} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first four rows are the whole story. On $\R$ the difficulty was the \emph{absence} of a fixed
+point: there is nothing to linearise at, so the canonical half-iterate has to be built in $\C$ at
+the complex fixed point $L$. On $\Kcl$ there is a fixed point, $\suc$ --- and it is worse than
+useless, because by Remark~\ref{rem:whyescape} the ladder leaves it along the one direction in which
+$D\Sop$ has no multiplier, and by Theorem~\ref{thm:norankflow} no semiflow can pass through it at
+all. The regular iterate of $\Sop$ at $\suc$, if it exists, is the identity on the successor and
+does not see the classical ladder.
+
+\begin{conjecture}[canonical continuous rank]\label{conj:canonical}
+There is a rank semiflow $(\Sop_{t})_{t \ge 0}$ on a class $\Kcl$ as in
+Conjecture~\ref{conj:closed}, with $\Sop_{1} = \Sop$, carrying the classical ladder from rank $3$
+upwards; it is unique under a Trappmann--Kouznetsov-type condition imposed on the rank variable
+rather than on the argument.
+\end{conjecture}
+
+\begin{problem}[the half-rank operation]\label{prob:halfrank}
+Assume Conjecture~\ref{conj:canonical} and write $H_{7/2} = \Sop_{1/2}[\Exp]$ for the operation
+halfway between exponentiation and tetration. Compute $H_{7/2}(2)$. By
+Proposition~\ref{prop:pivot}, $H_{7/2}(1) = e$ exactly. The expected bracket
+$e^{2} = H_{3}(2) < H_{7/2}(2) < H_{4}(2) = e^{e}$ is \emph{not} a consequence of
+Proposition~\ref{prop:rankorder}, which compares rungs one rank apart and gives only
+$H_{7/2}(2) > H_{5/2}(2)$; it asks that $z \mapsto H_{z}(2)$ increase across the strip $(3,4)$, and by
+the recursion at $x = 1$ it is equivalent to $H_{2}(e) < H_{5/2}(e) < H_{3}(e)$, a condition on the
+seed at one point (\emph{Uniqueness}, \S9). The value itself plays here the role that
+$\kappa(0) = 0.4985632879\ldots$ plays in~\cite{halfexp}, and is not known to any accuracy.
+\end{problem}
+
+\begin{remark}[what a numerical attack would need]\label{rem:numattack}
+The half-iterate's canonical value was obtained in~\cite{halfexp} by a Cauchy-integral scheme
+in the $z$-plane that never forms the Abel chart. No analogue is available here, because there is no
+plane: the unknown is a \emph{function} $H_{7/2}$, pinned by $H_{7/2} \circ \ldots$ nothing --- the
+equation $\Sop[H_{7/2}] = H_{9/2}$ and $\Sop[H_{9/2}] = \tet \circ \ldots$ couples it to a second
+unknown rung. The smallest honest formulation is a two-rung system: find increasing $G, K$ with
+$\Sop[G] = K$ and $\Sop[K] = \Sop[\tet]$ \emph{and} $G$ between $\Exp$ and $\tet$ in the order
+of Proposition~\ref{prop:rankorder}; the seed freedom~\eqref{eq:freedom} says the system is
+underdetermined by exactly one function until a selection is imposed.
+\end{remark}
+
+\section{Summary}\label{sec:summary}
+
+Tables~\ref{tab:status} and~\ref{tab:status2} record each property against the hypothesis it needs
+and the display where it is established. The blocks follow the sections, in increasing order of
+hypothesis --- rank recursion, continuity in $x$, continuity in $z$, the operator, and finally
+(HI) --- followed by the classical facts that need none.
+
+\begin{table}[p]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Property & Established at \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape from \eqref{eq:main} and the anchors \eqref{eq:anchors} alone --- Section~\ref{sec:rec}} \\
+$H_{z-1} = H_{z} \circ T \circ H_{z}^{-1}$ on $\Ran H_{z}$: each rung conjugates $T$ & \eqref{eq:conj}, Lem.~\ref{lem:conj} \\
+no fixed point, no periodic point of $H_{z-1}$ in $\Ran H_{z}$ & \eqref{eq:conjconseq} \\
+$H_{z}(x+n) = H_{z-1}^{\circ n}(H_{z}(x))$; \ $H_{z}(k) = H_{z-1}^{\circ k}(1)$ & \eqref{eq:iterate}, \eqref{eq:integervalues} \\
+injectivity is invariant under unit translation & Lem.~\ref{lem:injstep} \\
+the base $e$ enters once, as the anchor of the first step & Prop.~\ref{prop:anchor} \\
+the pivot: $H_{z}(1) = e$ at every rank $\ge 2$ & \eqref{eq:pivot} \\
+the staircase: $H_{z}(-k) = -(k-1)$ for $k < z-2$; depth $=$ rank & \eqref{eq:stair} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ continuity in $x$ --- Sections~\ref{sec:cont}--\ref{sec:class}} \\
+every rung strictly increasing, a homeomorphism onto its range & \eqref{eq:increasing} \\
+$H_{z} > \id$ on $[-K_{z}, 1]$: fixed points only past the staircase & Lem.~\ref{lem:aboveid} \\
+seed normalisation (N2); \ $H_{z} \ge \id + 1$ on $[0,\infty)$ & \eqref{eq:N2}, Prop.~\ref{prop:N2prop} \\
+rank order: $H_{z} \gtrless H_{z-1}$ as $x \gtrless 1$, crossing at the pivot & \eqref{eq:rankorder} \\
+left end $p_{z} \in \Fix(H_{z-1}) \cup \{-\infty\}$; the trichotomy & Thm.~\ref{thm:leftend} \\
+$d_{z} = H_{z}^{-1}(p_{z-1}) - 1$ in the finite case & Thm.~\ref{thm:leftend}(b) \\
+alternation: type \textup{I} and \textup{F} ranks strictly alternate & Thm.~\ref{thm:alternation} \\
+$H_{n}$ has a real fixed point $\iff n$ even & Cor.~\ref{thm:ends} \\
+ends localised: $d_{n} \in [-(n-2),-(n-3))$, $p_{n} \in [-(n-3),-(n-4))$ & \eqref{eq:endsint} \\
+both ends recede half a unit per rank & Cor.~\ref{thm:ends} \\
+$H_{z}(k) \ge \Exp^{\circ(k-1)}(e)$; one rank beats $m$ iterations & \eqref{eq:towergrowth}, Prop.~\ref{prop:rankbeats} \\
+rungs $\leftrightarrow$ seeds $h \colon [-1,0] \to [0,1]$; closed tower form & Thm.~\ref{thm:classify}, \eqref{eq:tower} \\
+$C^{1}$ exactly when $h'(0) = H_{z-1}'(0)h'(-1)$ & Cor.~\ref{cor:C1} \\
+the ladder carries one free seed \emph{per rank} & \eqref{eq:freedom} \\
+\bottomrule
+\end{tabular}
+\caption{Each property, the hypothesis it requires, and where it is established (Sections
+\ref{sec:rec}--\ref{sec:class}; continued in Table~\ref{tab:status2}).}
+\label{tab:status}
+\end{table}
+
+\begin{table}[p]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Property & Established at \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ continuity in $z$ --- Section~\ref{sec:rankcont}} \\
+$B + 1 = B^{c}$: the fixed-point set of ranks is neither open nor closed & Thm.~\ref{thm:nocontgeom} \\
+none of $d_{z}$, $p_{z}$, $q_{z}$ is continuous; $\mathcal{D}$ is not open & Thm.~\ref{thm:nocontgeom} \\
+one transition rank in every unit rank-interval & Thm.~\ref{thm:nocontgeom} \\
+the transitions: tangency out, entry from the end back in & Rem.~\ref{rem:transitions} \\
+existence, jointly continuous off the transition ranks & Thm.~\ref{thm:exist} \\
+\emph{joint continuity across the transitions} & \emph{open}, Problem~\ref{prob:transitions} \\
+\emph{complex rank} & \emph{open}, Problem~\ref{prob:complexrank} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape the rank operator $\Sop$ --- Section~\ref{sec:op}} \\
+the ladder is one $\Sop$-orbit, with two exceptional anchors at the bottom & \eqref{eq:ladderorbit} \\
+$\Sop$ is injective & Lem.~\ref{lem:Sinj} \\
+the successor $\suc$ is the unique injective fixed point of $\Sop$ & Lem.~\ref{lem:successorfixed} \\
+$D\Sop$ at $\suc$ is the indefinite sum & \eqref{eq:linearised} \\
+multiplier $m(\lambda) = \lambda/(\lambda-1)$; involution; neutral on $\Re\lambda = \tfrac12$ & \eqref{eq:multiplier} \\
+the ladder leaves $\suc$ along the degenerate constant mode & Rem.~\ref{rem:whyescape} \\
+no rank semiflow passes through $\suc$: rank $0$ is unreachable & Thm.~\ref{thm:norankflow}, Cor.~\ref{cor:noflowladder} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ \textup{(HI)}, the half-iterate construction resolved --- Section~\ref{sec:select}} \\
+$\Sop[\Exp] = \tet$ is canonical, and complex-analytically selected & (HI) \\
+continuous rank $=$ a half-iterate of $\Sop$: the same equation, one level up & \eqref{eq:sameequation} \\
+what transposes from~\cite{halfexp} and what fails & table, Sec.~\ref{sec:select} \\
+$H_{7/2}(1) = e$ exactly; $H_{7/2}(2) = H_{5/2}(e)$ & Problem~\ref{prob:halfrank} \\
+\emph{$e^{2} < H_{7/2}(2) < e^{e}$ (monotonicity in $z$ across a strip)} & \emph{open}, Problem~\ref{prob:halfrank} \\
+\emph{$\Kcl$ closed under $\Sop$: the integer ladder canonical} & \emph{open}, Conj.~\ref{conj:closed} \\
+\emph{selection at the even ranks, where a real fixed point exists} & \emph{open}, Problem~\ref{prob:evenselect} \\
+\emph{a canonical rank semiflow above rank $3$} & \emph{open}, Conj.~\ref{conj:canonical} \\
+\emph{any digit of $H_{7/2}(2)$} & \emph{open}, Rem.~\ref{rem:numattack} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape classical, no hypothesis} \\
+$H_{0}, H_{1}, H_{2}, H_{3}$ elementary; the hierarchy & \eqref{eq:rungs}, \cite{ackermann1928,goodstein1947} \\
+$H_{4} = \tet$ exists, real-analytic & \cite{kneser1950}, (HI) \\
+\bottomrule
+\end{tabular}
+\caption{Continuation of Table~\ref{tab:status} (Sections~\ref{sec:rankcont}--\ref{sec:select}).
+The seven italic rows are open. Two of them --- Conjecture~\ref{conj:closed} and
+Problem~\ref{prob:evenselect} --- are what separates ``the half-iterate is resolved'' from ``the
+integer ladder is determined''; the rest separate the integer ladder from a continuous one.}
+\label{tab:status2}
+\end{table}
+
+\subsection*{The hierarchy in two pictures}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{hyperrungs.pdf}
+\caption{Five rungs of the rank ladder, with the successor $H_{0} = x+1$ and the identity dotted and
+dashed for reference. All rungs of rank $\ge 2$ cross at the pivot $(1,e)$ of~\eqref{eq:pivot}, and
+by~\eqref{eq:rankorder} they are ordered by rank to the right of it and ordered the other way
+between $0$ and $1$. The marked points at $(0,1), (-1,0), (-2,-1), (-3,-2)$ are the
+staircase~\eqref{eq:stair}; each rung carries it only as far as its rank allows, which is why
+tetration stops at $(-1,0)$ and falls to $-\infty$ at $d_{4} = -2$ while pentation continues to
+$(-2,-1)$ and levels off at $p_{5} = q_{4}$. The square marks the fixed point $q_{4}$ of tetration,
+in $(-2,-1)$ as Corollary~\ref{thm:ends} requires.
+\emph{On the curves}: \eqref{eq:main} does not determine a rung, so the family drawn is fixed by a
+seed on $[-1,0]$ at each rank, as in Theorem~\ref{thm:classify} --- linear seeds above rank $4$, and
+at rank $4$ a $C^{1}$ seed tuned so that $\tet(-\tfrac12) = \kappa(0) = 0.4985632879\ldots$, the
+canonical value of~\cite{halfexp}. It satisfies $H_{z}(x+1) = H_{z-1}(H_{z}(x))$ to
+$5 \times 10^{-13}$, so every relation the figure illustrates is exact. The family is \emph{not} the
+canonical one, and the linear seeds make neighbouring rungs agree on $[-1,1]$, which is why the
+strict rank order is visible only for $x > 1$. Generated by \code{code/hyperops.py}.}
+\label{fig:rungs}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{hyperends.pdf}
+\caption{The ends of the first seven rungs: domain above, range below, the fixed point marked where
+there is one, and the type in the right-hand column --- \textsf{F} for a finite left endpoint,
+\textsf{I} for the whole line. The strict alternation from rank $2$ upwards is
+Theorem~\ref{thm:alternation}; the march of the finite ends to the left, one unit per two ranks, is
+Corollary~\ref{thm:ends}. Reading the two columns together gives Theorem~\ref{thm:nocontgeom}: a
+continuous rank variable would have to interpolate between a row of type \textsf{I} and a row of
+type \textsf{F}, and the set of ranks where that switch happens cannot be both open and closed.
+Endpoints at rank $6$ and beyond are seed-dependent numbers inside the brackets
+of~\eqref{eq:endsint}, computed by \code{code/hyperops.py}; those at ranks $3$ and $4$ are exact.}
+\label{fig:ends}
+\end{figure}
+
+\clearpage
+
+\subsection*{What was assumed, and what is owed}
+
+Three hypotheses carried this document, in increasing strength. The rank
+recursion~\eqref{eq:main} with the classical anchors~\eqref{eq:anchors} is the definition and gives
+the pivot, the staircase and the master identity. Continuity in $x$ gives the geometry: the
+trichotomy, the alternation, the localisation of every end, and the classification by seeds.
+(HI) --- the companion document's conclusion --- gives exactly one thing: that the step from rank
+$3$ to rank $4$ is canonical. It does not give the step from rank $4$ to rank $5$: (HI) is a
+statement about $\Exp$ at $L$, and at $\tet$, which has a real fixed point by
+Theorem~\ref{thm:alternation}, two principles apply and select different functions
+(Remark~\ref{rem:evenselect}).
+
+What is owed is therefore not a computation but a selection principle that survives the
+alternation, and then a semiflow for it. Three of the open rows of Table~\ref{tab:status2} would
+follow from one such principle; the fourth, Problem~\ref{prob:transitions}, is independent of
+selection and is a question about whether the geometry can be made to move continuously at all.
+The honest summary of the rank problem is that it is the half-iterate problem
+of~\cite{halfexp} with the real line replaced by a function space, the fixed point of the
+iterated map present instead of absent --- and unusable either way.
+
+% ------------------------------------------------------------- bibliography
+% build.sh notices \bibliography and runs bibtex. Every \cite key
+% (construction, ackermann1928, goodstein1947, kneser1950, trappmann2009,
+% szekeres1958) has an entry in composition.bib, shared with construction.tex.
+%
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

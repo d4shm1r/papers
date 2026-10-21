@@ -1,0 +1,624 @@
+% ============================================================================
+%  halfexp.tex  —  short version (2026-10-03)
+%  The full 32-page version is kept in archive/halfexp-full-2026-10-03.tex.
+%  Build:  ../build.sh halfexp
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view -------------------------------------------------------------
+% \diffviewtrue : red = proposed deletion, green = proposed addition.
+% \diffviewtrue: the accepted text (red dropped, green set in black).
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewfalse
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Iterative Square Roots of the Exponential Function}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 17 October 2026 (notation v2).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.} Kneser's chart, written $A$, is written $\Ach$ as in the rest of the series (67 places, shown in green without the red $A$). The flow is $\Flow_{t} = \Ach^{-1} \circ (\Ach + t)$ (\S2).}}\end{center}
+\fi
+
+\begin{abstract}
+There is a real-analytic, strictly increasing $f \colon \R \to \R$ with $f(f(x)) = e^{x}$, singled out
+among all solutions by a holomorphic Abel chart at the fixed point $L = e^{L}$ (Kneser). We state what
+this function is and what it does, and place it among all solutions. Every continuous solution is a
+translation by $\tfrac12$ in an Abel coordinate, and is fixed by a seed on one fundamental interval;
+smoothness is a jet condition at one point and costs nothing. The canonical solution is the one whose
+Abel coordinate on one fundamental interval is Kneser's chart; everything after the chart is elementary.
+Real regularity and shape do not select it. In the complex plane no solution is entire, and no real
+solution is holomorphic on a connected domain containing $\R$ that it maps into
+itself. Open: convexity and log-concavity of the canonical solution. Along vertical lines its domain of holomorphy is determined: the plane minus four vertical
+rays, from $L$, $\bar L$ and from $\ln\abs{a} \pm \pi i$, where $a = \log f(0)$.
+\end{abstract}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\Koe$ a Koenigs function, $\Exp$ the exponential map.
+
+\noveltylegend
+
+% ============================================================================
+\section{The function}\label{sec:function}
+
+Write $f$ for a solution of
+\begin{equation}\label{eq:main}
+  f \circ f \;=\; \Exp \qquad \text{on } \R ,
+\end{equation}
+a \emph{half-iterate} of $\Exp$. The equation forces $f$ to be defined on all of $\R$, since $\Exp$ is.
+It has many solutions (Theorem~\ref{thm:classify}), and one of them is distinguished.
+
+\begin{theorem}[the canonical half-iterate]\label{thm:function}
+There is a function $f \colon \R \to \R$ with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $f(f(x)) = e^{x}$ for every real $x$.
+  \item $f$ is real-analytic on $\R$, with $f' > 0$.
+  \item $x < f(x) < e^{x}$ for every $x$; $f(\R) = (a, \infty)$ with $f(a) = 0$, $f(0) = e^{a}$ and
+        \[
+          f(0) = \kappa(0) = 0.4985632879\ldots, \qquad a = \log \kappa(0) = -0.6960247409\ldots
+          \quad\text{(numerical)}.
+        \]
+  \item $f(x)/x^{k} \to \infty$ for every $k > 0$, and $\log f(x)/x \to 0$, as $x \to +\infty$.
+  \item $f = \add{\Ach}^{-1} \circ (\add{\Ach} + \tfrac12)$, where $\add{\Ach}$ is the real-analytic Abel coordinate of $\Exp$
+        ($\add{\Ach}(e^{x}) = \add{\Ach}(x) + 1$) that agrees, on one fundamental interval, with Kneser's holomorphic
+        Abel chart at $L$. Equivalently $f = \tet \circ (\slog + \tfrac12)$ with $\tet$ Kneser's
+        superexponential, and $\kappa(0) = \tet(-\tfrac12)$.
+\end{enumerate}
+\end{theorem}
+
+Items (i)--(iv) hold for many functions; (v) is what singles this one out, and it is a complex-analytic
+condition, not a real one (Remark~\ref{rem:analytic}). The proof is assembled in Section~\ref{sec:canonical}
+from the elementary Theorem~\ref{thm:classify} and Proposition~\ref{prop:window}; the existence of Kneser's
+chart is the one imported fact.
+
+\emph{What it does.} $f$ moves every point up, by less than $\Exp$ does, and two of its steps make one step
+of $\Exp$:
+\[
+  x \;\xrightarrow{\,f\,}\; f(x) \;\xrightarrow{\,f\,}\; e^{x} \;\xrightarrow{\,f\,}\; e^{f(x)}
+  \;\xrightarrow{\,f\,}\; e^{e^{x}} \;\longrightarrow\; \cdots ,
+\]
+so every $f$-orbit interleaves the $\Exp$-orbits of $x$ and of $f(x)$. Starting from $a$, the orbit is
+$a \mapsto 0 \mapsto e^{a} \mapsto 1 \mapsto e^{e^{a}} \mapsto e \mapsto \cdots$, and its points cut $\R$
+into the intervals that $f$ maps onto one another:
+\[
+  (-\infty, a) \to (a, 0), \qquad [a, 0] \to [0, e^{a}], \qquad [0, e^{a}] \to [e^{a}, 1], \qquad \ldots
+\]
+In the coordinate $\add{\Ach}$, $f$ is the translation by $\tfrac12$ and $\Exp$ the translation by $1$: $\add{\Ach}(x)$,
+$\add{\Ach}(f(x))$, $\add{\Ach}(e^{x})$ are equally spaced, so $f(x)$ is the midpoint of $x$ and $e^{x}$ \emph{measured in
+$\add{\Ach}$}. It is neither $\sqrt{x e^{x}}$ nor $\tfrac12(x + e^{x})$; both overshoot by an unbounded factor.
+
+\emph{Plan.} Section~\ref{sec:all} uses only~\eqref{eq:main} and continuity, and holds for every
+continuous solution. Section~\ref{sec:smooth} adds derivatives. Section~\ref{sec:canonical} constructs the
+canonical solution. Section~\ref{sec:shape} records its shape, and Section~\ref{sec:cx} the complex plane.
+
+% ============================================================================
+\section{Every continuous solution}\label{sec:all}
+
+\subsection*{From the equation alone}
+
+\begin{proposition}\label{prop:equation}
+Let $f$ be any solution of~\eqref{eq:main}, with no regularity assumed.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $f$ is injective, and $f \circ \Exp = \Exp \circ f$.
+  \item $f^{-1} = \log \circ f$ on $f(\R)$, and $(0, \infty) \subseteq f(\R)$.
+  \item $f$ has no real fixed point and no nonzero real period.
+  \item Discontinuous solutions exist.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $f(x) = f(y)$ gives $e^{x} = e^{y}$; and $f \circ \Exp = f \circ f \circ f = \Exp \circ f$.
+(ii) If $x = f(y)$ then $f(x) = e^{y}$, so $y = \log f(x)$; and $(0,\infty) = f(f(\R)) \subseteq f(\R)$.
+(iii) $f(p) = p$ would give $e^{p} = p$; a period contradicts injectivity.
+(iv) Let $f$ be a continuous solution (Theorem~\ref{thm:classify}), fix $p < 0$ and choose $q < 0$,
+$q \ne p$, with $f(p)$ on neither of the $\Exp$-orbits $O_{p}$, $O_{q}$ (countably many $q$ are excluded).
+The involution $\sigma$ swapping $\Exp^{\circ n}(p) \leftrightarrow \Exp^{\circ n}(q)$ and fixing all other
+points commutes with $\Exp$, so $g = \sigma \circ f \circ \sigma$ solves~\eqref{eq:main}. It agrees with $f$
+off a countable set, and $g(p) = \sigma(f(q)) \ne f(p)$; so $g$ is not continuous.
+\end{proof}
+
+\subsection*{With continuity}
+
+\begin{proposition}\label{prop:below}
+Let $f$ be a continuous solution. Then $f$ is strictly increasing, $x < f(x) < e^{x}$ for every $x$, and
+there is a unique $a < 0$ with
+\[
+  f(a) = 0, \qquad f(\R) = (a, \infty), \qquad \lim_{x \to -\infty} f(x) = a, \qquad f(0) = e^{a} .
+\]
+\end{proposition}
+
+\begin{proof}
+$f$ is continuous and injective, hence monotone; decreasing is impossible, since a continuous
+decreasing map of $\R$ has a fixed point. $f - \id$ has no zero, and $f < \id$ would give
+$e^{x} = f(f(x)) < f(x) < x$; so $f > \id$, and then $e^{x} = f(f(x)) > f(x)$. The image is an open
+interval $(a, \infty)$; $a = -\infty$ would give $f(\R) = \R$ and $(0, \infty) = f(f(\R)) = \R$. Letting
+$x \to -\infty$ in $f(f(x)) = e^{x}$ gives $f(a) = 0$, and $a < f(a) = 0$. Finally $f(0) = f(f(a)) = e^{a}$.
+\end{proof}
+
+So the endpoint is a point value, $a = \log f(0)$, and the orbit of $a$ is
+\begin{equation}\label{eq:nodes}
+  c_{0} = a, \quad c_{1} = 0, \quad c_{n+2} = e^{c_{n}} : \qquad
+  a < 0 < e^{a} < 1 < e^{e^{a}} < e < \cdots .
+\end{equation}
+
+\subsection*{The classification}
+
+Call a continuous strictly increasing $\add{\Ach} \colon \R \to \R$ an \emph{Abel coordinate} if
+$\add{\Ach}(e^{x}) = \add{\Ach}(x) + 1$. Letting $x \to -\infty$ and $x = \Exp^{\circ n}(0)$ shows $\add{\Ach}(\R) = (\add{\Ach}(0) - 1, \infty)$.
+
+\begin{theorem}[all continuous solutions]\label{thm:classify}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Seeds.} For every $a < 0$ and every increasing homeomorphism $h \colon [a, 0] \to [0, e^{a}]$
+        there is exactly one continuous solution with $f = h$ on $[a, 0]$, namely
+        \begin{equation}\label{eq:tower}
+          f(x) \;=\;
+          \begin{cases}
+            h^{-1}(e^{x}),                                          & x < a, \\
+            \Exp^{\circ k}\bigl(h(\log^{\circ k} x)\bigr),          & x \in [c_{2k}, c_{2k+1}], \\
+            \Exp^{\circ (k+1)}\bigl(h^{-1}(\log^{\circ k} x)\bigr), & x \in [c_{2k+1}, c_{2k+2}],
+          \end{cases}
+          \qquad k \ge 0 ;
+        \end{equation}
+        and every continuous solution arises so, with $a$ from Proposition~\ref{prop:below}.
+  \item \emph{Abel coordinates.} A continuous $f$ solves~\eqref{eq:main} if and only if
+        $f = \add{\Ach}^{-1} \circ (\add{\Ach} + \tfrac12)$ for an Abel coordinate $\add{\Ach}$; then $\add{\Ach} \circ f = \add{\Ach} + \tfrac12$. Two
+        Abel coordinates give the same $f$ exactly when $\add{\Ach}_{2} = p \circ \add{\Ach}_{1}$ with $p$ an increasing
+        homeomorphism between their ranges commuting with $s \mapsto s + \tfrac12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) A continuous solution maps $[c_{n}, c_{n+1}]$ onto $[c_{n+1}, c_{n+2}]$ and $(-\infty, a)$ onto $(a, 0)$,
+by Proposition~\ref{prop:below} and $f(c_{n+2}) = e^{f(c_{n})}$. On $[c_{n+1}, c_{n+2}]$,
+\eqref{eq:main} reads $f(y) = \Exp(f^{-1}(y))$, and on $(-\infty, a)$ it reads $h(f(x)) = e^{x}$; so $f$ is
+determined by $h$, and unwinding the recursion gives~\eqref{eq:tower}. Conversely, define $f$ by these
+formulas piece by piece: each piece is an increasing homeomorphism onto the next interval, neighbouring
+pieces agree at the shared node ($\Exp(f_{n}^{-1}(c_{n+1})) = e^{c_{n}} = c_{n+2}$), and $f(f(x)) = e^{x}$ on
+each piece by construction.
+
+(ii) If $\add{\Ach}$ is an Abel coordinate, $\add{\Ach} + \tfrac12$ stays in $\add{\Ach}(\R)$, so $f = \add{\Ach}^{-1}(\add{\Ach} + \tfrac12)$ is defined,
+continuous and increasing, with $f(f(x)) = \add{\Ach}^{-1}(\add{\Ach}(x) + 1) = e^{x}$. Conversely, given $f$ with endpoint $a$,
+fix an increasing homeomorphism $\sigma \colon [a, 0] \to [0, \tfrac12]$ and put
+$\add{\Ach} = \sigma \circ f^{\circ -n} + \tfrac{n}{2}$ on $[c_{n}, c_{n+1})$ and $\add{\Ach} = \sigma \circ f - \tfrac12$ on
+$(-\infty, a)$. The pieces agree at the nodes, $\add{\Ach} \circ f = \add{\Ach} + \tfrac12$, and hence $\add{\Ach} \circ \Exp = \add{\Ach} + 1$.
+The last statement: $\add{\Ach}_{2} \circ \add{\Ach}_{1}^{-1}$ commutes with $+\tfrac12$ exactly when both coordinates
+conjugate $f$ to the same translation.
+\end{proof}
+
+So continuity leaves a function's worth of freedom, the seed $(a, h)$, and $a$ itself is free. All
+continuous solutions are topologically conjugate ($\add{\Ach}_{1}^{-1} \circ \add{\Ach}_{2}$ conjugates one to another and
+commutes with $\Exp$); their differences --- smoothness, convexity, the value of $a$ --- live in the
+regularity of that conjugacy. An Abel coordinate also gives the whole semiflow
+$\del{f_{t}}\add{\Flow_{t}} = \add{\Ach}^{-1} \circ (\add{\Ach} + t)$, $t \ge 0$, with $\del{f_{1/2}}\add{\Flow_{1/2}} = f$ and $\del{f_{1}}\add{\Flow_{1}} = \Exp$; but different coordinates
+for the same $f$ give different $f_{1/4}$, so a half-iterate does not determine its own square root.
+
+% ============================================================================
+\section{Smooth solutions}\label{sec:smooth}
+
+Differentiating~\eqref{eq:main} gives $f'(f(x))\,f'(x) = e^{x}$, so $f' > 0$ wherever $f$ is differentiable,
+and at the two orbit points $a, 0$
+\begin{equation}\label{eq:derivpos}
+  f'(0)\, f'(a) = e^{a}, \qquad f'(e^{a})\, f'(0) = 1 .
+\end{equation}
+Every order of the chain rule couples $x$ to $f(x)$ and adds one unknown; no finite number of
+derivatives determines $f$. Which seeds give which class is decided at the nodes alone. Write
+$J^{k}_{p}(\varphi)$ for the $k$-jet of $\varphi$ at $p$.
+
+\begin{pending}
+\begin{theorem}\label{thm:Ck}
+Let $k \ge 1$ and $h \in C^{k}[a, 0]$ with $h' > 0$. The solution~\eqref{eq:tower} is $C^{k}$ on $\R$ if
+and only if
+\begin{equation}\label{eq:jetglue}
+  J^{k}_{0}(h) \circ J^{k}_{a}(h) \;=\; J^{k}_{a}(\Exp) .
+\end{equation}
+For $k = 1$ this is $h'(a)\,h'(0) = e^{a}$.
+\end{theorem}
+\end{pending}
+
+\begin{proof}
+Between nodes every piece is $C^{k}$. At the node $0$ the right-hand piece $R = \Exp \circ h^{-1}$
+satisfies $R \circ h = \Exp$ near $a$, which fixes $J^{k}_{0}(R)$ because $h'(a) \ne 0$; it equals
+$J^{k}_{0}(h)$ exactly when~\eqref{eq:jetglue} holds, and the node $a$ is the same condition. At a later
+node both one-sided pieces are $\Exp$ composed with inverses of the pieces meeting one node earlier, so
+the jets match there if and only if they match one node earlier.
+\end{proof}
+
+\begin{pending}
+\begin{corollary}\label{cor:Cinf}
+For every $a < 0$ there are $C^{\infty}$ solutions with that endpoint.
+\end{corollary}
+\end{pending}
+
+\begin{proof}
+In the order-$n$ part of~\eqref{eq:jetglue} the unknown $h^{(n)}(0)$ enters only through
+$h^{(n)}(0)\,h'(a)^{n}$, so the jet at $0$ is determined by the jet at $a$. Realise both jets by Borel's
+lemma with positive derivative, join them by cutoffs and a positive bump, and scale the bump so that
+$\int_{a}^{0} h' = e^{a}$.
+\end{proof}
+
+Smoothness therefore costs nothing; but it buys no shape. Modifying a $C^{\infty}$ seed by a small bump in
+the interior of $[a, 0]$ keeps it $C^{\infty}$ near the nodes and can make $h'' < 0$ at a point, so there are
+$C^{\infty}$ solutions that are not convex. And no $C^{\infty}$ solution has $f^{(n)} > 0$ for every $n$: by
+Bernstein's theorem $f - a$ would be a Laplace transform $\int e^{xt}\,d\mu(t)$, which either grows
+exponentially or is constant, against Theorem~\ref{thm:function}\,(iv), which holds for every continuous
+solution (Theorem~\ref{thm:sharpgrowth}).
+
+% ============================================================================
+\section{The canonical solution}\label{sec:canonical}
+
+By Theorem~\ref{thm:classify}\,(ii), choosing a solution is choosing an Abel coordinate. An Abel
+coordinate is fixed by its values on any interval that contains a fundamental interval of $\Exp$, and
+the canonical one takes Kneser's values there.
+
+\begin{proposition}[an Abel coordinate is determined by one window]\label{prop:window}
+Let $I = (p, q)$ with $p < 1$, $e^{p} < q$ and $p < \log q$, and let $\alpha \colon I \to \R$ be continuous
+and strictly increasing, with $\alpha(e^{y}) = \alpha(y) + 1$ whenever $y, e^{y} \in I$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item There is exactly one Abel coordinate $\add{\Ach}$ with $\add{\Ach} = \alpha$ on $I$: if $\Exp^{\circ n}(x) = y \in I$
+        then $\add{\Ach}(x) = \alpha(y) - n$, and if $\Exp^{\circ n}(y) = x$ with $y \in I$ then $\add{\Ach}(x) = \alpha(y) + n$,
+        whichever representation is used.
+  \item If $\alpha$ is real-analytic with $\alpha' > 0$, then $\add{\Ach}$ is real-analytic with $\add{\Ach}' > 0$ on $\R$, and
+        $f = \add{\Ach}^{-1} \circ (\add{\Ach} + \tfrac12)$ is a real-analytic solution of~\eqref{eq:main}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) \emph{Every point is reached.} If $x \le p$ then $e^{x} < q$, and if also $e^{x} \le p$ then
+$1 < e^{e^{x}} \le e^{p} < q$; so at most two steps of $\Exp$ reach $I$. If $x \ge q$ then
+$\log x \ge \log q > p$ and $\log x \le x - 1$, so finitely many logarithms reach $I$.
+\emph{The value is well defined.} If $y$ and $\Exp^{\circ j}(y)$ lie in $I$, so does the orbit between them,
+because $\Exp$ moves points up, and the relation of $\alpha$ telescopes to
+$\alpha(\Exp^{\circ j} y) = \alpha(y) + j$. Two representations of one $x$ are related in this way, in four
+cases: if $\Exp^{\circ n}(x) = y$ and $\Exp^{\circ n'}(x) = y'$ with $n \le n'$, then
+$y' = \Exp^{\circ(n' - n)}(y)$; if $\Exp^{\circ n}(y) = x = \Exp^{\circ n'}(y')$ with $n \le n'$, then
+$y = \Exp^{\circ(n' - n)}(y')$ by injectivity of $\Exp^{\circ n}$; if $\Exp^{\circ n}(x) = y$ and
+$\Exp^{\circ n'}(y') = x$, then $y = \Exp^{\circ(n + n')}(y')$; and the fourth case is the third with the roles
+exchanged. So $\add{\Ach}$ is well defined, equals $\alpha$ on $I$, satisfies $\add{\Ach}(e^{x}) = \add{\Ach}(x) + 1$, and is the only
+Abel coordinate equal to $\alpha$ on $I$. On each of the open intervals $J_{n}$ of points that $n$
+logarithms, or $-n$ exponentials, carry into $I$, $\add{\Ach}$ is $\alpha \circ \log^{\circ n} + n$, respectively
+$\alpha \circ \Exp^{\circ(-n)} + n$; so it is continuous and increasing on each $J_{n}$, and the $J_{n}$ cover
+$\R$ in an overlapping chain ($J_{0} \cap J_{1} \ne \varnothing$ because $e^{p} < q$).
+
+(ii) On each $J_{n}$, $\add{\Ach}$ is $\alpha$ composed with finitely many exponentials or logarithms, hence
+real-analytic, with derivative $\alpha' > 0$ at the window point times positive factors. With $\add{\Ach}' > 0$
+its inverse is real-analytic (analytic inverse function theorem), and so is $f$.
+\end{proof}
+
+\begin{definition}[the canonical solution]\label{def:canonical}
+Let $L = e^{L}$ be the fixed point of $\Exp$ with $\Im L > 0$ of smallest modulus,
+\begin{equation}\label{eq:L}
+  L \approx 0.3181315 + 1.3372357\,i, \qquad \abs{L} = e^{\Re L} \approx 1.3746 .
+\end{equation}
+Kneser's chart~\cite{kneser1950} is an injective holomorphic $\alpha$ with $\alpha(e^{z}) = \alpha(z) + 1$ on an
+open set containing $I = (\tfrac12\Re L, \abs{L})$, real and increasing on $I$. Then $\alpha'$ is real and
+nonzero on $I$, so $\alpha' > 0$; and $I$ satisfies the hypotheses of Proposition~\ref{prop:window}, since
+$e^{\Re L/2} < e^{\Re L} = \abs{L}$ and $\Re L < 2$. The \emph{canonical Abel coordinate} is the $\add{\Ach}$ of
+Proposition~\ref{prop:window}, and the \emph{canonical solution} and \emph{superexponential} are
+\[
+  f = \add{\Ach}^{-1} \circ \bigl(\add{\Ach} + \tfrac12\bigr), \qquad
+  \tet = \add{\Ach}^{-1} \circ \bigl(\,\cdot\, + \add{\Ach}(1)\bigr) \ \text{ on } (-2, \infty) .
+\]
+Adding a constant to $\alpha$ changes neither.
+\end{definition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:function}]
+(i), (ii) and (v) are Proposition~\ref{prop:window} and Definition~\ref{def:canonical}. Since
+$\add{\Ach}(\R) = (\add{\Ach}(0) - 1, \infty)$ and $\add{\Ach}(1) = \add{\Ach}(0) + 1$, $\tet$ is real-analytic and increasing from $(-2,\infty)$
+onto $\R$, with $\tet(t + 1) = e^{\tet(t)}$, $\tet(0) = 1$, $\tet(-1) = 0$ and $f = \tet \circ (\slog + \tfrac12)$;
+so $f(0) = \tet(-\tfrac12)$. (iii) is Proposition~\ref{prop:below}, with the numerical value below, and
+(iv) is Theorem~\ref{thm:sharpgrowth}.
+\end{proof}
+
+\begin{remark}[analyticity alone does not select]\label{rem:analytic}
+If $\theta$ is real-analytic and $1$-periodic with $\abs{\theta'} < 1$, then $\tet \circ (\id + \theta)$ is
+again a real-analytic superexponential, and $F(F^{-1}(x) + \tfrac12)$ a real-analytic solution
+of~\eqref{eq:main}; it equals $f$ only if $\theta$ is $\tfrac12$-periodic. Every $C^{\infty}$ solution is of this
+form for some smooth $\theta$. So the canonical solution is singled out by the complex-analytic chart,
+and the chart by the uniqueness theorem of Trappmann and Kouznetsov~\cite{trappmann2009}; no real
+condition does it (Section~\ref{sec:shape}).
+\end{remark}
+
+\begin{remark}[what is imported, and the value $\kappa(0)$]\label{rem:imported}
+Only the existence of Kneser's chart is imported; everything after it is
+Proposition~\ref{prop:window}. A machine-checked development~\cite{ocac2} constructs such a chart and
+derives from it every statement of this section, with no hypothesis; it is cited for information only.
+The value $\kappa(0) = 0.49856328794111\ldots$ was computed by a Cauchy-integral scheme in the
+$z$-plane and agrees to $4 \times 10^{-15}$ with $\log \tet(\tfrac12)$ from the tabulated
+$\tet(\tfrac12)$ of~\cite{paulsencowgill2017}. Neither computation carries a proven error bound, so the
+digits are a numerical determination, not a certified enclosure.
+\end{remark}
+
+% ============================================================================
+\section{Shape}\label{sec:shape}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:sharpgrowth}
+Every continuous solution satisfies, as $x \to +\infty$,
+\[
+  \frac{f(x)}{x^{k}} \to \infty \ \ (k > 0), \qquad \frac{\log f(x)}{x} \to 0, \qquad
+  x - f^{-1}(x) \to \infty ;
+\]
+and $x + m \le f(x) \le e^{x} - m$ on $\R$ with $m = \min_{\R}(f - \id) > 0$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Put $\delta = \min_{[a, e^{a}]}(f - \id) > 0$. Every $y \ge e^{a}$ is $\Exp^{\circ k}(u)$ with $k \ge 1$,
+$u \in [a, e^{a})$, and $f(y) = \Exp^{\circ k}(f(u))$ with $f(u) \ge u + \delta$. Since
+$(\Exp^{\circ j})' = \prod_{i \le j} \Exp^{\circ i}$ is increasing, the mean value theorem gives
+$f(y)/y \ge \Exp(\delta \prod_{i < k} \Exp^{\circ i}(a)) \to \infty$. With $x = f(y)$ and $f^{-1} = \log \circ f$,
+$\log f(x)/x = y/f(y) \to 0$ and $x - f^{-1}(x) = f(y) - y \to \infty$; and $f^{-1}(e^{t}) = f(t)$ turns
+$f(t)/t \to \infty$ into $f(x)/x^{k} \to \infty$. For the collar, $f - \id$ is positive and tends to $\infty$
+at both ends, so its minimum $m$ exists; and $e^{x} - f(x) = (f - \id)(f(x)) \ge m$.
+\end{proof}
+
+For a $C^{3}$ solution the logarithm and the Schwarzian of the chain rule give exact propagation laws
+along the orbit, with $k = (\log f')'$ and $Sf = f'''/f' - \tfrac32 (f''/f')^{2}$:
+\begin{equation}\label{eq:laws}
+  k(x) + f'(x)\,k\bigl(f(x)\bigr) = 1, \qquad
+  Sf\bigl(f(x)\bigr)\, f'(x)^{2} + Sf(x) = -\tfrac12 .
+\end{equation}
+Since $f(\R) = (a, \infty)$, a sign condition on $(a, \infty)$ becomes a two-sided band on $\R$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[bands]\label{prop:bands}
+Let $f$ be a $C^{3}$ solution.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $f'' > 0$ on $\R$ if and only if $0 < (\log f')' < 1$ on $\R$.
+  \item $Sf < 0$ on $\R$ if and only if $-\tfrac12 < Sf < 0$ on $\R$.
+  \item If $(\log f')'$ is strictly decreasing on $\R$, both hold.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+By the first law, $f''(f(x))$ has the sign of $1 - k(x)$, i.e.\ of $f'(x) - f''(x)$; so $f'' > 0$ on
+$(a, \infty) = f(\R)$ iff $k < 1$ on $\R$, which gives (i). By the second law, $Sf(f(x))$ has the sign of
+$-(Sf(x) + \tfrac12)$, which gives (ii) in the same way. For (iii): $k \to 1$ as $x \to -\infty$ (first law,
+$f' \to 0$ there), so a decreasing $k$ stays below $1$ and, by the first law, above $0$; then $f'' > 0$, and
+$Sf = k' - \tfrac12 k^{2} < 0$.
+\end{proof}
+
+\begin{problem}[convexity]\label{prob:convex}
+Is the canonical solution convex, $f'' > 0$ on $\R$?
+\end{problem}
+
+\begin{problem}[log-concavity]\label{prob:logconcave}
+Is $f'$ strictly log-concave for the canonical solution? By Proposition~\ref{prop:bands} this would settle
+Problem~\ref{prob:convex} and give $-\tfrac12 < Sf < 0$.
+\end{problem}
+
+Neither follows from smoothness (Section~\ref{sec:smooth}). Numerically, on $[-14, 60]$, $(\log f')'$
+decreases from $0.999999$ to $0.057$ and $Sf$ increases from $-\tfrac12$ to $-0.0023$, so the hypothesis of
+Proposition~\ref{prop:bands}\,(iii) is observed. These properties do not select the canonical solution
+either: among the solutions $\tet \circ (\id + \theta)$ with $\theta$ a trigonometric polynomial of degree
+$\le 8$, the values of $f(0)$ compatible with convexity, the Schwarzian band, and log-concavity fill the
+intervals $[0.48822, 0.51072]$, $[0.49848, 0.49867]$ and $[0.498528, 0.498599]$, all containing
+$\kappa(0)$ (local optima of a fitted problem, inner approximations only;
+\code{code/selection\_ranges.py}).
+
+% ============================================================================
+\section{In the complex plane}\label{sec:cx}
+
+Say that $f$ satisfies~\textup{(H)} if it extends holomorphically to an open connected $\Omega \supseteq \R$
+with $f(\Omega) \subseteq \Omega$. Then $f \circ f = \Exp$ and $f \circ \Exp = \Exp \circ f$ on $\Omega$, by the
+identity theorem; and if $\Omega$ is conjugation-invariant, $f(\bar z) = \overline{f(z)}$, because $f$ is real
+on $\R$. Two facts change in $\C$: $\Exp$ is $2\pi i$-periodic, so $f$ need not be injective, and $\Exp$ has
+fixed points, $L$ and $\bar L$ among them, all repelling.
+
+\begin{proposition}\label{prop:noentire}
+No entire function $f$ satisfies $f \circ f = \Exp$.
+\end{proposition}
+
+\begin{proof}
+No zero $s$ of $f$ is a value of $f$ ($s = f(w)$ gives $e^{w} = 0$), so by Picard $f$ has at most one zero. If
+none, $f = e^{g}$ and $g \circ f - \id \in 2\pi i\Z$ is constant, so $f$ is injective, hence affine, hence has a
+zero. If one, $s$, then $s \ne 0$ is omitted, $f = s + e^{g}$, and $e^{g \circ f} = e^{z} - s$ vanishes at
+$\log s$.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:noinvariant}
+No real solution satisfies~\textup{(H)}.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Under~(H), $\Exp(\Omega) = f(f(\Omega)) \subseteq \Omega$. The Julia set of $\Exp$ is $\C$~\cite{misiurewicz1981},
+so the iterates $\Exp^{\circ n}$ are not a normal family on $\Omega$, and by Montel's theorem their images
+together omit at most one point. Those images lie in $\Omega$, so $\C \setminus \Omega \subseteq \{p\}$. From
+$\Exp(\Omega) \subseteq \Omega$, every preimage of $p$ is $p$; but $p \ne 0$, as $0 \in \R \subseteq \Omega$, and a
+nonzero point has infinitely many preimages. So $\Omega = \C$, and $f$ is entire, contradicting
+Proposition~\ref{prop:noentire}.
+\end{proof}
+
+So (H) is never satisfied, and the two statements below, which assume it, are true of nothing. They are
+withdrawn. What survives of them is the computation that neither regular half-iterate at $L$ is real on
+$(0,1)$.
+
+
+At $L$ the two regular half-iterates $g_{\pm\sqrt L}$ exist on the whole upper half-plane $\mathbb{H}$, by
+\begin{equation}\label{eq:nested}
+  g_{b}(z) \;=\; \lim_{n \to \infty} \Exp^{\circ n}\Bigl(L + b\,\bigl(\log^{\circ n} z - L\bigr)\Bigr),
+  \qquad b^{2} = L ,
+\end{equation}
+locally uniformly on $\mathbb{H}$ with error $O(\abs{L}^{-n})$; and neither is real on $(0,1)$. With certified disc
+arithmetic (mpmath, $80$ digits, radii padded per operation; \code{code/certify\_regular\_nonreal.py}),
+\begin{align*}
+  g_{\sqrt L}(\tfrac12 + i0)  &\in D(0.9930391928 + 0.1311428457\,i,\ 10^{-9}), \\
+  g_{-\sqrt L}(\tfrac12 + i0) &\in D(-3.7248575100 + 9.9834248388\,i,\ 10^{-9}) .
+\end{align*}
+
+
+
+\subsection*{The domain of the canonical solution}
+
+Without invariance the question is where $f$ continues at all. ``The largest'' connected open set
+$\Omega \supseteq \R$ to which $f$ extends does not exist. $f$ has branch points with non-trivial monodromy
+(Theorem~\ref{thm:domain}), so maximal domains that cut a branch point along different rays are
+incomparable. Nor is ``does it contain $L$'' answerable: through the disc $\abs{z} < \abs{L}$ the point $L$ is a
+branch point, but continuation along other paths reaches $L$ regularly, since $\tet$ takes the value $L$
+(numerically at $w^{*} = 3.03398 + 0.62604\,i$). The question becomes well posed once the paths are fixed.
+For a function given on $\R$, the natural paths are the vertical segments.
+
+\begin{definition}[the vertical star]\label{def:vstar}
+For $x \in \R$ let $\eta(x) \in (0, \infty]$ be the supremum of the $y$ such that $f$ continues analytically
+along $[x, x + iy]$. The \emph{vertical star} of $f$ is $\Omega_{v} = \{x + iy : \abs{y} < \eta(x)\}$.
+\end{definition}
+
+$\Omega_{v}$ is open and connected, and $f$ extends to it holomorphically and single-valued, since each point is
+reached by one segment and nearby segments sweep a simply connected rectangle. Every domain to which $f$
+extends and which meets each vertical line in an interval around its real point lies in $\Omega_{v}$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the domain]\label{thm:domain}
+Let $f$ be the canonical solution and $a = \log f(0) = -0.6960\ldots$, so $f(a) = 0$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $f$ is holomorphic on the disc $\abs{z} < \abs{L}$.
+\item On $\{\Re z < \ln\abs{a}\}$, $f(z) = \log f(e^{z})$ is holomorphic and $2\pi i$-periodic, and $f(z) \to a$ as
+  $\Re z \to -\infty$.
+\item On $\{\ln\abs{a} < \Re z < \Re L\}$, $f$ is holomorphic and $f(z + 2\pi i) = f(z) + 2\pi i$.
+\item The points $\ln\abs{a} + (2k+1)\pi i$, $k \in \Z$, are logarithmic branch points.
+\item $L$ is a branch point. Hence the Taylor series of $f$ at $0$ has radius of convergence exactly $\abs{L}$.
+\item $f$ is holomorphic on the half-plane $\{\Re z > \Re L\}$.
+\end{enumerate}
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Write $S = \add{\Ach} - \add{\Ach}(1)$, so that $f = \tet \circ (S + \tfrac12)$, with $\tet$ holomorphic on
+$\C \setminus (-\infty, -2]$ \cite{ocac2}.
+
+(i) Kneser's chart $\alpha$ is holomorphic on $U = \{\abs{z} < \abs{L}\}$ minus the slit
+$(-\abs{L}, \tfrac12\Re L]$. It continues across the slit by $\alpha(z) = \alpha(e^{z}) - 1$, because $e^{z}$ lies
+in $U$ there. $\Im \alpha$ has the sign of $\Im z$, so $S$ is real only on $\R$, where $S > -2$. Hence
+$S + \tfrac12$ avoids the cut of $\tet$.
+
+(ii)--(iv) For $\Re z < \Re L$, $e^{z}$ lies in the disc of (i), and $f(z) = \log f(e^{z})$ by
+$f \circ f = \Exp$ and $f \circ \Exp = \Exp \circ f$. A zero $u$ of $f$ satisfies $e^{u} = f(f(u)) = f(0)$, so
+$u \in a + 2\pi i\Z$. Only $u = a$ lies in the disc, and it is simple. The half-plane and the strip are simply
+connected, and $f \circ \Exp$ has no zero there, so the logarithm has a branch that is real on $\R$. The shift
+under $z \mapsto z + 2\pi i$ is $2\pi i$ times the number of zeros of $f$ inside $\abs{u} < e^{\Re z}$: $0$ on the
+half-plane and $1$ on the strip. On the line $\Re z = \ln\abs{a}$, $f(e^{z})$ has a simple zero exactly at
+$e^{z} = a$.
+
+(v) The complex $\tet$ has the form $\Koe(\tet(w)) = e^{Lw}\,\Pi(e^{2\pi i w})$ near the upper cusp, with $\Pi$
+zero-free and holomorphic at $0$ \cite{ocac2}. Near $L$ inside the disc this gives
+$\Koe(f(z)) = \zeta F(q)$, where $\zeta = \Koe(z)$, $q = \zeta^{2\pi i/L} \to 0$, and $F$ is holomorphic at $0$.
+If $F$ were constant, $f$ would equal a regular half-iterate $g_{b}$, $b^{2} = L$, near $L$. By the identity
+theorem it would then equal $g_{b}$ on the upper half of the disc, and $f(\tfrac12) = g_{b}(\tfrac12 + i0)$ would not
+be real, by the certified values above. So $F$ is not constant. A loop around $L$ multiplies $q$ by
+$\lambda = e^{-4\pi^{2}/L}$, with $\abs{\lambda} = e^{-4\pi^{2}\Re L/\abs{L}^{2}} < 1$. Single-valuedness would force
+$F(\lambda q) = F(q)$, hence $F(q) = F(\lambda^{n} q) \to F(0)$, so $F$ would be constant.
+
+(vi) Let $H = \{\abs{w} \le \abs{L},\ \Re w \ge \Re L\}$ be the chart's fundamental domain. For
+$z \in \mathbb{H} \setminus \{L\}$, let $k(z)$ be the first $k \ge 0$ with $\log^{\circ k} z \in H \cap \mathbb{H}$, and set
+$S^{*}(z) = \alpha(\log^{\circ k(z)} z) - \add{\Ach}(1) + k(z)$.
+\begin{itemize}[nosep]
+\item $k(z)$ exists. Orbits of $\log$ in $\mathbb{H}$ converge to $L$, and near $L$, $H \cap \mathbb{H}$ is a sector of
+  opening $\arg L$, which is the angle by which $\log$ rotates at $L$.
+\item Across the arc $\{\abs{w} = \abs{L},\ 0 < \arg w < \Im L\}$ the two formulas agree, because the chart is
+  glued there ($\alpha(w) = \alpha(\log w) + 1$). So $S^{*}$ is holomorphic on $\mathbb{H}$ minus the chord
+  $\{\Re L + it : 0 < t \le \Im L\}$, across which it jumps by the monodromy of (v).
+\item $\Im S^{*} > 0$, again by the sign of $\Im\alpha$, so $f = \tet(S^{*} + \tfrac12)$ there.
+\item For real $x \ge \Re L$, the iterates $\log^{\circ j} x$ stay positive until they reach the window, so
+  $S^{*} \to S(x)$ as $z \to x$.
+\end{itemize}
+A vertical segment from $x > \Re L$ meets no point of the chord, and with the conjugate $f$ is holomorphic on
+$\Re z > \Re L$.
+\end{proof}
+
+\begin{corollary}[the vertical star]\label{cor:vstar}
+$\Omega_{v} = \C \setminus \bigl(\{\Re L + it : \abs{t} \ge \Im L\} \cup \{\ln\abs{a} + it : \abs{t} \ge \pi\}\bigr)$.
+That is, $\eta \equiv \infty$, except that $\eta(\Re L) = \Im L$ and $\eta(\ln\abs{a}) = \pi$.
+\end{corollary}
+
+All inputs to the proof are machine-checked in~\cite{ocac2}: the chart, its sign, the seam, attraction of
+$\log$-orbits, and the complex $\tet$.  The holomorphy statements are machine-checked as well, with no hypothesis: parts (i)--(iii)
+and (vi), so that $f$ continues along every vertical line other than $\Re z = \Re L$ and
+$\Re z = \ln\abs{a}$ (\texttt{exists\_kneser\_vertical\_star}). The arguments for the branch points, (iv) and (v),
+are not. Numerically, $S^{*}$ agrees with continuation
+of $S$ along vertical segments to $10^{-16}$, and the only jump around $L$ is at the chord, of size $2\pi i/L$.
+
+\begin{problem}[the domain of the canonical solution]\label{prob:omega}
+Determine the radius of convergence $\rho(x)$ of the Taylor series of $f$ at each real $x$
+(Theorem~\ref{thm:domain} gives $\rho(0) = \abs{L}$), and the union of the discs $D(x, \rho(x))$, another
+canonical domain of $f$.
+\end{problem}
+
+\emph{The logarithm of $\Koe$ along orbits of $\log$.} Kneser's chart is built from
+$\Lambda = \log \Koe$, where $\Koe(z) = \lim_{n} L^{n}(\log^{\circ n} z - L)$ is the Koenigs coordinate of $\log$
+at $L$ on $\mathbb{H}$. A branch of $\log\Koe$ satisfies $\Lambda(z) = \Lambda(\log z) + L$ only modulo $2\pi i$, and the
+construction needs the integer. Since $\Koe$ has a simple zero at $L$ and no other zero in $\mathbb{H}$,
+$\Koe(z) = (z - L)\,e^{H(z)}$ with $H$ holomorphic on $\mathbb{H}$; put
+$\Lambda(z) = \Log(-(z - L)/L) + L + \pi i + H(z)$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the winding is a visit count]\label{prop:visit}
+Let $W \subset \mathbb{H}$ be the region between the ray $\sigma = \{sL : s \ge 1\}$ and its image $\Exp(\sigma)$,
+an arc from $L$ to $-e^{\pi\Re L/\Im L} = -2.1115\ldots$
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item For $z \in \mathbb{H} \setminus \{L\}$, $\Lambda(z) = \Lambda(\log z) + L$ if $z \notin W$ and
+  $\Lambda(z) = \Lambda(\log z) + L - 2\pi i$ if $z \in W$; hence
+  \begin{equation}\label{eq:visit}
+    \Lambda(z) = \Lambda(\log^{\circ r} z) + rL - 2\pi i\,\#\{0 \le j < r : \log^{\circ j} z \in W\} .
+  \end{equation}
+\item Every orbit segment of length at least $3$ that begins or ends within $10^{-3}$ of $1$, and stays in
+  $\{\abs{z} < \abs{L}\}$ at the start, visits $W$ at least once.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) Let $Q(z) = (\log z - L)/(z - L)$. Then
+$1/Q(z) = \int_{0}^{1} \Exp(L + s(\log z - L))\,ds$, and the segment from $L$ to $\log z$ lies in the strip
+$0 < \Im < \pi$, where $\Exp$ has positive imaginary part; so $\Im Q < 0$ on $\mathbb{H}$. Schr\"oder's equation
+gives $\Lambda(z) - \Lambda(\log z) - L = \Log p + \Log Q - \Log(pQ)$ with $p = -(z - L)/L$, using
+$p(\log z) = pQ$ \cite[Proposition~4.5]{abel}. This is $0$ or $-2\pi i$, the latter exactly when
+$\Arg p + \Arg Q \le -\pi$, which is the region $W$. Sum along the orbit.
+
+(ii) $\{\Re z < -3\} \cap \mathbb{H} \subseteq W$. If $\abs{z - 1} < 10^{-3}$ then $\Re \log^{\circ 2} z < -6$. If
+$\log^{\circ r} z$ is that close to $1$, then $\abs{\log^{\circ(r-2)} z} > 5$; at the first $j$ with
+$\abs{\log^{\circ j} z} > 5$, $\Re\log^{\circ j} z = \ln\abs{\log^{\circ(j-1)} z} \le \ln 5 < 3$ and
+$\abs{\Im} < \pi$ force $\Re\log^{\circ j} z < -3$.
+\end{proof}
+
+Part~(ii) is the estimate the construction of Kneser's chart needs at $z = 1$, where $\log$ reaches its
+singularity in two steps. It is formalised, with the rest of the construction, in~\cite{ocac2}. The count does
+not grow with depth, while $\Im \Lambda$ is unbounded as $z \to 1$; and the set of such orbit segments is
+disconnected, so the integer cannot be found by continuity --- \eqref{eq:visit} does not need to.
+
+\bigskip
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{ladder.pdf}
+\caption{A continuous solution between $y = x$ and $y = e^{x}$, with the asymptote $y = a$ and the orbit
+points $(a, 0)$, $(0, f(0))$, $(f(0), 1)$. Drawn from a $C^{1}$ cubic seed with $f(0) = \tfrac12$, which is
+within $0.3\%$ of the canonical $\kappa(0)$ (\code{code/ladder.py}).}
+\label{fig:ladder}
+\end{figure}
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

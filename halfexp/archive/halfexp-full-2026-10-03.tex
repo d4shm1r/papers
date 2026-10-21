@@ -1,0 +1,2184 @@
+% ============================================================================
+%  construction.tex
+%  Build:  ../build.sh construction      (or: ./build.sh from the collection root)
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view: \diffviewtrue shows red (deleted) / green (added); \diffviewfalse the accepted text
+\usepackage{xcolor}
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewfalse
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Iterative Square Roots of the Exponential Function\\[2pt]
+       \large\normalfont\itshape the real solutions of $f \circ f = \exp$, in order of increasing hypothesis}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 3 October 2026.} {\color{delred}Red: proposed deletion.}
+{\color{addgreen}Green: proposed addition.} Black text is unchanged. The canonical half-iterate
+is now constructed in the paper (Section~\ref{sec:abel}, Proposition~\ref{prop:window} and
+Definition~\ref{def:canonical}) from Kneser's chart on one fundamental interval; only the chart is
+imported.}}\end{center}
+\fi
+
+\begin{abstract}
+We study the real solutions of $f \circ f = \exp$ in order of increasing hypothesis. From the
+equation alone every solution is injective, fixed-point-free, period-free, of no parity, and
+satisfies $f^{-1} = \log \circ f$. Continuous solutions are classified: they correspond exactly
+to a negative number $a$ and an increasing homeomorphism of $[a,0]$ onto $[0,e^{a}]$, are given in
+closed form as finite exponential--logarithmic towers around that seed, and are all topologically
+conjugate. Each is a translation by $\tfrac12$ in an Abel coordinate, hence the quasi-arithmetic
+midpoint of $x$ and $e^{x}$ for that coordinate; each beats every power and loses to every
+exponential, with collars $x + m \le f(x) \le e^{x} - m$. Smooth solutions are glued by a jet condition
+at a single point and exist elementarily; none is absolutely monotone, and smoothness does not
+imply convexity. The logarithmic derivative and the Schwarzian satisfy exact propagation laws that
+turn convexity and negative Schwarzian into two-sided bands, both implied by log-concavity of $f'$,
+which the canonical (Kneser) half-iterate exhibits numerically. \add{The canonical half-iterate is constructed from Kneser's holomorphic chart on a single
+fundamental interval of $\exp$: an Abel coordinate is determined by its values there, and a
+real-analytic one with positive derivative there is real-analytic on all of $\R$.} Every smooth solution is the canonical half-iterate
+seen through a $1$-periodic distortion of its Abel coordinate. Numerically, none of convexity,
+negative Schwarzian or log-concavity singles the canonical value out: each allows a whole interval of
+values of $f(0)$. In the complex plane there is no entire
+solution; a holomorphic solution on a self-mapped domain fixes every fixed point of $\exp$ it
+contains and is there the regular iterate; and, with one certified enclosure, no real solution is
+holomorphic on a connected domain containing $\R$ and the fixed point $L$. The canonical value
+$f(0) = 0.4985632879\ldots$ is determined numerically and is not certified.
+\end{abstract}
+\noveltylegend
+
+\section{Definition}
+
+The object of this document is a ladder of three functions of one real variable, indexed by
+iteration count $t \in \{1, \tfrac12, 0\}$: the index records how many times the exponential
+has been applied, and is allowed to take the half-integer value between the two integer ones.
+
+Two rungs are classical and are simply written down: the exponential at $t = 1$ and the
+identity at $t = 0$. The rung between them is not written down, because no elementary formula
+for it is known; it is fixed instead by a condition. The rung at $t = \tfrac12$ is required to
+compose with itself to give the exponential --- it is a functional square root, a
+\emph{half-iterate}, of $\exp$. Read from the top down:
+\begin{equation}\label{eq:main}
+  \begin{aligned}
+    f_{1}(x)             &\;=\; e^{x},              &&\quad\text{given,}      \\
+    f_{1/2} \circ f_{1/2} &\;=\; f_{1} \;=\; \exp,  &&\quad\text{demanded,}   \\
+    f_{0}(x)             &\;=\; x,                  &&\quad\text{given.}
+  \end{aligned}
+\end{equation}
+The second line is the whole of the problem; the other two lines are notation. Nothing in
+\eqref{eq:main} says that $f_{1/2}$ exists, is unique, or is anything better than a bare
+map --- those are exactly the questions below.
+
+Every property that follows is deduced from~\eqref{eq:main} together with whatever
+regularity is in force at that point. The hypothesis is stated at the head of the
+subsection that first needs it, and Table~\ref{tab:status} records which property rests on
+which.
+
+\subsection*{Domain}
+
+All three rungs are defined on the whole real line. For the classical rungs this is
+immediate. For the half-rung it is forced: \eqref{eq:main} composes $f_{1/2}$ with itself
+and the composite must be $\exp$, which is defined everywhere, so $f_{1/2}$ must be defined
+everywhere too. Rung by rung, top down:
+\begin{equation}\label{eq:domains}
+  \begin{aligned}
+    \Dom(f_{1})    &\;=\; (-\infty,\, \infty),  &&\quad\text{all of } \R, \\
+    \Dom(f_{1/2})  &\;=\; (-\infty,\, \infty),  &&\quad\text{all of } \R, \\
+    \Dom(f_{0})    &\;=\; (-\infty,\, \infty),  &&\quad\text{all of } \R.
+  \end{aligned}
+\end{equation}
+Writing
+\begin{equation}\label{eq:domain}
+  D \;:=\; \Dom(f_{1/2}) \;=\; \R \;=\; (-\infty,\, \infty), \qquad f_{1/2} \colon D \to D,
+\end{equation}
+equation~\eqref{eq:main} is demanded at every $x \in D$: not on an interval, not on a
+half-line. The domain is therefore forced; what is \emph{assumed} is only that $f_{1/2}$
+is real-valued, which is the content of the target $D$ in~\eqref{eq:domain}.
+
+\subsection*{Range}
+
+Domain and range are separate questions and are settled by separate arguments, so they are
+recorded separately here. The domain of a rung is where it may be applied; its range is
+what it actually attains. The three domains coincide, but the three ranges do not: $\exp$
+attains only the positive numbers, the identity attains everything, and the half-rung
+turns out to sit between them, attaining a half-line $(a,\infty)$ with a finite left
+endpoint $a < 0$. The number $a$ is not a parameter of the construction but an output of
+it, produced in Proposition~\ref{prop:below}. Rung by rung:
+\begin{equation}\label{eq:ranges}
+  \begin{aligned}
+    \Ran(f_{1})    &\;=\; (0,\, \infty),        &&\quad\text{bounded below by } 0,   \\
+    \Ran(f_{1/2})  &\;=\; (a,\, \infty),        &&\quad\text{bounded below by } a<0, \\
+    \Ran(f_{0})    &\;=\; (-\infty,\, \infty),  &&\quad\text{all of } \R.
+  \end{aligned}
+\end{equation}
+The ranges therefore grow strictly as the index descends,
+\begin{equation}\label{eq:nesting}
+  \underbrace{(0,\infty)}_{\Ran(f_{1})} \;\subsetneq\;
+  \underbrace{(a,\infty)}_{\Ran(f_{1/2})}   \;\subsetneq\;
+  \underbrace{(-\infty,\infty)}_{\Ran(f_{0})} ,
+\end{equation}
+so $f_{1}$ and $f_{1/2}$ are the only rungs bounded below, with infima $0$ and $a$.
+
+One line of~\eqref{eq:ranges} is not immediate: that $\Ran(f_{1/2})$ is a half-line at all,
+and that its left endpoint $a$ is finite, is Proposition~\ref{prop:below}, and until then
+the entry is provisional. What is immediate is the inclusion. The exponential is not onto
+$D$,
+\begin{equation}\label{eq:expD}
+  \exp(D) \;=\; (0,\infty) \;\subsetneq\; D ,
+\end{equation}
+so, since $f_{1/2}(f_{1/2}(D)) \subseteq f_{1/2}(D)$,
+\begin{equation}\label{eq:range}
+  \boxed{\;(0,\infty) \;=\; f_{1/2}\bigl(f_{1/2}(D)\bigr) \;\subseteq\; f_{1/2}(D).\;}
+\end{equation}
+So $f_{1/2}$ attains at least every positive number; that it attains exactly $(a,\infty)$,
+and what $a$ is, is Proposition~\ref{prop:below}.
+
+\section{Consequences of the functional equation}\label{sec:fe}
+
+This section uses~\eqref{eq:main} and nothing else. No continuity, no monotonicity, no
+differentiability, and no extension to $\C$ is assumed anywhere in it; the only external
+facts borrowed are that $\exp$ is injective on $\R$, that $e^{x} = x$ has no real
+solution, and that composition is associative. Everything proved here therefore holds for
+\emph{every} solution of~\eqref{eq:main}, however wild --- and wild solutions do exist
+(Proposition~\ref{prop:discont}).
+
+\subsection*{Injectivity}
+
+Injectivity is the first thing the functional equation gives, and it comes for free at the
+half-rung: if $f_{1/2}$ identified two points, a second application would identify their
+exponentials, which $\exp$ never does. Nothing about the shape of $f_{1/2}$ enters the
+argument.
+
+\begin{lemma}\label{lem:injective}
+$f_{1/2}$ is injective on $D$.
+\end{lemma}
+
+\begin{proof}
+For $x, y \in D$,
+\[
+  f_{1/2}(x) = f_{1/2}(y)
+  \;\Longrightarrow\;
+  e^{x} = f_{1/2}\bigl(f_{1/2}(x)\bigr) = f_{1/2}\bigl(f_{1/2}(y)\bigr) = e^{y}
+  \;\Longrightarrow\;
+  x = y . \qedhere
+\]
+\end{proof}
+
+Only the functional equation~\eqref{eq:main}, together with the injectivity of the real
+exponential, is used; no continuity, monotonicity, or other regularity of $f_{1/2}$ is
+required. The same holds at every rung.
+
+\begin{proposition}\label{prop:allinjective}
+Each $f_{t}$, $t \in \{0, \tfrac12, 1\}$, is injective on $D$, hence a bijection onto
+$\Ran(f_{t})$.
+\end{proposition}
+
+\begin{proof}
+Rung by rung, for $x, y \in D$:
+\begin{alignat*}{2}
+  f_{1}    &= \exp     &\qquad& e^{x} = e^{y} \;\Longrightarrow\; x = y,
+                               \ \ \exp \ \text{being strictly increasing on } \R ; \\
+  f_{1/2}  &= f_{1/2}  &\qquad& \text{Lemma~\ref{lem:injective}} ; \\
+  f_{0}    &= \id      &\qquad& x = y \;\Longrightarrow\; x = y .
+\end{alignat*}
+Each map is onto $\Ran(f_{t})$ by definition of the range, hence bijective onto it.
+\end{proof}
+
+Combining this with~\eqref{eq:domains} and~\eqref{eq:ranges}, each rung is a bijection
+between the two sets already named:
+\begin{equation}\label{eq:bijections}
+  \begin{aligned}
+    f_{1}    &\colon (-\infty,\infty) \longrightarrow (0,\infty),       \\
+    f_{1/2}  &\colon (-\infty,\infty) \longrightarrow (a,\infty),       \\
+    f_{0}    &\colon (-\infty,\infty) \longrightarrow (-\infty,\infty).
+  \end{aligned}
+\end{equation}
+Injectivity is preserved by composition, so every composite formed
+along~\eqref{eq:ladderchain} is injective; in particular
+\begin{equation}\label{eq:injchain}
+  \boxed{\;
+    f_{0},\ f_{1/2},\ f_{1}
+    \ \text{ are injective, and so is every composite of them}.
+  \;}
+\end{equation}
+
+\subsection*{The composition law}
+
+The index behaves like an exponent: composing two rungs adds their indices. On the diagonal
+this is~\eqref{eq:main} itself, and composing with $f_{1/2}$ climbs the ladder by half a
+rung at a time, carrying each rung to the one above it:
+\begin{equation}\label{eq:ladderchain}
+  \begin{aligned}
+    f_{1/2} \circ f_{0}    &\;=\; f_{1/2},   &&\quad\text{unchanged,}      \\
+    f_{1/2} \circ f_{1/2}  &\;=\; f_{1}      &&\quad =\; \exp,             \\
+    f_{1/2} \circ f_{1}    &\;=\; f_{3/2},   &&\quad\text{off the ladder.}
+  \end{aligned}
+\end{equation}
+Read from the top down, \eqref{eq:ladderchain} generates the whole ladder from the identity
+by repeated composition with the single map $f_{1/2}$: $f_{n/2} = f_{1/2}^{\circ n}$.
+
+\begin{proposition}\label{prop:commute}
+$f_{1/2} \circ \exp = \exp \circ f_{1/2}$, and for every $n \ge 0$
+\begin{equation}\label{eq:iterates}
+  f_{1/2}^{\circ 2n} = \exp^{\circ n}, \qquad
+  f_{1/2}^{\circ (2n+1)} = \exp^{\circ n} \circ f_{1/2} = f_{1/2} \circ \exp^{\circ n} .
+\end{equation}
+Consequently, for $s, t \in \{0, \tfrac12, 1\}$,
+\[
+  f_{s} \circ f_{t} \;=\; f_{t} \circ f_{s} \;=\; f_{s+t} .
+\]
+\end{proposition}
+
+\begin{proof}
+Composition is associative, so
+\[
+  f_{1/2} \circ \exp \;=\; f_{1/2} \circ (f_{1/2} \circ f_{1/2}) \;=\; (f_{1/2} \circ f_{1/2}) \circ f_{1/2} \;=\; \exp \circ f_{1/2} ,
+\]
+and~\eqref{eq:iterates} follows by induction on $n$. Every $f_{t}$ is a power of $f_{1/2}$,
+so every pair commutes and the indices add.
+\end{proof}
+
+Thus $f_{1/2}$ lies in the centralizer of $\exp$ under composition, and~\eqref{eq:iterates}
+supplies the even and odd iterates of $f_{1/2}$ in closed form. Adding indices gives the
+composition table, symmetric by Proposition~\ref{prop:commute}:
+\begin{center}
+\small
+\begin{tabular}{@{}c|ccc@{}}
+\toprule
+$\circ$      & $f_{1}$     & $f_{1/2}$    & $f_{0}$   \\
+\midrule
+$f_{1}$      & $f_{2}$     & $f_{3/2}$    & $f_{1}$   \\
+$f_{1/2}$    & $f_{3/2}$   & $f_{1}$      & $f_{1/2}$ \\
+$f_{0}$      & $f_{1}$     & $f_{1/2}$    & $f_{0}$   \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two entries $f_{3/2}, f_{2}$ leave the three, but only as composites of them:
+$f_{2} = \exp \circ \exp$ and $f_{3/2} = f_{1/2} \circ \exp$. Every rung is defined on all
+of $\R$, so every composite is too: the table is a composition law without domain
+restrictions, and $f_{0}$ is its unit.
+
+\subsection*{The inverse half-iterate}
+
+Inverses are where the ladder meets the logarithm. If $x = f_{1/2}(y)$ then
+$f_{1/2}(x) = f_{1/2}(f_{1/2}(y)) = e^{y} > 0$, so $y = \log f_{1/2}(x)$; and since
+$\log = \exp^{-1} = f_{1/2}^{\circ -2}$, composing with further logarithms descends the
+ladder two half-steps at a time:
+\begin{equation}\label{eq:inverse}
+  \boxed{\;
+    f_{1/2}^{-1} \;=\; \log \circ f_{1/2} \quad \text{on } f_{1/2}(D), \qquad
+    \log^{\circ k} \circ f_{1/2} \;=\; f_{1/2}^{\circ -(2k-1)} \quad (k \ge 1),
+  \;}
+\end{equation}
+the second wherever the left-hand side is defined. So $\log \log f_{1/2} = f_{1/2}^{\circ -3}$,
+not $f_{1/2}^{\circ -2}$, which is $\log$ itself. The forward orbit obeys the matching
+identity $e^{f_{1/2}^{\circ n}(x)} = f_{1/2}^{\circ (n+2)}(x)$ exactly, so any sum built from
+the differences $e^{f_{1/2}^{\circ n}(x)} - f_{1/2}^{\circ(n+2)}(x)$ vanishes term by term.
+
+\subsection*{Fixed points on the real line}
+
+A fixed point of the half-rung would be a fixed point of its square, and the square is
+$\exp$, which has none. That single observation clears the whole ladder except the
+identity, which is fixed everywhere. Rung by rung, the equation $f_{t}(p) = p$ reduces to
+a classical one:
+\begin{equation}\label{eq:fixreduce}
+  \begin{aligned}
+    f_{1}(p) = p    &\;\Longleftrightarrow\; e^{p} = p,
+                    &&\quad\text{no real root,}                       \\
+    f_{1/2}(p) = p  &\;\Longrightarrow\; e^{p} = f_{1/2}(f_{1/2}(p)) = p,
+                    &&\quad\text{no real root,}                       \\
+    f_{0}(p) = p    &\;\Longleftrightarrow\; p = p,
+                    &&\quad\text{every } p \in \R.
+  \end{aligned}
+\end{equation}
+In particular
+\begin{equation}\label{eq:nofix}
+  f_{1/2}(x) \neq x, \qquad x \in D ,
+\end{equation}
+and collecting the three lines,
+\begin{equation}\label{eq:realfix}
+  \boxed{\;
+    \Fix(f_{t}) \cap \R = \varnothing \ \ (t \neq 0), \qquad
+    \Fix(f_{0}) = \R .
+  \;}
+\end{equation}
+Every non-trivial rung therefore lies strictly on one side of $f_{0}$, which is what
+\eqref{eq:ordered} will make precise. The obstruction is real, not complex: in $\C$ the
+equation $z = e^{z}$ does have roots, and \eqref{eq:L} names one.
+
+\subsection*{Periodicity on the real line}
+
+An injective function cannot repeat a value, and a periodic one repeats every value, so
+the two properties are incompatible unless the period is zero. Since injectivity is
+already established at every rung without any regularity, so is the absence of periods:
+\begin{equation}\label{eq:periods}
+  \begin{aligned}
+    f_{1}(x+p) = f_{1}(x)    &\;\Longrightarrow\; p = 0,  &&\quad\text{by injectivity,} \\
+    f_{1/2}(x+p) = f_{1/2}(x) &\;\Longrightarrow\; p = 0, &&\quad\text{by injectivity,} \\
+    f_{0}(x+p) = f_{0}(x)    &\;\Longrightarrow\; p = 0,  &&\quad\text{by injectivity,}
+  \end{aligned}
+\end{equation}
+the argument being uniform in $t$ and needing no continuity:
+\begin{equation}\label{eq:noperiod}
+  \boxed{\;f_{0},\ f_{1/2},\ f_{1}
+    \ \text{ have no nonzero real period}.\;}
+\end{equation}
+The periodicity in the problem is that of $\exp$, and it is invisible on $\R$: it appears
+only after the extension to $\C$, where~\eqref{eq:2pii} recovers it and, in doing so,
+destroys the injectivity that~\eqref{eq:noperiod} rests on.
+
+\subsection*{Parity}
+
+All three domains are symmetric about $0$, so parity is at least a meaningful question at
+every rung, and it is settled without any regularity. Only the identity has any: an even
+rung would repeat a value, which Proposition~\ref{prop:allinjective} forbids, and an odd
+rung would have $f_{t}(0) = 0$, a real fixed point, which~\eqref{eq:realfix} forbids for
+$t \neq 0$:
+\begin{equation}\label{eq:parity}
+  \boxed{\;
+  \begin{aligned}
+    f_{1}    &: \ \text{neither even nor odd},  &&\quad f_{1}(0) = 1 \neq 0,     \\
+    f_{1/2}  &: \ \text{neither even nor odd},  &&\quad f_{1/2}(0) \neq 0 \ \text{by \eqref{eq:nofix}}, \\
+    f_{0}    &: \ \text{odd},                   &&\quad f_{0}(-x) = -f_{0}(x).
+  \end{aligned}
+  \;}
+\end{equation}
+Continuity will identify the value, $f_{1/2}(0) = e^{a}$ in~\eqref{eq:atzero}, but parity
+does not need it.
+
+\section{With continuity}\label{sec:cont}
+
+\emph{From here to the end of the section, assume that $f_{1/2}$ is continuous on $D$.}
+This is a genuine extra hypothesis: \eqref{eq:main} does not imply it, and solutions
+without it exist (Proposition~\ref{prop:discont}). What it buys is everything of a topological nature --- monotonicity, the
+endpoint $a$, the ordering of the ladder, the growth obstructions. The two classical rungs
+are of course continuous already.
+
+\subsection*{Monotonicity}
+
+A continuous injective map of an interval is strictly monotone, so continuity turns
+Lemma~\ref{lem:injective} into monotonicity at once; the only question is the direction.
+Decreasing is impossible, because a continuous decreasing self-map of $D$ has a fixed
+point and \eqref{eq:realfix} forbids one. The same fixed-point-free argument then pins the
+sign of $f_{1/2}(x) - x$, which is constant by continuity: it cannot be negative, since
+$f_{1/2}(x) < x$ everywhere would give
+\[
+  e^{x} = f_{1/2}\bigl(f_{1/2}(x)\bigr) < f_{1/2}(x) < x ,
+\]
+contradicting $e^{x} > x$. Hence
+\begin{equation}\label{eq:above}
+  \boxed{\;f_{1/2} \ \text{is strictly increasing}, \qquad f_{1/2}(x) > x \quad (x \in D).\;}
+\end{equation}
+Rung by rung, with the reason each one is increasing:
+\begin{equation}\label{eq:increasing}
+  \begin{aligned}
+    f_{1}    &\ \text{strictly increasing on } (-\infty,\infty),
+             &&\quad\text{classical,}                       \\
+    f_{1/2}  &\ \text{strictly increasing on } (-\infty,\infty),
+             &&\quad\text{\eqref{eq:above},}                \\
+    f_{0}    &\ \text{strictly increasing on } (-\infty,\infty),
+             &&\quad\text{classical.}
+  \end{aligned}
+\end{equation}
+
+\subsection*{The endpoint $a$}
+
+The one entry of~\eqref{eq:ranges} still owed is $\Ran(f_{1/2}) = (a,\infty)$ with $a$
+finite. Continuity supplies it. A continuous strictly increasing map of $\R$ has an open
+interval as image, so the only question is whether the left endpoint is finite, and it
+must be: were it $-\infty$ the map would be onto $\R$, and squaring it would then give
+$(0,\infty) = \R$. Once $a$ is finite, letting $x \to -\infty$ in~\eqref{eq:main}
+identifies it as the point $f_{1/2}$ sends to $0$.
+
+\begin{proposition}\label{prop:below}
+There is a unique $a \in (-\infty, 0)$ with $f_{1/2}(a) = 0$, and
+\[
+  f_{1/2}(D) = (a,\, \infty), \qquad \inf_{x \in D} f_{1/2}(x) = a \ \ \text{(not attained)} .
+\]
+\end{proposition}
+
+\begin{proof}
+$f_{1/2}$ is continuous and strictly increasing, so $f_{1/2}(D) = (a, b)$ with
+\[
+  a = \lim_{x \to -\infty} f_{1/2}(x) \in [-\infty, \infty), \qquad
+  b = \lim_{x \to +\infty} f_{1/2}(x) \overset{\eqref{eq:above}}{=} +\infty .
+\]
+If $a = -\infty$ then $f_{1/2}(D) = D$, whence
+\[
+  (0,\infty) \overset{\eqref{eq:main}}{=} f_{1/2}\bigl(f_{1/2}(D)\bigr) = f_{1/2}(D) = D ,
+\]
+which is false; so $a$ is finite. Letting $x \to -\infty$ in~\eqref{eq:main}, we have
+$f_{1/2}(x) \downarrow a$ and therefore
+\[
+  f_{1/2}(a) \;=\; \lim_{x \to -\infty} f_{1/2}\bigl(f_{1/2}(x)\bigr) \;=\; \lim_{x \to -\infty} e^{x} \;=\; 0 ,
+\]
+unique by Lemma~\ref{lem:injective}, with $0 = f_{1/2}(a) > a$ by~\eqref{eq:above}. Finally
+$a \notin f_{1/2}(D)$, that interval being open.
+\end{proof}
+
+Collecting the consequences, and recording the limits established in the proof,
+\begin{equation}\label{eq:rangebox}
+  \boxed{\;
+    \begin{gathered}
+      a < 0, \qquad f_{1/2}(a) = 0, \qquad f_{1/2}(D) = (a, \infty), \\[2pt]
+      \lim_{x \to -\infty} f_{1/2}(x) = a, \qquad
+      \lim_{x \to +\infty} f_{1/2}(x) = +\infty .
+    \end{gathered}
+  \;}
+\end{equation}
+Iterating $f_{1/2}$ from $a$ and using~\eqref{eq:main} at each second step gives the orbit
+\begin{equation}\label{eq:orbit}
+  a \xrightarrow{\ f_{1/2}\ } 0 \xrightarrow{\ f_{1/2}\ } e^{a} \xrightarrow{\ f_{1/2}\ } 1
+    \xrightarrow{\ f_{1/2}\ } e^{e^{a}} \xrightarrow{\ f_{1/2}\ } e \xrightarrow{\ f_{1/2}\ } \cdots
+\end{equation}
+which interleaves the $\exp$-orbits of $a$ and of $0$; the number $a$ fixes it entirely.
+This settles the entry of~\eqref{eq:ranges} that was left open: the bounded-below rungs are
+$f_{1}$ and $f_{1/2}$, with
+\begin{equation}\label{eq:endpoints}
+  \boxed{\;
+    \inf \Ran(f_{1}) = 0 , \qquad
+    \inf \Ran(f_{1/2}) = a ,
+  \;}
+\end{equation}
+neither infimum attained. So $a$ is to the half-rung exactly what $0$ is to the full one,
+and~\eqref{eq:orbit} places the two infima one $f_{1/2}$-step apart, $f_{1/2}(a) = 0$.
+
+\subsection*{All continuous solutions}
+
+The endpoint $a$ and the piece of $f_{1/2}$ over $[a,0]$ are not merely consequences of a
+continuous solution: together they \emph{are} one. The orbit~\eqref{eq:orbit} cuts the
+line into consecutive intervals. Put
+\begin{equation}\label{eq:nodes}
+  \begin{gathered}
+  c_{0} = a, \qquad c_{1} = 0, \qquad c_{n+2} = e^{c_{n}} , \\[2pt]
+  a = c_{0} < 0 = c_{1} < e^{a} = c_{2} < 1 = c_{3} < e^{e^{a}} = c_{4} < e = c_{5} < \cdots ,
+  \end{gathered}
+\end{equation}
+strictly increasing because $c_{0} < c_{1} < c_{2} < c_{3}$ and $\exp$ preserves order, and
+unbounded because $c_{2n} = \exp^{\circ n}(a)$.
+
+\begin{theorem}\label{thm:classify}
+Let $a < 0$ and let $h \colon [a,0] \to [0,e^{a}]$ be an increasing homeomorphism. There is
+exactly one continuous solution $f$ of~\eqref{eq:main} with $\restr{f}{[a,0]} = h$, namely
+\begin{equation}\label{eq:build}
+  f(x) \;=\;
+  \begin{cases}
+    h^{-1}(e^{x}),                        & x < a, \\
+    h(x),                                 & a \le x \le 0, \\
+    \exp\bigl(f^{-1}(x)\bigr),            & x \ge 0,
+  \end{cases}
+\end{equation}
+the last line read recursively: on $[c_{n+1}, c_{n+2}]$ it uses the inverse of the piece
+already built on $[c_{n}, c_{n+1}]$. Conversely every continuous solution arises in this way,
+with $a$ from Proposition~\ref{prop:below} and $h = \restr{f}{[a,0]}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Converse and uniqueness.} Let $f$ be a continuous solution. Then $f(c_{0}) = c_{1}$,
+$f(c_{1}) = c_{2}$, and $f(c_{n+2}) = f(e^{c_{n}}) = e^{f(c_{n})} = c_{n+3}$ by
+Proposition~\ref{prop:commute}; since $f$ is an increasing bijection onto $(a,\infty)$, it
+maps each $[c_{n}, c_{n+1}]$ onto $[c_{n+1}, c_{n+2}]$ and $(-\infty, a)$ onto $(a, 0)$. If
+$y = f(x)$ then~\eqref{eq:main} reads $f(y) = e^{x} = \exp(f^{-1}(y))$, which is the third
+line of~\eqref{eq:build}; and for $x < a$, $f(x) \in (a,0)$ with $h(f(x)) = e^{x}$, which is
+the first. So $f$ is determined by $h = \restr{f}{[a,0]}$, an increasing homeomorphism onto
+$[0, e^{a}]$.
+
+\emph{Existence.} Put $f_{0} = h$ on $[c_{0}, c_{1}]$ and $f_{n+1} = \exp \circ f_{n}^{-1}$ on
+$[c_{n+1}, c_{n+2}]$. By induction $f_{n}$ is an increasing homeomorphism of $[c_{n}, c_{n+1}]$
+onto $[c_{n+1}, c_{n+2}]$, since $\exp$ carries $[c_{n}, c_{n+1}]$ onto $[c_{n+2}, c_{n+3}]$.
+Neighbouring pieces agree at the shared node,
+$f_{n+1}(c_{n+1}) = \exp(f_{n}^{-1}(c_{n+1})) = e^{c_{n}} = c_{n+2} = f_{n}(c_{n+1})$, and on
+$(-\infty, a)$ the value $h^{-1}(e^{x}) \in (a,0)$ tends to $h^{-1}(e^{a}) = 0 = h(a)$ as
+$x \uparrow a$. So $f$ is continuous on $\R$. Finally, for $x \in [c_{n}, c_{n+1}]$,
+$f(f(x)) = f_{n+1}(f_{n}(x)) = e^{x}$, and for $x < a$, $f(f(x)) = h(h^{-1}(e^{x})) = e^{x}$.
+\end{proof}
+
+So the continuous solutions are parametrised, exactly and without redundancy, by
+\begin{equation}\label{eq:freedom}
+  \boxed{\;
+    \begin{gathered}
+    \bigl\{ f \ \text{continuous},\ f \circ f = \exp \bigr\}
+    \;\longleftrightarrow\;
+    \bigl\{ (a, h) \bigr\} , \\[2pt]
+    a < 0, \qquad h \colon [a,0] \to [0,e^{a}] \ \text{an increasing homeomorphism} ,
+    \end{gathered}
+  \;}
+\end{equation}
+and in particular $a \in (-\infty, 0)$, equivalently $f_{1/2}(0) = e^{a} \in (0,1)$, is
+completely free: continuity leaves a function's worth of freedom.
+
+Unwinding the recursion in~\eqref{eq:build} with Proposition~\ref{prop:commute} gives every
+continuous solution as a finite tower of exponentials and logarithms around its seed.
+Since $[c_{2k}, c_{2k+1}] = \exp^{\circ k}([a,0])$ and
+$[c_{2k+1}, c_{2k+2}] = \exp^{\circ k}([0,e^{a}])$,
+\begin{equation}\label{eq:tower}
+  \boxed{\;
+  f(x) \;=\;
+  \begin{cases}
+    h^{-1}(e^{x}),                                          & x < a, \\
+    \exp^{\circ k}\bigl(h(\log^{\circ k} x)\bigr),          & x \in [c_{2k}, c_{2k+1}], \\
+    \exp^{\circ (k+1)}\bigl(h^{-1}(\log^{\circ k} x)\bigr), & x \in [c_{2k+1}, c_{2k+2}],
+  \end{cases}
+  \qquad k \ge 0 .
+  \;}
+\end{equation}
+This is the nested exponential--logarithmic structure of the problem in closed form. It
+is not a continued fraction: the depth $k$ is finite at each $x$, set by how many
+logarithms bring $x$ into the fundamental interval $[a, e^{a}]$.
+
+\emph{Gluing at the nodes.} Inside each interval the pieces are exactly as smooth as $h$;
+only the nodes can fail. Differentiating~\eqref{eq:build}, the one-sided derivatives at
+$0$ are $h'(0)$ from the left and $e^{a}/h'(a)$ from the right; at $a$ they are
+$e^{a}/h'(0)$ and $h'(a)$; and at each later node $c_{n+2}$ the two one-sided derivatives
+are $e^{c_{n+1}}$ divided by those at $c_{n+1}$, so a match at $c_{n+1}$ propagates to
+$c_{n+2}$. Hence:
+
+\begin{corollary}\label{cor:C1}
+If $h \in C^{1}[a,0]$ with $h' > 0$, the solution~\eqref{eq:build} is $C^{1}$ on $\R$ if and
+only if
+\begin{equation}\label{eq:C1glue}
+  h'(a)\, h'(0) \;=\; e^{a} .
+\end{equation}
+\end{corollary}
+
+This is the relation $f'(0)f'(a) = e^{a}$ that Section~\ref{sec:diff} derives as
+\emph{necessary}~\eqref{eq:derivpos}; here it is also sufficient. For a linear seed,
+$h'$ is the constant $e^{a}/\abs{a}$ and~\eqref{eq:C1glue} becomes $e^{a} = a^{2}$, i.e.
+$a = -2W_{0}(\tfrac12) = -0.7034674225\ldots$; for every other $a$ the linear seed gives a
+continuous solution with a corner at every node. Continuity therefore does not imply
+differentiability. The solution drawn in Figure~\ref{fig:ladder} uses a cubic seed built
+to satisfy~\eqref{eq:C1glue}.
+
+Without continuity there is far more freedom still. The intervals
+$(-\infty,0], (0,1], (1,e], \ldots$ are $\exp^{\circ n}\bigl((-\infty,0]\bigr)$,
+$n \ge 0$, and partition $\R$, so every real number is $\exp^{\circ n}(y)$ for exactly one
+$n \ge 0$ and one $y \le 0$.
+
+\begin{proposition}\label{prop:discont}
+Equation~\eqref{eq:main} has discontinuous solutions.
+\end{proposition}
+
+\begin{proof}
+Let $f$ be a continuous solution, fix $p < 0$, and choose $q < 0$, $q \neq p$, outside the
+countable set $\{\log^{\circ n} f(p)\}$, so that $f(p)$ lies on neither $\exp$-orbit
+$O_{p} = \{\exp^{\circ n}(p)\}$ nor $O_{q}$ (it is not on $O_{p}$ because
+$p < f(p) < e^{p}$). Let $\sigma$ swap $\exp^{\circ n}(p) \leftrightarrow \exp^{\circ n}(q)$
+for every $n \ge 0$ and fix every other point. Then $\sigma$ is an involution with
+$\sigma \circ \exp = \exp \circ \sigma$, so $g := \sigma \circ f \circ \sigma$ satisfies
+$g \circ g = \sigma \circ \exp \circ \sigma = \exp$. Off the countable set
+$O_{p} \cup O_{q} \cup f^{-1}(O_{p} \cup O_{q})$ we have $g = f$; if $g$ were continuous it
+would equal $f$ everywhere, giving $f(p) = g(p) = \sigma(f(q))$, hence
+$f(q) = \sigma(f(p)) = f(p)$ and $q = p$, a contradiction.
+\end{proof}
+
+\subsection*{The canonical half-iterate}
+
+Everything so far holds for \emph{any} continuous solution of~\eqref{eq:main}, and $a$ is not the
+same number for all of them: by~\eqref{eq:freedom} it can be any negative number. One solution is nevertheless distinguished --- Kneser's real-analytic
+one~\cite{kneser1950}, singled out among Abel functions by the uniqueness theorem of Trappmann and
+Kouznetsov~\cite{trappmann2009} --- and for it $a$ is a definite number. \add{It is constructed in
+Section~\ref{sec:abel} (Definition~\ref{def:canonical}), from Kneser's holomorphic chart on one
+fundamental interval of $\exp$; here only its value at one point is needed.} What follows records that
+number, and how little has to be imported to get it.
+
+\emph{One value suffices.} The orbit~\eqref{eq:orbit} already contains the reduction. Its second
+step reads $f_{1/2}(0) = e^{a}$, so
+\begin{equation}\label{eq:aisvalue}
+  \boxed{\; a \;=\; \log f_{1/2}(0) . \;}
+\end{equation}
+The endpoint is therefore not an independent constant: it is the logarithm of the rung's value at
+one point, and~\eqref{eq:main} propagates either datum along the whole orbit. A numerical
+determination of the canonical rung need produce exactly one number.
+
+\emph{The number.} Write $\kappa(0) = f_{1/2}(0)$. Computation of the canonical rung gives
+\begin{equation}\label{eq:kappa}
+  \boxed{\;
+    \kappa(0) \;=\; 0.4985632879\ldots, \qquad
+    a \;=\; \log \kappa(0) \;=\; -0.6960247409\ldots
+  \;}
+\end{equation}
+In the super-exponential normalisation --- $\operatorname{tet}(0) = 1$ and
+$\operatorname{tet}(x+1) = e^{\operatorname{tet}(x)}$, so that
+$f_{1/2}(z) = \operatorname{tet}\bigl(\operatorname{tet}^{-1}(z) + \tfrac12\bigr)$ --- one has
+$\operatorname{tet}(-1) = \log \operatorname{tet}(0) = 0$, whence
+$\operatorname{tet}^{-1}(0) = -1$ and
+\[
+  \kappa(0) \;=\; f_{1/2}(0) \;=\; \operatorname{tet}(-\tfrac12) ,
+\]
+which is the form in which the constant is tabulated.
+
+\begin{remark}[analyticity alone does not select]\label{rem:analytic}
+Real-analyticity is not what singles the canonical rung out. Let $\theta$ be real-analytic
+and $1$-periodic with $\theta(0) = 0$ and $\abs{\theta'} < 1$, for instance
+$\theta(y) = \varepsilon \sin 2\pi y$ with $0 < \varepsilon < 1/2\pi$. Then
+$y \mapsto y + \theta(y)$ is an increasing analytic bijection of $(-2,\infty)$, so
+$F := \operatorname{tet} \circ (\id + \theta)$ is again real-analytic and increasing from
+$(-2,\infty)$ onto $\R$, with $F(y+1) = e^{F(y)}$; and $F\bigl(F^{-1}(x) + \tfrac12\bigr)$ is a
+real-analytic solution of~\eqref{eq:main}. It is the canonical one only if $\id + \theta$
+commutes with $y \mapsto y + \tfrac12$, i.e.\ $\theta(y + \tfrac12) = \theta(y)$, which fails
+for $\varepsilon \sin 2\pi y$. The selection is made by complex-analytic conditions on
+$\operatorname{tet}$~\cite{trappmann2009,paulsencowgill2017}, not by real regularity.
+\end{remark}
+
+\begin{remark}[how the value is obtained, and one caution]\label{rem:kappa}
+Kneser's own route, and the numerical treatments that follow it~\cite{paulsencowgill2017,paulsen2019},
+pass through a $1$-periodic
+correction $\theta$ built from the Koenigs function of $\exp$ at $L$~\eqref{eq:L}. That $\theta$ is
+holomorphic and $1$-periodic on a half-plane and so has a Fourier series, but it \emph{blows up at
+every integer}, because the relevant chart has a triple-logarithmic singularity at $z = 1$; slow
+Fourier decay is therefore intrinsic to the route rather than an artefact of any particular fit.
+The value~\eqref{eq:kappa} was instead obtained by a Cauchy-integral scheme carried out directly in
+the $z$-plane, which never forms the Koenigs function, the Abel chart or $\theta$, so the
+singularity never enters. As a check against a quantity not used in the construction, the same
+scheme returns $\operatorname{tet}(\tfrac12) = 1.6463542337\ldots$, reproducing the tabulated value.
+Since $\kappa(0) = \operatorname{tet}(-\tfrac12) = \log \operatorname{tet}(\tfrac12)$ exactly, the
+$50$-digit value of $\operatorname{tet}(\tfrac12)$ tabulated by the cross-track method
+of~\cite{paulsencowgill2017} gives an independent determination,
+\begin{align*}
+  \kappa(0) &= 0.49856328794111\ldots, \\
+  a         &= -0.69602474088608\ldots,
+\end{align*}
+and the two schemes agree to $4 \times 10^{-15}$, which is why only $14$ digits are
+shown.\footnote{The $29$-digit values derived from~\cite{paulsencowgill2017} are recorded, with
+their provenance, in \code{code/constants.txt}.}
+
+\emph{Status of these digits.} Neither computation carries a proven error bound ---
+\cite{paulsencowgill2017} state that convergence of their method is not proved --- so
+\eqref{eq:kappa} is a numerical determination, not a certified enclosure. A certificate needs
+three things: an exact solution near the computed one (a Newton--Kantorovich argument, whose
+linearisation is the difference equation $\eta(z+1) - \eta(z) = s(z)$ on a strip); rigorous
+enclosures of the defect and of the tails at $\pm i\infty$; and an identification of that exact
+solution with Kneser's through a uniqueness theorem whose hypotheses, including injectivity on
+a fundamental region, can be verified for it. The last step is the hard one.
+
+The caution is worth recording with the number. An earlier version of the same scheme converged
+cleanly, with a residual of $3 \times 10^{-15}$, to $0.4560$ --- the solver was sound and the
+equations were wrong. A small residual certifies the solve, not the system; only agreement with an
+independently tabulated quantity distinguishes the two.
+\end{remark}
+
+Nothing later in this document uses~\eqref{eq:kappa}: the results of Sections~\ref{sec:cont}
+and~\ref{sec:diff} are statements about every solution, and the canonical one is simply the member
+for which the free constant has been pinned down.
+
+\subsection*{Intercepts}
+
+With $a$ in hand every rung can be evaluated at $0$ and solved for its zero, and each rung
+meets each axis at most once, by injectivity. The values at $0$ are the second step of the
+orbit~\eqref{eq:orbit}:
+\begin{equation}\label{eq:atzero}
+  \begin{aligned}
+    f_{1}(0)    &\;=\; 1,        &&\quad                              \\
+    f_{1/2}(0)  &\;=\; e^{a},    &&\quad \in (0,1) \ \text{since } a<0, \\
+    f_{0}(0)    &\;=\; 0,        &&
+  \end{aligned}
+\end{equation}
+and the zeros are
+\begin{equation}\label{eq:zeros}
+  \begin{aligned}
+    f_{1}(x) = 0    &\quad\text{has no solution},   &&\quad \Ran(f_{1}) = (0,\infty),   \\
+    f_{1/2}(x) = 0  &\quad\text{at } x = a,         &&\quad\text{Proposition~\ref{prop:below}}, \\
+    f_{0}(x) = 0    &\quad\text{at } x = 0 .        &&
+  \end{aligned}
+\end{equation}
+The half-rung is the only one of the three to meet the two axes at two distinct points, and
+those two points are consecutive steps of~\eqref{eq:orbit}:
+\begin{equation}\label{eq:intercepts}
+  \boxed{\;
+    (a, 0) \ \text{and} \ (0, e^{a}) \ \text{on } f_{1/2}, \qquad
+    (0, 1) \ \text{on } f_{1}, \qquad
+    (0, 0) \ \text{on } f_{0} .
+  \;}
+\end{equation}
+The three $y$-intercepts $0 < e^{a} < 1$ are already ordered by the index, as~\eqref{eq:ordered}
+requires at $x = 0$.
+
+\subsection*{Order}
+
+Evaluating~\eqref{eq:above} at $f_{1/2}(x)$ gives $f_{1/2}(f_{1/2}(x)) > f_{1/2}(x)$, i.e.
+$e^{x} > f_{1/2}(x)$, so the half-rung is trapped between the identity and the exponential,
+and the three rungs are ordered pointwise by their index on the whole line:
+\begin{equation}\label{eq:ordered}
+  \boxed{\;
+    \underbrace{x}_{f_{0}} \;<\;
+    \underbrace{f_{1/2}(x)}_{f_{1/2}} \;<\;
+    \underbrace{e^{x}}_{f_{1}} ,
+    \qquad x \in D .
+  \;}
+\end{equation}
+So $s < t$ implies $f_{s} < f_{t}$ pointwise, with no restriction on $x$. Since $f_{1/2}$
+is increasing, every iterate preserves order, so each forward orbit is strictly increasing,
+and substituting $f_{1/2}^{\circ 2} = \exp$, $f_{1/2}^{\circ 4} = \exp^{\circ 2}$
+from~\eqref{eq:iterates},
+\begin{equation}\label{eq:interleave}
+  x \;<\; f_{1/2}(x) \;<\; e^{x} \;<\; f_{1/2}^{\circ 3}(x) \;<\; e^{e^{x}} \;<\; \cdots ,
+  \qquad f_{1/2}^{\circ 3}(x) = f_{1/2}(e^{x}) = e^{f_{1/2}(x)} ,
+\end{equation}
+the last equality by Proposition~\ref{prop:commute}. Every forward $f_{1/2}$-orbit thus
+interleaves the corresponding $\exp$-orbit, one term of each in alternation.
+
+\subsection*{Growth}
+
+The sandwich~\eqref{eq:ordered} says $f_{1/2}$ lies between $x$ and $e^{x}$; the two
+obstructions below say it is not close to either end. Both work by feeding the assumed
+bound into~\eqref{eq:main} at the argument $f_{1/2}(x)$, which is legitimate because
+$f_{1/2}(x) \to \infty$ by~\eqref{eq:rangebox}, so a hypothesis assumed for all large
+arguments may be applied there.
+
+If $f_{1/2}(x) \le Cx^{k}$ for all large $x$ (with $C, k > 0$), then
+\[
+  e^{x} \;=\; f_{1/2}\bigl(f_{1/2}(x)\bigr) \;\le\; C\,f_{1/2}(x)^{k} \;\le\; C\bigl(Cx^{k}\bigr)^{k}
+        \;=\; C^{\,k+1} x^{k^{2}} ,
+\]
+which fails for large $x$. If $f_{1/2}(x) \ge e^{cx}$ for all large $x$ (with $c > 0$), then
+\[
+  e^{x} \;=\; f_{1/2}\bigl(f_{1/2}(x)\bigr) \;\ge\; e^{\,c f_{1/2}(x)} \;\ge\; e^{\,c e^{cx}}
+  \;\Longrightarrow\; x \;\ge\; c\,e^{cx} ,
+\]
+also false for large $x$. Hence
+\begin{equation}\label{eq:growth}
+  \boxed{\;
+  f_{1/2} \neq O(x^{k}) \ \ \text{for every } k > 0,
+  \qquad
+  f_{1/2}(x) \ge e^{cx} \ \text{eventually holds for no } c > 0 .
+  \;}
+\end{equation}
+These are statements along sequences only. The nodes~\eqref{eq:nodes} upgrade them to
+limits.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:sharpgrowth}
+Every continuous solution satisfies
+\begin{equation}\label{eq:sharpgrowth}
+  \boxed{\;
+    \lim_{x \to +\infty} \frac{f_{1/2}(x)}{x^{k}} = +\infty \ \ (k > 0), \quad
+    \lim_{x \to +\infty} \frac{\log f_{1/2}(x)}{x} = 0 , \quad
+    \lim_{x \to +\infty} \bigl(x - f_{1/2}^{-1}(x)\bigr) = +\infty .
+  \;}
+\end{equation}
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Write $f = f_{1/2}$. \emph{Step 1: $f(y)/y \to \infty$.} The number
+$\delta := \min_{[a, e^{a}]} (f(u) - u)$ is positive, by~\eqref{eq:above} and compactness.
+Every $y \ge c_{2}$ is $\exp^{\circ k}(u)$ for some $k \ge 1$ and $u \in [a, e^{a})$, and then
+$f(y) = \exp^{\circ k}(f(u))$ with $f(u) \ge u + \delta$. The derivative
+$(\exp^{\circ j})'(v) = \prod_{i=1}^{j} \exp^{\circ i}(v)$ (by the chain rule, every factor evaluated
+at the same point $v$) is increasing in $v$, so by the mean value
+theorem
+\[
+  \frac{f(y)}{y} \;=\; \exp\bigl(\exp^{\circ(k-1)}(f(u)) - \exp^{\circ(k-1)}(u)\bigr)
+  \;\ge\; \exp\bigl(\delta\, P_{k-1}\bigr), \qquad
+  P_{j} := \prod_{i=1}^{j} \exp^{\circ i}(a) ,
+\]
+and $P_{j} \to \infty$. As $y \to \infty$, $k \to \infty$.
+
+\emph{Step 2: the rest.} Putting $x = f(y)$ in~\eqref{eq:inverse},
+$\log f(x)/x = f^{-1}(x)/x = y/f(y) \to 0$, and $x - f^{-1}(x) = f(y) - y \to \infty$.
+Putting $x = e^{t}$ and using $f^{-1}(e^{t}) = f(t)$ (both are the $f$-preimage of $e^{t}$),
+$f^{-1}(x)/\log x = f(t)/t \to \infty$, so
+$\log\bigl(f(x)/x^{k}\bigr) = f^{-1}(x) - k \log x = \log x\,\bigl(f(t)/t - k\bigr) \to \infty$.
+\end{proof}
+
+So the half-rung beats every power and loses to every exponential, not merely along
+sequences but eventually, for every continuous solution. Two consequences place it
+between its neighbours. First, $f_{1/2}(x)/e^{x} = e^{-(x - f_{1/2}^{-1}(x))} \to 0$, so the
+gap $\Delta(x) := e^{x} - f_{1/2}(x)$, which tends to $-a$ as $x \to -\infty$, tends to
+$+\infty$ as $x \to +\infty$; and the relative position
+\begin{equation}\label{eq:position}
+  R(x) \;:=\; \frac{f_{1/2}(x) - x}{e^{x} - x} \in (0,1)
+  \qquad\text{satisfies}\qquad
+  \lim_{x \to -\infty} R(x) = 1, \qquad \lim_{x \to +\infty} R(x) = 0 .
+\end{equation}
+The half-rung hugs $\exp$ on the left and the identity on the right, in the relative sense.
+Second, the Laplace transform $\int_{0}^{\infty} e^{-sx} f_{1/2}(x)\,dx$ converges for every
+$s > 0$, and the two pointwise ``midpoints'' of $x$ and $e^{x}$ both overshoot by an unbounded
+factor: $f_{1/2}(x) \big/ \sqrt{x e^{x}} \to 0$ and $f_{1/2}(x) \big/ \tfrac12(x + e^{x}) \to 0$.
+The correct midpoint is dynamical, and~\eqref{eq:mean} identifies it.
+
+The limits also give the sandwich~\eqref{eq:ordered} a collar of fixed width on both sides, and
+the two widths are one constant read one step apart.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}\label{prop:collar}
+Let $f = f_{1/2}$ be continuous. Then $m := \min_{\R} (f - \id)$ exists, is positive, and is
+attained in $(-\infty, 1]$; and
+\[
+  \mu := \inf_{x \in \R} \bigl(e^{x} - f(x)\bigr) \;=\; \inf_{(a, \infty)} (f - \id) \;\ge\; m > 0 .
+\]
+Consequently
+\begin{equation}\label{eq:collar}
+  \boxed{\; x + m \;\le\; f_{1/2}(x) \;\le\; e^{x} - \mu \;\le\; e^{x} - m \qquad (x \in \R). \;}
+\end{equation}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+$f - \id$ is continuous and positive, tends to $+\infty$ at $-\infty$ because $f \to a$, and at
+$+\infty$ by Theorem~\ref{thm:sharpgrowth}. For $x = e^{w} \ge 1$,
+$f(x) - x = e^{f(w)} - e^{w} = e^{w}\bigl(e^{f(w) - w} - 1\bigr) \ge f(w) - w$, so every value on
+$[1, \infty)$ is dominated by a value at a smaller argument, and finitely many logarithms reach
+$(-\infty, 1)$; the infimum is therefore a minimum over $(-\infty, 1]$. For the second collar,
+$e^{x} - f(x) = f(f(x)) - f(x) = (f - \id)(f(x))$, and $f(\R) = (a, \infty)$.
+\end{proof}
+
+The constant $\delta = \min_{[a, e^{a}]}(f - \id)$ in the proof of Theorem~\ref{thm:sharpgrowth}
+satisfies $\delta \ge m$, with equality exactly when a minimiser lies in $[a, e^{a}]$. For the
+canonical rung (numerically) $m = \mu = 0.4834793129\ldots$, attained at $\xi = 0.24121\ldots$,
+where $f'(\xi) = 1$, and, for $\mu$, at $\log f(\xi) = -0.32201\ldots$; since $\xi \in [a, e^{a}]$,
+there $\delta = m$ as well.
+
+The end behaviour of the three rungs, from~\eqref{eq:rangebox} and~\eqref{eq:endpoints}, is
+\begin{equation}\label{eq:limits}
+  \begin{aligned}
+    f_{1}    &= \exp:    &\quad \lim_{x \to +\infty} e^{x} &= +\infty, &\quad
+                                \lim_{x \to -\infty} e^{x} &= 0 , \\
+    f_{1/2}  &= f_{1/2}: &\quad \lim_{x \to +\infty} f_{1/2}(x) &= +\infty, &\quad
+                                \lim_{x \to -\infty} f_{1/2}(x) &= a , \\
+    f_{0}    &= \id:     &\quad \lim_{x \to +\infty} x &= +\infty, &\quad
+                                \lim_{x \to -\infty} x &= -\infty .
+  \end{aligned}
+\end{equation}
+Every rung tends to $+\infty$ on the right; they differ on the left, where the two upper
+rungs converge to a finite value --- $0$ and $a$, the infima of~\eqref{eq:endpoints} ---
+and the identity diverges.
+
+\subsection*{Concavity}
+
+The growth obstruction has a geometric consequence that needs no derivative.
+
+\begin{pending}
+\begin{proposition}\label{prop:notconcave}
+$f_{1/2}$ is not concave on any half-line $(-\infty, c]$ or $[c, \infty)$.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Chord slopes of a concave function decrease from left to right. If $f = f_{1/2}$ were
+concave on $[c,\infty)$, fix $y_{0} > c$ and let $S = (f(y_{0}) - f(c))/(y_{0} - c) > 0$;
+then $f(x) \le f(y_{0}) + S(x - y_{0})$ for $x > y_{0}$, so $f = O(x)$,
+contradicting~\eqref{eq:growth}. If $f$ were concave on $(-\infty, c]$, fix $y_{0} < c$ and
+let $s = (f(c) - f(y_{0}))/(c - y_{0}) > 0$; then $f(x) \le f(y_{0}) - s(y_{0} - x)$ for
+$x < y_{0}$, so $f(x) \to -\infty$ as $x \to -\infty$, contradicting $f > a$.
+\end{proof}
+
+\section{Abel coordinates and dynamics}\label{sec:abel}
+
+\emph{Continuity of $f_{1/2}$ remains the only hypothesis, and $f$ denotes $f_{1/2}$.} The
+classification of Theorem~\ref{thm:classify} has a coordinate-free reading: the half-rung is
+a translation by $\tfrac12$ in a suitable coordinate on the line. That coordinate makes the
+whole ladder, the ``midpoint'' character of $f$, its invariant measures and its orbit
+counts transparent.
+
+\subsection*{The Abel coordinate}
+
+Call a continuous strictly increasing $A \colon \R \to \R$ an \emph{Abel coordinate} for
+$\exp$ if $A(e^{x}) = A(x) + 1$. Letting $x \to -\infty$ and $x = \exp^{\circ n}(0)$ shows that
+$A(\R) = (A(0) - 1, \infty)$.
+
+\begin{theorem}\label{thm:abel}
+A continuous $f$ solves~\eqref{eq:main} if and only if
+\begin{equation}\label{eq:abelform}
+  \boxed{\; f \;=\; A^{-1} \circ \bigl(A + \tfrac12\bigr) \;}
+\end{equation}
+for some Abel coordinate $A$; then $A(f(x)) = A(x) + \tfrac12$. Two Abel coordinates $A_{1}$,
+$A_{2}$ give the same $f$ exactly when $A_{2} = p \circ A_{1}$ for an increasing homeomorphism
+$p$ between their ranges with $p(s + \tfrac12) = p(s) + \tfrac12$.
+\end{theorem}
+
+\begin{proof}
+If $A$ is an Abel coordinate, $A(x) + \tfrac12$ lies in $A(\R)$, so~\eqref{eq:abelform}
+defines a continuous increasing $f$ on $\R$ with
+$f(f(x)) = A^{-1}(A(x) + 1) = e^{x}$. Conversely, given a continuous solution with endpoint
+$a$ and nodes $c_{n}$, fix any increasing homeomorphism $\sigma \colon [a,0] \to [0,\tfrac12]$
+and set
+\[
+  A(x) = \sigma\bigl(f^{\circ -n}(x)\bigr) + \tfrac{n}{2} \ \ \text{on } [c_{n}, c_{n+1}), \qquad
+  A(x) = \sigma\bigl(f(x)\bigr) - \tfrac12 \ \ \text{on } (-\infty, a) .
+\]
+The pieces agree at the nodes ($\sigma(0) + \tfrac{n}{2} = \sigma(a) + \tfrac{n+1}{2}$) and at
+$a$, so $A$ is continuous, increasing, onto $(-\tfrac12, \infty)$, and satisfies
+$A \circ f = A + \tfrac12$ by construction; hence $A(e^{x}) = A(f(f(x))) = A(x) + 1$. For the
+last statement, $A_{2} \circ f = A_{2} + \tfrac12$ and $A_{1} \circ f = A_{1} + \tfrac12$ say
+precisely that $p = A_{2} \circ A_{1}^{-1}$ commutes with $s \mapsto s + \tfrac12$.
+\end{proof}
+
+The ladder becomes a semiflow. For an Abel coordinate $A$ put
+\begin{equation}\label{eq:flow}
+  f_{t} \;:=\; A^{-1} \circ (A + t), \qquad t \ge 0 :
+  \qquad
+  f_{0} = \id, \quad f_{1/2} = f, \quad f_{1} = \exp, \quad f_{s} \circ f_{t} = f_{s+t},
+\end{equation}
+continuous in $(t,x)$ and defined on all of $\R$; for $t < 0$ it is defined on
+$\{A > A(0) - 1 - t\}$, which for $t = -\tfrac12$ is $(a, \infty)$, the domain
+of~\eqref{eq:inverse}. Two remarks keep this honest.
+\begin{itemize}[nosep]
+  \item \emph{The flow is not determined by $f$.} With $A$ normalised to the range
+    $(-\tfrac12, \infty)$ and $p(s) = s + \varepsilon \sin 4\pi s$, $0 < \varepsilon < 1/4\pi$,
+    the coordinate $p \circ A$ gives the same $f$ by Theorem~\ref{thm:abel}, but a different
+    quarter-rung $f_{1/4}$, because $p$ commutes with $+\tfrac12$ and not with $+\tfrac14$. No
+    continuous half-iterate of $\exp$ has a unique continuous square root.
+  \item \emph{All continuous solutions are one solution up to coordinates.} Normalising
+    two Abel coordinates to the range $(-\tfrac12, \infty)$, $\sigma = A_{1}^{-1} \circ A_{2}$ is
+    a homeomorphism of $\R$ with $\sigma \circ \exp = \exp \circ \sigma$ and
+    $\sigma \circ f_{(2)} = f_{(1)} \circ \sigma$. The differences between solutions --- their
+    smoothness, their convexity, the value of $a$ --- are invisible to topological
+    dynamics and live entirely in the regularity of $\sigma$.
+\end{itemize}
+
+\subsection*{\add{The canonical Abel coordinate}}
+
+\begin{added}
+Theorem~\ref{thm:abel} produces a half-iterate from any Abel coordinate, so a particular
+half-iterate is the choice of a particular $A$. An Abel coordinate is fixed by its values on one
+fundamental interval of $\exp$, and the canonical one is the coordinate whose values there are
+those of Kneser's holomorphic chart.
+
+\begin{proposition}[an Abel coordinate is determined by one window]\label{prop:window}
+Let $I = (p, q)$ with $p < 1$, $e^{p} < q$ and $p < \log q$, and let $\alpha \colon I \to \R$ be
+continuous and strictly increasing, with $\alpha(e^{y}) = \alpha(y) + 1$ whenever $y, e^{y} \in I$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item There is exactly one Abel coordinate $A$ with $A = \alpha$ on $I$. For every $x \in \R$ there
+        are $n \ge 0$ and $y \in I$ with $\exp^{\circ n}(x) = y$ or $\exp^{\circ n}(y) = x$, and then
+        $A(x) = \alpha(y) - n$, respectively $A(x) = \alpha(y) + n$, whichever representation is used.
+  \item If $\alpha$ is real-analytic with $\alpha' > 0$ on $I$, then $A$ is real-analytic with
+        $A' > 0$ on $\R$, and the half-iterate $f = A^{-1} \circ (A + \tfrac12)$ of
+        Theorem~\ref{thm:abel} is real-analytic on $\R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) \emph{Every point is reached.} If $x \le p$, then $e^{x} \le e^{p} < q$; if moreover
+$e^{x} \le p$, then $e^{e^{x}} > 1 > p$ and $e^{e^{x}} \le e^{p} < q$. So at most two steps of $\exp$
+bring $x$ into $I$. If $x \ge q$, then $\log x \ge \log q > p$, and $\log x \le x - 1$, so repeated
+logarithms enter $I$ after finitely many steps.
+\emph{The value does not depend on the representation.} If $y$ and $\exp^{\circ j}(y)$ both lie in
+$I$, so does every point of the orbit between them, because $\exp$ moves points up; applying the
+relation of $\alpha$ step by step gives $\alpha(\exp^{\circ j} y) = \alpha(y) + j$. Two
+representations of the same $x$ are related in this way, in four cases. If $\exp^{\circ n}(x) = y$ and
+$\exp^{\circ n'}(x) = y'$ with $n \le n'$, then $y' = \exp^{\circ(n'-n)}(y)$. If $\exp^{\circ n}(y) = x =
+\exp^{\circ n'}(y')$ with $n \le n'$, then $y = \exp^{\circ(n'-n)}(y')$, by injectivity of $\exp^{\circ n}$.
+If $\exp^{\circ n}(x) = y$ and $\exp^{\circ n'}(y') = x$, then $y = \exp^{\circ(n+n')}(y')$, and the
+fourth case is the same with the roles exchanged. So $A$ is well defined; it equals
+$\alpha$ on $I$, and $A(e^{x}) = A(x) + 1$ because a representation of $x$ gives one of $e^{x}$.
+Any Abel coordinate equal to $\alpha$ on $I$ satisfies the same formula, which gives uniqueness.
+For $n \in \Z$ let $J_{n}$ be the open interval of points carried into $I$ by $\exp^{\circ(-n)}$
+(for $n \le 0$) or by $\log^{\circ n}$ (for $n \ge 0$). On $J_{n}$ the formula reads
+$A = \alpha \circ \exp^{\circ(-n)} + n$, respectively $A = \alpha \circ \log^{\circ n} + n$, so $A$ is
+continuous and strictly increasing there. The $J_{n}$ cover $\R$, and consecutive ones overlap because
+$I$ contains the fundamental interval $[p', e^{p'}]$ for $p' > p$ close to $p$; a function that is
+continuous and increasing on each of a chain of overlapping open intervals covering $\R$ is so on $\R$.
+
+(ii) On each $J_{n}$ the formula of (i) is $\alpha$ composed with $\exp$ or $\log$ finitely many times,
+so it is real-analytic, with derivative $\alpha'$ at the window point times a product of positive
+factors. With $A' > 0$ the inverse of $A$ is real-analytic near every point of $A(\R)$ (analytic
+inverse function theorem), and $f = A^{-1} \circ (A + \tfrac12)$ is real-analytic.
+\end{proof}
+
+Proposition~\ref{prop:window} is the analytic form of Theorem~\ref{thm:classify}: there, a
+continuous solution is fixed by its seed on the fundamental interval $[a, e^{a}]$; here an Abel
+coordinate, and with it a half-iterate, is fixed by its values on any interval containing a
+fundamental interval. The only non-elementary input to the canonical rung is therefore the
+coordinate on one such interval.
+
+\begin{definition}[the canonical rung]\label{def:canonical}
+Kneser's chart~\cite{kneser1950} is an injective holomorphic $\alpha$ with
+$\alpha(e^{z}) = \alpha(z) + 1$, defined on an open set containing the real interval
+$I = (\tfrac12 \Re L, \abs{L})$, real on $I$ and increasing there (for $L$ see~\eqref{eq:L}). Then
+$\alpha' \ne 0$ by injectivity and $\alpha'$ is real on $I$, so $\alpha' > 0$ on $I$; and $I$
+satisfies the hypotheses of Proposition~\ref{prop:window}, since
+$e^{\Re L/2} < e^{\Re L} = \abs{L}$ and $\Re L < 2$. The \emph{canonical Abel coordinate} is the $A$
+of Proposition~\ref{prop:window} for this $\alpha$, and the \emph{canonical rung} is
+\[
+  f_{1/2} \;=\; A^{-1} \circ \bigl(A + \tfrac12\bigr) , \qquad
+  \tet \;=\; A^{-1} \circ \bigl(\,\cdot\, + A(1)\bigr) \ \text{on } (-2, \infty) .
+\]
+Adding a constant to $\alpha$ changes neither.
+\end{definition}
+
+So $\tet$ is real-analytic and strictly increasing from $(-2,\infty)$ onto $\R$, because
+$A(\R) = (A(0) - 1, \infty)$ and $A(1) = A(0) + 1$; $\tet(t+1) = e^{\tet(t)}$, $\tet(0) = 1$, and
+$f_{1/2} = \tet \circ (\slog + \tfrac12)$. The orbit~\eqref{eq:orbit} gives $\tet(-1) = 0$, hence
+$\kappa(0) = f_{1/2}(0) = \tet(-\tfrac12)$, and $a = \log \kappa(0)$ is the endpoint of
+Proposition~\ref{prop:below}.
+
+\begin{remark}[what is imported, and what is checked]\label{rem:imported}
+The existence of the chart is Kneser's theorem in its complex-analytic part, and it remains a
+citation here. That it singles out \emph{the} canonical rung is the uniqueness of the chart
+--- Trappmann and Kouznetsov~\cite{trappmann2009} --- since by Theorem~\ref{thm:abel} a different
+coordinate on the window can give a different half-iterate. Everything after the chart is
+Proposition~\ref{prop:window}. A machine-checked development~\cite{ocac2} constructs such a chart and
+derives from it the statements of this subsection --- the extension, its regularity, $f_{1/2}$,
+$\tet$, $\kappa(0) = \tet(-\tfrac12)$ and the endpoint --- with no hypothesis; it is cited for
+information only. Neither the chart nor its continuation gives hypothesis~\textup{(H)} of
+Section~\ref{sec:cx}.
+\end{remark}
+\end{added}
+
+\subsection*{The dynamical midpoint}
+
+Theorem~\ref{thm:sharpgrowth} showed that the arithmetic and geometric means of $x$ and
+$e^{x}$ are not midpoints of the ladder. The Abel coordinate supplies the one that is. For the
+quasi-arithmetic mean generated by $A$, $M_{A}(x,y) := A^{-1}\bigl(\tfrac12(A(x) + A(y))\bigr)$,
+\begin{equation}\label{eq:mean}
+  \boxed{\;
+    f_{1/2}(x) \;=\; M_{A}\bigl(x, e^{x}\bigr), \qquad
+    f_{t}(x) \;=\; A^{-1}\bigl((1-t)\,A(x) + t\,A(e^{x})\bigr) \quad (0 \le t \le 1),
+  \;}
+\end{equation}
+because $A(e^{x}) = A(x) + 1$. The arithmetic and geometric means are the quasi-arithmetic means
+generated by $\id$ and $\log$, and by Theorem~\ref{thm:sharpgrowth} neither is the half-rung;
+the generator that works is an Abel coordinate. In the $A$-coordinate the three rungs sit at
+$A(x)$, $A(x) + \tfrac12$, $A(x) + 1$: exactly equally spaced, at every $x$. (For the canonical
+rung the geometric mean happens to be close at $x = 1$ --- $f_{1/2}(1) = 1.64635\ldots$ against
+$\sqrt{e} = 1.64872\ldots$ --- but the ratio tends to $0$.)
+
+\subsection*{Invariant measures}
+
+The dynamics of $f$ on $\R$ is wandering: every orbit increases to $+\infty$, and
+$[a, 0), [0, e^{a}), [e^{a}, 1), \ldots$ are disjoint consecutive images of one fundamental
+interval. This forces the invariant measures to be of a special kind, and the two usual notions
+of invariance, which coincide for bijections, separate here because $f$ is not onto.
+
+\begin{pending}
+\begin{proposition}\label{prop:invmeasure}
+Let $\mu$ be a Borel measure on $\R$, with values in $[0, \infty]$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $\mu(f^{-1}(B)) = \mu(B)$ for every Borel $B$, then $\mu = 0$.
+  \item The measures with $\mu(f(B)) = \mu(B)$ for every Borel $B$ correspond bijectively to
+        the Borel measures $\nu$ on $[a, 0)$, through
+        $\mu(B) = \nu\bigl(f(B \cap (-\infty, a))\bigr) + \sum_{n \ge 0} \nu\bigl(f^{\circ -n}(B \cap [c_{n}, c_{n+1}))\bigr)$.
+        Every such $\mu \neq 0$ has $\mu(\R) = \infty$.
+  \item For an Abel coordinate $A$, the Lebesgue--Stieltjes measure $dA$ is of type
+        \textup{(ii)}, and gives mass $\tfrac12$ to every $[x, f(x))$ and mass $1$ to every
+        $[x, e^{x})$.
+\end{enumerate}
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+(i) $f^{-1}((-\infty, a]) = \varnothing$ gives $\mu((-\infty, a]) = 0$. Then
+$f^{-1}([a,0)) = (-\infty, a)$ gives $\mu([a,0)) = 0$, and
+$f^{-1}([c_{n+1}, c_{n+2})) = [c_{n}, c_{n+1})$ propagates this to every node interval.
+(ii) $f$ carries $(-\infty, a)$ onto $(a, 0)$ and $[c_{n}, c_{n+1})$ onto
+$[c_{n+1}, c_{n+2})$, so $\mu(f(B))$ and $\mu(B)$ are the same sum with the index shifted
+by one; conversely an invariant $\mu$ is recovered from $\nu = \restr{\mu}{[a,0)}$ by the same
+decomposition, and $\mu(\R) \ge \sum_{n} \nu([a,0))$. (iii)
+$dA([x, f(x))) = A(f(x)) - A(x) = \tfrac12$, and $dA(f(B)) = dA(B)$ for intervals, hence for
+all Borel sets.
+\end{proof}
+
+So $f$ has no invariant probability measure, the ``invariant integral'' that exists is
+$\int_{x}^{f(x)} dA = \tfrac12$, and it is as non-unique as the Abel coordinate itself.
+
+\subsection*{Escape times and orbit sums}
+
+Because $f^{\circ 2n} = \exp^{\circ n}$ and every orbit is increasing, the orbit of $f$
+refines that of $\exp$ by exactly one intermediate point per step. For $M \ge 0$ put
+$N_{g}(x) = \min\{n \ge 0 : g^{\circ n}(x) > M\}$.
+
+\begin{pending}
+\begin{proposition}\label{prop:escape}
+$N_{f}(x) \in \{2N_{\exp}(x) - 1,\ 2N_{\exp}(x)\}$ whenever $N_{\exp}(x) \ge 1$, and
+$N_{f}(x) = 2N_{\exp}(x) - 1$ exactly when $\exp^{\circ(N_{\exp}(x) - 1)}(x) > f^{-1}(M)$.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+With $N = N_{\exp}(x)$: $f^{\circ(2N-2)}(x) = \exp^{\circ(N-1)}(x) \le M < \exp^{\circ N}(x) =
+f^{\circ 2N}(x)$, and the orbit increases, so $N_{f}(x)$ is $2N - 1$ or $2N$, the former exactly
+when $f\bigl(\exp^{\circ(N-1)}(x)\bigr) > M$.
+\end{proof}
+
+The same splitting governs orbit sums. For any $\varphi$ with $\varphi(y) = O(1/y)$ as
+$y \to \infty$, the series below converge, since orbits grow like towers, and
+\begin{equation}\label{eq:orbitsum}
+  S_{f}(x) := \sum_{n \ge 0} \varphi\bigl(f^{\circ n}(x)\bigr)
+  \;=\; S_{\exp}(x) + S_{\exp}\bigl(f(x)\bigr), \qquad
+  S_{f} - S_{f} \circ f = \varphi , \quad S_{\exp} - S_{\exp} \circ \exp = \varphi ,
+\end{equation}
+with the even terms of $S_{f}$ forming $S_{\exp}(x)$ and the odd ones $S_{\exp}(f(x))$. An orbit sum
+is thus a solution of the cohomological equation of $f$, built from two solutions of the
+cohomological equation of $\exp$; nothing beyond $f$ itself enters.
+
+\subsection*{Integrals}
+
+$F(x) = \int_{0}^{x} f(t)\,dt$ is strictly convex because $F' = f$ is increasing. The inverse
+rung~\eqref{eq:inverse} turns the inverse-function integral into an integral of $f$ itself: by
+Young's equality for the increasing bijection $f \colon \R \to (a,\infty)$, with $f(0) = e^{a}$,
+\begin{equation}\label{eq:young}
+  \int_{0}^{x} f(t)\,dt \;+\; \int_{e^{a}}^{f(x)} \log f(u)\,du \;=\; x\, f(x)
+  \qquad (x \in \R).
+\end{equation}
+The left-tail integral $\int_{-\infty}^{x} (f(t) - a)\,dt$ and its expansion need a derivative at
+$a$, and are treated in~\eqref{eq:lefttail}.
+
+\section{With differentiability}\label{sec:diff}
+
+\emph{Assume in this section that $f_{1/2}$ is differentiable on $D$; a second or third
+derivative is used only where the equation it appears in is used.} The continuity of
+$f_{1/2}'$ is needed once, at the point $a$ in~\eqref{eq:derivends}, and is automatic
+whenever $f_{1/2}''$ exists. Each order of differentiation is a separate hypothesis ---
+by Corollary~\ref{cor:C1}, continuous solutions with no derivative at $0$ exist --- and buys a
+separate layer of structure, so the subsections below are graded by order: what
+$f_{1/2}'$ must satisfy, then $f_{1/2}''$, then $f_{1/2}'''$. Nothing here produces $f_{1/2}$; the functional equation determines
+each derivative only in terms of the lower ones evaluated at two points, $x$ and
+$f_{1/2}(x)$, so derivative data propagates along the orbit~\eqref{eq:orbit} rather than
+being pinned down at any single point.
+
+\subsection*{The differentiated equation}
+
+Differentiating $f_{1/2} \circ f_{1/2} = \exp$ once, twice and three times by the chain
+rule --- writing $f$ for $f_{1/2}$ throughout this section --- gives
+\begin{align}
+  f'\bigl(f(x)\bigr)\, f'(x) &= e^{x}, \label{eq:diff1}\\[2pt]
+  f''\bigl(f(x)\bigr)\, f'(x)^{2} + f'\bigl(f(x)\bigr)\, f''(x) &= e^{x}, \label{eq:diff2}\\[2pt]
+  f'''\bigl(f(x)\bigr)\, f'(x)^{3}
+    + 3 f''\bigl(f(x)\bigr)\, f'(x) f''(x)
+    + f'\bigl(f(x)\bigr)\, f'''(x) &= e^{x}. \label{eq:diff3}
+\end{align}
+The coefficients $1$; $1,1$; $1,3,1$ are those of Fa\`a di Bruno's formula, and the
+pattern continues: at order $n$,
+\begin{equation}\label{eq:faadibruno}
+  f^{(n)}\bigl(f(x)\bigr)\, f'(x)^{n}
+  \;+\; \bigl[\text{terms in } f^{(j)}(f(x)),\, f^{(i)}(x) \ \text{with } j < n \bigr]
+  \;=\; e^{x} ,
+\end{equation}
+so $f^{(n)}(f(x))$ is determined by $f'(x) \neq 0$ and the derivatives of order $< n$ at
+$x$ and at $f(x)$. Two features of~\eqref{eq:diff1}--\eqref{eq:diff3} matter. Every
+equation couples the value at $x$ to the value at $f(x)$ --- one $f_{1/2}$-step up the
+orbit --- so none of them is a pointwise condition. And no real fixed point exists
+by~\eqref{eq:realfix}, so \eqref{eq:diff1} never degenerates into a multiplier equation
+$f'(p)^{2} = e^{p}$: on $\R$ there is no point at which the derivative is pinned outright.
+
+\subsection*{First derivative}
+
+The right-hand side of~\eqref{eq:diff1} never vanishes, so neither factor on the left can,
+and $f'$ has no zero on $D$; being increasing, $f_{1/2}$ has $f' \ge 0$, hence $f' > 0$
+throughout. Only one derivative is used, not its continuity.
+Evaluating~\eqref{eq:diff1} at the two orbit points $a$ and $0$ of~\eqref{eq:orbit}, where
+$f(a) = 0$ and $f(0) = e^{a}$, gives two exact relations between derivative values:
+\begin{equation}\label{eq:derivpos}
+  \boxed{\;f_{1/2}'(x) > 0 \quad (x \in D), \qquad
+    f'(0)\,f'(a) = e^{a}, \qquad f'(e^{a})\,f'(0) = 1 .\;}
+\end{equation}
+Rung by rung, the first derivatives are
+\begin{equation}\label{eq:derivs}
+  \begin{aligned}
+    f_{1}'(x)    &\;=\; e^{x},
+                 &&\quad = f_{1}(x),                                   \\
+    f_{1/2}'(x)  &\;=\; e^{x} \big/ f'\bigl(f(x)\bigr) \;>\; 0,
+                 &&\quad\text{no closed form; \eqref{eq:diff1},}       \\
+    f_{0}'(x)    &\;=\; 1 .
+                 &&
+  \end{aligned}
+\end{equation}
+
+The relation $f'(0)\,f'(a) = e^{a}$ in~\eqref{eq:derivpos} is the gluing
+condition~\eqref{eq:C1glue}:
+necessary here, and by Corollary~\ref{cor:C1} also sufficient for a continuous solution
+built from a $C^{1}$ seed to be $C^{1}$.
+
+The size of $f'$ at the two ends is forced. On the left, $f(x) \downarrow a$ as
+$x \to -\infty$, so $f'(f(x)) \to f'(a) > 0$ provided $f'$ is continuous at $a$, while
+$e^{x} \to 0$; by~\eqref{eq:diff1} the quotient gives the limit. On the right, $f'$ cannot
+be bounded on any half-line $[c,\infty)$: a bound $f' \le M$ there would give
+$f(x) \le f(c) + M(x - c)$ by the mean value theorem, making $f_{1/2}$ of order $x$, which
+\eqref{eq:growth} forbids. Hence
+\begin{equation}\label{eq:derivends}
+  \boxed{\;
+    \lim_{x \to -\infty} f_{1/2}'(x) \;=\; 0 \ \ (f' \text{ continuous at } a),
+    \qquad
+    \limsup_{x \to +\infty} f_{1/2}'(x) \;=\; +\infty .
+  \;}
+\end{equation}
+The left-hand limit is worth a remark: $f_{1/2}$ flattens completely at $-\infty$, the
+graph approaching the horizontal asymptote $y = a$ of~\eqref{eq:rangebox}, so the slope
+there is $0$ and not $1$ --- at the left end the half-rung takes the slope of its upper
+neighbour $\exp$ in~\eqref{eq:ordered}, not that of the identity below it. On the right
+its slope is unbounded, like that of $\exp$ and unlike that of the identity; the growth
+bounds~\eqref{eq:growth} say how far it nonetheless stays from both.
+
+\subsection*{Second derivative}
+
+Equation~\eqref{eq:diff2} constrains only the \emph{sum} of two terms, each involving
+$f''$ at a different point, so it does not by itself fix the sign of $f''$ anywhere. A
+global conclusion follows from Proposition~\ref{prop:notconcave} instead: a twice
+differentiable function with $f'' \le 0$ on an interval is concave there, and $f_{1/2}$ is
+concave on no half-line. So
+\begin{equation}\label{eq:notconcave}
+  \boxed{\;f_{1/2}''(x) > 0 \ \text{ at points } x \text{ of every half-line }
+    (-\infty, c] \text{ and } [c, \infty) .\;}
+\end{equation}
+That $f_{1/2}'' > 0$ \emph{everywhere} --- global convexity --- does not follow from any
+hypothesis in force here, and in fact from no regularity hypothesis at all:
+
+\begin{pending}
+\begin{proposition}\label{prop:nonconvex}
+There are $C^{\infty}$ solutions of~\eqref{eq:main} with $f_{1/2}'' < 0$ somewhere.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Let $f_{\star}$ be a $C^{\infty}$ solution (Corollary~\ref{cor:Cinf}), with endpoint $a$ and seed
+$h_{\star} = \restr{f_{\star}}{[a,0]}$; $h_{\star}' > 0$ by~\eqref{eq:derivpos}. Fix
+$x_{0} \in (a,0)$ and $\psi \in C_{c}^{\infty}(-1,1)$ with $\psi''(0) = -1$, and put
+$h = h_{\star} + \varphi$ with $\varphi(x) = M\delta^{2}\psi\bigl((x - x_{0})/\delta\bigr)$,
+where $M > h_{\star}''(x_{0})$ and $\delta$ is so small that $\operatorname{supp}\varphi \subset (a,0)$
+and $\abs{\varphi'} \le M\delta \norm{\psi'}_{\infty} < \min_{[a,0]} h_{\star}'$. Then $h$ is an
+increasing $C^{\infty}$ homeomorphism of $[a,0]$ onto $[0,e^{a}]$, equal to $h_{\star}$ near
+both endpoints, with $h''(x_{0}) = h_{\star}''(x_{0}) - M < 0$. In the solution $f$
+of~\eqref{eq:build}, each piece agrees with the corresponding piece of $f_{\star}$ near the
+nodes (by induction on $n$, since $f_{n+1} = \exp \circ f_{n}^{-1}$), and between nodes it is a
+composition of $C^{\infty}$ maps and inverses of $C^{\infty}$ maps with positive derivative.
+So $f \in C^{\infty}(\R)$ and $f''(x_{0}) < 0$.
+\end{proof}
+
+For the canonical rung the question remains, and the gap is worth stating rather than
+leaving as an absence.
+
+\begin{problem}[global convexity]\label{prob:convex}
+Does the canonical rung satisfy $f_{1/2}''(x) > 0$ for every $x \in D$?
+\eqref{eq:notconcave} gives positivity in every half-line; nothing above upgrades it to
+everywhere, and by Proposition~\ref{prop:nonconvex} no argument using only
+\eqref{eq:main} and smoothness can. The evidence is numerical only, and it is not of the kind that settles a sign: convexity
+has been observed on computed solutions, not derived from~\eqref{eq:main} at any order ---
+and by the count following~\eqref{eq:thirdderivs}, no finite amount of differentiation can
+close the system that would decide it.
+\end{problem}
+
+Rung by rung,
+\begin{equation}\label{eq:secondderivs}
+  \begin{aligned}
+    f_{1}''(x)    &\;=\; e^{x} \;>\; 0,
+                  &&\quad\text{convex,}                                        \\
+    f_{1/2}''(x)  &\;=\; \bigl[e^{x} - f''\bigl(f(x)\bigr) f'(x)^{2}\bigr] \big/ f'\bigl(f(x)\bigr),
+                  &&\quad\text{sign not forced; \eqref{eq:diff2},}             \\
+    f_{0}''(x)    &\;=\; 0,
+                  &&\quad\text{affine.}
+  \end{aligned}
+\end{equation}
+The half-rung sits between a convex rung and an affine one, and~\eqref{eq:notconcave} is
+as far toward its upper neighbour as the hypotheses reach. Evaluating~\eqref{eq:diff2}
+at $x = a$ ties the second-derivative values at the first orbit step:
+\begin{equation}\label{eq:secondat}
+  f''(0)\, f'(a)^{2} \;+\; f'(0)\, f''(a) \;=\; e^{a} .
+\end{equation}
+
+\subsection*{Third derivative}
+
+The third derivative behaves the same way, with one more term. Solving~\eqref{eq:diff3}
+for $f'''(f(x))$ expresses it through $f''$, $f'$ and $f'''(x)$:
+\begin{equation}\label{eq:thirdderivs}
+  \begin{aligned}
+    f_{1}'''(x)    &\;=\; e^{x},
+                   &&\quad\text{all orders equal,}                     \\
+    f_{1/2}'''(x)  &\;=\; \text{determined by \eqref{eq:diff3} from } f', f'', f''' \text{ at } f(x),
+                   &&\quad\text{no closed form,}                       \\
+    f_{0}'''(x)    &\;=\; 0,
+                   &&\quad f_{0}^{(n)} = 0 \ (n \ge 2).
+  \end{aligned}
+\end{equation}
+Evaluating~\eqref{eq:diff3} at $x = a$ gives the third-order analogue
+of~\eqref{eq:secondat},
+\[
+  f'''(0)\, f'(a)^{3} \;+\; 3 f''(0)\, f'(a) f''(a) \;+\; f'(0)\, f'''(a) \;=\; e^{a} ,
+\]
+one more equation in the derivative values along the orbit, and one more unknown: at every
+order the count is the same, so no finite amount of differentiation closes the system.
+This is the analytic face of the fact that~\eqref{eq:main} does not determine $f_{1/2}$.
+
+\subsection*{Smoothness class}
+
+The two classical rungs are smooth outright, with no hypothesis; the half-rung is smooth
+only to the extent assumed:
+\begin{equation}\label{eq:smoothness}
+  \boxed{\;
+  \begin{aligned}
+    f_{1}    &\in C^{\infty}(\R),         &&\quad\text{classical,}                       \\
+    f_{1/2}  &\in C^{k}(\R) \ \text{only if assumed}, &&\quad\text{hypothesis of this section, } k=3, \\
+    f_{0}    &\in C^{\infty}(\R),         &&\quad\text{classical.}
+  \end{aligned}
+  \;}
+\end{equation}
+The asymmetry is the point: two rungs are smooth because they are known functions, and
+one is smooth only by assumption. The assumption is not vacuous in either direction:
+continuity does not give a derivative (Corollary~\ref{cor:C1}), and $C^{\infty}$ does not
+give convexity (Proposition~\ref{prop:nonconvex}). Every statement in this section is therefore
+conditional in a way that nothing in the preceding sections was.
+
+Which seeds give which class is decided at the nodes alone, and the condition is the
+differentiated equation at the single point $a$. Write $J^{k}_{p}(\varphi)$ for the $k$-jet of
+$\varphi$ at $p$ (one-sided at an endpoint of $[a,0]$).
+
+\begin{pending}
+\begin{theorem}\label{thm:Ck}
+Let $k \ge 1$ and let $h \in C^{k}[a,0]$ be an increasing homeomorphism onto $[0, e^{a}]$ with
+$h' > 0$. The solution~\eqref{eq:build} is $C^{k}$ on $\R$ if and only if
+\begin{equation}\label{eq:jetglue}
+  J^{k}_{0}(h) \circ J^{k}_{a}(h) \;=\; J^{k}_{a}(\exp) ,
+\end{equation}
+that is, if and only if~\eqref{eq:faadibruno} holds at $x = a$ for orders $1, \ldots, k$,
+with the derivatives at $a$ and at $0$ taken from $h$. For $k = 1$ this is~\eqref{eq:C1glue};
+for $k = 2$ it adds~\eqref{eq:secondat}.
+\end{theorem}
+\end{pending}
+
+\begin{proof}
+Between nodes every piece is $C^{k}$, being built from $h$, $h^{-1}$, $\exp$ and $\log$. At the
+node $0$ the right-hand piece $R = \exp \circ h^{-1}$ satisfies $R \circ h = \exp$ near $a$, which
+determines $J^{k}_{0}(R)$ uniquely because $h'(a) \neq 0$; it equals the left-hand jet
+$J^{k}_{0}(h)$ exactly when~\eqref{eq:jetglue} holds. At the node $a$ the left-hand piece
+$h^{-1} \circ \exp$ has the same jet as $h$ under the same condition. At a later node $c_{n+2}$
+both one-sided pieces are $\exp$ composed with an inverse of the pieces meeting at $c_{n+1}$, so
+their jets agree at $c_{n+2}$ if and only if they agree at $c_{n+1}$; induction finishes.
+\end{proof}
+
+\begin{pending}
+\begin{corollary}\label{cor:Cinf}
+For every $a < 0$ there are $C^{\infty}$ solutions with that endpoint, and the jet of the seed at
+$a$ may be prescribed arbitrarily subject to $h(a) = 0$, $h'(a) > 0$.
+\end{corollary}
+\end{pending}
+
+\begin{proof}
+In the order-$n$ component of~\eqref{eq:jetglue} the unknown $h^{(n)}(0)$ appears only in the
+term $h^{(n)}(0)\,h'(a)^{n}$, so the jet at $0$ is determined recursively by the jet at $a$. By
+Borel's lemma choose germs $P_{a}$ at $a$ and $P_{0}$ at $0$ realising the two jets, with
+positive derivative near their base points. For small $\eta$, let $h'$ be
+$\chi_{1} P_{a}' + \chi_{2} P_{0}' + \beta$, where $\chi_{1}, \chi_{2}$ are cutoffs equal to $1$ on
+$[a, a + \eta/2]$ and $[-\eta/2, 0]$ with supports in $[a, a+\eta]$ and $[-\eta, 0]$, and
+$\beta \ge 0$ is a smooth
+bump, flat at the ends of $[a + \eta/2, -\eta/2]$ and positive inside it, scaled so that
+$\int_{a}^{0} h' = e^{a}$. This is possible because the first two terms contribute an integral
+tending to $0$ with $\eta$. Then $h(x) = \int_{a}^{x} h'$ is a $C^{\infty}$ increasing
+homeomorphism with the prescribed jets, and Theorem~\ref{thm:Ck} applies for every $k$.
+\end{proof}
+
+Smoothness therefore costs nothing: $C^{\infty}$ solutions are as plentiful and as elementary as
+continuous ones. One qualitative property is nevertheless out of reach for all of them.
+
+\begin{pending}
+\begin{proposition}\label{prop:notabsmono}
+No $C^{\infty}$ solution has $f_{1/2}^{(n)} > 0$ on $\R$ for every $n \ge 1$.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Otherwise $g = f_{1/2} - a > 0$ is absolutely monotone on $\R$, so by Bernstein's theorem
+$g(x) = \int_{[0,\infty)} e^{xt}\,d\mu(t)$ with $\mu \ge 0$, finite for every real $x$. If
+$\mu((\varepsilon, \infty)) > 0$ for some $\varepsilon > 0$, then
+$g(x) \ge \mu((\varepsilon,\infty))\, e^{\varepsilon x}$ for $x \ge 0$,
+contradicting~\eqref{eq:sharpgrowth}. So $\mu$ is carried by $\{0\}$ and $g$ is constant,
+contradicting $g' > 0$.
+\end{proof}
+
+\section{Differential invariants}\label{sec:inv}
+
+\emph{Assume in this section that $f = f_{1/2}$ is $C^{3}$; each result uses no more than it
+states.} The equations~\eqref{eq:diff1}--\eqref{eq:diff3} couple $x$ to $f(x)$ in a form that
+gets harder to read with every order. Three reparametrisations of the same information are much
+cleaner: an expansion at the left end, the logarithmic derivative, and the Schwarzian
+derivative. The last two turn each global sign question into a \emph{band}: a two-sided
+condition at one point equivalent to a one-sided condition one step up the orbit.
+
+\subsection*{The left tail}
+
+For $x < a$ we have $f(x) \in (a, 0)$ and $f(f(x)) = e^{x}$, so $f(x) = f_{a}^{-1}(e^{x})$, where
+$f_{a}^{-1}$ is the local inverse of $f$ at $a$, a $C^{k}$ germ at $0$ whenever $f$ is $C^{k}$
+near $a$. Taylor's theorem for it gives, as $x \to -\infty$,
+\begin{equation}\label{eq:lefttail}
+  \boxed{\;
+  \begin{gathered}
+    f(x) = a + \sum_{j=1}^{k} b_{j}\, e^{jx} + o\bigl(e^{kx}\bigr), \qquad
+    \int_{-\infty}^{x} \bigl(f(t) - a\bigr)\,dt = \sum_{j=1}^{k} \frac{b_{j}}{j}\, e^{jx} + o\bigl(e^{kx}\bigr), \\[2pt]
+    b_{1} = \frac{1}{f'(a)}, \qquad
+    b_{2} = -\frac{f''(a)}{2 f'(a)^{3}}, \qquad
+    b_{3} = \frac{3 f''(a)^{2} - f'(a) f'''(a)}{6 f'(a)^{5}}, \qquad
+    b_{j} = \frac{(f_{a}^{-1})^{(j)}(0)}{j!} .
+  \end{gathered}
+  \;}
+\end{equation}
+If $f$ is real-analytic at $a$, as the canonical rung is, the series converges for all
+sufficiently negative $x$: the left tail is an exact power series in $e^{x}$. The leading term
+recovers~\eqref{eq:derivends} with its rate, $f'(x)\,e^{-x} \to 1/f'(a)$; for the canonical rung
+$1/f'(a) = 1.7577229\ldots$ (numerical).
+
+\subsection*{The logarithmic derivative}
+
+Since $f' > 0$, $g := \log f'$ is defined, and the logarithm of~\eqref{eq:diff1}, together with
+the same identity at $f(x)$, gives
+\begin{equation}\label{eq:logderiv}
+  \boxed{\;
+    g(x) + g\bigl(f(x)\bigr) = x, \qquad
+    g(x) - g\bigl(e^{x}\bigr) = x - f(x) .
+  \;}
+\end{equation}
+The second line ties the slope of $f$ at two points one $\exp$-step apart to the gap between
+$f$ and the identity. Differentiating the first line, with $k := g' = f''/f'$,
+\begin{equation}\label{eq:propagate}
+  k(x) + f'(x)\, k\bigl(f(x)\bigr) = 1 ,
+  \qquad\text{i.e.}\qquad
+  f''\bigl(f(x)\bigr) = f'\bigl(f(x)\bigr)\, \frac{f'(x) - f''(x)}{f'(x)^{2}} .
+\end{equation}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}\label{prop:propagate}
+Let $f$ be a $C^{2}$ solution.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $f''(f(x))$ has the sign of $f'(x) - f''(x)$; and $k(x) \to 1$ as $x \to -\infty$.
+  \item $f'' > 0$ on $(a, \infty)$ if and only if $f'' < f'$ on $\R$.
+  \item $f'' > 0$ on $\R$ if and only if $0 < (\log f')' < 1$ on $\R$; in particular $f'$ then
+        increases and $e^{-x} f'(x)$ decreases.
+  \item If $f'' > 0$ on $\R$, then $f'(x) < e^{x}/f'(a)$ and $a < f(x) < a + e^{x}/f'(a)$ for all
+        $x$.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) is~\eqref{eq:propagate}, and $k(x) = 1 - f'(x)\,k(f(x)) \to 1 - 0 \cdot k(a)$. (ii) follows
+from (i) because $f(\R) = (a, \infty)$. (iii) If $f'' > 0$ everywhere then in particular on
+$(a,\infty)$, so $f'' < f'$ by (ii); the converse is trivial, and
+$(e^{-x} f')' = e^{-x} f'\,(k - 1)$. (iv) By~\eqref{eq:diff1}, $e^{-x} f'(x) = 1/f'(f(x))$, which
+tends to $1/f'(a)$ as $x \to -\infty$ and decreases by (iii); integrate $f' < e^{x}/f'(a)$ from
+$-\infty$.
+\end{proof}
+
+So global convexity, Problem~\ref{prob:convex}, is \emph{equivalent} to the two-sided band
+$0 < (\log f')' < 1$, and a convex solution automatically obeys the explicit envelope (iv).
+
+\subsection*{The Schwarzian}
+
+The Schwarzian derivative $Sf = f'''/f' - \tfrac32 (f''/f')^{2} = k' - \tfrac12 k^{2}$ obeys the
+cocycle rule $S(\varphi \circ \psi) = (S\varphi \circ \psi)\,\psi'^{2} + S\psi$, and
+$S\exp = -\tfrac12$. Applied to $f \circ f = \exp$:
+\begin{equation}\label{eq:schwarzlaw}
+  \boxed{\; Sf\bigl(f(x)\bigr)\, f'(x)^{2} + Sf(x) \;=\; -\tfrac12 . \;}
+\end{equation}
+It is~\eqref{eq:diff3} with the first two orders factored out. Given the first- and
+second-order gluing, the third-order case of~\eqref{eq:jetglue} is exactly
+$Sh(0)\,h'(a)^{2} + Sh(a) = -\tfrac12$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}\label{prop:schwarzband}
+Let $f$ be a $C^{3}$ solution.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $Sf(x) \to -\tfrac12$ as $x \to -\infty$: the left tail has the Schwarzian of $\exp$.
+  \item $Sf(f(x))$ has the sign opposite to $Sf(x) + \tfrac12$.
+  \item $Sf < 0$ on $(a,\infty)$ if and only if $Sf > -\tfrac12$ on $\R$. Hence $Sf < 0$ on $\R$
+        if and only if $-\tfrac12 < Sf < 0$ on $\R$; and neither $Sf \le -\tfrac12$ on $\R$ nor
+        $Sf \ge 0$ on $(a,\infty)$ is possible.
+  \item $Sf(x) < 0$ if and only if $(f')^{-1/2}$ has positive second derivative at $x$; and if
+        $k'(x) \le 0$ with $k(x) \neq 0$, then $Sf(x) \le -\tfrac12 k(x)^{2} < 0$.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) $Sf(x) = -\tfrac12 - f'(x)^{2}\,Sf(f(x))$ with $f'(x) \to 0$ and $Sf(f(x)) \to Sf(a)$. (ii) is
+the same identity. (iii) follows from (ii) because $f(\R) = (a,\infty)$; in particular
+$Sf \le -\tfrac12$ on $\R$ would force $Sf \ge 0$ on $(a,\infty)$, and $Sf \ge 0$ on $(a,\infty)$
+would force $Sf \le -\tfrac12$ there, each absurd. (iv) With
+$u = (f')^{-1/2}$ one computes $Sf = -2u''/u$; and $Sf = k' - \tfrac12 k^{2}$.
+\end{proof}
+
+The two bands combine into one sufficient condition.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{corollary}\label{cor:logconcave}
+If $(\log f')'$ is strictly decreasing on $\R$, then $f'' > 0$ and $-\tfrac12 < Sf < 0$ on $\R$.
+\end{corollary}
+\end{novel}
+
+\begin{proof}
+$k$ decreases from its limit $1$ at $-\infty$, so $k < 1$, hence $k > 0$ on $(a,\infty)$ by
+Proposition~\ref{prop:propagate}\,(i), and $k(x) > k(0) > 0$ for $x \le a$. So $f'' > 0$. Then
+$k' \le 0$ and $k > 0$ give $Sf < 0$ by Proposition~\ref{prop:schwarzband}\,(iv), and (iii) gives
+the lower bound.
+\end{proof}
+
+\begin{remark}[the canonical half-iterate, numerically]\label{rem:bands}
+On the canonical rung, sampled at $1100$ points of $[-14, 60]$ (\code{code/halfiterate\_invariants.py},
+double precision, on the Cauchy solve of \code{code/kneser\_value\_at\_zero.py}; the
+identities~\eqref{eq:logderiv} and~\eqref{eq:schwarzlaw} hold there to $1.3 \times 10^{-10}$ and
+$5 \times 10^{-13}$), $(\log f')'$ decreases strictly from $0.999999$ to $0.057$, and $Sf$ increases from
+$-0.50000000$ to $-0.0023$. So the hypothesis of Corollary~\ref{cor:logconcave} is observed, and
+both bands hold with room to spare away from $-\infty$. This is sampling, not proof.
+\end{remark}
+
+\begin{problem}[log-concavity]\label{prob:logconcave}
+Is $f_{1/2}'$ strictly log-concave for the canonical rung? By Corollary~\ref{cor:logconcave} a
+positive answer settles Problem~\ref{prob:convex} and gives $-\tfrac12 < Sf_{1/2} < 0$. By
+Proposition~\ref{prop:nonconvex} it cannot hold for every $C^{\infty}$ solution, so any proof must
+use more than~\eqref{eq:main} and smoothness. Remark~\ref{rem:selection} shows it holds on a whole
+interval of values of $f_{1/2}(0)$, so log-concavity alone cannot characterise the canonical rung.
+\end{problem}
+
+\section{Interpolation and selection}\label{sec:select}
+
+\emph{\del{Assume in this section}\add{In this section $\operatorname{tet}$ is} Kneser's superexponential\del{ $\operatorname{tet}$}\add{ of Definition~\ref{def:canonical}}: real-analytic and
+strictly increasing from $(-2, \infty)$ onto $\R$, with $\operatorname{tet}(t+1) =
+e^{\operatorname{tet}(t)}$ and $\operatorname{tet}(0) = 1$}~\cite{kneser1950,paulsencowgill2017}.
+Write $\operatorname{slog}$ for its inverse. The canonical rung is
+$\operatorname{tet} \circ (\operatorname{slog} + \tfrac12)$. The Abel coordinate of
+Section~\ref{sec:abel} turns every other smooth solution into an explicit distortion of this one. That
+gives an exact interpolation formula for the whole smooth family, and a way to test which shape
+properties from Section~\ref{sec:inv} could single the canonical rung out.
+
+\subsection*{Every smooth solution, in the canonical coordinate}
+
+\begin{proposition}\label{prop:zoo}
+The smooth solutions are parametrised by periodic distortions of the canonical Abel coordinate.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every $1$-periodic $\theta \in C^{\infty}(\R)$ with $1 + \theta' > 0$, put $\tau = \id + \theta$.
+        Then
+        \begin{equation}\label{eq:zoo}
+          \boxed{\; g_{\theta} \;=\; \operatorname{tet} \circ \tau^{-1} \circ \bigl(\tau + \tfrac12\bigr) \circ \operatorname{slog} \;}
+        \end{equation}
+        is a $C^{\infty}$ solution of~\eqref{eq:main}, with $g_{\theta}(0) = \operatorname{tet}\bigl(\tau^{-1}(\tau(-1) + \tfrac12)\bigr)$.
+  \item Every $C^{\infty}$ solution has a $C^{\infty}$ Abel coordinate with positive derivative, and is
+        $g_{\theta}$ for some such $\theta$.
+  \item $g_{\theta} = g_{\theta'}$ if and only if $(\id + \theta') \circ (\id + \theta)^{-1}$ commutes with
+        $s \mapsto s + \tfrac12$. In particular every $\tfrac12$-periodic $\theta$ gives the canonical rung.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $\tau$ commutes with $s \mapsto s + 1$, so $\tau^{-1}(\tau(s) + 1) = s + 1$ and
+$g_{\theta} \circ g_{\theta} = \operatorname{tet} \circ (\operatorname{slog} + 1) = \exp$. Every map is
+$C^{\infty}$ with positive derivative. $\tau^{-1}(\tau(t) + \tfrac12) > t > -2$ keeps the argument of
+$\operatorname{tet}$ in its domain, and $\operatorname{slog} 0 = -1$.
+(ii) Given a $C^{\infty}$ solution $g$, build $A$ as in Theorem~\ref{thm:abel} from a seed
+$\sigma \colon [a,0] \to [0,\tfrac12]$. Exactly as in Theorem~\ref{thm:Ck}, $A$ is $C^{\infty}$ at the
+nodes if and only if $J_{0}(\sigma) \circ J_{a}(g) = J_{a}(\sigma) + \tfrac12$ to all orders. At order $n$
+the unknown $\sigma^{(n)}(0)$ enters only through $\sigma^{(n)}(0)\,g'(a)^{n}$, so the jet at $0$ is
+determined recursively. Corollary~\ref{cor:Cinf}'s interpolation then produces a $C^{\infty}$ seed with
+$\sigma' > 0$. Now $\tau := A \circ \operatorname{tet}$ satisfies
+$\tau(t+1) = A(e^{\operatorname{tet} t}) = \tau(t) + 1$, so $\theta = \tau - \id$ is $1$-periodic, and
+$g = A^{-1}(A + \tfrac12) = g_{\theta}$ since $A = \tau \circ \operatorname{slog}$.
+(iii) is the last statement of Theorem~\ref{thm:abel} with $p = \tau' \circ \tau^{-1}$.
+\end{proof}
+
+So the smooth solutions are the canonical rung seen through $1$-periodic distortions of its own
+Abel coordinate, taken modulo those that commute with $+\tfrac12$. Remark~\ref{rem:analytic} is the
+real-analytic case, and Theorem~\ref{thm:classify} is the continuous one written in another
+coordinate. Two cautions are built into~\eqref{eq:zoo}. First, $g_{\theta}(0)$ depends on $\theta(0)$
+through $\tau(-1)$: a formula that silently takes $\tau(-1) = -1$ makes $\tfrac12$-periodic $\theta$ look
+like new solutions. Second, $g_{\theta}'$, $(\log g_{\theta}')'$ and $Sg_{\theta}$ follow from the chain and
+cocycle rules. With $t = \operatorname{slog} x$ and $\rho = \tau^{-1} \circ (\tau + \tfrac12)$:
+\begin{equation}\label{eq:zooderivs}
+  (\log g_{\theta}')'(x) = \frac{\rho'\,\tfrac{\operatorname{tet}''}{\operatorname{tet}'}(\rho) + \tfrac{\rho''}{\rho'}
+      - \tfrac{\operatorname{tet}''}{\operatorname{tet}'}(t)}{\operatorname{tet}'(t)}, \qquad
+  Sg_{\theta}(x) = \frac{S\!\operatorname{tet}(\rho)\,\rho'^{2} + S\rho - S\!\operatorname{tet}(t)}{\operatorname{tet}'(t)^{2}},
+\end{equation}
+all evaluated at $t$. The third derivative of $\theta$ enters $S\rho$ with the factor $(2\pi j)^{3}$ on the
+$j$-th harmonic, which is why the Schwarzian and log-concavity conditions are much more sensitive to
+$\theta$ than convexity is.
+
+\subsection*{What the shape properties select}
+
+\begin{remark}[selection ranges, numerically]\label{rem:selection}
+Take $\theta$ a trigonometric polynomial of degree $J \le 8$. For each property, maximise and minimise
+$g_{\theta}(0)$ subject to that property. The check on $(-\infty, U]$ is exact in form: every
+$x \le g_{\theta}^{-1}(U)$ is the $g_{\theta}$-preimage of a sample point $u \in (a, U]$, and its $f'$, $k$
+and $Sf$ follow from those at $u$ by~\eqref{eq:propagate} and~\eqref{eq:schwarzlaw}. The results below
+were verified on $42\,000$ sample points with $U \approx 120$ and a margin of at least
+$2.5 \times 10^{-4}$, about $60$ times the largest dip the sampled curvature allows between points.
+The optimisation is \texttt{scipy}'s \texttt{minimize} over cubic-spline fits of $\operatorname{tet}$,
+$\operatorname{tet}'$, $\operatorname{tet}''$ and $S\operatorname{tet}$ on $\abs{t} \le 0.62$, so the
+ranges are local optima of a fitted problem, not certified extrema
+(\code{code/selection\_ranges.py}, on the table built by \code{code/make\_tet\_table.py}):
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+property imposed on $g_{\theta}$ & range of $g_{\theta}(0)$ found & width \\
+\midrule
+convex, $g'' > 0$                               & $[0.488221,\ 0.510718]$ & $2.2 \times 10^{-2}$ \\
+Schwarzian band, $-\tfrac12 < Sg < 0$           & $[0.498484,\ 0.498665]$ & $1.8 \times 10^{-4}$ \\
+$g'$ log-concave (implies both of the above)    & $[0.498528,\ 0.498599]$ & $7.1 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The canonical value $\kappa(0) = 0.4985632879$ lies strictly inside every range. Szekeres's smooth
+solution~\cite{finch2025}, $\psi_{S}(0) = 0.497832\ldots$, lies below all three.
+
+\emph{Correction (2026-09-26).} An earlier version of this remark reported wider ranges,
+\[
+  [0.484219,\ 0.513152], \qquad [0.497444,\ 0.499854], \qquad [0.498003,\ 0.499206],
+\]
+with $\psi_{S}(0)$ inside the Schwarzian one. They came from the same script on a table of $\operatorname{tet}$ that was
+later lost and cannot be reproduced. Rebuilt from the Cauchy solve, the table gives the ranges
+above, identically under both of the script's acceptance rules, so the earlier widths are
+withdrawn. The rebuilt table is evaluated directly only on $[-0.65, 0.5]$ and by the recurrences
+above $0.5$, because the direct evaluation degrades there (relative error $8 \times 10^{-5}$ at
+$t = 0.62$); whether the lost table carried that error is not known.
+\end{remark}
+
+Two readings of Remark~\ref{rem:selection} are justified, and one is not. The ranges come from
+explicit feasible solutions, so they are \emph{inner} approximations. They show that none of the three
+properties selects $\kappa(0)$, and that imposing more of them narrows the range without closing it.
+They do not show that any value outside a range, $\psi_{S}(0)$ in particular, is excluded. The
+selection of the canonical rung is not made by real shape at this level. The classical selection
+is complex-analytic~\cite{trappmann2009,paulsencowgill2017}, and Section~\ref{sec:cx} shows how
+restrictive the complex conditions are.
+
+\section{In the complex plane}\label{sec:cx}
+
+\emph{Assume in this section that $f_{1/2}$ extends holomorphically to an open connected set
+$\Omega \subseteq \C$ containing $D$, with $f_{1/2}(\Omega) \subseteq \Omega$.} Call this
+hypothesis~\textup{(H)}. The invariance $f_{1/2}(\Omega) \subseteq \Omega$ is what gives
+$f_{1/2} \circ f_{1/2}$ a meaning on $\Omega$; granted it, $f_{1/2} \circ f_{1/2}$ is
+holomorphic on $\Omega$ and agrees with $\exp$ on $D$, so by the identity theorem, and then
+as in Proposition~\ref{prop:commute},
+\begin{equation}\label{eq:cxmain}
+  f_{1/2} \circ f_{1/2} \;=\; \exp , \qquad
+  f_{1/2} \circ \exp \;=\; \exp \circ f_{1/2} \qquad \text{on } \Omega .
+\end{equation}
+Neither holomorphy nor invariance is derived from anything above, and whether the canonical
+rung satisfies~\textup{(H)}, and on how large an $\Omega$, is not settled here
+(Problem~\ref{prob:omega}). Two things change on crossing into $\C$. The exponential
+becomes periodic, which is where the whole difficulty of the problem lives, and it stops
+being injective --- so the argument that carried every result of Section~\ref{sec:fe} fails
+at its first step.
+
+\subsection*{No entire extension}
+
+The largest conceivable $\Omega$ is $\C$ itself, and it is excluded outright; real values
+on $D$ are not even needed.
+
+\begin{proposition}\label{prop:noentire}
+No entire function $f$ satisfies $f \circ f = \exp$.
+\end{proposition}
+
+\begin{proof}
+Let $S = f^{-1}(0)$. No point of $S$ is a value of $f$: $s = f(w)$ with $s \in S$ would give
+$e^{w} = f(f(w)) = 0$. A non-constant entire function omits at most one value (Picard), so
+$S$ has at most one point.
+
+If $S = \varnothing$, then $f = e^{g}$ with $g$ entire, and $e^{g(f(z))} = e^{z}$ makes
+$g \circ f - \id$ a continuous function into $2\pi i \Z$, hence constant. So $f$ is injective,
+hence affine, hence has a zero --- contradicting $f = e^{g}$.
+
+If $S = \{s\}$, then $f$ omits $s$, and $s \neq 0$ because $f(s) = 0$ is a value. So
+$f = s + e^{g}$ with $g$ entire, and $e^{g(f(z))} = f(f(z)) - s = e^{z} - s$, which vanishes
+at $z = \log s$ --- impossible.
+\end{proof}
+
+\subsection*{Periodicity and injectivity of the extension}
+
+The exponential acquires a genuine period,
+\begin{equation}\label{eq:2pii}
+  e^{z + 2\pi i} = e^{z}, \qquad
+  e^{z} = e^{w} \iff z - w \in 2\pi i \Z ,
+\end{equation}
+so $2\pi i$ is its fundamental period. Equation~\eqref{eq:main} says that the square of
+$f_{1/2}$ is $2\pi i$-periodic; it does not make $f_{1/2}$ periodic, and as soon as $\Omega$
+is moderately large it forbids it. What~\eqref{eq:2pii} does break is
+Lemma~\ref{lem:injective}: the step $e^{z} = e^{w} \Rightarrow z = w$ fails, and with it
+\eqref{eq:injchain} and \eqref{eq:noperiod}, whose proofs used nothing else.
+
+\begin{pending}
+\begin{proposition}\label{prop:cxinj}
+Assume~\textup{(H)}.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $\Omega$ contains two points $z$ and $z + 2\pi i$, then $f_{1/2}$ is not injective
+        on $\Omega$.
+  \item If $\Omega + 2\pi i = \Omega$ and $\exp(\Omega)$ contains two points $u$ and
+        $u + 2\pi i$ --- which holds as soon as $\Omega$ contains a half-strip
+        $\{\Re z > R,\ \abs{\Im z} < \delta\}$ --- then $f_{1/2}$ is not $2\pi i$-periodic.
+\end{enumerate}
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Write $f = f_{1/2}$. (i) If $f(z) = f(z + 2\pi i)$ we are done; otherwise $f(z)$ and
+$f(z + 2\pi i)$ are two distinct points of $\Omega$ with the same image $e^{z}$ under $f$.
+
+(ii) If $f(z + 2\pi i) = f(z)$ on $\Omega$, then $F(e^{z}) := f(z)$ is well defined on
+$\exp(\Omega)$. For $z \in \Omega$, using~\eqref{eq:cxmain} twice,
+\[
+  e^{z} \;=\; f\bigl(f(z)\bigr) \;=\; F\bigl(e^{f(z)}\bigr) \;=\; F\bigl(f(e^{z})\bigr)
+        \;=\; F\bigl(F(e^{e^{z}})\bigr),
+\]
+so $u = F(F(e^{u}))$ for every $u \in \exp(\Omega)$; at $u$ and $u + 2\pi i$ the right-hand
+sides coincide, giving $u = u + 2\pi i$. For the half-strip: $\exp$ maps the disc of radius
+$\delta$ about a real $x > R + \delta$ onto a set containing the disc of radius
+$e^{x}(1 - e^{-\delta})$ about $e^{x}$, which exceeds $\pi$ for large $x$.
+\end{proof}
+
+Rung by rung:
+\begin{equation}\label{eq:cxperiods}
+  \begin{aligned}
+    f_{1}    &: \ \text{period } 2\pi i,
+             &&\quad\text{fundamental, \eqref{eq:2pii},}                        \\
+    f_{1/2}  &: \ \text{not } 2\pi i\text{-periodic on a large } \Omega,
+             &&\quad\text{Proposition~\ref{prop:cxinj}; only } f_{1/2} \circ f_{1/2} \ \text{is,} \\
+    f_{0}    &: \ \text{no period},
+             &&\quad\text{the identity on } \C.
+  \end{aligned}
+\end{equation}
+The second line is the crux: the half-rung must treat $z$ and $z + 2\pi i$ differently while
+its square treats them alike, and choosing how it interacts with the period lattice is exactly
+the freedom the construction has to resolve.
+
+\subsection*{Conjugate symmetry}
+
+Suppose now that $\Omega$ is also conjugation-invariant, $\Omega^{*} = \Omega$ where
+$\Omega^{*} := \{\, \bar{z} : z \in \Omega \,\}$. Put
+\begin{equation}\label{eq:star}
+  f_{1/2}^{*}(z) \;:=\; \overline{f_{1/2}(\bar{z})}, \qquad z \in \Omega ,
+\end{equation}
+again holomorphic on $\Omega$ with $f_{1/2}^{*}(\Omega) \subseteq \Omega$. Since
+$\overline{\exp(\bar{z})} = \exp(z)$,
+\[
+  f_{1/2}^{*} \circ f_{1/2}^{*} \;=\; (f_{1/2} \circ f_{1/2})^{*} \;=\; \exp^{*} \;=\; \exp ,
+\]
+so $f_{1/2} \mapsto f_{1/2}^{*}$ is an involution of the set of holomorphic solutions
+of~\eqref{eq:main} on $\Omega$, and by the identity theorem
+\begin{equation}\label{eq:schwarz}
+  \boxed{\;
+    f_{1/2}^{*} = f_{1/2}
+    \quad\Longleftrightarrow\quad
+    \restr{f_{1/2}}{D} = \restr{f_{1/2}^{*}}{D}
+    \quad\Longleftrightarrow\quad
+    f_{1/2}(D) \subseteq \R .
+  \;}
+\end{equation}
+The last condition is not an extra demand: it is the target $D$ in~\eqref{eq:domain}. So a
+real rung extended to a conjugation-invariant $\Omega$ is conjugation-symmetric
+automatically, $f_{1/2}(\bar{z}) = \overline{f_{1/2}(z)}$; the involution only moves
+solutions that are complex on the real line. Both classical rungs satisfy the symmetry ---
+$\exp^{*} = \exp$ and $\id^{*} = \id$.
+
+\subsection*{Fixed points in the complex plane}
+
+By~\eqref{eq:realfix} the equation $z = e^{z}$ has no root on $D$, but in $\C$ it has
+infinitely many, one on each branch of the Lambert function. Fix the one of smallest
+modulus in the upper half-plane,
+\begin{equation}\label{eq:L}
+  \boxed{\;
+    L = e^{L}, \qquad L \approx 0.3181315 + 1.3372357\,i, \qquad
+    \exp'(L) = L, \qquad \abs{L} \approx 1.3746 > 1 .
+  \;}
+\end{equation}
+Since $\exp'(L) = L$ has modulus greater than $1$, $L$ is a repelling fixed point of
+$\exp$; its conjugate $\bar{L}$ is the corresponding fixed point in the lower half-plane,
+and~\eqref{eq:star} exchanges the two. Across the classical rungs,
+\begin{equation}\label{eq:fixedpoints}
+  \boxed{\;
+    \Fix(\exp) = \{\, -W_{k}(-1) : k \in \Z \,\}, \qquad
+    \Fix(\id) = \C ,
+  \;}
+\end{equation}
+where $W_{k}$ is the $k$-th branch of the Lambert function; $L$ and $\bar{L}$ are the pair
+of smallest modulus, the next pair having $\abs{\Im z} \approx 7.5886$. Every one of them is
+repelling: $p = e^{p}$ gives $\abs{p} = e^{\Re p}$, so $\abs{p} \le 1$ would force
+$\Re p \le 0$, hence $\cos(\Im p) \le 0$ from $\Re p = e^{\Re p}\cos(\Im p)$, hence
+$\abs{\Im p} \ge \pi/2 > 1 \ge \abs{p}$, which is impossible.
+
+On $\R$ the half-rung has no fixed point at all. In $\C$, under~\textup{(H)}, the functional
+equation does not merely permit fixed points of $f_{1/2}$ --- it forces every available one,
+and fixes the local form of $f_{1/2}$ there.
+
+\begin{pending}
+\begin{proposition}\label{prop:cxfix}
+Assume~\textup{(H)}. Then
+\[
+  \Fix(f_{1/2}) \;=\; \Fix(\exp) \cap \Omega , \qquad f_{1/2}'(p)^{2} = p \quad (p \in \Fix(f_{1/2})) ,
+\]
+and near each such $p$, $f_{1/2} = \chi_{p}^{-1} \circ (b \cdot) \circ \chi_{p}$ with
+$b = f_{1/2}'(p)$, where $\chi_{p}$ is the Koenigs linearizer of $\exp$ at $p$
+\textup{(}$\chi_{p}(p) = 0$, $\chi_{p}'(p) = 1$, $\chi_{p} \circ \exp = p\,\chi_{p}$\textup{)}: $f_{1/2}$ is
+the regular half-iterate of $\exp$ at $p$.
+\end{proposition}
+\end{pending}
+
+\begin{proof}
+Write $f = f_{1/2}$. A fixed point of $f$ is one of $f \circ f = \exp$. Conversely let
+$p \in \Fix(\exp) \cap \Omega$ and $q = f(p) \in \Omega$. By~\eqref{eq:cxmain},
+$e^{q} = f(e^{p}) = f(p) = q$ and $f(q) = e^{p} = p$. Differentiating $f \circ f = \exp$ gives
+$f'(f(z))\,f'(z) = e^{z}$; at $z = p$ this is $f'(q) f'(p) = p$, and at $z = q$ it is
+$f'(p) f'(q) = q$. Hence $q = p$ and $f'(p)^{2} = p$.
+
+Since $\abs{p} > 1$, the Koenigs linearizer $\chi_{p}$ exists and is biholomorphic near $p$.
+Put $k = \chi_{p} \circ f \circ \chi_{p}^{-1}$, holomorphic near $0$ with $k(0) = 0$. For
+small $w$, $\chi_{p}^{-1}(pw) = \exp(\chi_{p}^{-1}(w))$, so by~\eqref{eq:cxmain}
+$k(pw) = \chi_{p}\bigl(\exp f(\chi_{p}^{-1}(w))\bigr) = p\,k(w)$. Writing
+$k(w) = \sum_{j \ge 1} b_{j} w^{j}$ gives $b_{j}(p^{j} - p) = 0$, and $p^{j-1} \neq 1$ for
+$j \ge 2$, so $k(w) = b_{1} w$ with $b_{1} = f'(p)$.
+\end{proof}
+
+So a fixed point of $\exp$ inside $\Omega$ leaves no choice: $f_{1/2}$ fixes it and is,
+near it, the regular iterate. For the canonical rung this is a real constraint. Kneser's
+construction starts from the regular iterate at $L$ and corrects it by the periodic
+$\theta$ of Remark~\ref{rem:kappa}, the correction being needed because the regular iterate
+is not real on $\R$. Theorem~\ref{thm:Lnotin} below turns this into a proof that no domain
+\textup{(H)} of any real solution contains $L$.
+
+\subsection*{The regular half-iterate at $L$}
+
+Proposition~\ref{prop:cxfix} says that a solution holomorphic near $L$ is, near $L$, one of two
+specific functions. Both exist on the whole upper half-plane, and both have a nested
+exponential--logarithmic formula; this is the rigorous form of the ``continued'' structure that
+repeated substitution into~\eqref{eq:inverse} suggests. With $\log$ principal, $\log$ maps the
+upper half-plane $\mathbb{H}$ into $\{0 < \Im z < \pi\} \subset \mathbb{H}$, fixes $L$, and has
+multiplier $1/L$ there, of modulus $0.7275 < 1$. So $\log^{\circ n} \to L$ locally uniformly on
+$\mathbb{H}$, and the Koenigs coordinate
+$\chi(z) = \lim_{n} L^{n}\bigl(\log^{\circ n} z - L\bigr)$ is holomorphic on $\mathbb{H}$, with
+$\chi(\log z) = \chi(z)/L$, $\chi(L) = 0$, $\chi'(L) = 1$. Its local inverse at $0$ extends, by
+$\Psi(Lw) = \exp \Psi(w)$, to an entire function $\Psi$.
+
+\begin{proposition}\label{prop:regular}
+For each square root $b$ of $L$, $g_{b} := \Psi \circ (b\,\chi)$ is holomorphic on $\mathbb{H}$, with
+$g_{b}(L) = L$, $g_{b}'(L) = b$ and $g_{b} \circ g_{b} = \exp$ near $L$, and
+\begin{equation}\label{eq:nested}
+  \boxed{\;
+    g_{b}(z) \;=\; \lim_{n \to \infty} \exp^{\circ n}\Bigl(L + b\,\bigl(\log^{\circ n} z - L\bigr)\Bigr)
+  \;}
+\end{equation}
+locally uniformly on $\mathbb{H}$, with error $O(\abs{L}^{-n})$. Under~\textup{(H)} with
+$L \in \Omega$, $f_{1/2} = g_{f_{1/2}'(L)}$ near $L$.
+\end{proposition}
+
+\begin{proof}
+Near $L$, $\chi \circ \Psi = \id$, so $g_{b} \circ g_{b} = \Psi(L\chi) = \exp$ there. For
+large $n$, $u_{n} = \log^{\circ n} z$ lies near $L$ with
+$u_{n} - L = \Psi(\chi(z)L^{-n}) - L = \chi(z)L^{-n} + O(\abs{L}^{-2n})$, and
+$\exp^{\circ n}(L + v) = \Psi\bigl(L^{n} \chi(L + v)\bigr)$ for small $v$. With
+$v = b(u_{n} - L)$ and $\chi(L + v) = v + O(v^{2})$, the argument of $\Psi$ is
+$b\,\chi(z) + O(\abs{L}^{-n})$. The last statement is Proposition~\ref{prop:cxfix}.
+\end{proof}
+
+Neither $g_{b}$ is a real rung, and this can be certified at a single point. For $x \in (0,1)$ the
+limit $g_{b}(x + i0) := \lim_{y \downarrow 0} g_{b}(x + iy)$ exists: $\log(x + iy) \to \log x < 0$
+from above, so $\log\log(x + iy) \to \log\abs{\log x} + i\pi \in \mathbb{H}$, and $g_{b}(x + i0) =
+\Psi\bigl(b L^{2} \chi(\log\abs{\log x} + i\pi)\bigr)$ by $\chi(z) = L^{2}\chi(\log\log z)$.
+
+\begin{pending}
+\begin{lemma}\label{lem:gnonreal}
+The boundary values of the two regular half-iterates at $x = \tfrac12$ satisfy
+\begin{align*}
+  g_{\sqrt L}(\tfrac12 + i0)  &\in D\bigl(0.9930391928 + 0.1311428457\,i,\ 10^{-9}\bigr), \\
+  g_{-\sqrt L}(\tfrac12 + i0) &\in D\bigl(-3.7248575100 + 9.9834248388\,i,\ 10^{-9}\bigr);
+\end{align*}
+in particular neither is real.
+\end{lemma}
+\end{pending}
+
+\begin{proof}[Proof (computer-assisted)]
+Every step is an explicit disc. Write $\varphi(v) = \log(L + v) - L = \log(1 + v/L)$, the
+logarithm near its fixed point. From $\abs{\log(1+u) - u} \le \abs{u}^{2}/2(1 - \abs{u})$ one gets, on
+$\abs{v} \le r$ with $\rho = r/\abs{L}$ and $q = 1/\abs{L} + \rho/2(1-\rho)$, that
+$\abs{\varphi(v)} \le q\abs{v}$ and, summing the increments of $L^{m}\varphi^{\circ m}$,
+\[
+  \abs{\chi(L + v) - v} \le K\abs{v}^{2}, \qquad K = \frac{1}{2\abs{L}(1 - \rho)(1 - q^{2}\abs{L})},
+\]
+valid when $q^{2}\abs{L} < 1$. A Brouwer argument on $v \mapsto u - (\chi(L+v) - v)$, together with
+univalence of $\chi$ on $\abs{v} \le r/2$ (Cauchy's estimate gives $\abs{\chi'(L+v) - 1} \le 2Kr < 1$),
+shows $\Psi(u) \in D(L + u, 3K\abs{u}^{2})$ whenever $\abs{u} + 3K\abs{u}^{2} \le r/2$ and $K\abs{u} \le 1/5$.
+With $r = 10^{-13}$: start from $\log\abs{\log\tfrac12} + i\pi$; apply $105$ principal logarithms,
+using $\log D(c, s) \subseteq D(\log c, -\log(1 - s/\abs{c}))$ for discs in $\mathbb{H}$, until the disc
+lies within $10^{-14}$ of $L$; this encloses $\chi$ there, hence $w = bL^{2}\chi$. Then $\Psi(w) =
+\exp^{\circ 148}\bigl(\Psi(w L^{-148})\bigr)$, with the inner value enclosed as above and
+$\exp D(c, s) \subseteq D(e^{c}, \abs{e^{c}}(e^{s} - 1))$ at each step. Centres are computed at $80$
+digits and every radius is padded by $10^{-60}$ per operation. The final radii are
+$5.5 \times 10^{-15}$ and $2.5 \times 10^{-13}$ (\code{code/certify\_regular\_nonreal.py}).
+\end{proof}
+
+\emph{What kind of enclosure this is.} The arithmetic is disc (ball) arithmetic in mpmath, not
+directed-rounding interval arithmetic: centres are floating point at $80$-digit working precision,
+and radii are inflated by a fixed $10^{-60}$ per elementary operation. The enclosures are sound to
+the extent that this per-operation error model is, and they have not been cross-checked against a
+directed-rounding library. The lemma is graded accordingly.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}\label{thm:Lnotin}
+If a solution with $f_{1/2}(D) \subseteq \R$ satisfies~\textup{(H)}, then $L \notin \Omega$ and
+$\bar{L} \notin \Omega$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Write $f = f_{1/2}$ and suppose $L \in \Omega$. By Propositions~\ref{prop:cxfix}
+and~\ref{prop:regular}, $f = g_{b}$ near $L$, with $b = f'(L) = \pm\sqrt{L}$. Let $U$ be the component of
+$\Omega \cap \mathbb{H}$ containing $L$. A path in $\Omega$ from $L$ to $\tfrac12$ stays in $\mathbb{H}$
+until it first meets $\R$, at some $x_{0}$; and since $\Omega$ is open and contains the segment
+between $x_{0}$ and $\tfrac12$, it contains a thin rectangle $(x_{0} - \eta, \tfrac12 + \eta) \times
+(0, \varepsilon)$ (or its mirror), which is connected, lies in $\mathbb{H}$, and meets the path.
+So $U$ contains $\tfrac12 + iy$ for $0 < y < \varepsilon$. Both $f$ and $g_{b}$ are holomorphic on
+$U$ and agree near $L$, so they agree on $U$; letting $y \downarrow 0$ and using continuity of $f$
+at $\tfrac12$ gives $f(\tfrac12) = g_{b}(\tfrac12 + i0) \notin \R$ by Lemma~\ref{lem:gnonreal}, a
+contradiction. For $\bar{L}$, apply this to $f^{*}(z) = \overline{f(\bar{z})}$, a real solution
+satisfying~\textup{(H)} on $\Omega^{*}$, which contains $L$ if $\Omega$ contains $\bar{L}$.
+\end{proof}
+
+So the local complex dynamics at $L$, $\chi \circ g_{b} = b\,\chi$, belongs to the problem but is
+invisible to every real rung: no real solution is holomorphic on a connected domain reaching both
+the real line and $L$. Canonicity is not used anywhere in this argument. For a real solution,
+Proposition~\ref{prop:cxfix} therefore concerns only the fixed points of $\exp$ other than $L$ and
+$\bar{L}$.
+
+\begin{problem}[the domain of the canonical half-iterate]\label{prob:omega}
+Does the canonical rung satisfy~\textup{(H)} for some $\Omega$? By Theorem~\ref{thm:Lnotin} any such
+$\Omega$ omits $L$ and $\bar{L}$. Can $\Omega$ be taken $2\pi i$-invariant and containing a
+half-strip, so that Proposition~\ref{prop:cxinj}\,(ii) applies?
+\end{problem}
+
+\emph{The logarithm of $\chi$ along orbits of $\log$.} Kneser's chart is a branch of $(\log\chi)/L$,
+corrected to be real on $\R$~\cite{kneser1950}. A branch $\Lambda$ of $\log\chi$ satisfies
+$\Lambda(z) = \Lambda(\log z) + L$ only modulo $2\pi i$, and the construction needs to know the integer. It can be
+read off without knowing $\chi$. Since $\chi$ has a simple zero at $L$ and no other zero in $\mathbb{H}$,
+$\chi(z) = (z - L)\,e^{H(z)}$ with $H$ holomorphic on $\mathbb{H}$ and $H(L) = 0$. Let
+\[
+  \Lambda(z) = \Log\!\Bigl(-\frac{z - L}{L}\Bigr) + L + \pi i + H(z), \qquad z \in \mathbb{H} \setminus \{L\},
+\]
+with $\Log$ principal. It is a logarithm of $\chi$, holomorphic off the ray $\sigma = \{sL : s \ge 1\}$, and every
+continuous branch of $\log\chi$ on a connected subset of $\mathbb{H} \setminus \sigma$ differs from it by a constant.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the winding is a visit count]\label{prop:visit}
+Let $W = \{z \in \mathbb{H} : \arg z > \Im L,\ \abs{z} \ge \exp(\arg z \cdot \Re L/\Im L)\}$, the region between $\sigma$
+and its image $\exp(\sigma) = \{e^{sL} : 1 < s < \pi/\Im L\}$, an arc from $L$ to
+$-e^{\pi\Re L/\Im L} = -2.1115\ldots$
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item For every $z \in \mathbb{H} \setminus \{L\}$, $\Lambda(z) = \Lambda(\log z) + L$ if $z \notin W$, and
+  $\Lambda(z) = \Lambda(\log z) + L - 2\pi i$ if $z \in W$. Hence, for every $r \ge 1$,
+  \begin{equation}\label{eq:visit}
+    \Lambda(z) = \Lambda(\log^{\circ r} z) + rL - 2\pi i\,\#\{0 \le j < r : \log^{\circ j} z \in W\} .
+  \end{equation}
+\item If $\abs{z - 1} < 10^{-3}$ then $\log^{\circ 2} z \in W$. If $\abs{z} < \abs{L}$ and
+  $\abs{\log^{\circ r} z - 1} < 10^{-3}$ for some $r \ge 2$, then $\log^{\circ j} z \in W$ for some $j \le r - 2$.
+  So every orbit segment of length at least $3$ that begins or ends within $10^{-3}$ of $1$ has a count of
+  at least $1$.
+\end{enumerate}
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+(i) Apply \cite[Proposition~4.5]{abel} to $f = \log$ on $\mathbb{H}$, with $q = L$, $\lambda = 1/L$ and
+$\ell = -L$. Its function $Q$ is $Q(z) = (\log z - L)/(z - L)$, and
+\[
+  \frac{1}{Q(z)} = \frac{z - L}{\log z - L} = \int_{0}^{1} \exp\bigl(L + s(\log z - L)\bigr)\,ds .
+\]
+The segment from $L$ to $\log z$ lies in the strip $0 < \Im < \pi$, where $\exp$ has positive imaginary part,
+so $\Im Q < 0$ on $\mathbb{H}$. The branch of $\log Q$ with value $-L$ at $L$ is therefore the principal one,
+with imaginary part in $(-\pi, 0)$. With $p = -(z - L)/L$ we have $-(\log z - L)/L = pQ$, and the cited
+proposition gives $\Lambda(z) - \Lambda(\log z) - L = \Log p + \Log Q - \Log(pQ)$. As $\Arg p \le \pi$ and
+$-\pi < \Arg Q < 0$, the right side is $0$ when $\Arg p + \Arg Q > -\pi$ and $-2\pi i$ otherwise. Let $W'$ be the
+set where it is $-2\pi i$. The integer is locally constant where $\Log p$ and $\Log(pQ)$ are both continuous,
+that is off $\sigma \cup \exp(\sigma)$, and the complement of these two curves in $\mathbb{H}$ has two components: in
+the coordinate $\log z$ it is the strip with a horizontal ray and a segment removed, both issuing from $L$.
+Near $L$, $Q \approx 1/L$, and the condition $\Arg p + \Arg Q \le -\pi$ holds exactly in the sector between
+$\sigma$ and $\exp(\sigma)$. On $\exp(\sigma)$ itself $pQ < 0$, so $\Arg(pQ) = \pi$ and the sum is $-\pi$; on $\sigma$,
+$\Arg p = \pi$. So $W' = W$. The formula~\eqref{eq:visit} is the sum along the orbit.
+
+(ii) If $\abs{z - 1} < 10^{-3}$ then $\abs{\log z} < 1.5 \cdot 10^{-3}$, so $\Re\log^{\circ 2} z < -6$ and
+$\arg\log^{\circ 2} z > \pi/2$, and such a point is in $W$. In the second case
+$\log^{\circ(r-2)} z = \exp(\exp(\log^{\circ r} z))$ has modulus above $5$, and $\abs{z} < 5$. Let $j \ge 1$ be the first
+index with $\abs{\log^{\circ j} z} > 5$. Then $\abs{\log^{\circ(j-1)} z} \le 5$, so
+$\Re\log^{\circ j} z = \ln\abs{\log^{\circ(j-1)} z} < 3$, while $(\Re\log^{\circ j} z)^{2} > 25 - \pi^{2} > 9$. So
+$\Re\log^{\circ j} z < -3$, and the point is in $W$.
+\end{proof}
+
+Part~(ii) is the estimate that the construction needs at $z = 1$, where $\log$ reaches its singularity in two
+steps: the Abel equation of $\exp$ fails there for every branch, by a definite integer. Three
+observations, computed and not proved, say what the estimate does not come from.
+
+\begin{remark}[what happens at $z = 1$]\label{rem:puncture}
+\emph{(a) The count does not grow with depth.} For $z = \exp(\exp(-X + i\theta))$, $0 < \theta < \pi$, the orbit of
+$\log$ first returns to $\{\Re z \ge \Re L,\ \abs{z} < \abs{L}\}$ after $r = 5, 6, 7, 8$ steps as $\ln X$ runs
+through $(4, 52)$, $(52, 4 \cdot 10^{22})$, $(4 \cdot 10^{22}, e^{4 \cdot 10^{22}})$ and beyond, and each time it has
+visited $W$ once. So $\Im\Lambda(z) - \Im\Lambda(\log^{\circ r} z) = r\,\Im L - 2\pi$ is unbounded as $z \to 1$. At $r = 8$ it
+is $4.4147 > \pi$: on the half-disc $\{\abs{z} < \abs{L}\} \cap \mathbb{H}$, $\arg\chi$ is not confined to a half-plane.
+
+\emph{(b) The returns are not connected.} The set of $z$ in that half-disc with $\log^{\circ r} z$ in it has, for
+$r = 7$ and $r = 16$, components that surround $1$ and do not reach $L$. The integer cannot be found by
+continuity inside such a set, and~\eqref{eq:visit} does not need to.
+
+\emph{(c) Machine-checked form.} Part~(i), with $W$ defined by $\Arg p + \Arg Q \le -\pi$ and the inclusion
+$\{\Re z < -3\} \cap \mathbb{H} \subseteq W$ in place of its geometric description, and part~(ii), are
+formalised in the development~\cite{ocac2}, where they are the last estimate needed off the real axis:
+the development goes on to construct Kneser's chart on a neighbourhood of his region, with no hypothesis
+left, and to continue it along $\R$ by the Abel equation, which gives Kneser's real-analytic half-iterate. It is
+cited for information only. It does not settle Problem~\ref{prob:omega}: the chart is holomorphic on a
+neighbourhood of the real segment $[\Re L, \abs{L}]$ and its continuation is real-analytic on $\R$, while an
+invariant domain $\Omega \supset \R$ of holomorphy for the half-iterate is a further statement.
+\end{remark}
+
+\section{Summary}
+
+Tables~\ref{tab:status} and~\ref{tab:status2} record each property proved above against the hypothesis it needs
+and the display where it appears. The blocks follow the sections, in increasing order of
+hypothesis --- functional equation, continuity, differentiability, holomorphy --- followed
+by the classical facts that need none.
+
+\begin{table}[p]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Property & Established at \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape from \eqref{eq:main} alone --- Section~\ref{sec:fe}} \\
+$f_{1/2} \colon D \to D$, \ $f_{1/2} \circ f_{1/2} = \exp$; the domain $\R$ is forced & \eqref{eq:main}, \eqref{eq:domain} \\
+every $f_{t}$ injective, a bijection onto its range          & \eqref{eq:bijections}, \eqref{eq:injchain} \\
+$f_{s} \circ f_{t} = f_{t} \circ f_{s} = f_{s+t}$            & \eqref{eq:ladderchain}, Prop.~\ref{prop:commute} \\
+$f_{1/2}^{-1} = \log \circ f_{1/2}$, \ $\log^{\circ k} \circ f_{1/2} = f_{1/2}^{\circ -(2k-1)}$ & \eqref{eq:inverse} \\
+$\Fix(f_{t}) \cap \R = \varnothing$ \ $(t \neq 0)$           & \eqref{eq:realfix} \\
+no nonzero real period, any rung                             & \eqref{eq:noperiod} \\
+parity: only $f_{0}$ has any                                 & \eqref{eq:parity} \\
+$(0,\infty) \subseteq f_{1/2}(D)$                            & \eqref{eq:range} \\
+discontinuous solutions exist                                & Prop.~\ref{prop:discont} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ continuity of $f_{1/2}$ --- Section~\ref{sec:cont}} \\
+every $f_{t}$ strictly increasing                            & \eqref{eq:increasing} \\
+$x < f_{1/2}(x) < e^{x}$, ladder ordered by $t$, orbits interleave & \eqref{eq:ordered}, \eqref{eq:interleave} \\
+$a < 0$, \ $f_{1/2}(a) = 0$, \ $f_{1/2}(D) = (a,\infty)$     & \eqref{eq:rangebox} \\
+continuous solutions $\leftrightarrow$ seeds $(a,h)$; $a$ is free & Thm.~\ref{thm:classify}, \eqref{eq:freedom} \\
+closed tower form around the seed                            & \eqref{eq:tower} \\
+$C^{1}$ exactly when $h'(a)h'(0) = e^{a}$                    & Cor.~\ref{cor:C1} \\
+$a = \log f_{1/2}(0)$ --- the endpoint is a point value      & \eqref{eq:aisvalue} \\
+canonical rung: $\kappa(0), a$ to $10$ digits (numerical, not certified) & \eqref{eq:kappa}, Rem.~\ref{rem:kappa} \\
+real-analytic solutions are not unique                       & Rem.~\ref{rem:analytic} \\
+intercepts                                                   & \eqref{eq:atzero}--\eqref{eq:intercepts} \\
+$f_{1/2}/x^{k} \to \infty$, \ $\log f_{1/2} = o(x)$, \ $x - f_{1/2}^{-1}(x) \to \infty$ & Thm.~\ref{thm:sharpgrowth} \\
+$R(x) = (f_{1/2} - x)/(e^{x} - x)$: $1$ at $-\infty$, $0$ at $+\infty$ & \eqref{eq:position} \\
+collars $x + m \le f_{1/2}(x) \le e^{x} - \mu$, \ $\mu = \inf_{(a,\infty)}(f_{1/2} - \id) \ge m > 0$ & Prop.~\ref{prop:collar} \\
+concave on no half-line                                      & Prop.~\ref{prop:notconcave} \\
+end behaviour of all three rungs                             & \eqref{eq:limits} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ continuity: Abel coordinates and dynamics --- Section~\ref{sec:abel}} \\
+$f_{1/2} = A^{-1}(A + \tfrac12)$ for an Abel coordinate $A$  & Thm.~\ref{thm:abel} \\
+\add{an Abel coordinate is fixed by one window; analytic there $\Rightarrow$ analytic on $\R$} & \add{Prop.~\ref{prop:window}} \\
+\add{the canonical rung and $\tet$, from Kneser's chart on one window} & \add{Def.~\ref{def:canonical}, Rem.~\ref{rem:imported}} \\
+semiflow $f_{t}$ through $f_{1/2}$; never unique             & \eqref{eq:flow} \\
+all continuous solutions topologically conjugate             & Sec.~\ref{sec:abel} \\
+$f_{1/2}(x) = M_{A}(x, e^{x})$, the dynamical midpoint       & \eqref{eq:mean} \\
+invariant measures: none in the $f^{-1}$ sense; infinite in the $f$ sense & Prop.~\ref{prop:invmeasure} \\
+escape time $N_{f} \in \{2N_{\exp} - 1, 2N_{\exp}\}$; orbit sums split & Prop.~\ref{prop:escape}, \eqref{eq:orbitsum} \\
+Young identity with $f_{1/2}^{-1} = \log f_{1/2}$            & \eqref{eq:young} \\
+\bottomrule
+\end{tabular}
+\caption{Each property, the hypothesis it requires, and where it is established (Sections
+\ref{sec:fe}--\ref{sec:abel}; continued in Table~\ref{tab:status2}).}
+\label{tab:status}
+\end{table}
+
+\begin{table}[p]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Property & Established at \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ differentiability of $f_{1/2}$ --- Section~\ref{sec:diff}} \\
+$f_{1/2}' > 0$, \ $f'(f(x))f'(x) = e^{x}$                    & \eqref{eq:diff1}, \eqref{eq:derivpos} \\
+$f_{1/2}' \to 0$ at $-\infty$ ($f'$ continuous at $a$); \ $\limsup_{+\infty} f_{1/2}' = \infty$ & \eqref{eq:derivends} \\
+second- and third-order relations                            & \eqref{eq:diff2}, \eqref{eq:diff3} \\
+$f_{1/2}'' > 0$ somewhere in every half-line                 & \eqref{eq:notconcave} \\
+$C^{\infty}$ does not imply convexity                        & Prop.~\ref{prop:nonconvex} \\
+$C^{k}$ gluing is the jet condition at $a$                   & Thm.~\ref{thm:Ck} \\
+$C^{\infty}$ solutions exist for every $a < 0$, elementarily & Cor.~\ref{cor:Cinf} \\
+no $C^{\infty}$ solution is absolutely monotone              & Prop.~\ref{prop:notabsmono} \\
+\emph{global convexity of the canonical rung}                & \emph{open}, Problem~\ref{prob:convex} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ differential invariants --- Section~\ref{sec:inv}} \\
+left tail: $f_{1/2} = a + \sum b_{j} e^{jx}$                 & \eqref{eq:lefttail} \\
+$g + g \circ f_{1/2} = \id$, \ $g - g \circ \exp = \id - f_{1/2}$, \ $g = \log f_{1/2}'$ & \eqref{eq:logderiv} \\
+convex $\iff 0 < (\log f_{1/2}')' < 1$; convex $\Rightarrow$ envelope & Prop.~\ref{prop:propagate} \\
+$(Sf_{1/2} \circ f_{1/2})\, f_{1/2}'^{2} + Sf_{1/2} = -\tfrac12$ & \eqref{eq:schwarzlaw} \\
+$Sf_{1/2} < 0 \iff -\tfrac12 < Sf_{1/2} < 0$; \ $Sf_{1/2} \to -\tfrac12$ at $-\infty$ & Prop.~\ref{prop:schwarzband} \\
+$f_{1/2}'$ log-concave $\Rightarrow$ convex and $-\tfrac12 < Sf_{1/2} < 0$ & Cor.~\ref{cor:logconcave} \\
+\emph{log-concavity of $f_{1/2}'$ for the canonical rung}    & \emph{open}, Problem~\ref{prob:logconcave}; Rem.~\ref{rem:bands} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ Kneser's $\operatorname{tet}$: interpolation and selection --- Section~\ref{sec:select}} \\
+$C^{\infty}$ solutions $= \operatorname{tet} \circ \tau^{-1} \circ (\tau + \tfrac12) \circ \operatorname{slog}$, $\tau - \id$ periodic & Prop.~\ref{prop:zoo} \\
+shape properties do not select $\kappa(0)$ (numerical)      & Rem.~\ref{rem:selection} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape $+$ holomorphic extension \textup{(H)} --- Section~\ref{sec:cx}} \\
+no entire solution (no hypothesis needed)                    & Prop.~\ref{prop:noentire} \\
+$f_{1/2} \circ f_{1/2} = \exp$ and $f_{1/2} \circ \exp = \exp \circ f_{1/2}$ on $\Omega$ & \eqref{eq:cxmain} \\
+$f_{1/2}(\bar z) = \overline{f_{1/2}(z)}$, automatic when $\Omega^{*} = \Omega$ & \eqref{eq:schwarz} \\
+not injective on $\Omega$ once $z, z + 2\pi i \in \Omega$    & Prop.~\ref{prop:cxinj}\,(i) \\
+not $2\pi i$-periodic once $\exp(\Omega)$ has two points $2\pi i$ apart & Prop.~\ref{prop:cxinj}\,(ii) \\
+$\Fix(f_{1/2}) = \Fix(\exp) \cap \Omega$; regular iterate there & Prop.~\ref{prop:cxfix} \\
+regular half-iterates $g_{\pm\sqrt L}$ on $\mathbb{H}$, nested formula & Prop.~\ref{prop:regular}, \eqref{eq:nested} \\
+$g_{\pm\sqrt L}(\tfrac12 + i0) \notin \R$ (disc-arithmetic enclosure) & Lem.~\ref{lem:gnonreal} \\
+no real solution has \textup{(H)} with $L$ or $\bar L \in \Omega$ & Thm.~\ref{thm:Lnotin} \\
+\emph{whether the canonical rung satisfies \textup{(H)}, on an $\Omega$ omitting $L, \bar L$} & \emph{open}, Problem~\ref{prob:omega} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\itshape classical, no hypothesis} \\
+$f_{1}, f_{0} \in C^{\infty}$                                & \eqref{eq:smoothness} \\
+$\Fix(\exp) = \{-W_{k}(-1)\}$, all repelling; $L$            & \eqref{eq:L}, \eqref{eq:fixedpoints} \\
+\bottomrule
+\end{tabular}
+\caption{Continuation of Table~\ref{tab:status} (Sections~\ref{sec:diff}--\ref{sec:cx}). The
+three italic rows are open. Global convexity cannot follow from regularity alone
+(Proposition~\ref{prop:nonconvex}); log-concavity of $f_{1/2}'$ would settle it and the
+Schwarzian band together; and whether the canonical rung satisfies \textup{(H)} at all is open,
+though by Theorem~\ref{thm:Lnotin} no admissible domain can reach $L$ or $\bar L$.}
+\label{tab:status2}
+\end{table}
+
+\subsection*{The hierarchy on the real line}
+
+Figure~\ref{fig:ladder} draws the three rungs together. Colour encodes the index: warm
+for the two exponential rungs, neutral at $t = 0$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{ladder.pdf}
+\caption{The three rungs of the iteration ladder. The dashed line $f_{0} = x$ is the lower
+bound of the sandwich~\eqref{eq:ordered}, and $f_{1} = e^{x}$ the upper one; the half-rung
+runs strictly between them on the whole line. The dotted horizontal line is the asymptote
+$y = a$ of~\eqref{eq:rangebox}, which $f_{1/2}$ approaches at $-\infty$ as $\exp$
+approaches $y = 0$. Marked on $f_{1/2}$ are the orbit points $(a, 0)$, $(0, f_{1/2}(0))$ and
+$(f_{1/2}(0), 1)$ of~\eqref{eq:orbit}. The vertical probe carries one value from each rung,
+in the order of~\eqref{eq:ordered}.
+\emph{On the curve $f_{1/2}$}: \eqref{eq:main} does not determine $f_{1/2}$, so the one
+drawn is fixed by a seed on a single interval, as in Theorem~\ref{thm:classify} --- here
+$f_{1/2}(0) = \tfrac12$, hence $a = -\log 2 = -0.693147\ldots$, and a cubic seed on $[a,0]$
+with end slopes $h'(a) = h'(0) = 2^{-1/2}$, so that~\eqref{eq:C1glue} holds and the curve is
+$C^{1}$ --- and extended by~\eqref{eq:build}. It satisfies
+$f_{1/2}(f_{1/2}(x)) = e^{x}$ to machine precision ($10^{-15}$ relative), so every relation
+the figure illustrates is exact. The curve drawn is \emph{not} the canonical one, but it is
+close to it: by~\eqref{eq:kappa} the canonical rung has $f_{1/2}(0) = 0.4985632879\ldots$ and
+$a = -0.6960247409\ldots$, differing from the drawn values by $0.3\%$ and $0.4\%$ --- which is
+why the picture is faithful even though the choice is arbitrary. Generated by
+\code{code/ladder.py}.}
+\label{fig:ladder}
+\end{figure}
+
+% ------------------------------------------------------------- bibliography
+% The bibliography is on: build.sh notices \bibliography and runs bibtex.
+% Every \cite key (kneser1950, trappmann2009, paulsencowgill2017, paulsen2019)
+% has an entry in composition.bib.
+%
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

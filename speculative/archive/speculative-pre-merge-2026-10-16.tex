@@ -1,0 +1,841 @@
+% ============================================================================
+%  speculative.tex  --- outside the series: the promotion calculus, stated loudly.
+%  Build:  ../build.sh speculative
+%  Shared: ../preamble.tex, ../refs.bib.  Own notation: see Section 1 (it does NOT follow NOTATION.md).
+%  Created 2026-09-30.  Every numbered statement carries a status mark; see Section 0.
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+% --- diff view -------------------------------------------------------------
+% \diffviewtrue : red = proposed deletion, green = proposed addition.
+% \diffviewfalse: the accepted text (red dropped, green set in black).
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewfalse
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ------------------------------------------------------- this paper's notation
+\newcommand{\vac}{\mathfrak{v}}                       % the vacuum: unit translation, the successor
+\newcommand{\fl}[1]{#1^{\flat}}                       % flat: demotion  G |-> G o v o G^{-1}
+\newcommand{\flt}[2]{#1^{\flat_{#2}}}                 % tempo: partial flat  G o tau_t o G^{-1}
+\newcommand{\sh}[1]{#1^{\sharp}}                      % sharp: the hull of superfunctions
+\newcommand{\nat}[1]{#1^{\natural}}                   % natural: the tempered superfunction
+\newcommand{\hull}[1]{[\![#1]\!]}                     % the Abel hull (charts)
+\newcommand{\drone}{\mathcal{Z}}                      % the drone: centraliser of the vacuum
+\newcommand{\temp}{\mathfrak{T}}                      % a temperament (selection rule)
+\newcommand{\comma}{\kappa}                           % a comma
+\newcommand{\clock}{\varpi}                           % the puncture clock
+\DeclareMathOperator{\rkf}{rk_{\flat}}                % flat-distance to the vacuum
+\newcommand{\tr}[1]{\tau_{#1}}
+\newcommand{\mul}[1]{\mu_{#1}}
+% transport calculus (Section 4)
+\newcommand{\tp}{\mathbin{\triangleright}}            % transport  G |> F = G F G^{-1}
+\newcommand{\tpi}{\mathbin{\triangleleft}}            % inverse transport  G <| F = G^{-1} F G
+\newcommand{\lqt}{\mathbin{\backslash}}                % left quotient  G \ H = G^{-1} H
+\newcommand{\cm}[2]{\langle #1, #2 \rangle}           % conjugacy commutator
+\newcommand{\Dem}{\mathfrak D}                        % demotion
+\newcommand{\Lift}{\mathfrak L}                       % lift space
+\newcommand{\Pro}{\mathfrak P}                        % promotion (a temperament)
+\newcommand{\Rk}{\mathfrak R}                         % rank operator
+\newcommand{\Tr}{\mathsf T}                           % transition
+\newcommand{\Hol}{\mathfrak O}                        % holonomy
+
+% status marks
+\definecolor{stThm}{RGB}{0,110,70}
+\definecolor{stSer}{RGB}{0,80,150}
+\definecolor{stLean}{RGB}{120,60,160}
+\definecolor{stNum}{RGB}{170,110,0}
+\definecolor{stConj}{RGB}{190,40,40}
+\definecolor{stProv}{RGB}{110,110,110}
+\newcommand{\st}[2]{{\scriptsize\sffamily\bfseries\textcolor{#1}{[#2]}}~}
+\newcommand{\sThm}{\st{stThm}{THM}}
+\newcommand{\sSer}{\st{stSer}{SERIES}}
+\newcommand{\sLean}{\st{stLean}{LEAN}}
+\newcommand{\sNum}{\st{stNum}{NUM}}
+\newcommand{\sConj}{\st{stConj}{CONJ}}
+\newcommand{\sProv}{\st{stProv}{PROV}}
+
+\newtheorem{provocation}[theorem]{Provocation}
+
+% ============================================================================
+\title{\bfseries Flats, Sharps and the Vacuum\\[3pt]
+       \large\normalfont\itshape A speculative calculus of operations that promote their own coordinates}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 8 October 2026.} {\color{delred}Red: proposed deletion.}
+{\color{addgreen}Green: proposed addition.} One citation of \emph{Half-exp} renumbered.}}\end{center}
+\fi
+
+
+\begin{abstract}
+This is not a paper of the series \emph{Fractional Iteration and Hyperoperations}~\cite{framework}. It is
+the series turned up too loud on purpose: its results restated in a new notation that makes one
+structure visible, together with the conjectures and provocations that structure suggests. The
+structure is a pair of operations on maps. The \emph{flat} $\fl G = G \circ \vac \circ G^{-1}$, where
+$\vac$ is the successor $w \mapsto w+1$, is always defined and single-valued. The \emph{sharp}
+$\sh F = \set{G : \fl G = F}$ is its inverse, a torsor under a large nonabelian group, the
+\emph{drone} $\drone$, the centraliser of $\vac$. Flat is a derivative and sharp an antiderivative whose
+constants of integration form an infinite-dimensional group. From two lines of algebra: the successor is
+the only injective fixed point of the flat, and the hyperoperation index is the number of flats that
+bring an operation down to the successor --- rank is a \emph{distance to the vacuum}. Fractional
+iteration becomes partial flattening, promotion becomes integration of an invariant vector field, a
+selection principle becomes a \emph{temperament}, and the disagreement of two principles at rank five
+becomes a \emph{comma}. Every numbered statement carries a mark saying whether it is proved here, proved
+in the series, machine-checked in the construction development, computed, conjectured, or only offered
+for its shape.
+\end{abstract}
+
+% ============================================================================
+\section*{0.\quad How to read this paper}
+
+Six marks. They are the only guarantee the paper gives, and they are meant literally.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.78\textwidth}@{}}
+\toprule
+\sThm & proved here, completely, in a few lines \\
+\sSer & proved in a paper of the series, cited \\
+\sLean & machine-checked in the construction development~\cite{ocac2} (internal, unaudited: information only) \\
+\sNum & computed; evidence, not proof \\
+\sConj & conjectured, with a stated way to falsify it \\
+\sProv & a provocation: offered for the shape of the statement, not for its truth \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Domains are treated loosely where the point is structural. A map is \emph{injective} on its stated
+domain, and a composite is defined where it makes sense. The series' papers carry the domain bookkeeping.
+None of their results depends on this paper.
+
+% ============================================================================
+\section{A notation that stands out}\label{sec:notation}
+
+The series writes $\Sop$ for promotion and $\Phi$ for charts. This paper uses a musical vocabulary on
+purpose, because it matches the structure: a flat lowers, a sharp raises, a natural is the chosen
+reading, a temperament is a global rule for choosing, and a comma is what two temperaments disagree by.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llp{0.36\textwidth}@{}}
+\toprule
+symbol & name & meaning \\
+\midrule
+$\tr c,\ \mul c$ & translation, scaling & $w \mapsto w + c$,\ \ $w \mapsto c\,w$ \\
+$\vac := \tr 1$ & the \emph{vacuum} & the successor, $H_{0}$ \\
+$\fl G := G \circ \vac \circ G^{-1}$ & \emph{flat} of $G$ & demotion: the map $G$ is a superfunction of \\
+$\flt G t := G \circ \tr t \circ G^{-1}$ & \emph{tempo} $t$ & partial flat; $\flt G 1 = \fl G$ \\
+$\sh F := \set{G : \fl G = F}$ & \emph{sharp} of $F$ & all superfunctions of $F$ \\
+$\hull F := \set{\Psi : \Psi \circ F = \vac \circ \Psi}$ & \emph{hull} of $F$ & all Abel charts; $\hull F = \set{G^{-1} : G \in \sh F}$ \\
+$\drone := \set{\id + p : p(w+1) = p(w)}$ & the \emph{drone} & the centraliser of $\vac$ (injective members) \\
+$\temp$,\ \ $\nat F := \temp(F) \in \sh F$ & \emph{temperament}, \emph{natural} & a selection rule, and what it selects \\
+$\comma$ & \emph{comma} & $\Psi_{1} \circ \Psi_{2}^{-1} - \id$ for charts chosen by two temperaments \\
+$\rkf G$ & \emph{flat-distance} & least $n$ with $G^{\flat \cdots \flat}$ ($n$ times) $= \vac$ \\
+$\clock$ & the \emph{clock} & the level count at a puncture (Section~\ref{sec:clock}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{The flat, the sharp and the vacuum}\label{sec:flat}
+
+\begin{theorem}\sThm\label{thm:flatwelldefined}
+If $G \circ \vac = F \circ G$, then $\fl G = F$ on the range of $G$. So the flat of a superfunction is
+the map it is a superfunction of, and it does not depend on which superfunction was taken.
+\end{theorem}
+
+\begin{proof}
+$G \circ \vac \circ G^{-1} = F \circ G \circ G^{-1} = F$ on $\Ran G$.
+\end{proof}
+
+\begin{theorem}[the fibres of the flat are drone cosets]\sThm\label{thm:fibres}
+Let $G, H$ be injective on a $\vac$-invariant domain $D$ ($D + 1 = D$) with $G(D) = H(D)$. Then
+$\fl H = \fl G$ if and only if $H = G \circ Z$ for some $Z \in \drone$. Hence
+$\sh F = \nat F \circ \drone$: the sharp is a $\drone$-torsor.
+\end{theorem}
+
+\begin{proof}
+Put $Z = G^{-1} \circ H$. Then $\fl H = \fl G$ says $G Z \vac Z^{-1} G^{-1} = G \vac G^{-1}$, that is,
+$Z \circ \vac = \vac \circ Z$, that is, $Z(w+1) = Z(w) + 1$, that is, $Z - \id$ is $1$-periodic.
+\end{proof}
+
+This is the series' torsor theorem (\textit{Abel}, Theorem~2.4~\cite{abel}) \sSer, read as a statement
+about the flat. The drone is a group
+under composition, $(\id + q) \circ (\id + p) = \id + p + q \circ (\id + p)$, and it is \emph{not}
+abelian: it contains the lift of the whole circle diffeomorphism group.
+
+\begin{remark}[the fundamental theorem, with nonabelian constants]
+$\fl{(\cdot)}$ plays the derivative and $\sh{(\cdot)}$ the antiderivative:
+\[
+\fl{(\nat F)} = F \quad\text{always}, \qquad \sh{(\fl G)} = G \circ \drone .
+\]
+In calculus the constants of integration form $(\R, +)$. Here they form $\drone$. Choosing the constant is
+the whole uniqueness problem of the series.
+\end{remark}
+
+\begin{theorem}[the vacuum is unique]\sThm\label{thm:vacuum}
+If $G$ is injective and $\fl G = G$ on a common domain, then $G = \vac$ there.
+\end{theorem}
+
+\begin{proof}
+$G \circ \vac \circ G^{-1} = G$ gives $G(w + 1) = G(G(w))$, and injectivity gives $w + 1 = G(w)$.
+\end{proof}
+
+The series proves the promotion-side version: every rank semiflow fixes the successor, so none passes
+through it~\cite{hyperops}~\sSer. Theorem~\ref{thm:vacuum} is its demotion-side mirror.
+
+\begin{theorem}[rank is a distance to the vacuum]\sThm\label{thm:rank}
+With $\tet$ Kneser's tetration~\cite{kneser1950}, on their real domains,
+\[
+\tet \xrightarrow{\ \flat\ } \exp \xrightarrow{\ \flat\ } \mul e \xrightarrow{\ \flat\ } \tr e
+\xrightarrow{\ \flat\ } \vac \xrightarrow{\ \flat\ } \vac .
+\]
+So $\rkf \tet = 4$, $\rkf \exp = 3$, $\rkf \mul e = 2$, $\rkf \tr e = 1$, $\rkf \vac = 0$. More generally,
+$\rkf$ of the hyperoperation $H_{n}(a,\cdot)$ is $n$ for $n \le 3$, and for $n = 4$ with Kneser's rung. So
+the hyperoperation index is the flat-distance to the successor.
+\end{theorem}
+
+\begin{proof}
+$\tet(x+1) = e^{\tet x}$ gives $\fl\tet = \exp$. Then $\exp(\log w + 1) = e w$, $e(w/e + 1) = w + e$ and
+$\tr e \tr 1 \tr{-e} = \tr 1$. Base $a$: $\fl{(x \mapsto a^{x})} = \mul a$, $\fl{\mul a} = \tr a$,
+$\fl{\tr a} = \vac$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:rank} is folklore in content (it restates \textit{Framework}'s
+Proposition ``promotion is Abel linearisation'', $\Phi_{z} = F_{z+1}^{-1}$~\cite{framework}~\sSer).
+The new thing is the direction: \emph{rank is read downward}, where everything is single-valued, and
+the upward direction inherits all the difficulty. The flat of a translation by anything is the vacuum,
+so every hierarchy, however it was built, lands on the same floor in finitely many steps.
+\end{remark}
+
+\begin{provocation}\sProv
+A hyperoperation is not a formula. It is a point at finite flat-distance from the vacuum, together with a
+choice of path back up.
+\end{provocation}
+
+% ============================================================================
+\section{The algebra: flat is an orbit map}\label{sec:algebra}
+
+Let $\mathcal I$ be a group of injective maps of a $\vac$-invariant domain onto itself, containing $\vac$
+and the affine maps that preserve the domain. It acts on itself by conjugation,
+$\operatorname{Ad}_{G}(R) = G R G^{-1}$.
+
+\begin{theorem}[orbit--stabiliser]\sThm\label{thm:orbit}
+$\fl G = \operatorname{Ad}_{G}(\vac)$, so the flat is the orbit map of the conjugation action at the
+vacuum. Its image is the conjugacy class $\mathcal O_{\vac}$ of the successor, its fibres are the cosets
+$G\drone$ of the stabiliser $\drone = \operatorname{Stab}(\vac)$, and
+\[
+\mathcal I / \drone \;\cong\; \mathcal O_{\vac}, \qquad \sh F \;=\; \flat^{-1}(F) \;=\; G\drone \ \ (G \in \sh F).
+\]
+A map has a superfunction in $\mathcal I$ iff it is conjugate in $\mathcal I$ to the successor.
+\end{theorem}
+
+\begin{proof}
+The first identity is the definition. The rest is orbit--stabiliser, with
+$\operatorname{Stab}(\vac) = \set{Z : Z\vac = \vac Z} = \drone$ (Theorem~\ref{thm:fibres}).
+\end{proof}
+
+So the promotion calculus is the geometry of one principal $\drone$-bundle,
+$\flat : \mathcal I \to \mathcal O_{\vac}$. A temperament is a \emph{section} of it, and uniqueness
+theorems are statements that a bundle over a small base has a distinguished section.
+
+\begin{theorem}[chain rule]\sThm\label{thm:chain}
+$(G \circ R)^{\flat} = \operatorname{Ad}_{G}\bigl(\fl R\bigr) = G \circ \fl R \circ G^{-1}$, and
+$(C \circ G)^{\flat} = \operatorname{Ad}_{C}(\fl G)$. In particular, with $A(x) = tx + c$:
+\[
+(C \circ G \circ A)^{\flat} = C \circ \flt G t \circ C^{-1}, \qquad (G \circ Z)^{\flat} = \fl G
+\quad (Z \in \drone).
+\]
+Left composition conjugates the flat, right composition by the drone is invisible, and right
+composition by an affine map changes the tempo.
+\end{theorem}
+
+\begin{proof}
+$G R \vac R^{-1} G^{-1} = G \fl R G^{-1}$, and $A \vac A^{-1} = \tr t$.
+\end{proof}
+
+This is the analogue of $(f \circ g)' = (f' \circ g)\,g'$. The left half is \textit{Framework}'s
+``promotion is equivariant for one step''~\cite{framework}~\sSer, read downward.
+
+\begin{corollary}[projection, closure, grading]\sThm\label{cor:laws}
+For a temperament $\temp$ (a section, $F \mapsto \nat F$):
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+  \item $\fl{(\nat F)} = F$, and $\nat{(\fl G)}$ is the same for every $G \in \sh F$;
+  \item $\pi := \natural \circ \flat$ is idempotent, $\pi \circ \pi = \pi$: a retraction of $\mathcal I$
+        onto the natural superfunctions, constant on drone cosets;
+  \item $c(S) := \bigcup_{G \in S} G\drone = \sh{(\fl S)}$ is a closure operator on sets of maps:
+        extensive, monotone, idempotent;
+  \item on maps of finite flat-distance, $\rkf(\fl G) = \rkf G - 1$ for $\rkf G \ge 1$: the flat is a
+        grading of degree $-1$, with $\vac$ alone in degree $0$ (Theorem~\ref{thm:vacuum}).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) is Theorem~\ref{thm:flatwelldefined} and the definition of a section. (ii):
+$\pi\pi G = \nat{(\fl{(\nat{(\fl G)})})} = \nat{(\fl G)} = \pi G$. (iii) is Theorem~\ref{thm:orbit}.
+(iv) is the definition of $\rkf$.
+\end{proof}
+
+In this language the next rung is the natural itself, $F_{r+1} = \nat{F_{r}}$ ($\tet = \nat{\exp}$), and
+its Abel chart is the inverse, $(\nat{F_{r}})^{-1} \in \hull{F_{r}}$.
+
+\begin{definition}[commas as transition functions]
+Two temperaments $\temp_{i}, \temp_{j}$ defined at $F$ differ by a unique drone element,
+$\nat{F}_{(i)} = \nat{F}_{(j)} \circ z_{ji}$ with $z_{ji} \in \drone$. This is the comma
+($\comma = z_{ji} - \id$ in Section~\ref{sec:comma}).
+\end{definition}
+
+\begin{theorem}[commas are a nonabelian cocycle]\sThm\label{thm:cocycle}
+With $\nat F_{(i)} = \nat F_{(k)} \circ z_{ki}$: $z_{ii} = \id$, $z_{ij} = z_{ji}^{-1}$ and
+$z_{ki} = z_{kj} \circ z_{ji}$. So on a family of maps
+covered by the domains of several temperaments, the commas form a Čech $1$-cocycle with values in the
+drone, and \emph{a single temperament extending all of them exists iff the cocycle is a coboundary}.
+\end{theorem}
+
+\begin{proof}
+$\nat F_{(i)} = \nat F_{(j)} z_{ji} = \nat F_{(k)} z_{kj} z_{ji}$, and the drone element is unique since
+right multiplication is free (Theorem~\ref{thm:orbit}). The gluing statement is the standard one for
+principal bundles.
+\end{proof}
+
+\begin{corollary}[the rank-five comma obstructs gluing]\sNum
+If $\comma_{5} \not\equiv \mathrm{const}$ (Theorem~\ref{thm:comma5}), no temperament on a class containing
+$\tet$ agrees with regular iteration at $q_{4}$ and with the Kneser-type construction at $P, \bar P$.
+\end{corollary}
+
+\begin{conjecture}[the comma propagates without closing]\sConj
+If two ladders built by different temperaments first differ at rank $r$, $F'_{r} = F_{r} \circ z$ with
+$z \in \drone \setminus \set{\tr c}$, then $F'_{s}$ and $F_{s}$ are not related by any drone element or
+conjugacy for every $s > r$. \emph{Background:} the recursion constrains the next seed but never
+determines it (\textit{Framework}, non-propagation~\cite{framework})~\sSer. \emph{Falsifier:} an explicit
+pair of ladders that re-synchronise at some rank.
+\end{conjecture}
+
+% ============================================================================
+\section{Transport calculus: the upgraded notation}\label{sec:transport}
+
+Superscripts make $\flat, \sharp, \natural$ look like decorations. The structure of
+Section~\ref{sec:algebra} is better served by first-class operations. This section restates it in that
+language and adds three objects the musical notation hid: transitions, holonomy and the rank--time law.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+transport notation & musical notation & meaning \\
+\midrule
+$G \tp F := G \circ F \circ G^{-1}$ & $\operatorname{Ad}_{G} F$ & $F$ transported into the $G$-coordinate \\
+$G \tpi F := G^{-1} \circ F \circ G$ & & transported back \\
+$G \lqt H := G^{-1} \circ H$ & & left quotient \\
+$\cm F G := F G F^{-1} G^{-1}$ & & conjugacy commutator \\
+$\Dem[G] := G \tp \vac$ & $\fl G$ & demotion \\
+$\Lift(F) := \set{G : G \tp \vac = F}$ & $\sh F$ & lift space \\
+$\Pro[F] \in \Lift(F)$ & $\nat F$ & promotion: a temperament's choice \\
+$\Rk := \Pro$ on the ladder & & the rank operator, $F_{r+1} = \Rk[F_{r}]$ \\
+$\Tr_{\alpha\beta}[F] := \Pro_{\beta}[F] \lqt \Pro_{\alpha}[F]$ & $z$, $\comma$ & transition \\
+$\Hol_{\gamma}$ & & holonomy along a loop of maps \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[transport is an action]\sThm\label{thm:action}
+$G \tp (H \tp F) = (G \circ H) \tp F$, $\ G \tpi (G \tp F) = F$, $\ G \tpi F = G^{-1} \tp F$.
+\end{theorem}
+
+\begin{theorem}[the fundamental equation]\sThm\label{thm:fundeq}
+An operation is a transported vacuum: $F = G \tp \vac$ for every $G \in \Lift(F)$, and
+$\Lift(F) = G\drone$ with $\drone = \set{Z : \cm Z \vac = \id}$. On the ladder, $\Rk[F_{r}] \tp \vac = F_{r}$,
+that is, $F_{r} = F_{r+1} \tp \vac$.
+\end{theorem}
+
+The rung below is $F_{r+1} \tp \vac$ and not $F_{r+1}^{-1} \tp \vac$. The latter is
+$\Psi \circ \vac \circ \Psi^{-1}$ for the Abel chart $\Psi$, which transports the vacuum the wrong way.
+
+\begin{proposition}[the vacuum defect is the flat]\sThm\label{prop:defect}
+$\Delta_{\vac}(G) := \cm G \vac = \Dem[G] \circ \vac^{-1}$. So $G \in \drone \iff \Delta_{\vac}(G) = \id$,
+and the defect adds no invariant beyond the demotion. It only moves the zero to $\id$.
+\end{proposition}
+
+\begin{proof}
+$G \vac G^{-1} \vac^{-1} = (G \tp \vac) \circ \vac^{-1}$.
+\end{proof}
+
+\begin{theorem}[transitions]\sThm\label{thm:transition}
+$\Tr_{\alpha\beta}[F] \in \drone$, $\ \Pro_{\alpha}[F] = \Pro_{\beta}[F] \circ \Tr_{\alpha\beta}[F]$, and
+\[
+\Tr_{\alpha\gamma} = \Tr_{\beta\gamma} \circ \Tr_{\alpha\beta}, \qquad \Tr_{\alpha\alpha} = \id,
+\qquad \Tr_{\beta\alpha} = \Tr_{\alpha\beta}^{-1}.
+\]
+\end{theorem}
+
+\begin{proof}
+$\Pro_{\gamma}^{-1}\Pro_{\alpha} = (\Pro_{\gamma}^{-1}\Pro_{\beta})(\Pro_{\beta}^{-1}\Pro_{\alpha})$.
+Both $\Pro_{\alpha}, \Pro_{\beta} \in G\drone$, so their quotient is in $\drone$.
+\end{proof}
+
+The transition is a quotient, not a transport. $\Pro_{\alpha} \tpi \Pro_{\beta}$ is a conjugate of
+$\Pro_{\beta}$ and is not in the drone in general. Only $\Pro_{\beta} \lqt \Pro_{\alpha}$ is.
+
+\begin{proposition}[holonomy at one operation is trivial]\sThm
+For temperaments $\alpha_{1}, \dots, \alpha_{n}$ all defined at $F$,
+$\Tr_{\alpha_{n}\alpha_{1}} \circ \cdots \circ \Tr_{\alpha_{2}\alpha_{3}} \circ \Tr_{\alpha_{1}\alpha_{2}} = \id$.
+\end{proposition}
+
+So a nontrivial holonomy needs a \emph{family}. Let $s \mapsto F_{s}$, $s \in [0,1]$, be a loop of maps
+($F_{1} = F_{0}$) and $s \mapsto G_{s} \in \Lift(F_{s})$ a continuous lift. Then $G_{1} \in G_{0}\drone$, and
+the \emph{holonomy} of the loop is $\Hol_{\gamma} := G_{0} \lqt G_{1} \in \drone$.
+
+\begin{theorem}[the fixed points swap around $e^{1/e}$]\sThm\label{thm:swap}
+The fixed points of $z \mapsto b^{z}$ are $z = -W(-\ln b)/\ln b$, with $W$ the Lambert function. They
+coalesce at $b = e^{1/e}$ ($-\ln b = -1/e$, the branch point of $W$), and a small loop of bases around
+$e^{1/e}$ exchanges the branches $W_{0}, W_{-1}$. For real $b > e^{1/e}$ these are the conjugate pair
+$L_{b}, \bar L_{b}$. So the loop swaps $L_{b}$ and $\bar L_{b}$.
+\end{theorem}
+
+\begin{conjecture}[promotion holonomy at the parabolic base]\sConj\label{conj:hol}
+Continue Kneser's temperament along the loop of Theorem~\ref{thm:swap}, through complex bases, wherever a
+lift exists. Its holonomy $\Hol$ is either trivial, because Kneser's chart is conjugation-symmetric and
+the swap is undone by $z \mapsto \bar z$, or it is the first genuine monodromy invariant of the theory.
+\emph{Falsifier:} compute the continued chart along a loop $b = e^{1/e} + \rho e^{i\theta}$ that avoids
+the Shell--Thron boundary where it can, and compare $G_{1}$ with $G_{0}$.
+\end{conjecture}
+
+\begin{theorem}[the rank--time law]\sThm\label{thm:ranktime}
+For every lift, $\Rk[F] \circ \mul t \in \Lift(F^{t})$ (Proposition~\ref{prop:slow}). For a temporally flat
+temperament, $\Rk[F^{t}] = \Rk[F] \circ \mul t$. The naive law $\Rk[F^{t}] = (\Rk[F])^{t}$ is false: for
+$F = \mul e$, $\Rk[F] = \exp$ and $\Rk[F^{t}] = (x \mapsto e^{tx})$, while $(\Rk[F])^{t}$ is the $t$-th
+iterate of $\exp$.
+\end{theorem}
+
+So rank and time are not two independent flows. Time at rank $r$ is the tempo of rank $r+1$,
+$F_{r}^{t} = F_{r+1} \tp \tr t$. The only independent direction is rank. What looked like a rank--time
+plane is a line, with each point carrying the one-parameter group of its own lower tempo.
+
+\begin{provocation}[a coordinate is an operation one rank up]\sProv
+A ``promotion state'' $(F, G, \drone, \Tr, r, t)$ is determined by $G$ alone: $F = G \tp \vac$, $r = \rkf G
+- 1$, the gauge is $G\drone$, and time is $G \tp \tr t$. So the fundamental object is not an operation
+but a transport of the vacuum. \emph{An operation is a transported vacuum, a higher operation is a
+chosen transport, the ambiguity of transport is the drone, disagreement is a transition cocycle, and
+global inconsistency is holonomy over the space of parameters.}
+\end{provocation}
+
+% ============================================================================
+\section{Tempo: time is partial flattening}\label{sec:tempo}
+
+\begin{proposition}\sThm\label{prop:tempo}
+$\flt G t \circ \flt G s = \flt G {t+s}$ and $\flt G 1 = \fl G$. So every superfunction $G$ of $F$
+carries a one-parameter family of iterates of $F$, $F^{t} := \flt G t$.
+\end{proposition}
+
+This is \textit{Framework}'s second structural result, ``argument at rank $z+1$ $\equiv$ flow at rank
+$z$''~\cite{framework} \sSer, as an identity of operators. Moving in time at rank $r$ \emph{is} moving
+the argument at rank $r+1$. So the ``rank--time plane'' is not two-dimensional in the naive sense. Its
+time axis is the flat's own parameter.
+
+\begin{proposition}[slowing a superfunction]\sThm\label{prop:slow}
+If $G \in \sh F$ then $G \circ \mul t \in \sh{(\flt G t)}$: a superfunction of $F^{t}$ is $G$ played at
+$1/t$ speed.
+\end{proposition}
+
+\begin{proof}
+$G \mul t \vac \mul{1/t} G^{-1} = G \tr t G^{-1}$.
+\end{proof}
+
+\begin{definition}
+A temperament $\temp$ is \emph{temporally flat} on a class if $\nat{(F^{t})} = \nat F \circ \mul t$,
+with $F^{t} := \flt{(\nat F)}{t}$, whenever both sides are defined.
+\end{definition}
+
+\begin{theorem}[regular iteration is temporally flat]\sThm\label{thm:regularflat}
+Let $F$ have a real fixed point $q$ with multiplier $0 < \lambda \ne 1$, and let $\temp$ be regular
+iteration: $\nat F = \chi^{-1} \circ \exp(\log\lambda\,\cdot)$ with $\chi$ the Koenigs function,
+$\chi \circ F = \lambda \chi$, $\chi'(q) = 1$. Then $\temp$ is temporally flat.
+\end{theorem}
+
+\begin{proof}
+$F^{t} = \chi^{-1}(\lambda^{t}\chi)$ has the same normalised Koenigs function $\chi$, by uniqueness of
+$\chi$. So its regular chart is $\log\chi/(t\log\lambda)$, and its natural superfunction is
+$\nat F \circ \mul t$.
+\end{proof}
+
+\begin{conjecture}[Kneser's temperament is not temporally flat]\sConj\label{conj:tkflat}
+For $F = \exp$ and the Kneser--Trappmann--Kouznetsov temperament~\cite{trappmann2009}, the tempered
+superfunction of the half-exponential differs from $\tet \circ \mul{1/2}$ by a nonconstant drone element.
+\emph{Falsifier:} the chart $2\slog$ of $f_{1/2}$ satisfies the TK covering condition iff
+$\bigcup_{k \in \Z} \bigl(\slog(H') + k/2\bigr) = \C$ for an initial region $H'$ of $f_{1/2}$, which is half
+as wide as one for $\exp$. Deciding that covering for one admissible $H'$ decides the conjecture.
+\end{conjecture}
+
+\begin{provocation}\sProv
+There are two kinds of canonical: tunings that survive a change of tempo (regular iteration), and
+tunings that do not (Kneser). Rank five is where the two meet.
+\end{provocation}
+
+% ============================================================================
+\section{The logarithm of a map}\label{sec:log}
+
+\begin{proposition}\sThm\label{prop:ode}
+Let $G \in \sh F$ be differentiable and put $V := G' \circ G^{-1}$. Then
+\[
+G' = V \circ G, \qquad V \circ F = F' \cdot V, \qquad \Psi' = 1/V \quad (\Psi := G^{-1} \in \hull F).
+\]
+So $V$ is an $F$-invariant vector field, promotion solves the autonomous equation $y' = V(y)$, and the
+Abel chart is $\Psi = \int d\zeta / V(\zeta)$.
+\end{proposition}
+
+\begin{proof}
+Differentiate $G(x+1) = F(G(x))$ to get $G'(x+1) = F'(G(x))\,G'(x)$. At $z = G(x)$ this reads
+$V(F z) = F'(z) V(z)$.
+\end{proof}
+
+$V$ is Julia's iterative logarithm of $F$~\cite{kuczma1968,kcg1990} \sSer. It is exactly \textit{Abel}'s
+invariant holomorphic differential $\Psi'\,dz = dz/V$~\cite{abel} \sSer. The drone acts on it:
+$\Psi \mapsto \Psi + p \circ \Psi$ sends $V \mapsto V / (1 + p' \circ \Psi)$. So \emph{the logarithm of
+a map is as ambiguous as its superfunction}. At a parabolic fixed point the formal iterative logarithm
+is unique~\cite{ecalle1981}, and the analytic ambiguity reappears as the Écalle--Voronin
+moduli~\cite{voronin1981,ecalle1981} \sSer.
+
+\begin{provocation}\sProv
+$\flat = \text{time-one map}$, $\sharp = \text{integrate the logarithm}$. A hyperoperation is the
+trajectory of the logarithm of the one below it.
+\end{provocation}
+
+\begin{provocation}[the comma is a Stokes phenomenon]\sProv\label{prov:stokes}
+The rank-five comma of Section~\ref{sec:comma} is a $1$-periodic function measuring how two analytic
+readings of one formal object disagree. So are Stokes data. The comma should be the Stokes constant of a
+resurgent iterative logarithm of $\tet$.
+\end{provocation}
+
+% ============================================================================
+\section{Temperaments and the comma}\label{sec:comma}
+
+A \emph{temperament} on a class $\Kcl$ is a section $\temp : F \mapsto \nat F \in \sh F$ of the sharp. The
+series has three, each attached to fixed-point data~\cite{uniqueness} \sSer:
+\begin{itemize}[itemsep=1pt]
+  \item \emph{Kneser--Trappmann--Kouznetsov}: tuned at a complex fixed pair;
+  \item \emph{regular iteration}: tuned at a real hyperbolic fixed point;
+  \item \emph{Szekeres}: tuned by total monotonicity at the parabolic point of $e^{x} - 1$, carried
+    to $\exp$ by Walker's conjugacy~\cite{szekeres1958,walker1991}.
+\end{itemize}
+
+\begin{theorem}[there is no equal temperament]\sSer\label{thm:noequal}
+On a class closed under real-analytic conjugacy and containing a map without fixed points, no temperament
+of half-iterates commutes with real-analytic conjugacy~\cite{abel}.
+\end{theorem}
+
+Each temperament is tuned to data that some conjugacies move. What each one \emph{is} equivariant under
+(the stabiliser of its own data) is open; the series' planning notes pose it as a candidate
+structural reason for the comma below \sConj.
+
+\begin{definition}[comma]
+If two temperaments agree up to rank $r$ and select charts $\Psi_{1}, \Psi_{2} \in \hull{F_{r}}$, their
+\emph{comma} is $\comma_{r+1} := \Psi_{1} \circ \Psi_{2}^{-1} - \id$, a $1$-periodic function. The two
+rungs at rank $r+1$ agree iff $\comma_{r+1} \equiv \mathrm{const}$.
+\end{definition}
+
+\begin{theorem}[the Kneser comma]\sNum\label{thm:comma5}
+At rank five, regular iteration at the real fixed point $q_{4}$ of $\tet$ and the Kneser-type construction
+at its complex pair $P, \bar P$ give a comma with first Fourier coefficient
+$\abs{c_{1}} \approx 9.44 \cdot 10^{-6}$~\cite{gluingnote}. So $\comma_{5} \not\equiv \mathrm{const}$, on
+the numerical approximant of the Kneser-type pentation, whose existence is open.
+\end{theorem}
+
+\begin{theorem}[the rank-four comma]\sNum\label{thm:comma4}
+Kneser's and Szekeres' temperaments already disagree at rank four. Their charts of $\exp$ differ by
+$\Psi_{\mathrm S} = \slog + \comma_{4} \circ \slog$ with $\comma_{4}$ $1$-periodic and analytic on the
+sampled range, with Fourier moduli $3.97 \cdot 10^{-4}$, $3.5 \cdot 10^{-6}$, $1.0 \cdot 10^{-7}$, $4.8 \cdot 10^{-9}$
+(clean to the eleventh harmonic). The half-iterates see only the odd part. Their transition
+$D(\theta) = \slog\psi_{\mathrm S} - \slog - \tfrac12$ has first coefficient $7.95 \cdot 10^{-4}$, and it
+satisfies its own consistency law $D(\theta) + D(\theta + \tfrac12 + D(\theta)) = 0$ to $5 \cdot 10^{-11}$.
+Inputs: Kneser's $\tet$ from the series' tables, and Szekeres' values from~\cite{finch2025,morrisszekeres1961}.
+\end{theorem}
+
+\begin{conjecture}[the comma never closes]\sConj\label{conj:comma}
+$\comma_{r} \not\equiv \mathrm{const}$ for every $r \ge 5$ at which both temperaments are defined.
+\emph{Falsifier:} one rank $r \ge 5$ at which the two rungs coincide. Rank $6$ is computable with the
+existing Arb toolkit.
+\end{conjecture}
+
+\begin{provocation}\sProv
+In music, twelve fifths overshoot seven octaves by the Pythagorean comma: two ways round the circle that
+should agree and do not. Here the two ways round are ``tune at the real fixed point'' and ``tune at the
+complex pair''. Those two agree through rank four and part company at rank five, by about $10^{-5}$.
+The third tuning, Szekeres', is out already at rank four, by about $4 \cdot 10^{-4}$
+(Theorem~\ref{thm:comma4}): a wolf interval one octave lower.
+\end{provocation}
+
+% ============================================================================
+\section{Infinity cannot tune}\label{sec:infinity}
+
+This section uses the format of model theory, as Padgett does for the superexponential~\cite{padgett2022}.
+\begin{itemize}[itemsep=1pt]
+  \item The \emph{language} $\mathcal L$ is $\mathcal L_{\mathrm{an}}(\exp,\log)$ with new symbols $G^{(d)}$ and
+    $(G^{(d)})^{-1}$, $d \in \N$.
+  \item The \emph{theory} $T_{F}$ says $G(x+1) = F(G(x))$ for $x \ge 0$, together with the derivative and
+    inverse relations.
+  \item A \emph{model} is an interpretation of the new symbols by real-analytic functions on a half-line
+    that satisfies $T_{F}$.
+\end{itemize}
+So the models of $T_{F}$ are the analytic points of $\sh F$, and a temperament is a rule that picks one.
+
+\begin{theorem}[the drone acts on models]\sThm\label{thm:dronemodels}
+If $G$ is a model of $T_{F}$ and $Z \in \drone$ is real-analytic with $Z' > 0$, then $G \circ Z$ is a
+model of $T_{F}$. The analytic part of $\sh F$ is one orbit of this action (Theorem~\ref{thm:fibres}).
+\end{theorem}
+
+\begin{proof}
+$(G \circ Z)(x+1) = G(Z(x) + 1) = F(G(Z(x)))$, and the derivative and inverse axioms are definitions.
+\end{proof}
+
+\begin{theorem}[every tuning is in tune with itself, and with no other]\sSer\label{thm:hardy}
+Take $F = \exp$. Every model $G$ generates a Hardy field $K_{G}$: the germs at $+\infty$ of the
+$\mathcal L$-terms form a Hardy field closed under composition. If $Z \in \drone$ is not a translation,
+no Hardy field contains both $G^{-1}$ and $(G \circ Z)^{-1}$. In particular no model lies in every
+maximal Hardy field, and no Abel chart of $\exp$ has a completely monotone derivative at
+$+\infty$ (\textit{Framework}, Proposition ``selection is invisible at $+\infty$''~\cite{framework};
+\cite{padgett2022,boshernitzan1986,hilberdink2023}).
+\end{theorem}
+
+Read in this paper's notation: the drone moves a natural to another natural. Each one is a perfectly
+good Hardy field on its own, and no two of them meet in a common one. So a temperament cannot be
+\emph{defined} by its behaviour at $+\infty$. It can only be checked there, against a field that has
+already been chosen. The comma of Theorem~\ref{thm:comma4} is invisible to every comparison with a
+log-exp function, since Hardy's scale has no half-exponential. Yet the two half-iterates cross each
+other infinitely often.
+
+\begin{provocation}\sProv
+The ear at infinity hears every tuning as pure. Intervals are only ever out of tune at a finite
+point (Szekeres, at the parabolic point of $e^{x} - 1$) or at a complex one (Kneser, at $L$).
+\end{provocation}
+
+\begin{theorem}[Walker's approximants]\sNum\label{thm:walker}
+Szekeres' natural of $\exp$ is $\Psi_{\mathrm S}^{-1}$ with $\Psi_{\mathrm S} = A \circ h \circ \exp$. Here
+$A$ is the regular Abel function of $e^{x} - 1$, and $h = \lim_{m} \operatorname{log1p}^{\circ m} \circ \exp^{\circ m}$ is
+Walker's conjugacy~\cite{walker1991}. The approximant $h_{m}$ has its nearest singularity to $0$ at distance
+\[
+  \frac{\pi}{2\prod_{k=1}^{m-2} \exp^{\circ k}(0)}\,: \qquad 3.14,\ 1.94,\ 1.15,\ 0.46,\ 0.038,\ 1.0 \cdot 10^{-8}
+  \quad (m = 1, \dots, 6)
+\]
+(the formula is used from $m = 5$ on). For $m \le 4$ this is confirmed by the Taylor radii of $h_{m}$.
+\end{theorem}
+
+\begin{conjecture}[Szekeres' tuning is not analytic]\sConj\label{conj:walker}
+Walker's $h$, and with it Szekeres' half-iterate of $\exp$, is $C^{\infty}$ but not real-analytic. Its
+Taylor coefficients at $0$ follow those of $h_{4}$ up to order about $\exp^{\circ 4}(0) \approx 3.8 \cdot 10^{6}$,
+where $\abs{a_{n}}^{1/n}$ jumps to about $41$, and the derivatives grow like
+$n!\,(\log n\,\log\log n\cdots)^{n}$. That is a quasi-analytic class at the borderline, the setting of
+\'Ecalle's analysable functions.
+\emph{Falsifier:} a holomorphic extension of $h$ to a strip around $\R$. Walker left the question open
+in 1991.
+\end{conjecture}
+
+% ============================================================================
+\section{Glissando: continuous rank}\label{sec:gliss}
+
+\begin{definition}
+A \emph{glissando} on a class $\Kcl$ is a family of maps $\flat^{s} : \Kcl \to \Kcl$, $s \ge 0$, with
+$\flat^{1} = \flat$ and $\flat^{s} \flat^{u} = \flat^{s+u}$.
+\end{definition}
+
+A glissando through $\tet$ would define fractional ranks $0 < r < 4$ as $\flat^{4-r}(\tet)$. Below rank
+four this needs no selection at all: the flat is single-valued, and so is every half of it. Continuous
+rank would be a half-iterate problem for $\flat$, where all the ambiguity lives upstairs.
+
+\begin{theorem}[the floor is hard]\sSer\label{thm:floor}
+No rank semiflow passes through the successor~\cite{hyperops}. In this paper's language: the vacuum is
+the unique injective fixed point of $\flat$ (Theorem~\ref{thm:vacuum}), and a glissando that reached it at
+a finite $s$ would have to stay there.
+\end{theorem}
+
+\begin{conjecture}[the vacuum is a branch point]\sConj\label{conj:branch}
+There is a glissando on a class of holomorphic maps that omits $\vac$ and contains $\tr c$, $\mul c$,
+$\exp$ and $\tet$ for $c$ in a sector. Its continuation around the vacuum is nontrivial: continuous rank
+is multivalued, with the successor as its logarithmic point.
+\emph{Falsifier:} a continuous rank on a neighbourhood of $\vac$ that is single-valued.
+\end{conjecture}
+
+\begin{provocation}\sProv
+Rank behaves like $\log$ and the successor like $0$: you can approach it along any ray, and you cannot
+stand on it.
+\end{provocation}
+
+% ============================================================================
+\section{The clock at the puncture}\label{sec:clock}
+
+For $\exp$, Kneser's construction has one singular boundary point, $z = 1$, where the iterated logarithm
+reaches $0$ ($\tet(-1) = 0$). The construction development measures the time there.
+
+\begin{theorem}[ladder law]\sLean\label{thm:ladder}
+On a region where $z$ and $e^{z}$ both lie in the upper half-plane, a branch $\Theta$ of $\arg\chi$
+($\chi$ the Koenigs function at $L$) satisfies $\Theta(e^{z}) = \Theta(z) + \Im L + 2\pi k$ with a single
+integer $k$ (\code{ladder\_law}). For the branch cut along the ray $\set{sL : s \ge 1}$ the integer is
+known everywhere: $k = -1$ when $e^{z}$ lies in the region $W$ between that ray and its image under
+$\exp$, and $k = 0$ otherwise (\code{slitBranchLog\_step\_in}, \code{slitBranchLog\_step\_out}).
+\end{theorem}
+
+So the height gains exactly $\Im L$ per level, and $\Im\Lambda \asymp \Im L \cdot \slog(1/\abs{z-1})$
+\sNum. Define the \emph{clock} $\clock(z)$ as the level count at the puncture.
+
+\begin{provocation}\sProv
+The puncture of rank $r+1$ keeps time in the superlogarithm of rank $r$. Kneser's construction for $\tet$
+has its puncture at $b_{1} = z_{0} - 1$ (the series' planning notes); its clock should be $\slog_{\tet}$, the pentational
+superlogarithm.
+\end{provocation}
+
+Three statements from the development say what the puncture is made of. An earlier version of this
+section had the second one as topology: the winding is constant on connected families of returns
+(\code{wind\_eq\_of\_isPreconnected}, still a theorem), so the puncture would reduce to a connectivity
+statement, true on $96$ tested paths. That statement is false. Returns from within $\exp(-e^{52})$ of the
+puncture occur at return times where there is nothing to connect to, and the sets of returns have
+islands around $1$ \sNum. What is true is arithmetic.
+
+\begin{theorem}[fibre rigidity omits boundary values]\sLean\label{thm:rigid}
+The quotient $h = e^{2\pi i \Psi_{\mathrm{raw}}}$ has fibres equal to the deck classes. At every real
+point $p \ne 1$ of the seam it has a nonzero boundary value, which is omitted by $h$ and lies on
+$\partial V$ (\code{seam\_reach\_off\_puncture}). The deck class of a point above $p$ is $\set{z, \log z}$
+left of the puncture and $\set{z, \log z, \log^{2} z}$ right of it. At the puncture $h$ has no boundary
+value at all; the class of a nearby point is again $\set{z, \log z}$, so $h$ leaves every compact subset
+of $V$, and that is enough (\code{tendsto\_norm\_one\_at\_one}).
+\end{theorem}
+
+\begin{theorem}[the winding is a count]\sLean\label{thm:windtop}
+The winding of an orbit segment $z, \log z, \dots, \log^{r} z$ is minus the number of its points in $W$
+(\code{wind\_of\_slitBranch}; \emph{Half-exp}, Proposition~\del{6.5}\add{6.4}~\cite{halfexp}). Every segment that begins
+or ends within $10^{-3}$ of the puncture passes through $W$ (\code{problemQ1\_certified}). The count does
+not grow with the depth of the tower: it is $1$ at return times $5$ to $8$ \sNum, which is why the height
+at the puncture is unbounded while the winding is not.
+\end{theorem}
+
+\begin{theorem}[the band]\sLean\label{thm:band}
+On the tile with $B(1, 10^{-3})$ removed, $\Im\Lambda$ lies in a band of width $\Im L + 1 < 2\,\Im L$
+(\code{problemK2\_certified}), with every numerical input certified: $5\,699 + 337 + 168$ interval log
+steps.
+\end{theorem}
+
+The inequality $\Im L + 1 < 2\,\Im L$ is $\Im L > 1$: $\exp$ is \emph{just wide enough}
+($\Im L = 1.33724$).
+
+\begin{theorem}[the architecture window]\sNum\label{thm:barch}
+For $b^{z}$, $\Im L_{b}$ is not monotone: it rises from $0$ at $e^{1/e}$ to $1.60456$ at $b = 1.80518$ and
+falls to $0$ as $b \to \infty$. It equals $1$ at $b_{\mathrm{arch}} = 1.4897016$ and at $b = e^{\pi/2}$
+\emph{exactly}, where $L_{b} = i$ (\textit{Bases}, Remark on the height of the fixed point~\cite{bases}).
+So the band argument above covers exactly the bases in $(1.4897\ldots, e^{\pi/2})$, although Kneser's
+theorem holds for every $b > e^{1/e}$.
+\end{theorem}
+
+\begin{conjecture}\sConj
+A finer cone (half-angle $S < \Im L_{b}/2$ in place of $\tfrac12$) extends the certified construction to
+every base $b > e^{1/e}$, with the certificate size diverging like $1/\Im L_{b}$ at both ends, as
+$b \downarrow e^{1/e}$ and as $b \to \infty$. \emph{Falsifier:} a base outside $(b_{\mathrm{arch}}, e^{\pi/2})$
+at which no cone certificate closes at any resolution.
+\end{conjecture}
+
+\begin{provocation}\sProv
+Kneser's theorem for $\exp$ is a certificate: finitely many verified inequalities and nothing else. The
+puncture needs no inequality beyond the enclosure of $L$, and the seam none at all: the height vanishes on
+the real boundary by properness, and harmonic reflection carries the chart across. The development
+contains the chart with no hypothesis left (\code{abelChartData\_exp}), and from it Kneser's theorem
+on the line: $\tet$, and the half-iterate canonical in the chart, real-analytic on $\R$
+(\code{exists\_kneser\_tet}, \code{exists\_kneser\_halfExp}) \sLean.
+\end{provocation}
+
+% ============================================================================
+\section{A catalogue of loud statements}\label{sec:catalogue}
+
+Collected, with the weakest honest mark each can carry.
+
+\begin{enumerate}[label=\textbf{L\arabic*},leftmargin=2.2em,itemsep=3pt]
+  \item \sThm Rank is flat-distance to the vacuum (Theorem~\ref{thm:rank}).
+  \item \sThm The vacuum is the unique injective fixed point of the flat (Theorem~\ref{thm:vacuum}).
+  \item \sThm The constants of integration of the sharp form the nonabelian drone
+        (Theorem~\ref{thm:fibres}).
+  \item \sThm Time at rank $r$ is partial flattening at rank $r+1$ (Proposition~\ref{prop:tempo}).
+  \item \sThm Regular iteration is temporally flat (Theorem~\ref{thm:regularflat}).
+  \item \sConj Kneser's temperament is not (Conjecture~\ref{conj:tkflat}).
+  \item \sSer There is no equal temperament (Theorem~\ref{thm:noequal}).
+  \item \sNum The rank-five comma is about $10^{-5}$ and nonzero (Theorem~\ref{thm:comma5}).
+  \item \sConj The comma never closes (Conjecture~\ref{conj:comma}).
+  \item \sConj The vacuum is a branch point of continuous rank (Conjecture~\ref{conj:branch}).
+  \item \sProv The comma is a Stokes constant (Provocation~\ref{prov:stokes}).
+  \item \sLean At the puncture, analysis is arithmetic, not topology: the winding is a count
+        (Theorems~\ref{thm:rigid}, \ref{thm:windtop}).
+  \item \sNum $\exp$ is just wide enough: the proof covers exactly the bases in $(1.4897\ldots, e^{\pi/2})$,
+        and at $e^{\pi/2}$ the fixed point is exactly $i$ (Theorem~\ref{thm:barch}).
+  \item \sProv Every rung has a puncture, and its clock is the superlogarithm of the rung below.
+  \item \sThm The flat is the orbit map of conjugation at the vacuum; the sharp is a drone coset
+        (Theorem~\ref{thm:orbit}).
+  \item \sThm Flats obey a chain rule: $(G \circ R)^{\flat} = G \circ \fl R \circ G^{-1}$
+        (Theorem~\ref{thm:chain}).
+  \item \sThm $\natural\circ\flat$ is a projection, $\sharp\circ\flat$ a closure, $\flat$ a grading
+        (Corollary~\ref{cor:laws}).
+  \item \sThm Commas are a nonabelian drone cocycle; a global temperament exists iff it is a coboundary
+        (Theorem~\ref{thm:cocycle}).
+  \item \sThm An operation is a transported vacuum, $F = G \tp \vac$ (Theorem~\ref{thm:fundeq}).
+  \item \sThm Transitions compose as $\Tr_{\alpha\gamma} = \Tr_{\beta\gamma}\Tr_{\alpha\beta}$; holonomy at
+        one operation is trivial (Theorem~\ref{thm:transition}).
+  \item \sConj Promotion holonomy around the parabolic base $e^{1/e}$ (Conjecture~\ref{conj:hol}).
+  \item \sThm The rank--time law is $\Rk[F^{t}] = \Rk[F]\circ\mul t$, not $(\Rk[F])^{t}$
+        (Theorem~\ref{thm:ranktime}).
+  \item \sNum Szekeres' tuning is already out at rank four, by $4 \cdot 10^{-4}$ (Theorem~\ref{thm:comma4}).
+  \item \sThm The drone acts on the models of the superfunction theory (Theorem~\ref{thm:dronemodels}).
+  \item \sSer Every tuning of $\exp$ is a Hardy field, and no two share one: infinity cannot tune
+        (Theorem~\ref{thm:hardy}).
+  \item \sConj Szekeres' tuning is $C^{\infty}$ and quasi-analytic, but not analytic
+        (Conjecture~\ref{conj:walker}).
+\end{enumerate}
+
+% ============================================================================
+\section{Dictionary}\label{sec:dict}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+calculus & this paper & music \\
+\midrule
+$d/dx$, always defined & $\fl G$, always defined & flat: lower \\
+$\int$, up to a constant & $\sh F$, up to $\drone$ & sharp: raise \\
+constants $(\R, +)$ & the drone $\drone$, nonabelian & the drone \\
+initial condition & temperament $\temp$ & tuning \\
+the chosen antiderivative & $\nat F$ & natural \\
+$D \circ I = \id$ & $\fl{(\nat F)} = F$ & \\
+$I \circ D = \id + C$ & $\sh{(\fl G)} = G \circ \drone$ & \\
+$e^{tV\partial}$ & tempo $\flt G t$ & tempo \\
+chain rule & $(G R)^{\flat} = \operatorname{Ad}_{G}\fl R$ & \\
+constants of integration & stabiliser of $\vac$ & \\
+a vector field & Julia's iterative logarithm $V = 1/\Psi'$ & \\
+Stokes constant & comma $\comma_{r}$ & comma \\
+$0$ for $\log$ & the vacuum $\vac$ & the tonic \\
+a model of a theory & a point of $\sh F$ & a tuning \\
+a germ at $+\infty$ & the natural seen from far away & the ear at infinity \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

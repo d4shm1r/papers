@@ -1,0 +1,788 @@
+% ============================================================================
+%  base.tex  --- Part IV of the collection.  The unwritten sections of the old outline
+%  are in ../plan/BASE.md.
+%  Build:  ../build.sh bases
+%  Shared: ../preamble.tex, ../refs.bib
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+
+\usepackage{comment}
+\newif\ifdiffview
+\diffviewtrue
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+  \newenvironment{deleted}{\par\color{delred}\tcbset{colupper=delred}}{\par}
+  \newenvironment{added}{\par\color{addgreen}\tcbset{colupper=addgreen}}{\par}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+  \excludecomment{deleted}
+  \newenvironment{added}{}{}
+\fi
+
+% ============================================================================
+\title{\bfseries Fixed Points of Continuous Hyperoperation Hierarchies of Base $a$\\[2pt]
+       \large\normalfont\itshape the thresholds $a = 2$ and $a^{a^{a}} = 3$}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\ifdiffview
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Diff view, 17 October 2026 (notation v3, how a map is written).} {\color{delred}Red: proposed deletion.} {\color{addgreen}Green: proposed addition.}
+Aligned with the definitions of \emph{Framework} \S10: the low rungs are the named maps $H_{1} = T_{a}$, $H_{2} = M_{a}$, $H_{3} = E_{a}$, and the
+exponential of base $a$ is called $E_{a}$ where it is meant as a map (inequalities such as $a^{x} > x$ keep the formula).}}\end{center}
+\fi
+
+\begin{abstract}
+Part~IV of the series \emph{Fractional Iteration and Hyperoperations}~\cite{framework}. Every continuous integer hierarchy of base $a$ has
+the alternation and end brackets of \cite{hyperops} if and only if $a \ge 2$, with no normalisation of
+the seeds; some such hierarchy has them if and only if $a > b^{*} = 1.6350\ldots$, the root of
+$a^{a^{a}} = 3$. The rungs can be ordered by rank on $(1,\infty)$ for some hierarchy iff $a \ge 2$, because
+the pivot fixes the sign of $H_{n}(2) - H_{n-1}(2)$ to be that of $a - 2$ for every seed; the base $e$ is the
+threshold of one comparison only, rank $4$ against rank $3$ on the unit interval. A fixed point right of
+the pivot, once present, persists at every higher rank with decreasing value, so for every choice of
+rungs the critical bases form a nondecreasing sequence
+$\eta < b^{*} \le a_{4} \le a_{5} \le \cdots \le 2$, and below $\eta$ every rung is of type~F and bounded. The
+limit of the decreasing fixed points, and the number of fixed points inside the even bracket, are set by
+the seeds and not by the base. The
+parabolic base, and the failure of monotone rungs below $1$, close the axis. Two short sections place
+the base among the classical models (the fixed point $L_{a}$, whose height exceeds $1$ exactly on
+$(1.4897\ldots, e^{\pi/2})$) and under the level step (at integer points the base step beats the argument
+step at rank $3$ only for $a \le 5$ in the printed range, and at rank $4$ only at $a = 2$). Conventions and the layer discipline are those of the front matter.
+\end{abstract}
+\begin{added}
+\noindent\textit{Notation} as in \emph{Framework}~\cite{framework}: $\suc$ the successor $x \mapsto x+1$\add{; $T_{c}$, $M_{c}$, $E_{a}$ the maps $x \mapsto x + c$, $x \mapsto cx$, $x \mapsto a^{x}$; rungs $H_{n}$; maps are composed with $\circ$}.
+\end{added}
+
+\noveltylegend
+
+\section{Introduction}\label{sec:intro}
+
+\emph{Hyperoperations}~\cite{hyperops} proves the structure theorem of the hyperoperation ladder at base $e$: every
+rung above rank $3$ is increasing, the rungs alternate between having no real fixed point (type I,
+odd rank) and having one (type F, even rank), and the ends of their domains and ranges sit in
+brackets of length one. It proves this under a normalisation of the seeds, (N2), and \emph{Framework},
+Prop.~6.1 shows that (N2) holds at rank $3$ exactly when $a \ge e$. The natural guess is that $e$ is
+the base at which the structure theorem starts to hold. This paper shows that it is not, and finds
+the base that is.
+
+Two of the base's values are classical and play no role in what follows beyond fixing the setting.
+$\eta = e^{1/e}$ \del{is the bifurcation value: $a^{x}$ has a real fixed point}\add{is the bifurcation value: $E_{a}$ has a real fixed point} exactly when $a \le \eta$,
+so below $\eta$ rank $3$ is already of type F and the alternation cannot start. $e$ is the threshold
+of (N2) at rank $3$ (\cite{framework}, Prop.~6.1). Both are elementary. The results are:
+\begin{itemize}[nosep]
+  \item \emph{The alternation theorem} (Theorem~\ref{thm:ladder}): \emph{every} continuous integer ladder
+    of base $a$ alternates, with the brackets, if and only if $a \ge 2$. No normalisation is needed,
+    so at base $e$ the hypothesis (N2) of~\cite{hyperops} is superfluous for the integer ladder.
+  \item \emph{The window} (Theorem~\ref{thm:window}): \emph{some} continuous integer ladder of base
+    $a$ alternates if and only if $a > b^{*} = 1.6350\ldots$, the root of $a^{a^{a}} = 3$; at and
+    below $b^{*}$ every continuous $\tet_{a}$ has a fixed point in $(1,3]$.
+  \item \emph{The rank order} (Theorem~\ref{thm:rankorder}): some ladder is ordered by rank on
+    $(1,\infty)$ iff $a \ge 2$; below $2$ the order is reversed at $x = 2$ for every seed. The base $e$
+    governs only rank $4$ against rank $3$ on $(0,1)$.
+  \item \emph{Propagation and the cascade} (Lemma~\ref{lem:propagate}, Theorems~\ref{thm:below}
+    and~\ref{thm:cascade}): a fixed point right of $1$ persists to every higher rank, with decreasing
+    value. So for every family of rungs the critical bases satisfy
+    $\eta = a_{3} < b^{*} \le a_{4} \le a_{5} \le \cdots \le 2$, both ends are attained, and below $\eta$
+    the alternation never starts.
+\end{itemize}
+To the right of $\eta$ the base axis therefore has three regimes, drawn in
+Figure~\ref{fig:checkerboard}: no ladder alternates on $(\eta, b^{*}]$, some do on $(b^{*}, 2)$, all
+do on $[2, \infty)$. Sections~\ref{sec:rankorder} and~\ref{sec:cascade} add the rank order and the
+cascade, and Section~\ref{sec:open} lists what is left open.
+
+\section{The base as a parameter}\label{sec:param}
+
+This section is exposition: which classical model applies to \del{the rank-$3$ rung $x \mapsto a^{x}$}\add{the rank-$3$ rung $E_{a}$} at each
+base. The alternation theorem does not use it. It fixes where the thresholds of this paper sit among the
+classical ones.
+
+\begin{proposition}\del{[the fixed points of $a^{x}$]}\add{[the fixed points of $E_{a}$]}\label{prop:lambert}
+For $a > 1$ the fixed points of $z \mapsto a^{z}$ in $\C$ closest to the real axis are
+\[
+z_{k} \;=\; -\frac{W_{k}(-\ln a)}{\ln a}, \qquad k \in \set{0, -1},
+\]
+with $W_{k}$ the branches of the Lambert function, and their multipliers are $\lambda_{k} = z_{k}\ln a$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $1 < a < \eta$: $z_{0} < e < z_{-1}$ are real, $z_{0}$ attracting and $z_{-1}$ repelling
+    (Koenigs at each);
+  \item $a = \eta$: $z_{0} = z_{-1} = e$ with multiplier $1$ (parabolic; Écalle--Fatou);
+  \item $a > \eta$: $z_{-1} = \bar z_{0} =: L_{a}$ is a repelling conjugate pair (Kneser's route).
+\end{enumerate}
+A small loop of bases around $\eta$ exchanges the two branches.
+\end{proposition}
+
+\begin{proof}
+$z = a^{z}$ is $(-z\ln a)e^{-z\ln a} = -\ln a$. The branch point of $W$ is at $-1/e$, that is,
+$a = \eta$. For $-1/e < -\ln a < 0$ both branches are real; for $-\ln a < -1/e$ they are complex conjugate.
+Around a square-root branch point the two branches are exchanged. The multipliers are
+$(a^{z})' = a^{z}\ln a = z\ln a$ at a fixed point.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$a$ & & $L_{a}$ (or $z_{0}, z_{-1}$) & $\abs{\lambda}$ & $\Im L_{a}$ \\
+\midrule
+$1.2$ & & $1.25773,\ 14.76746$ & $0.2293,\ 2.6924$ & --- \\
+$\eta = 1.44467$ & parabolic & $e$ (double) & $1$ & $0$ \\
+$1.5$ & & $2.30601 + 1.08199\,i$ & $1.0328$ & $1.082$ \\
+$b^{*} = 1.63508$ & window & $1.63791 + 1.52431\,i$ & $1.1001$ & $1.524$ \\
+$1.80518$ & max of $\Im L_{a}$ & $1.15291 + 1.60456\,i$ & & $1.605$ \\
+$2$ & alternation & $0.82468 + 1.56743\,i$ & $1.2277$ & $1.567$ \\
+$e$ & (N2) & $0.31813 + 1.33724\,i$ & $1.3746$ & $1.337$ \\
+$e^{\pi/2} = 4.81048$ & $L_{a} = i$ & $i$ & $1.5708$ & $1$ \\
+$10$ & & $-0.11919 + 0.75058\,i$ & $1.7499$ & $0.751$ \\
+\bottomrule
+\end{tabular}
+\caption{The fixed point of the rank-$3$ rung across the base (computed, $30$ digits; shown rounded).}
+\label{tab:lambert}
+\end{table}
+
+\begin{remark}[the height of the fixed point]\label{rem:imL}
+$\Im L_{a}$ is not monotone in $a$. It rises from $0$ at $\eta$ to a maximum $1.60456$ at $a = 1.80518$,
+and falls to $0$ as $a \to \infty$. It equals $1$ at $a = 1.48970$ and at $a = e^{\pi/2}$ exactly, where
+$L_{a} = i$ because $(e^{\pi/2})^{i} = e^{i\pi/2} = i$. Of the thresholds of this paper, $b^{*}$ and $2$ lie
+near the maximum; $e$ lies on the falling side. The inequality $\Im L_{a} > 1$ enters the construction
+development~\cite{ocac2}, cited for information only: its certified band argument for Kneser's chart
+needs it, so as written it covers exactly the bases in $(1.48970, e^{\pi/2})$, although Kneser's theorem
+holds for every $a > \eta$.
+\end{remark}
+
+The base therefore decides which model of the rank-$3$ rung applies, and the paper's three regimes to the
+right of $\eta$ all live in case~(iii) of Proposition~\ref{prop:lambert}: on the Kneser side, where the
+fixed points are complex. The thresholds $b^{*}$ and $2$ are not visible in the rank-$3$ rung at all. They
+appear first at rank $4$.
+
+\section{The alternation theorem}\label{sec:ladderthm}
+
+The programme's plan of record asked for the theorems of \cite{hyperops}, \S\S2--3 to hold for every
+$a \ge e$ and to fail below. The answer is different: the threshold is $2$, and above it no
+normalisation is needed.
+
+Fix a base $a > 1$ and write the integer ladder of $a$ as in \cite{hyperops}:
+\begin{equation}\label{eq:rungsa}
+  \del{H_{0} = \suc, \quad H_{1}(x) = a + x, \quad H_{2}(x) = a\,x, \quad H_{3}(x) = a^{x},}\add{H_{0} = \suc, \quad H_{1} = T_{a}, \quad H_{2} = M_{a}, \quad H_{3} = E_{a},}
+  \quad H_{4} = \tet_{a}, \ \ldots,
+\end{equation}
+where for $n \ge 4$ each $H_{n}$ is a continuous solution of the rank recursion
+$H_{n}(x+1) = H_{n-1}(H_{n}(x))$ with $H_{n}(0) = 1$. Call such a family a \emph{continuous integer
+ladder of base $a$}. No normalisation on the seed interval is imposed.
+
+\subsection*{Where the base is used}
+
+\begin{remark}[the audit]\label{rem:audit}
+Read with $e$ replaced by $a$, the proofs of \cite{hyperops}, \S\S2--3 use the value of the base in
+exactly three places:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $a > 1$: the pivot $H_{n}(1) = a$ (\cite{hyperops}, Prop.~2.5), hence $H_{n}(1) > H_{n}(0)$,
+    monotonicity of every rung, and Lemma~3.1 of \cite{hyperops} ($H_{n} > \id$ on $[-K_{n}, 1]$);
+  \item $a > \eta$: rank $3$ is of type I, $a^{x} > x$ on $\R$, which starts the alternation;
+  \item $a \ge e$: (N2) at rank $3$, used as the base case of \cite{hyperops}, Prop.~3.2
+    ($H_{n}(x) \ge x+1$ for $x \ge 0$).
+\end{enumerate}
+The staircase (\cite{hyperops}, Prop.~2.6), the base condition (B) with $p_{3} = 0 = -K_{3}$, and
+$d_{4} = -2$ use none of them. Moreover Theorems~3.4 and 3.5 of \cite{hyperops} use (N2) \emph{only}
+through Prop.~3.2, and use Prop.~3.2 only to conclude
+\begin{equation}\label{eq:G}
+  H_{n}(x) \;>\; x \qquad (x \ge 1) \qquad \text{(G)} ,
+\end{equation}
+which together with (i) gives $H_{n} > \id$ on $[-K_{n}, \infty)$. So the alternation and the end
+brackets hold for every continuous integer ladder of base $a > \eta$ in which (G) holds at every
+rank. Only the rank order, \cite{hyperops}, Prop.~3.3, uses (N2) itself.
+\end{remark}
+
+\subsection*{At and above $2$}
+
+\begin{lemma}\label{lem:four}
+If $a \ge 2$, then $H_{m}(2) \ge 4$ for every integer $m \ge 2$ and every continuous integer ladder
+of base $a$.
+\end{lemma}
+
+\begin{proof}
+$H_{2}(2) = 2a \ge 4$. For $m \ge 3$, $H_{m}(2) = H_{m-1}(H_{m}(1)) = H_{m-1}(a) \ge H_{m-1}(2)$ by
+the pivot and monotonicity, and induction closes. At $a = 2$ every inequality is an equality:
+$H_{m}(2) = 4$ at every rank.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}\label{prop:G}
+If $a \ge 2$, every rung $H_{n}$, $n \ge 3$, of every continuous integer ladder of base $a$
+satisfies
+\begin{equation}\label{eq:Gplus}
+  H_{n}(y) \;>\; y \ \ (1 \le y \le 2), \qquad H_{n}(y) \;\ge\; y+1 \ \ (y \ge 2) .
+\end{equation}
+In particular \textup{(G)} holds at every rank.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+Induction on $n$. At $n = 3$: $a^{y} \ge 2^{y} > y$ for all $y$, and $2^{y} \ge y+1$ for $y \ge 1$.
+Let $n \ge 4$ and assume~\eqref{eq:Gplus} at rank $n-1$.
+
+\emph{On $[1,2]$.} $H_{n}(y) \ge H_{n}(1) = a \ge 2 \ge y$, strictly unless $y = 2$; and
+$H_{n}(2) = H_{n-1}(a) \ge H_{n-1}(2) \ge 3$.
+
+\emph{On $[2,3]$.} $H_{n}(y) = H_{n-1}(H_{n}(y-1)) \ge H_{n-1}(H_{n}(1)) = H_{n-1}(a)
+\ge H_{n-1}(2) \ge 4 \ge y+1$, by Lemma~\ref{lem:four}.
+
+\emph{On $[k, k+1]$, $k \ge 3$,} by induction on $k$: $H_{n}(y-1) \ge y$ since $y - 1 \ge 2$, so
+$H_{n}(y) = H_{n-1}(H_{n}(y-1)) \ge H_{n-1}(y) \ge y+1$ by the hypothesis at rank $n-1$.
+\end{proof}
+
+\subsection*{Below $2$}
+
+Write $a^{*} = 1.5596104\ldots$ for the root of $a^{a} = 2$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}\label{prop:badseed}
+Let $1 < a < 2$. There is a continuous increasing $\tet_{a}$ with a fixed point in $(1,2]$. If
+$a \le a^{*}$, every continuous $\tet_{a}$ has one; if $a^{*} < a < 2$, the constructed one has a
+pair in $(1,2)$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+A continuous increasing $\tet_{a}$ is the same thing as a continuous increasing $h$ on $[0,1]$ with
+$h(0) = 1$, $h(1) = a$: put $\tet_{a} = h$ there, $\tet_{a}(x) = \log_{a} h(x+1)$ on $[-1,0]$, and
+extend by the recursion. Then $\tet_{a}(1) = a > 1$ and $\tet_{a}(2) = a^{a}$.
+
+If $a \le a^{*}$ then $\tet_{a}(2) - 2 = a^{a} - 2 \le 0 < \tet_{a}(1) - 1$, so there is a fixed
+point in $(1,2]$ whatever $h$ is; Theorem~\ref{thm:window} sharpens this to $a \le b^{*}$.
+
+If $a^{*} < a < 2$, choose $u \in (a-1, 1)$, so that $\log_{a}(1+u) > 1$, and $v$ with
+$1 < v < \log_{a}(1+u)$; since $\log_{a}(1+u) < \log_{a} 2 < a$, the piecewise linear $h$ through
+$(0,1)$, $(u,v)$, $(1,a)$ is increasing. Then $\tet_{a}(1+u) = a^{v} < 1+u$, while
+$\tet_{a}(1) > 1$ and $\tet_{a}(2) = a^{a} > 2$, so $\tet_{a} - \id$ changes sign twice in $(1,2)$.
+\end{proof}
+
+\subsection*{The theorem}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the alternation theorem]\label{thm:ladder}
+Let $a > 1$. The following are equivalent.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $a \ge 2$.
+  \item Every continuous integer ladder of base $a$ satisfies the conclusions of \cite{hyperops},
+    Thm.~3.5 and Cor.~3.6: the types alternate from rank $3$, $H_{n}$ has a real fixed point if and
+    only if $n$ is even, and
+    \[
+      \begin{aligned}
+        d_{n} &\in \bigl[-(n-2), -(n-3)\bigr), \quad q_{n} \in \bigl(d_{n}, -(n-3)\bigr)
+          &&\quad (n \text{ even}), \\
+        p_{n} &= q_{n-1} \in \bigl[-(n-3), -(n-4)\bigr) &&\quad (n \text{ odd}).
+      \end{aligned}
+    \]
+\end{enumerate}
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+(a)$\Rightarrow$(b): $a \ge 2 > \eta$, and by Proposition~\ref{prop:G} (G) holds at every rank;
+Remark~\ref{rem:audit} then runs the proofs of \cite{hyperops}, Thms.~3.4, 3.5 and Cor.~3.6 verbatim.
+(b)$\Rightarrow$(a): for $a < 2$, Proposition~\ref{prop:badseed} gives a continuous $\tet_{a}$ with
+a fixed point in $(1,2]$, outside the bracket $q_{4} \in (-2,-1)$.
+\end{proof}
+
+Three things follow and should be said plainly.
+\begin{itemize}[nosep]
+  \item \emph{At base $e$ the hypothesis (N2) is not needed.} Since $e > 2$, the alternation and the
+    brackets of \cite{hyperops} hold for every continuous integer ladder of base $e$, normalised or not.
+    (N2) remains the hypothesis of the rank order, \cite{hyperops}, Prop.~3.3, and nothing else.
+  \item \emph{$e$ is not a threshold of the ladder's structure.} It remains the threshold of (N2) at
+    rank $3$, $\eta$ remains the dynamical one, and between them sit two more: $b^{*} = 1.6350\ldots$, at and below which a fixed
+    point of $\tet_{a}$ right of $1$ is forced, and $2$, below which it is possible. On $(b^{*}, 2)$
+    the failure is seed-dependent, and some seed avoids it at every rank
+    (Theorem~\ref{thm:window}, \S\ref{sec:window}).
+  \item \emph{The base $2$ is the equality case.} At $a = 2$ Lemma~\ref{lem:four} is an identity,
+    $2 \uparrow^{m} 2 = 4$, and the pair of Proposition~\ref{prop:badseed} merges at $x = 2$ as
+    $a \uparrow 2$.
+\end{itemize}
+
+\emph{Evidence.} Uncertified, for orientation only: at $a = 2$, $2.3$ and $e$, three hundred random
+continuous seeds each gave no fixed point of $\tet_{a}$ outside $(-2,-1)$; at $a = 1.6$, $1.8$,
+$1.95$, $1.999$ the seed of Proposition~\ref{prop:badseed} gave its pair in $(1,2)$, closing on $2$
+as $a \to 2$.
+
+
+\section{The window}\label{sec:window}
+
+Theorem~\ref{thm:ladder} settles $a \ge 2$: there the alternation holds for every seed. Below
+$\eta$ it breaks, rather than reverses (at $a = \sqrt2$ ranks $3$ and $4$ both carry fixed points).
+This section settles the window between, and the answer is governed by the integer towers
+${}^{n}a = a^{a^{\cdot^{\cdot^{a}}}}$ ($n$ copies), which are the values $\tet_{a}(n)$ of \emph{every}
+continuous $\tet_{a}$.
+
+Write $b^{*} = 1.6350784746\ldots$ for the root of $a^{a^{a}} = 3$.
+
+\begin{lemma}\label{lem:towers}
+${}^{n}a > n$ for every integer $n \ge 1$ if and only if $a > b^{*}$.
+\end{lemma}
+
+\begin{proof}
+Towers increase with $a$. If $a \le b^{*}$ then ${}^{3}a \le 3$. If $a > b^{*}$ then ${}^{1}a > 1$,
+${}^{2}a > b^{*\,b^{*}} > 2$ because $b^{*} > a^{*}$, and ${}^{3}a > 3$. For $n \ge 4$, induction on
+${}^{n}a \ge n + \tfrac13$: at $n = 4$, ${}^{4}a > b^{*\,3} > 4.37$; and $a^{y} - y$ is increasing
+for $y \ge 4$ (there $a^{y}\ln a > 1$) and exceeds $1$ at $y = 4.37$, so
+${}^{n+1}a = a^{\,{}^{n}a} \ge {}^{n}a + 1$.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the window]\label{thm:window}
+Let $a > 1$. The following are equivalent.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item Some continuous integer ladder of base $a$ has the alternation and end brackets of
+    Theorem~\ref{thm:ladder}\textup{(b)} at every rank.
+  \item Some continuous increasing $\tet_{a}$ has no fixed point in $[1, \infty)$.
+  \item ${}^{n}a > n$ for every integer $n \ge 1$.
+  \item $a > b^{*}$.
+\end{enumerate}
+For $a \le b^{*}$ every continuous $\tet_{a}$ has a fixed point in $(1, 3]$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+(a)$\Rightarrow$(b): the bracket puts every fixed point of $\tet_{a}$ in $(-2,-1)$.
+(b)$\Rightarrow$(c): $\tet_{a}(1) = a > 1$ and $\tet_{a}(n) = {}^{n}a$ whatever the seed, so
+${}^{n}a \le n$ would give a fixed point in $(1, n]$; the same argument with $n = 3$ is the last
+sentence. (c)$\Leftrightarrow$(d) is Lemma~\ref{lem:towers}.
+
+(c)$\Rightarrow$(a). Put $m = \tfrac12 \inf_{k \ge 1} ({}^{k}a - k)$, which is positive because each
+term is and ${}^{k}a - k \to \infty$ (note $a > b^{*} > \eta$); then $m < \tfrac12$, $a > 1 + m$, and
+${}^{k}a \ge k + 2m$. Fix $\delta \in (0, m)$. We build the rungs $H_{n}$, $n \ge 4$, so that
+\begin{equation}\label{eq:J}
+  H_{n}(k) \;\ge\; k + m \ \ (k \ge 1), \qquad
+  H_{n}(k + u) \;\ge\; k + 1 + m \ \ (k \ge 0,\ \delta \le u \le 1) . \qquad \text{(J)}
+\end{equation}
+(J) implies (G): for $y = k + u \ge 1$, either $u < \delta$ and $H_{n}(y) \ge H_{n}(k) \ge k + m > y$,
+or $u \ge \delta$ and $H_{n}(y) \ge k + 1 + m > y$. With $a > \eta$, Remark~\ref{rem:audit} then gives
+the alternation and brackets. A rung is fixed by its restriction $h_{n}$ to $[0,1]$, any continuous
+increasing map from $1$ to $a$ (the proof of Proposition~\ref{prop:badseed}; at rank $n \ge 5$ the
+values $[1,a] = H_{n-1}([0,1])$ lie in $\Ran H_{n-1}$, so $H_{n}$ extends leftwards).
+
+\emph{Rank $4$.} Let $g(x) = a^{x}$ and $c = \sup_{k \ge 0} g^{-k}(k + 1 + m)$, over the $k$ for
+which the preimage is defined. Each term is $< a$, since $g^{k}(a) = {}^{k+1}a > k + 1 + m$, and the
+terms are $< 1$ for all large $k$, so $c < a$. Choose $h_{4}$ with $h_{4}(\delta) > c$. Then
+$H_{4}(k) = {}^{k}a \ge k + 2m$, and for $u \ge \delta$,
+$H_{4}(k + u) = g^{k}(h_{4}(u)) > g^{k}(c) \ge k + 1 + m$.
+
+\emph{Rank $n \ge 5$, from (J) at rank $n-1$.} Choose $h_{n}$ with $h_{n}(\delta) \ge 1 + m$. Then
+$H_{n}(1) = a > 1 + m$, and inductively
+$H_{n}(k+1) = H_{n-1}(H_{n}(k)) \ge H_{n-1}(k + m) \ge k + 1 + m$ by (J) at rank $n-1$ with
+$u = m \ge \delta$. For $u \ge \delta$: $H_{n}(u) = h_{n}(u) \ge 1 + m$, and for $k \ge 1$,
+$H_{n}(k + u) = H_{n-1}(H_{n}(k - 1 + u)) \ge H_{n-1}(k + m) \ge k + 1 + m$.
+\end{proof}
+
+So the base axis of the integer ladder has exactly three regimes to the right of $\eta$:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+base & continuous ladders of base $a$ & witness \\
+\midrule
+$\eta < a \le b^{*}$ & none alternates & fixed points at every rank $\ge 4$, decreasing (Thm.~\ref{thm:below}) \\
+$b^{*} < a < 2$ & some alternate, some do not & Theorem~\ref{thm:window}; Proposition~\ref{prop:badseed} \\
+$a \ge 2$ & all alternate & Theorem~\ref{thm:ladder} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The constant $b^{*}$ is the tower threshold at height $3$; the thresholds at heights $2$ ($a^{*}$)
+and $n \ge 4$ are all smaller (roots $1.6204\ldots$, $1.5934\ldots$, $\ldots \downarrow \eta$ for
+$n = 4, 5, \ldots$), so height $3$ is where the integer towers are slowest relative to $n$.
+
+\emph{Evidence.} Uncertified: with the seeds of the proof, $\min_{[1,6]}(H_{n} - \id)$ at ranks
+$4, 5, 6$ is $0.0083, 0.0067, 0.0067$ at $a = 1.636$ and $0.45, 0.42, 0.41$ at $a = 1.7$, never below
+$m$.
+
+Figure~\ref{fig:checkerboard} draws the table against rank. Every cell is a theorem: rank $4$ is of
+type F for every ladder once $a > \eta$, because rank $3$ is then of type I with floor $0$ and
+\cite{hyperops}, Thm.~3.4(b) puts a fixed point in $(-2,-1)$; below $\eta$ both rank $3$ and rank $4$
+are of type F, since ${}^{n}a$ converges to \del{the lower fixed point of $a^{x}$}\add{the lower fixed point of $E_{a}$}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{checkerboard.pdf}
+\caption{Type of the integer rungs against rank and base (\code{code/checkerboard.py}). Solid
+fills hold for every continuous ladder; hatched cells give the type of those ladders that alternate,
+which exist on $(b^{*}, 2)$ alongside ladders that do not (Proposition~\ref{prop:badseed}); grey
+cells are where no continuous ladder alternates. The dotted line at $e$ changes no cell: it is the
+threshold of (N2) and of nothing drawn here. The old bound $a^{a} = 2$ ($1.5596\ldots$) is omitted
+for the same reason; $b^{*}$ supersedes it.}
+\label{fig:checkerboard}
+\end{figure}
+
+\emph{Not drawn.} Non-integer ranks. Their type is set by the seed strip $(2,3]$, and \cite{hyperops},
+\S5 shows the geometry cannot vary continuously in $z$, so any drawing of them depicts one choice of
+seeds rather than a theorem.
+
+\subsection*{Consequences for the critical bases}
+
+\begin{remark}[two corrections]\label{rem:corrections}
+The programme's plan of record conjectured a cascade of critical bases
+$\eta = a_{3} < a_{4} \le 1.5596\ldots < a_{5} < \cdots \to e$, at which rank $n$ gains a fixed-point
+pair by tangency, with (N2) at $a \ge e$ read as the cascade having completed. Whatever family of rungs
+the $a_{n}$ are defined for, two parts of that conjecture are false.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $a_{4} \ge b^{*} = 1.6350\ldots$, not $\le 1.5596\ldots$: by Theorem~\ref{thm:window} the
+    rank-$4$ rung has a fixed point right of $1$ at every $a \le b^{*}$, whatever the seed.
+  \item The $a_{n}$ do not accumulate at $e$: by Theorem~\ref{thm:ladder}, for $a \ge 2$ no rung of
+    any continuous ladder has a fixed point in $[-K_{n}, \infty)$ and odd rungs have none at all, so
+    every odd-rank critical base, and every tangency right of the staircase, is below $2$.
+\end{enumerate}
+What survives is a cascade on $(\eta, 2)$, and Theorem~\ref{thm:cascade} proves its shape for every
+family: nondecreasing, with $b^{*} \le a_{4}$ and all $a_{n} \le 2$. Whether a pair can still be born inside
+the even-rank bracket $(d_{n}, -K_{n})$ above $2$ is not excluded.
+\end{remark}
+
+\begin{remark}[prior numerics]\label{rem:prior}
+The constant $b^{*}$ has been seen before, numerically and for one tetration. Trappmann and
+Kouznetsov~\cite{trappmannkouznetsov2012}, \S\,open questions, note a ``bifurcation base
+$b \approx 1.6353$ for the tetrational $\tet_{b}$ \ldots\ where the two fixed points change into no fixed
+point'', for their holomorphic tetrational, and Cowgill~\cite{cowgill2017} computes the tangency base of
+Kneser's tetration as $1.6353244967\ldots$; on the Tetration Forum~\cite{sheldonison2017} the same
+threshold is reported as ${\approx}\,1.635$ for Kneser-type $\operatorname{sexp}$, with $1.738$ and
+$1.799$ as the bases below which pentation and hexation keep an upper fixed point. Theorem~\ref{thm:window}
+is consistent with, and explains, the first: it forces the tangency base of \emph{any}
+tetration to be at least $b^{*} = 1.6350784\ldots$, and Kneser's exceeds it by $2.5 \cdot 10^{-4}$, and identifies $b^{*}$ exactly as the tower threshold ${}^{3}a = 3$, below which no seed
+avoids the fixed point. The two numbers are close but need not agree: the tangency base of a chosen
+tetration can exceed $b^{*}$, and by Theorem~\ref{thm:window} some other seed then has no fixed point
+there. The pentation and hexation thresholds are the first values of the cascade of
+Remark~\ref{rem:corrections} for the Kneser-type family, and are below $2$, as (ii) requires.
+\end{remark}
+
+\section{The rank order}\label{sec:rankorder}
+
+\cite{hyperops}, Prop.~3.3 orders the rungs at base $e$ under (N2): $H_{n} > H_{n-1}$ on $(1,\infty)$
+(the \emph{upper order}) and $H_{n} < H_{n-1}$ on $(0,1)$ (the \emph{lower order}), with equality at $0$
+and at the pivot $1$. Both are statements about one rung and the successor.
+
+\begin{lemma}\label{lem:ordersucc}
+Let $a > 1$ and $n \ge 4$. For $x > 1$, $H_{n}(x) > H_{n-1}(x)$ iff $H_{n}(x-1) > x$; for $0 < x < 1$,
+$H_{n}(x) < H_{n-1}(x)$ iff $H_{n}(x-1) < x$. So the upper order at rank $n$ is the statement
+$H_{n}(y) > y + 1$ for $y > 0$, and the lower order is $H_{n} < H_{n-1}$ on $(0,1)$.
+\end{lemma}
+
+\begin{proof}
+$H_{n}(x) = H_{n-1}(H_{n}(x-1))$, and $H_{n-1}$ is strictly increasing. For the last clause note that
+$H_{n}(x-1) < x$ on $(0,1)$ is, after applying $H_{n-1}$, the inequality $H_{n}(x) < H_{n-1}(x)$ itself.
+\end{proof}
+
+The base decides the upper order at a single point, and there it overrides every seed.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[the rungs at $2$]\label{prop:attwo}
+For every continuous integer ladder of base $a > 1$ and every $n \ge 3$, $H_{n}(2) - H_{n-1}(2)$ has the
+sign of $a - 2$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+$H_{n}(2) = H_{n-1}(H_{n}(1)) = H_{n-1}(a)$ by the pivot, and $H_{n-1}$ is strictly increasing.
+\end{proof}
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the rank order on the base axis]\label{thm:rankorder}
+Let $a > 1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $a < 2$, no continuous integer ladder has the upper order at any rank $n \ge 3$: at $x = 2$ the
+    order is reversed, whatever the seeds.
+  \item If $a \ge 2$, some continuous integer ladder has the upper order at every rank $n \ge 4$, and the
+    lower order at every rank $n \ge 5$. At $a = 2$ the upper order holds on $(1,\infty) \setminus \set{2}$,
+    and all rungs pass through $(2, 4)$.
+  \item The upper and the lower order hold together between ranks $4$ and $3$, for some ladder, iff
+    $a \ge e$. For $2 \le a < e$, every ladder with the upper order at rank $4$ has $H_{4} > a^{x}$ just to
+    the right of $0$.
+\end{enumerate}
+No base forces either order: at every $a > 1$ a seed that dips below the successor on $(0,1)$ breaks the
+upper order, and a seed that rises above the rung below breaks the lower one.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+(i) is Proposition~\ref{prop:attwo}.
+
+(ii) Let $a \ge 2$. We choose seeds $h_{n}$ on $[0,1]$ with
+\begin{equation}\label{eq:margin}
+  h_{n}(u) \;\ge\; 1 + u + c_{n}u(1-u) \qquad (0 \le u \le 1),\ c_{n} > 0 . \qquad \text{(M}_{n}\text{)}
+\end{equation}
+At rank $4$, take $h_{4}(u) = 1 + (a-1)u$ if $a > 2$, so $c_{4} = a - 2$, and $h_{4}(u) = 1 + u + \tfrac12 u(1-u)$
+if $a = 2$, so $c_{4} = \tfrac12$. At rank $n + 1$ put $h_{n+1} = h_{n} \circ \varphi_{n}$ with
+$\varphi_{n}(u) = u\bigl(1 - \varepsilon_{n}(1-u)\bigr)$ and $0 < \varepsilon_{n} < c_{n}/(1+c_{n})$. Then $\varphi_{n}$ is an
+increasing homeomorphism of $[0,1]$ with $\varphi_{n}(u) < u$ on $(0,1)$, so $h_{n+1}$ is a seed and
+$h_{n+1} < h_{n}$ on $(0,1)$, which is the lower order at rank $n+1$. With $v = \varphi_{n}(u)$,
+$v \ge (1 - \varepsilon_{n})u$ and $1 - v \ge 1 - u$, so
+\[
+  h_{n+1}(u) \;\ge\; 1 + v + c_{n}v(1-v) \;\ge\; 1 + u + \bigl(c_{n}(1-\varepsilon_{n}) - \varepsilon_{n}\bigr)u(1-u),
+\]
+which is (M$_{n+1}$) with $c_{n+1} = c_{n}(1-\varepsilon_{n}) - \varepsilon_{n} > 0$.
+
+Now the upper order, by Lemma~\ref{lem:ordersucc}: we show $H_{n}(y) > y+1$ for $y > 0$ (for $y \ne 1$ if $a = 2$),
+by induction on $n \ge 4$ and, inside it, on the integer part of $y$. On $(0,1)$ this is (M$_{n}$). At $y = 1$,
+$H_{n}(1) = a$. For $y \in (k, k+1]$, $k \ge 1$: $H_{n}(y - 1) \ge y$, strictly unless $a = 2$ and $y = 2$, so
+$H_{n}(y) = H_{n-1}(H_{n}(y-1)) \ge H_{n-1}(y)$, again strictly except in that case, and
+$H_{n-1}(y) \ge y + 1$ for $y \ge 1$. At rank $3$ this is $a^{y} \ge y + 1$ for $y \ge 1$, true for $a \ge 2$; at
+higher ranks it is the inductive hypothesis. At $a = 2$ and $y = 2$ all rungs take the value $4$
+(Lemma~\ref{lem:four}).
+
+(iii) The upper order at rank $4$ puts $H_{4}(y) > 1 + y$ on $(0,1)$, and the lower order puts
+$H_{4}(y) < a^{y}$ there. Both are possible near $0$ iff $a^{y} > 1 + y$ for small $y > 0$, that is iff
+$\ln a \ge 1$. For $a \ge e$, (N2) holds at rank $3$ and the seeds $1 + u \le h_{n} \le H_{n-1}$ on $[0,1]$ satisfy
+it at every rank, and \cite{hyperops}, Prop.~3.3 runs verbatim, since its base case uses only
+$a^{x} \ge x + 1$.
+\end{proof}
+
+So the question left open in the first version of this paper has a three-part answer. Above $2$ the
+ladder can be ordered by rank everywhere except between the bottom two rungs on $(0,1)$. Below $2$ it
+cannot be ordered at all, because the pivot fixes $H_{n}(2) = H_{n-1}(a)$. And $e$ is the threshold
+of exactly one comparison, rank $4$ against rank $3$ on the unit interval. \emph{Evidence}
+(\code{code/rankorder\_check.py}): the sign at $2$ over $1000$ random ladders at five bases, and the
+construction of~(ii) at $a = 2, 2.1, 2.3$ for ranks $4$ to $8$, agree with the theorem.
+
+\section{Propagation, and the cascade}\label{sec:cascade}
+
+A fixed point to the right of the pivot, once it appears at some rank, does not go away.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{lemma}[propagation]\label{lem:propagate}
+Let $a > 1$, $n \ge 3$, and suppose $H_{n}$ has a fixed point in $(1,\infty)$; let $s_{n}$ be the least. Then
+$a < s_{n}$, $H_{n} > \id$ on $[1, s_{n})$, the rung $H_{n+1}$ is bounded above by $s_{n}$ with
+$H_{n+1}(k) \uparrow s_{n}$ over the integers, and $H_{n+1}$ has a least fixed point
+$s_{n+1} \in (a, s_{n})$.
+\end{lemma}
+\end{novel}
+
+\begin{proof}
+$H_{n}(1) = a > 1$, so $s_{n} > 1$ exists and $H_{n} > \id$ on $[1, s_{n})$. If $s_{n} \le a$, then
+$s_{n} = H_{n}(s_{n}) \ge H_{n}(1) = a$ forces $s_{n} = a$ and $H_{n}(a) = a$, against
+$H_{n}(a) > H_{n}(1) = a$. So $a < s_{n}$. The orbit $v_{k} = H_{n}^{\circ k}(a)$ increases, since
+$H_{n} > \id$ on $[1, s_{n})$, and stays below $s_{n}$, since $H_{n}$ is increasing and fixes $s_{n}$. So it
+converges to a fixed point in $(1, s_{n}]$, which is $s_{n}$. By the pivot and the recursion,
+$H_{n+1}(k) = v_{k-1}$ for $k \ge 1$, and $H_{n+1}$ is increasing, so $H_{n+1} < s_{n}$ everywhere. Hence
+$H_{n+1}(s_{n}) < s_{n}$ while $H_{n+1}(1) = a > 1$, so $H_{n+1}$ has a fixed point in $(1, s_{n})$. By the first
+part at rank $n+1$, its least one exceeds $a$.
+\end{proof}
+
+So along one ladder the ranks carrying a fixed point right of $1$ form a final segment, and on it the
+least fixed points decrease strictly, towards a limit $\ge a$, while every rung is bounded. The
+regimes of \S\ref{sec:window} sharpen accordingly.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[at and below the window]\label{thm:below}
+Let $1 < a \le b^{*}$, and take any continuous integer ladder of base $a$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Every rung of rank $n \ge 4$ has a least fixed point $s_{n} > a$, with $s_{4} \le 3$ and
+    $s_{4} > s_{5} > s_{6} > \cdots > a$, and every rung of rank $n \ge 5$ is bounded above by $s_{n-1}$.
+  \item If moreover $a \le \eta$, the same holds from rank $3$, with $s_{3}$ the lower fixed point of
+    $a^{x}$ ($s_{3} = e$ at $a = \eta$), and $H_{4}$ is bounded above by $s_{3}$.
+\end{enumerate}
+In particular, for $a \le \eta$ every rung of rank $\ge 3$ is of type~F: the alternation never starts.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+(i) By Theorem~\ref{thm:window}, $H_{4}$ has a fixed point in $(1,3]$; then Lemma~\ref{lem:propagate}, rank by
+rank. \del{(ii) For $1 < a \le \eta$, $a^{x}$ has a fixed point}\add{(ii) For $1 < a \le \eta$, $E_{a}$ has a fixed point} in $(1, e]$, since $a^{1} = a > 1$; then
+Lemma~\ref{lem:propagate} from rank $3$.
+\end{proof}
+
+The decreasing fixed points have a limit $s_{\infty} = \lim_{n} s_{n} \ge a$. It is not determined by the
+base.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the limit of the fixed points depends on the seeds]\label{thm:slimit}
+Let $1 < a \le b^{*}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Some continuous integer ladder of base $a$ has $s_{\infty} = a$.
+  \item For every $\theta \in (0, a-1)$ and every $c$ with $a < c < \min(2, a^{a-\theta})$, some continuous
+    integer ladder of base $a$ has $s_{n} > c$ for all $n \ge 4$, hence $s_{\infty} \ge c$.
+\end{enumerate}
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+(i) Fix $\varepsilon_{n} \downarrow 0$ with $a + \varepsilon_{n} < 2$. Given $H_{n}$, continuity at the pivot, $H_{n}(1) = a$,
+gives $\rho > 0$ with $H_{n}(1 + \rho) < a + \varepsilon_{n}$. Choose the seed $h_{n+1}$ with
+$h_{n+1}(a - 1 + \varepsilon_{n}) \le 1 + \rho$. Then $H_{n+1}(a + \varepsilon_{n}) = H_{n}(h_{n+1}(a - 1 + \varepsilon_{n})) < a + \varepsilon_{n}$, while
+$H_{n+1}(1) = a > 1$, so $s_{n+1} < a + \varepsilon_{n}$.
+
+(ii) Put $u_{0} = a - \theta - 1 \in (0,1)$ and take at every rank $n \ge 4$ a seed with $h_{n}(u) \ge a - \theta$ for
+$u \ge u_{0}$; for instance, the piecewise linear seed through $(0,1)$, $(u_{0}, a-\theta)$, $(1,a)$. We show
+by induction that
+\begin{equation}\label{eq:K}
+  H_{n}(y) \;>\; c \qquad (a - \theta \le y \le c) . \qquad \text{(K}_{n}\text{)}
+\end{equation}
+For such $y$, $y - 1 \in [u_{0}, c - 1] \subseteq [u_{0}, 1]$, so $h_{n}(y-1) \in [a - \theta, a]$. At rank $4$,
+$H_{4}(y) = a^{h_{4}(y-1)} \ge a^{a-\theta} > c$. At rank $n+1$, $H_{n+1}(y) = H_{n}(h_{n+1}(y-1))$ with
+$h_{n+1}(y-1) \in [a-\theta, a] \subseteq [a - \theta, c]$, so (K$_{n}$) gives $H_{n+1}(y) > c$. Now
+$H_{n} \ge H_{n}(1) = a > y$ for $1 < y < a - \theta$, and (K$_{n}$) gives $H_{n}(y) > c \ge y$ on $[a-\theta, c]$.
+So $H_{n}$ has no fixed point in $(1, c]$, and $s_{n} > c$.
+\end{proof}
+
+\emph{Evidence} (\code{code/rankorder\_check.py}). Random seeds at $a = 1.4$, $1.62$, $1.8$ give strictly
+decreasing $s_{n}$. The seeds of~(i) give $s_{n} \to a$ to five digits by rank $6$. With the seeds of~(ii),
+$s_{n}$ converges to $a^{a-\theta}$ itself ($1.7641$ at $a = 1.5$, $\theta = 0.1$; $2.0239$ at $a = 1.6$). So the
+bound in~(ii) is attained by that family, and the limit can exceed $2$.
+
+At the parabolic base the integer values of $\tet_{\eta}$, which every ladder shares, approach the
+double fixed point at the rate of the Fatou coordinate.
+
+\begin{proposition}[the parabolic base]\label{prop:parabolic}
+For every continuous integer ladder of base $\eta = e^{1/e}$,
+\[
+  \tet_{\eta}(n) \;=\; {}^{n}\eta \;=\; e - \frac{2e}{n} + O\Bigl(\frac{\log n}{n^{2}}\Bigr) .
+\]
+\end{proposition}
+
+\begin{proof}
+$\eta^{x} = e + (x - e) + (x-e)^{2}/(2e) + O((x-e)^{3})$, a simple parabolic point with coefficient
+$1/(2e)$. The orbit of $1$ increases to $e$ inside the attracting petal, so $e - {}^{n}\eta = 2e/n + O(\log n/n^{2})$
+by the Fatou coordinate~\cite[\S10]{milnor2006}. \emph{Check:} $n(e - {}^{n}\eta)/(2e) = 0.9954$, $0.9994$,
+$0.99993$ at $n = 10^{3}, 10^{4}, 10^{5}$.
+\end{proof}
+
+With propagation the cascade of Remark~\ref{rem:corrections} can be stated for every family at once.
+A \emph{family} $\mathcal F$ assigns to each base $a > 1$ one continuous integer ladder. Put
+$A_{n}(\mathcal F) = \set{a > 1 : H_{n} \text{ has a fixed point in } (1,\infty)}$ and
+$a_{n}(\mathcal F) = \sup A_{n}(\mathcal F)$.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{theorem}[the cascade is monotone, for every family]\label{thm:cascade}
+For every family $\mathcal F$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $A_{3} = (1, \eta]$, $A_{n} \subseteq A_{n+1}$, $(1, b^{*}] \subseteq A_{4}$ and $A_{n} \subseteq (1, 2)$;
+  \item hence $\eta = a_{3} < b^{*} \le a_{4} \le a_{5} \le \cdots \le 2$.
+\end{enumerate}
+Both ends are attained. The family that takes the seeds of Theorem~\ref{thm:window} above $b^{*}$ has
+$a_{n} = b^{*}$ for all $n \ge 4$. The family that takes the rank-$4$ seed of Proposition~\ref{prop:badseed} below $2$
+has $a_{n} = 2$ for all $n \ge 4$.
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+\del{$A_{3}$: $a^{x}$ has a real fixed point}\add{$A_{3}$: $E_{a}$ has a real fixed point} iff $a \le \eta$, and then one in $(1,e]$. Monotonicity is
+Lemma~\ref{lem:propagate}, applied at a fixed base. $(1, b^{*}] \subseteq A_{4}$ is Theorem~\ref{thm:window}.
+$A_{n} \subseteq (1,2)$ holds because for $a \ge 2$ Proposition~\ref{prop:G} gives $H_{n} > \id$ on $[1,\infty)$.
+For the extremes: the ladders built in the proof of Theorem~\ref{thm:window} have no fixed point in
+$[1,\infty)$ at any rank, and Proposition~\ref{prop:badseed} gives a rank-$4$ fixed point in $(1,2]$ at every $a < 2$.
+\end{proof}
+
+So the cascade is not a property of the base alone. Its shape is forced (nondecreasing, starting at
+$\eta$, jumping to at least $b^{*}$, capped by $2$), and its values are a property of the chosen
+family. For a family continuous in $a$ in which each $A_{n}$ is an interval, $a_{n}$ is the base at which
+rank $n$ loses its fixed-point pair right of $1$ by tangency. For Kneser-type rungs the values
+$1.6353$, $1.738$, $1.799$ at ranks $4, 5, 6$ (Remark~\ref{rem:prior}) are nondecreasing and below $2$, as
+the theorem requires.
+
+The alternation theorem and its brackets are statements about the \emph{largest} real fixed point
+$q_{n}$ of an even rung. How many fixed points lie inside the bracket is not decided by the base.
+
+\begin{novel}[ \,·\, lit.\ unchecked]
+\begin{proposition}[fixed points inside the bracket]\label{prop:inbracket}
+Let $a > 1$ and $k \ge 1$ odd. Some continuous $\tet_{a}$ has exactly $k$ fixed points in $(-2,-1)$.
+\end{proposition}
+\end{novel}
+
+\begin{proof}
+On $(-2,-1)$, $\tet_{a}(x) = \log_{a}\log_{a} h(x+2)$, with $h = \restr{\tet_{a}}{[0,1]}$. So $x$ is a fixed point
+iff $h(t) = C(t) := a^{a^{t-2}}$ at $t = x + 2 \in (0,1)$. $C$ is continuous and strictly increasing with
+$C(0) = a^{a^{-2}} > 1 = h(0)$ and $C(1) = a^{1/a} < a = h(1)$. For small $\varepsilon > 0$, a seed equal to
+$C + \varepsilon w$ on $[\tfrac14, \tfrac34]$, with $w$ smooth, having exactly $k$ simple zeros there, and with $\abs{w'}$ small
+against $C'$, is strictly increasing and crosses $C$ exactly $k$ times there. Joined monotonically to
+$h(0) = 1$ below $C$ and to $h(1) = a$ above $C$, it crosses nowhere else.
+\end{proof}
+
+So the extra pair that Remark~\ref{rem:corrections} asked about is always possible, at every base and
+already at rank $4$, and it is a property of the seed. Among the programme's numbers, the one real
+fixed point $q_{4} = -1.8503545\ldots$ of Kneser's $\tet$ is a property of that one tetration, not of the
+base $e$.
+
+\begin{remark}[bases below $1$]\label{rem:small}
+For $0 < a < 1$ no continuous $\tet_{a}$ is monotone. If $\tet_{a}$ were increasing, $x \mapsto \tet_{a}(x+1)$
+would be increasing, while $x \mapsto a^{\tet_{a}(x)}$ is decreasing; the decreasing case is the same with
+the roles swapped. Since $\tet_{a}(x+1) = a^{\tet_{a}(x)}$, either way $\tet_{a}$ would be constant, against
+$\tet_{a}(0) = 1 \ne a = \tet_{a}(1)$. So the increasing-rung frame of~\cite{hyperops}, and with it every
+statement of this paper, stops at $a = 1$. The towers ${}^{n}a$ still converge iff $a \ge e^{-e}$, the
+classical range of Euler and Eisenstein. For $e^{-e} \le a < 1$ they converge to the fixed point $x^{*}$ of
+$a^{x}$ from alternate sides, so every continuous $\tet_{a}$ crosses the level $x^{*}$ in every interval
+$(k, k+1)$, $k \ge 0$. The natural object there is the increasing map
+$x \mapsto a^{a^{x}}$, of which $x \mapsto \tet_{a}(2x)$ is a superfunction. At $a = 1$ every
+rung of rank $\ge 3$ is identically $1$ on $[0,\infty)$.
+\end{remark}
+
+\section{The base under the level step}\label{sec:level}
+
+\emph{Hyperoperations}~\cite{hyperops} (the section on the rank operator) defines one step above the rank step: the
+diagonal $\mathcal D[H](b) = H_{b}(b)$ and the \emph{level step} $\mathcal N$, which takes a ladder to the
+ladder whose rank-$3$ rung is its diagonal. Both act within one base. So every threshold of this paper
+--- $\eta$, $b^{*}$, $2$ and $e$ --- is inherited unchanged by every level: the base is the one coordinate
+that no step of the programme iterates.
+
+That is structural, and it must not be read as ``the base is negligible''. The two elementary comparisons
+below say where it is not. Compare, at integer points, the \emph{base step} $H_{n}(a+1, b)$ with the
+\emph{argument step} $H_{n}(a, b+1)$.
+
+\begin{proposition}[rank $3$]\label{prop:step3}
+For integers $a \ge 2$, $b \ge 1$: $(a+1)^{b} > a^{b+1}$ iff
+\[
+b \;>\; b_{\times}(a) := \frac{\ln a}{\ln(1 + 1/a)} \;=\; \bigl(a + \tfrac12 + O(1/a)\bigr)\ln a .
+\]
+On the $64$ cells $2 \le a, b \le 9$ the base step wins in exactly $18$, all on the rows $a = 2, 3, 4, 5$.
+\end{proposition}
+
+\begin{proof}
+Take logarithms: $b\ln(a+1) > (b+1)\ln a$ iff $b\ln(1+1/a) > \ln a$. The expansion is
+$1/\ln(1+1/a) = a + \tfrac12 - \tfrac{1}{12a} + O(a^{-2})$. The count is a finite check:
+$b_{\times}(a) = 1.71, 3.82, 6.21, 8.83$ for $a = 2, 3, 4, 5$, and $b_{\times}(6) = 11.62 > 9$.
+\end{proof}
+
+\begin{proposition}[rank $4$]\label{prop:step4}
+For $a \ge 3$ and every $b \ge 1$, $(a+1)\uparrow\uparrow b < a\uparrow\uparrow(b+1)$: the argument step always
+wins. For $a = 2$ the base step wins for every $b \ge 2$, and loses at $b = 1$.
+\end{proposition}
+
+\begin{proof}
+Let $a \ge 3$ and $X_{b} = (a+1)\uparrow\uparrow b$. We show $a\uparrow\uparrow(b+1) \ge X_{b}^{2}$ by induction.
+At $b = 1$ it is $a^{a} \ge (a+1)^{2}$, true for $a \ge 3$. If it holds at $b$, then
+$a\uparrow\uparrow(b+2) = a^{a\uparrow\uparrow(b+1)} \ge a^{X_{b}^{2}}$ and $X_{b+1}^{2} = (a+1)^{2X_{b}}$. So it
+suffices that $X_{b}\ln a \ge 2\ln(a+1)$, which holds since $X_{b} \ge 4$ and $4\ln 3 > 2\ln 4$. For $a = 2$:
+$3 < 4$ at $b = 1$ and $27 > 16$ at $b = 2$; if $3\uparrow\uparrow b > 2\uparrow\uparrow(b+1)$ then
+$3\uparrow\uparrow(b+1) = 3^{3\uparrow\uparrow b} > 2^{2\uparrow\uparrow(b+1)} = 2\uparrow\uparrow(b+2)$.
+\end{proof}
+
+So the base dominates the argument over the range any table prints at rank $3$, and stops dominating one
+rank up, except at $a = 2$. The exception is decided at $b = 2$ by $3^{3} > 2^{2^{2}}$, against
+$4^{4} < 3^{3^{3}}$. It is not the identity $2\uparrow^{m}2 = 4$ behind the alternation threshold
+(Lemma~\ref{lem:four}): the two appearances of $a = 2$ are unrelated. This settles, in the negative, the
+question whether the rank-$4$ anomaly is a shadow of Theorem~\ref{thm:ladder}.
+
+\section{What is open}\label{sec:open}
+
+The first version of this paper left three questions: the rank order on $[2,e)$, the cascade, and
+the bases at and below $\eta$. The first is settled (Theorem~\ref{thm:rankorder}). So are two questions
+raised along the way: the limit of the fixed points (Theorem~\ref{thm:slimit}) and extra pairs inside the
+bracket (Proposition~\ref{prop:inbracket}). The cascade is
+settled up to the choice of a family (Theorem~\ref{thm:cascade}). The regime at and below $\eta$ is settled
+for increasing rungs (Theorem~\ref{thm:below}, Proposition~\ref{prop:parabolic}, Remark~\ref{rem:small}). What
+remains:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{The cascade of a natural family.} The values $a_{n}(\mathcal F)$ for a family fixed by a
+    uniqueness criterion (for instance Kneser-type rungs at the type-I steps and regular iteration at
+    the type-F steps), and whether $\lim_{n} a_{n}(\mathcal F) < 2$ for it.
+  \item \emph{The attainable limits.} Which values in $[a, s_{4})$ occur as $\lim_{n} s_{n}$
+    (Theorem~\ref{thm:slimit} gives $a$ and every value below $\min(2, a^{a})$ as a lower bound)?
+  \item \emph{Bases below $1$}, through the increasing map $a^{a^{x}}$.
+\end{enumerate}
+
+% ------------------------------------------------------------- bibliography
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}
