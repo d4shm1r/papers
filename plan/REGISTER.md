@@ -45,7 +45,7 @@ target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
 | clause | status 2026-10-21 | feeds (register / record) | owed |
 |---|---|---|---|
 | **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: input `KneserInput` **LEAN** for `b ∈ [2.3, 4.5]`; the construction for that input is open | **B5** (X8a = port of 50 modules; X3–X7, X9); H (closed) | (i) the X8a port (serial builds, see X1 memory); (ii) **decision D-END-1** below for `b` outside the chain's window `(1.88394, e^{π/2})` |
-| **S2** | exp: **HAND** (`band-lemma.pdf` Thm 9.3, U-abs for every good chart). `bˣ`: **HAND**, given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading; Lean `U_abs` optional for the end (a hand proof that has been read counts) |
+| **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND**, given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading; Lean `U_abs` optional for the end (a hand proof that has been read counts) |
 | **S3** | end forced on `𝒦_DW` ⊃ `𝒦_b`: **HAND** (`selection-dw.pdf` Thm 2.3); accessible pair for exp: **LEAN** (`goodDiamond_exp_end_im_le_pi`), for `bˣ` HAND (`second-pair.pdf`); affine naturality: **LEAN** (`diamond_affine_conj`). The axiomatic "only rule" statement is not yet written | R2 (e) criterion choice, `SELECTION.md` §§2–3 | write the characterisation as one theorem in *Framework* §`sec:diamond`, assembling the above; independent reading |
 | **S4** | (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
 
@@ -607,3 +607,6 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   `57d5620` on `reach-base` (LEDGER §123).
 - 2026-10-21 (cont.) — *Framework* diffs proposed (LEDGER §124): accessibility = Denjoy–Wolff after Def 10.9 (the pair in (I)
   is forced), and Remark 10.10(e). Awaiting the author; hand-only results held back until read.
+- 2026-10-22 — **END / S2, S3**: the hand proofs (second-pair, band-lemma, selection-dw) are now the book's `selection-theorem`
+  chapter, final proofs only; floor S lists exactly what is owed (independent readings of that chapter and of the printed
+  formal statements of `kneser-chart`). D3 adopted (LEAN = proof once its formal statement is printed and read).
