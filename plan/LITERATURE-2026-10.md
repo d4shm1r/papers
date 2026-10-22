@@ -445,3 +445,27 @@ engine returned no MO pages.
 
 **Paper actions (proposals):** cite TPID 16 in *Half-exp* next to `thm:domain`; cite TK's research goal and Kuczma's
 sentence where the series states `∃! 𝔄⋄[exp]` (*Framework*); cite JmsNxn's question beside the end-forcing corollary.
+
+## 7. Pass 2026-10-22: regrading the owned chapters (orbit-space, half-exp)
+
+*Scope:* every NEW, NEW PROOF OR ROLE and GRADE PENDING box in the two chapters the book owns. Web search, arXiv
+(the new 2509.24049, 2510.25606) and Cowgill's thesis (`~/Downloads/PaulsenCowgill.pdf`, §4) were re-read for
+the end-exponent condition. Not done: MathSciNet or zbMATH; Kuczma 1968 and Kuczma–Choczewski–Ger 1990 were not
+re-read (cited from standard knowledge of their C^r theory).
+
+| statement (book label) | was | now | reason |
+|---|---|---|---|
+| `thm:real-data-cannot-select` | NEW | NEW · lit. checked | nearest is commuting iteration groups (Jarczyk–Łoskot–Zdun 1994); not found |
+| `prop:orbit-winding` | NEW | NEW PROOF OR ROLE | elementary; the integer is implicit in Kneser 1950. Only the explicit form is new |
+| `thm:end-exponent-disc` | NEW | NEW · lit. checked | TK 2010: principal branch only; Paulsen–Cowgill §4 (Props 1–2): no branch condition |
+| `cor:no-real-end` | NEW | NEW · lit. checked | follows from the above |
+| `thm:ck-half-exp`, `cor:smooth-half-exp` | GRADE PENDING | classical, no box | the C^k compatibility condition for initial functions (Kuczma 1968; KCG 1990) |
+| `thm:sharp-growth` | NEW | NEW PROOF OR ROLE | super-polynomial / sub-e^{x^ε} growth is folklore (Hardy fields; Miltersen–Vinodchandran–Watanabe 1999) |
+| `prop:bands` | NEW | NEW · lit. checked | — |
+| `thm:no-invariant-domain` | NEW | NEW · lit. checked | the entire case is classical (Baker 1955, Thron 1956); the invariant-domain form was not found |
+| `thm:half-exp-domain` | NEW | NEW · lit. checked; (v) concurrent | tetration-graph 2026 at L |
+| `prop:visit-count` | NEW | NEW · lit. checked | — |
+
+**To read:** Crone and Neuendorffer (1988), cited on Wikipedia as claiming that no half-exponential is both
+analytic and real on ℝ. If that means analytic on ℂ, it is the entire case of `thm:no-invariant-domain`; if it
+means real-analytic, it is false (Kneser). Read it before citing.
