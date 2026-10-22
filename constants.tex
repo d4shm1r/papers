@@ -13,10 +13,12 @@
 % --- the fixed point of exp: L = e^L, L = -W_0(-1) --------------------- EXACT (closed form)
 \newcommand{\Lre}{0.3181315052}                 % Re L
 \newcommand{\Lim}{1.3372357014}                 % Im L
+\newcommand{\Labs}{1.3745570107}                % |L| = e^{Re L}
 
 % --- Kneser's half-iterate --------------------------------------------- NUM, uncertified
 \newcommand{\kappazero}{0.4985632879}           % kappa(0) = f(0); Half-exp §4 (Cauchy scheme);
                                                 % agrees with TK to 8e-13 (LEDGER, Kneser strip numerics)
+\newcommand{\azero}{-0.6960247409}              % a = log kappa(0), the endpoint: f(a) = 0 ; NUM (from kappa(0))
 
 % --- diamond along Kneser's flow (Framework App. B) -------------------
 \newcommand{\tstar}{4.44695072}                 % t* = 2 pi Im L / |L|^2           EXACT (formula), digits NUM
