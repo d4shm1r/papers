@@ -610,3 +610,8 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 - 2026-10-22 — **END / S2, S3**: the hand proofs (second-pair, band-lemma, selection-dw) are now the book's `selection-theorem`
   chapter, final proofs only; floor S lists exactly what is owed (independent readings of that chapter and of the printed
   formal statements of `kneser-chart`). D3 adopted (LEAN = proof once its formal statement is printed and read).
+- 2026-10-22 — **END / S4**: the book's `parity` chapter now states sharpness as five clauses (a) real data, (b) the fixed
+  point is forced, (c) no real end, (d) the flow gaps, (e) rank five. New there: **Theorem `thm:even-promotions`** (hand, grade
+  pending): at every even promotion rule (α) points to the real fixed point q_n and rule (β) cannot sit there, so the two rules
+  point to different fixed points. That is the even half of the parity statement (V4), proved at the level of fixed points.
+  That the *functions* differ stays V3 (NUM, |c₁|). The odd half stays conditional on V1. Hypothesis (S) is replaced.
