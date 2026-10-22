@@ -459,7 +459,7 @@ re-read (cited from standard knowledge of their C^r theory).
 | `prop:orbit-winding` | NEW | NEW PROOF OR ROLE | elementary; the integer is implicit in Kneser 1950. Only the explicit form is new |
 | `thm:end-exponent-disc` | NEW | NEW · lit. checked | TK 2010: principal branch only; Paulsen–Cowgill §4 (Props 1–2): no branch condition |
 | `cor:no-real-end` | NEW | NEW · lit. checked | follows from the above |
-| `thm:ck-half-exp`, `cor:smooth-half-exp` | GRADE PENDING | classical, no box | the C^k compatibility condition for initial functions (Kuczma 1968; KCG 1990) |
+| `thm:ck-half-exp`, `cor:smooth-half-exp` | GRADE PENDING | classical, no box | the C^k compatibility condition for initial functions (Kuczma 1968; Kuczma–Choczewski–Ger 1990, `kcg1990`) |
 | `thm:sharp-growth` | NEW | NEW PROOF OR ROLE | super-polynomial / sub-e^{x^ε} growth is folklore (Hardy fields; Miltersen–Vinodchandran–Watanabe 1999) |
 | `prop:bands` | NEW | NEW · lit. checked | — |
 | `thm:no-invariant-domain` | NEW | NEW · lit. checked | the entire case is classical (Baker 1955, Thron 1956); the invariant-domain form was not found |
