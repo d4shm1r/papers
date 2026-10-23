@@ -469,3 +469,30 @@ re-read (cited from standard knowledge of their C^r theory).
 **To read:** Crone and Neuendorffer (1988), cited on Wikipedia as claiming that no half-exponential is both
 analytic and real on ℝ. If that means analytic on ℂ, it is the entire case of `thm:no-invariant-domain`; if it
 means real-analytic, it is false (Kneser). Read it before citing.
+
+## 8. Pass 2026-10-23: the two results added to the book with grade pending
+
+Searches: web (standard and extended), OEIS by value, Tetration Forum by keyword. No MathSciNet or zbMATH.
+
+**Bases `prop:tower-thresholds`** (the thresholds `t_n`, `ⁿa = n`, rise to `t_3 = b*` and fall to `η`).
+- `t_2 = 1.5596104694…` is OEIS A030798 (`x^x = 2`); `t_3 = b* = 1.6350784746…` is OEIS A305187 (`x^x^x = 3`).
+  So the constants are known; the earlier record line "the exact `b*` = tower threshold is ours" (§4.2, Ba 338) is
+  right only for its role (the window), not for the number.
+- `t_4 = 1.62036995992…` is not in OEIS; no source states the sequence, its maximum at `n = 3`, or `t_n → η`.
+- **Grade: NEW** (solid box), annotated "lit. checked 2026-10-23 (web, OEIS); `t_2`, `t_3` are known constants".
+- Conjecture `conj:bottleneck` (`n²(t_n − η) → 2π²η/e`): the `1/√ε` passage time is the classical saddle-node
+  bottleneck; no source found for the tower form. No box (a conjecture), mechanism stated as classical.
+
+**Bases `prop:torus-at-eta`** (the orbit torus `C/(Z + τZ)` at `L_a` does not degenerate as `a ↓ η`).
+- No source found for the family of orbit tori over the bases or its limit (searches on Kneser/Écalle/parabolic
+  implosion in the exponential family: Urbański–Zinsmeister, Lavaurs, Shishikura's line; none states it).
+- **But the limit is classical in substance**: with `μ± = 1 ± iy + cy²`, the holomorphic index theorem gives
+  `−2c = ι`, the index of the parabolic point (Milnor, *Dynamics in One Complex Variable*, §12), so
+  `Im τ → π(1 − ι)`, π times Écalle's résidu itératif. For `η^x` at `e`, `ι = 2/3` (formula and contour integral
+  agree; the two perturbed indices at `a − η = 10⁻⁴` sum to `0.66666`), giving `π/3`.
+- **Grade: NEW PROOF OR ROLE** (dashed box), annotated "the limit is the iterative residue". What is new is only
+  the reading on the orbit torus (horizontal escape, no pinching, exchange monodromy).
+
+**Incidental.** `github.com/vaca22/kneser` is the repository of Li 2026 (`li2026`, already cited): preprint
+*Kneser's tetration continued around the cusp e^{1/e}: separation from regular iteration*, Arb certificates, and a
+small Lean project on the two coordinates at the cusp. Nothing in it touches the book's grades.
