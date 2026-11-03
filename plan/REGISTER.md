@@ -750,3 +750,11 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   **S1 interface widened in Lean**: `EntryInput` (entry step instead of (L), (S)); the current input is entry = 1; an entry input exists for every
   b > e^{1/e}. What remains for S1: the seam group over `EntryInput` (entry = 1 first, then transported n ≠ 1), the lift past ln b = 26.3, and the
   X8a port itself.
+- 2026-11-03 (evening) — **S1 interface work, Lean, audited** (8561 jobs).
+  - `EntryInput` audited and fixed: principal-pair field; the entry step is unique.
+  - The seam's real-axis geometry is proved over `EntryInput` for every n (`EntrySeam`).
+  - The transport composes, has nonzero derivative and coherent drift.
+  - The logarithm-lift field `EntryLiftInput` (principal for ‖L‖ ≤ π; otherwise any lift ⇔ deck condition).
+  - Tests with exact fixed points L(θ): n = 0 (all θ ∈ [π/2, π)), 1 (π/3), 2 (π/4).
+  Still owed for S1: the analytic seam modules (quotient map, boundary limit, local extension) restated over `EntryLiftInput`, then the X8a
+  port. Strategy Tree II Q11, X18–X21; `record/KNESER-INPUT.md`.
