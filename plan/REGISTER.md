@@ -758,3 +758,5 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   - Tests with exact fixed points L(θ): n = 0 (all θ ∈ [π/2, π)), 1 (π/3), 2 (π/4).
   Still owed for S1: the analytic seam modules (quotient map, boundary limit, local extension) restated over `EntryLiftInput`, then the X8a
   port. Strategy Tree II Q11, X18–X21; `record/KNESER-INPUT.md`.
+- 2026-11-03 (evening) — **port part A done** (`~/ocac_base`, audited there): the Koenigs datum and TK model of the normal form for every
+  input (every b > e^{1/e}), via KoenigsBase §1–§2 plus a new general injectivity lemma; tests n = 0, 1, 2. Parts B–F remain (`ocac_base` README).
