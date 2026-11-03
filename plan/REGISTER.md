@@ -745,3 +745,8 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 - 2026-11-03 — **audit passed** (8558 jobs; the audit file alone took 2262 s, so run it in the background with no timeout). `OCAC/EntryTransport.lean`:
   11 theorems pinned on the standard axioms. They cover the entry index for every b > e^{1/e}, the drift-free transport of the puncture's inverse orbit,
   n = 0 ⇔ Re L ≤ 0, and the deck condition for exp. Uncommitted on `reach-base`. F4 reader's packet: `~/book/monograph/notes/F4-reader-packet.md`.
+- 2026-11-03 — **decisions** (author): D-END-2 → (b), rank 5 is a numerical remark; D-END-3 → keep the disc, read as admissibility of the
+  construction. **Commits**: papers `selection-2026-11` (3), book `paper-restructure` (4), ocac_2 `reach-base` (EntryTransport pinned; KneserInputEntry).
+  **S1 interface widened in Lean**: `EntryInput` (entry step instead of (L), (S)); the current input is entry = 1; an entry input exists for every
+  b > e^{1/e}. What remains for S1: the seam group over `EntryInput` (entry = 1 first, then transported n ≠ 1), the lift past ln b = 26.3, and the
+  X8a port itself.
