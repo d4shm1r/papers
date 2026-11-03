@@ -1,0 +1,492 @@
+% ============================================================================
+%  twoends.tex --- The two-ended selection problem for fractional iteration.
+%  An open-problem paper, written in standard notation (31 October 2026).
+%  Build: ../build.sh twoends
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Hp}{\mathbb H}
+\newcommand{\iter}[1]{^{\circ #1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Cl}{\mathcal C}
+\newcommand{\id}{\mathrm{id}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\bfseries Which Fractional Iterate?\\[4pt]
+\large\normalfont The two-ended selection problem for real-analytic maps}
+\author{}
+\date{31 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A real-analytic map of an interval has infinitely many real-analytic fractional iterates, and a canonical choice is known
+in two situations: near a single hyperbolic fixed point (regular iteration, after Koenigs and Szekeres), and for maps
+without real fixed points such as $b^{x}$, $b > e^{1/e}$ (Kneser's solution, characterised by its behaviour at a complex
+fixed point). The remaining basic situation is an interval bounded by two fixed points, one attracting and one repelling.
+Each end then selects its own regular iteration, and the two disagree unless the map is M\"obius. We formulate the problem
+of choosing between them, or of finding a principle that chooses something else, as a single master problem with four
+precise subproblems. We collect what is known and add two facts. First, for $\sqrt2^{\,x}$ on $[2,4]$ no fractional
+iterate of non-integer order is $C^{1}$ at both fixed points; this rests on a certified computation of a Fourier
+coefficient, $\abs{c_{1}} = 3.6260877730153\ldots\cdot 10^{-25}$. Second, numerically, the Fourier coefficients of the
+transition between the two regular iterations obey $\abs{c_{1}} \approx C \exp(-\pi^{2}/\abs{\log\lambda} - \pi^{2}/\log\mu)$ in
+the two multipliers. The most promising route we see uses the fact that the Abel equation is affine: the average of the two
+analytic continuations of Kneser's solution across $b = e^{1/e}$ is again a real Abel function, wherever both are defined.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+
+Let $f$ be a real-analytic increasing map of an interval. A \emph{continuous iteration group} of $f$ is a family
+$\{f^{t}\}_{t \in \R}$ of homeomorphisms with $f^{1} = f$, $f^{s} \circ f^{t} = f^{s+t}$, and $(t, x) \mapsto f^{t}(x)$ continuous.
+On an interval without fixed points iteration groups always exist, and there are very many. Every one has the form
+$f^{t} = A^{-1}(A + t)$ for an \emph{Abel function} $A$, a homeomorphism onto $\R$ with $A \circ f = A + 1$. Any two Abel
+functions differ by a periodic function of either one. The fractional iteration problem is the problem of choosing.
+
+Two cases are classical.
+\begin{enumerate}[label=(\Roman*),itemsep=2pt]
+  \item \emph{One hyperbolic end.} If the interval ends at a fixed point $p$ with $0 < f'(p) \ne 1$, there is exactly one
+    iteration group whose members are $C^{1}$ at $p$, the \emph{regular iteration} built from Koenigs' linearisation
+    \cite{koenigs1884,szekeres1958,kopell1970}. It is canonical by any reasonable standard.
+  \item \emph{No real fixed point.} For $f(x) = b^{x}$ with $b > e^{1/e}$, Kneser~\cite{kneser1950} constructed a real-analytic
+    Abel function from the Koenigs linearisation at a complex fixed point $L$. Under natural conditions in the complex domain
+    it is the only one \cite{trappmann2009,paulsencowgill2017}. Here the canonical choice is made by complex data. No real-analytic data invariant under the symmetries of $f$ can
+    make it, by the argument of Proposition~\ref{prop:symmetry}.
+\end{enumerate}
+
+The third basic case is an interval $[p, q]$ bounded by two fixed points, $p$ attracting and $q$ repelling. It occurs for
+$b^{x}$ with $1 < b < e^{1/e}$, for instance $\sqrt2^{\,x}$ on $[2, 4]$. Now each end supplies a regular iteration, and the
+two agree only for M\"obius maps~\cite{karlinmcgregor1968}. This paper is about that case. Its aim is to state the problem
+precisely, to record what is known, and to propose concrete routes.
+
+\paragraph{Contents.} Section~\ref{sec:setting} fixes the setting. Section~\ref{sec:transition} introduces the
+\emph{transition function} $\Delta$, which measures the disagreement between the two regular iterations; it is the
+real-analytic form of Mather's invariant. Section~\ref{sec:known} collects the known results and adds two:
+Theorem~\ref{thm:sqrt2}, a certified obstruction to smooth fractional iterates of $\sqrt2^{\,x}$; and
+Observation~\ref{obs:law}, an empirical law for the size of the obstruction. Section~\ref{sec:master} explains why the obvious
+principles fail and states the master problem. Section~\ref{sec:problems} gives four precise problems. Section~\ref{sec:why}
+explains why a solution would matter.
+
+% =====================================================================================
+\section{Setting}\label{sec:setting}
+
+\begin{definition}\label{def:class}
+Let $\Cl$ be the class of real-analytic maps $f$, defined on an open interval containing $[p, q]$ for some $p < q$, such that
+\[
+  f(p) = p,\quad f(q) = q,\quad f(x) < x \text{ for } p < x < q,\quad f' > 0 \text{ on } [p, q],
+\]
+\[
+  \lambda := f'(p) \in (0, 1), \qquad \mu := f'(q) > 1 .
+\]
+Orbits in $(p, q)$ decrease to the attracting point $p$, and backward orbits increase to the repelling point $q$.
+\end{definition}
+
+The basic example is $f_{b}(x) = b^{x}$, $1 < b < e^{1/e}$, whose two real fixed points are $p_{b} < q_{b}$, with
+$\lambda_{b} = p_{b}\log b$ and $\mu_{b} = q_{b}\log b$. For $b = \sqrt2$ these are $p = 2$, $q = 4$, $\lambda = \log 2$ and
+$\mu = 2\log 2$.
+
+\begin{definition}
+An \emph{Abel function} of $f \in \Cl$ is a homeomorphism $A\colon (p, q) \to \R$ with $A(f(x)) = A(x) + 1$. Every Abel
+function is decreasing, since $f(x) < x$.
+\end{definition}
+
+The following facts are classical (see \cite{kuczma1968}, Chapter~IX, and \cite{krassowskazdun2011}, Lemma~9).
+
+\begin{lemma}\label{lem:abel}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $A \mapsto \{A^{-1}(A + t)\}_{t}$ is a bijection from Abel functions modulo additive constants onto continuous
+    iteration groups of $f$ on $(p, q)$. The group is real-analytic in $x$ for every $t$ iff $A$ is a real-analytic
+    diffeomorphism.
+  \item If $A$ and $B$ are Abel functions, then $B = A + P \circ A$ for a continuous $1$-periodic function $P$ with
+    $\id + P$ increasing. Conversely, every such $P$ yields an Abel function.
+\end{enumerate}
+\end{lemma}
+
+So the real-analytic Abel functions form an infinite-dimensional family, one for every real-analytic periodic $P$ with
+$1 + P' > 0$. The question is which one to take.
+
+% =====================================================================================
+\section{The two regular iterations and the transition function}\label{sec:transition}
+
+By Koenigs' theorem~\cite{koenigs1884} there are unique real-analytic functions $\kappa_{p}$ on $[p, q)$ and $\kappa_{q}$ on $(p, q]$
+with
+\[
+  \kappa_{p} \circ f = \lambda\,\kappa_{p},\quad \kappa_{p}(p) = 0,\quad \kappa_{p}'(p) = 1,\qquad
+  \kappa_{q} \circ f = \mu\,\kappa_{q},\quad \kappa_{q}(q) = 0,\quad \kappa_{q}'(q) = 1,
+\]
+given by $\kappa_{p}(x) = \lim_{n} \lambda^{-n}(f\iter n(x) - p)$ and $\kappa_{q}(x) = \lim_{n} \mu^{n}(f\iter{-n}(x) - q)$. On $(p, q)$ we
+have $\kappa_{p} > 0 > \kappa_{q}$, and
+\[
+  A_{p} := \frac{\log \kappa_{p}}{\log\lambda}, \qquad A_{q} := \frac{\log(-\kappa_{q})}{\log\mu}
+\]
+are real-analytic Abel functions. Their iteration groups
+\[
+  R_{p}^{t} = \kappa_{p}^{-1}\bigl(\lambda^{t}\kappa_{p}\bigr), \qquad R_{q}^{t} = \kappa_{q}^{-1}\bigl(\mu^{t}\kappa_{q}\bigr)
+\]
+are the \emph{regular iterations} at $p$ and at $q$. The first extends analytically to a neighbourhood of $p$, the second to a
+neighbourhood of $q$.
+
+\begin{definition}\label{def:transition}
+The \emph{transition function} of $f$ is
+\[
+  \Delta := A_{q} \circ A_{p}^{-1} - \id\colon \R \to \R,
+\]
+with Fourier coefficients $c_{k} = \int_{0}^{1} \Delta(s)\, e^{-2\pi i k s}\, ds$.
+\end{definition}
+
+\begin{lemma}\label{lem:transition}
+$\Delta$ is real-analytic and $1$-periodic, and $1 + \Delta' > 0$. If $h$ is a real-analytic diffeomorphism of $[p, q]$, the
+transition function of $h \circ f \circ h^{-1}$ is $s \mapsto \Delta(s + a) + c$ for constants $a$ and $c$. In particular
+$\abs{c_{k}}$, $k \ge 1$, are analytic conjugacy invariants of $f$.
+\end{lemma}
+
+\begin{proof}
+$A_{q}$ and $A_{p}$ are both Abel functions, so Lemma~\ref{lem:abel}(b) applies with $A = A_{p}$, $B = A_{q}$ and gives the
+first claim. Under conjugation the Koenigs functions become $\kappa \circ h^{-1}$, rescaled to have derivative $1$ at the fixed
+point; so $A_{p}$ and $A_{q}$ change by additive constants.
+\end{proof}
+
+The two regular iterations coincide iff $\Delta$ is constant. The class of $\Delta$ modulo $\Delta(s) \sim \Delta(s + a) + c$
+is the real-analytic counterpart of Mather's invariant of an interval diffeomorphism without interior fixed points
+\cite{eynardnavas2019mather}. The two regular iterations are joined by a canonical segment of real-analytic Abel functions.
+
+\begin{proposition}\label{prop:segment}
+For $0 \le \theta \le 1$, $A_{\theta} := (1 - \theta)A_{p} + \theta A_{q} = A_{p} + \theta\,\Delta \circ A_{p}$ is a real-analytic
+Abel function. Its iteration group is $R_{p}$ for $\theta = 0$ and $R_{q}$ for $\theta = 1$. If $\Delta$ is not constant, it
+differs from both for $0 < \theta < 1$.
+\end{proposition}
+
+\begin{proof}
+The Abel equation $A \circ f = A + 1$ is affine in $A$, so convex combinations of Abel functions are Abel functions wherever
+they are homeomorphisms. Here $A_{\theta}' = A_{p}'(1 + \theta\Delta'(A_{p}))$ with $A_{p}' < 0$ and $1 + \theta\Delta' > 0$. The
+last claim follows from Lemma~\ref{lem:abel}(a).
+\end{proof}
+
+% =====================================================================================
+\section{What is known}\label{sec:known}
+
+\begin{theorem}[Szekeres~\cite{szekeres1958}, Kopell~\cite{kopell1970}]\label{thm:kopell}
+Let $f \in \Cl$. If $g$ is a $C^{1}$ diffeomorphism of $[p, q)$ commuting with $f$, then $g = R_{p}^{t}$ for a unique $t$.
+The same holds at $q$ with $R_{q}$.
+\end{theorem}
+
+For whole groups the two-fixed-point case was settled by Krassowska and Zdun.
+
+\begin{theorem}[Krassowska--Zdun~\cite{krassowskazdun2011}, Corollary~20]\label{thm:kz}
+Let $f$ be a $C^{1}$ diffeomorphism of $[p, q]$ with exactly two fixed points, both hyperbolic, and with H\"older continuous
+derivative at both. Then $f$ has exactly one $C^{1}$ iteration group on $[p, q)$ and one on $(p, q]$, namely the regular ones,
+and $f$ embeds in a $C^{1}$ iteration group of $[p, q]$ iff the two coincide.
+\end{theorem}
+
+\begin{theorem}[Karlin--McGregor~\cite{karlinmcgregor1968}]\label{thm:km}
+Let $f$ be holomorphic near $[p, q]$ with an attracting and a repelling fixed point at the ends. If $f$ embeds in a continuous
+iteration group of maps holomorphic near $[p, q]$ (with a continuity condition in $t$ on their Taylor coefficients at the fixed
+points), then $f$ is a M\"obius transformation.
+\end{theorem}
+
+If $\Delta$ is constant, the common regular group satisfies these hypotheses. Hence:
+
+\begin{corollary}\label{cor:noflow}
+If $f \in \Cl$ is not a M\"obius transformation, then $\Delta$ is not constant, and $f$ embeds in no $C^{1}$ iteration group of
+$[p, q]$. In particular this holds for $b^{x}$ for every $1 < b < e^{1/e}$.
+\end{corollary}
+
+The corollary leaves open single fractional iterates: a $C^{1}$ square root of $f$ on $[p, q]$ need not lie in a $C^{1}$ group.
+The next statement settles this.
+
+\begin{proposition}\label{prop:roots}
+Let $f \in \Cl$ with $\Delta$ not constant, and let $n$ be the greatest common divisor of the $k \ge 1$ with $c_{k} \ne 0$.
+The $C^{1}$ diffeomorphisms of $[p, q]$ commuting with $f$ are exactly $R_{p}^{t}$, $t \in \tfrac1n\Z$. In particular, if
+$c_{1} \ne 0$, then no $C^{1}$ diffeomorphism $g$ of $[p, q]$ satisfies $g\iter m = f$ for any $m \ge 2$.
+\end{proposition}
+
+\begin{proof}
+Let $g$ be such a diffeomorphism. By Theorem~\ref{thm:kopell} on $[p, q)$ and on $(p, q]$, $g = R_{p}^{t} = R_{q}^{t'}$ on
+$(p, q)$. In the coordinate $s = A_{p}$ this reads $s + t + \Delta(s + t) = s + \Delta(s) + t'$. Averaging over a period gives
+$t = t'$, and then $t$ is a period of $\Delta$. Conversely, for a period $t$ the two groups agree at time $t$, and the common map
+is $C^{1}$ at both ends. The period group of a non-constant continuous $1$-periodic function is $\tfrac1n\Z$ with $n$ as stated.
+A root $g$ of order $m$ commutes with $f$ and has $g\iter m = f = R_{p}^{1}$, so $g = R_{p}^{1/m}$ and $\tfrac1m \in \tfrac1n\Z$.
+\end{proof}
+
+\begin{theorem}\label{thm:sqrt2}
+For $f(x) = \sqrt2^{\,x}$ on $[2, 4]$, $\abs{c_{1}} = 3.6260877730153\ldots \cdot 10^{-25}$. Consequently no fractional iterate
+$f^{t}$, $t \notin \Z$, of any continuous iteration group of $f$, and no $C^{1}$ root of $f$ of any order, is $C^{1}$ at both $2$
+and $4$.
+\end{theorem}
+
+\begin{proof}[Method]
+The value is a rigorous enclosure in ball arithmetic. Each Koenigs function is written as a finite iteration times a tail
+product $\prod_{m \ge n}(1 + \varepsilon_{m})$. The tail is enclosed by explicit inequalities: at $p = 2$,
+$\abs{(e^{z} - 1)/z - 1} \le \abs z e^{\abs z}/2$; at $q = 4$, $\abs{\log(1 + u)/u - 1} \le \abs u/(2(1 - \abs u))$. A $32$-point
+trapezoid sum gives $\sum_{l} c_{1 + 32 l}$. To bound the aliasing, the strip $\abs{\Im s} \le \tfrac12$ is covered by $1088$
+boxes, on each of which every logarithm used is certified to stay on its branch. So $\Delta$ is holomorphic there with
+$\abs{\Delta} \le 4.07$, which gives $\abs{c_{k}} \le 4.07\,e^{-\pi\abs k}$ and an aliasing error below $4.2 \cdot 10^{-42}$. The
+consequences follow from Proposition~\ref{prop:roots}.
+\end{proof}
+
+\begin{corollary}\label{cor:discrete}
+For $f_{b}(x) = b^{x}$, $c_{1}(b)$ depends real-analytically on $b \in (1, e^{1/e})$, so it vanishes at most on a discrete set.
+For every other $b$, the conclusion of Theorem~\ref{thm:sqrt2} holds on $[p_{b}, q_{b}]$.
+\end{corollary}
+
+\begin{proof}[Sketch]
+The Koenigs limits converge locally uniformly in $(b, x)$, so $A_{p}$, $A_{q}$, $A_{p}^{-1}$ and hence $\Delta$ and $c_{1}$ are
+real-analytic in $b$. The interval $(1, e^{1/e})$ is connected, and $c_{1}(\sqrt2) \ne 0$.
+\end{proof}
+
+Li~\cite{li2026} (a preprint) shows independently that $c_{1}(b) \ne 0$ for $b$ near $e^{1/e}$. Numerically $c_{1}$ never
+vanishes, and its size obeys a striking law.
+
+\begin{observation}\label{obs:law}
+Table~\ref{tab:law} lists $\abs{c_{1}(b)}$, computed with Koenigs functions at $160$ to $300$ significant digits, stable under
+changes of precision. To within the accuracy shown,
+\[
+  -\log\abs{c_{1}(b)} = \pi^{2}\Bigl(\frac{1}{\abs{\log\lambda_{b}}} + \frac{1}{\log\mu_{b}}\Bigr) - \delta(b),
+\]
+with $\delta$ increasing slowly from $0.79$ at $b = 1.1$ to $0.871$ at $b = 1.44$, apparently towards $\delta^{*} \approx 0.872$ as
+$b \to e^{1/e}$. At $b = \sqrt2$ the second coefficient, $\abs{c_{2}} = 6.2 \cdot 10^{-49}$, follows the same law with exponent
+doubled. This is the behaviour of a function analytic in a strip of half-width
+$\tfrac{\pi}{2}\bigl(\abs{\log\lambda}^{-1} + (\log\mu)^{-1}\bigr)$, a quarter of the sum of the heights of the two Koenigs
+cylinders.
+\end{observation}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$b$ & $\abs{\log\lambda_{b}}$ & $\log\mu_{b}$ & $\abs{c_{1}(b)}$ & $\pi^{2}(\abs{\log\lambda}^{-1} + (\log\mu)^{-1})$ & $\delta(b)$\\
+\midrule
+$1.1$ & $2.2447$ & $1.2930$ & $1.31 \cdot 10^{-5}$ & $12.03$ & $0.788$\\
+$1.2$ & $1.4727$ & $0.9904$ & $1.32 \cdot 10^{-7}$ & $16.67$ & $0.830$\\
+$1.3$ & $0.9521$ & $0.7234$ & $8.76 \cdot 10^{-11}$ & $24.01$ & $0.852$\\
+$1.4$ & $0.4544$ & $0.3947$ & $1.21 \cdot 10^{-20}$ & $46.72$ & $0.866$\\
+$\sqrt2$ & $0.3665$ & $0.3266$ & $3.63 \cdot 10^{-25}$ & $57.14$ & $0.868$\\
+$1.43$ & $0.2470$ & $0.2282$ & $1.73 \cdot 10^{-36}$ & $83.22$ & $0.870$\\
+$1.44$ & $0.1359$ & $0.1301$ & $7.80 \cdot 10^{-65}$ & $148.49$ & $0.871$\\
+\bottomrule
+\end{tabular}
+\caption{The first Fourier coefficient of the transition function of $b^{x}$. Only the value at $\sqrt2$ is certified.}
+\label{tab:law}
+\end{table}
+
+Finally, symmetry alone cannot select.
+
+\begin{proposition}\label{prop:symmetry}
+Let $f \in \Cl$ and let $\mathcal Z$ be the group of real-analytic diffeomorphisms of $(p, q)$ commuting with $f$. No
+continuous iteration group of $f$ has a member $f^{1/2}$ commuting with every element of $\mathcal Z$.
+\end{proposition}
+
+\begin{proof}
+In the coordinate $s = A_{p}$, $f$ is $s \mapsto s + 1$, and $\mathcal Z$ contains every translation and every
+$s \mapsto s + \varepsilon\sin 2\pi s$ with $0 < \varepsilon < 1/2\pi$. A homeomorphism commuting with all translations is a
+translation, and $f^{1/2}$ must then be $s \mapsto s + \tfrac12$. This does not commute with $s + \varepsilon\sin 2\pi s$.
+\end{proof}
+
+% =====================================================================================
+\section{The master problem}\label{sec:master}
+
+Three kinds of principle are available, and the results above dispose of each.
+\begin{enumerate}[label=\arabic*.,itemsep=2pt]
+  \item \emph{Smoothness at the ends.} It selects $R_{p}$ or $R_{q}$, and by Theorem~\ref{thm:sqrt2} and
+    Corollary~\ref{cor:discrete} nothing is smooth at both ends. Smoothness can choose an end, but it cannot choose between them.
+  \item \emph{Symmetry.} By Proposition~\ref{prop:symmetry}, equivariance under the real-analytic centraliser selects nothing.
+  \item \emph{Naturality plus convention.} The following proposition shows that natural rules are plentiful, so naturality
+    alone decides nothing.
+\end{enumerate}
+
+\begin{proposition}\label{prop:rules}
+Let $\theta\colon \Cl \to [0, 1]$ be invariant under real-analytic conjugacy and satisfy $\theta(f^{-1}) = 1 - \theta(f)$, where
+$f^{-1}$ is viewed in $\Cl$ after the reflection $x \mapsto -x$. Then $f \mapsto$ (the group of $A_{\theta(f)}$) is natural under
+conjugacy, compatible with inversion ($f^{t} \mapsto f^{-t}$), and equal to the common regular iteration whenever $\Delta$ is
+constant. Examples are $\theta \equiv \tfrac12$ and $\theta = \log\mu/(\log\mu + \abs{\log\lambda})$.
+\end{proposition}
+
+\begin{proof}
+Koenigs functions are natural under conjugacy, so $A_{p}$ and $A_{q}$ change by constants. Passing from $f$ to $f^{-1}$
+exchanges the attracting and the repelling end and replaces $A_{p}, A_{q}$ by $-A_{q}, -A_{p}$ up to constants; so
+$A_{\theta(f^{-1})}(f^{-1}) = -A_{1 - \theta(f^{-1})}(f) = -A_{\theta(f)}(f)$, whose group is the time-reversed group of $A_{\theta(f)}$.
+\end{proof}
+
+What is missing is therefore not a rule but a \emph{reason}. The two classical cases each have one. In case (I) the reason
+is smoothness at the end. In case (II) it is a condition in the complex domain that holds for exactly one Abel function.
+
+\begin{problem}[the master problem]\label{prob:master}
+Find a single property $\mathsf P$ of a real-analytic Abel function of a real-analytic map, formulated without reference to
+which fixed points are present, such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item in case (I), exactly the regular iteration has $\mathsf P$;
+  \item for $b^{x}$, $b > e^{1/e}$, exactly Kneser's Abel function has $\mathsf P$;
+  \item for every $f \in \Cl$, or at least for $b^{x}$, $1 < b < e^{1/e}$, on $(p_{b}, q_{b})$, exactly one Abel function has $\mathsf P$.
+\end{enumerate}
+Identify that Abel function. Alternatively, prove that no such property exists for a natural class of candidate properties,
+for instance those determined by the germ of the holomorphic extension of $A$ near a set of points of $\C$.
+\end{problem}
+
+A positive answer gives the first coherent theory of canonical fractional iteration across all three regimes. A negative answer
+is a theorem about the limits of canonicity, and it would be equally informative. Either way the answer must say what happens
+at $b = e^{1/e}$, where the complex fixed points of case (II) merge into the parabolic fixed point $e$ and split into the two
+real ends of case (III).
+
+% =====================================================================================
+\section{Four precise problems}\label{sec:problems}
+
+\subsection{The Denjoy--Wolff principle}
+
+For $b > 1$ the principal logarithm $g_{b}(z) = \log z/\log b$ maps the upper half-plane $\Hp$ into itself and inverts $f_{b}$
+there. By the Denjoy--Wolff theorem its iterates converge to a point $\omega_{b} \in \overline{\Hp} \cup \{\infty\}$. For
+$b > e^{1/e}$, $\omega_{b}$ is Kneser's fixed point $L_{b} \in \Hp$; for $b = e^{1/e}$ it is $e$; for $1 < b < e^{1/e}$ it is the
+repelling fixed point $q_{b}$, where $g_{b}'(q_{b}) = 1/\mu_{b} < 1$. Kneser's Abel function is the one whose asymptotics at
+$\omega_{b}$ are those of the Koenigs function there. For $b < e^{1/e}$ the same prescription selects $A_{q}$. That is the regular
+iteration at the \emph{repelling} end, the opposite of what forward dynamics suggests.
+
+The asymmetry is intrinsic. $f_{b}$ is entire and $g_{b}$ is not, and $g_{b}$ contracts all of $\Hp$ towards $q_{b}$. By Valiron's
+theorem the Koenigs function of $g_{b}$ at its boundary fixed point $q_{b}$ extends holomorphically to all of $\Hp$, so $A_{q}$
+extends to $\Hp$ with $A_{q} \circ g_{b} = A_{q} - 1$. The continuation of $A_{p}$ along the forward dynamics of $f_{b}$, by
+contrast, is confined to the basin of attraction of $p_{b}$, whose complement meets $\Hp$.
+
+\begin{problem}\label{prob:dw}
+Find a natural admissibility condition on an Abel function $A$ of $f_{b}$, in the complex domain (for instance univalence on a
+domain closed under the relevant branch of the dynamics, together with a growth condition), such that for every $b > 1$ every
+admissible $A$ has Koenigs asymptotics at $\omega_{b}$. For $b < e^{1/e}$ this would single out $A_{q}$ on $(p_{b}, q_{b})$, and
+answer Problem~\ref{prob:master}(iii) with $\theta = 1$.
+\end{problem}
+
+In the regime $b > e^{1/e}$ a result of this type can be proved for a suitable notion of admissible complex chart. The difficulty
+below $e^{1/e}$ is that the image of $\Hp$ under $A_{q}$ is a strip of height $\pi/\log\mu$, whose integer translates do not cover the
+plane. So the covering condition natural above $e^{1/e}$ fails, and must be replaced by something else.
+
+\subsection{The median of Kneser's solution}
+
+Let $\alpha_{b}$ denote Kneser's Abel function of $b^{x}$ for $b > e^{1/e}$. It depends real-analytically on $b$, and it can be
+continued analytically in $b$ along paths in the upper and in the lower half-plane around $e^{1/e}$ \cite{li2026}. The two lateral
+continuations $\alpha_{b}^{\pm}$, $1 < b < e^{1/e}$, are complex conjugate, and they are not real. For the corresponding
+superfunctions, the imaginary part at $b = \sqrt2$, $x = \tfrac12$ is $-1.189 \cdot 10^{-48}$ \cite{li2026,paulsen2019}.
+
+For superfunctions, averaging the two continuations does not give a solution, since $F(z + 1) = b^{F(z)}$ is not linear. For Abel
+functions it does: the Abel equation is affine in $A$ (Proposition~\ref{prop:segment}), so
+\[
+  M_{b} := \tfrac12\bigl(\alpha_{b}^{+} + \alpha_{b}^{-}\bigr) = \operatorname{Re}\alpha_{b}^{+}
+\]
+is a real-analytic real Abel function of $b^{x}$ on every real interval on which both continuations are defined and $M_{b}$ is
+monotone. This \emph{median} is canonical by construction: it is made from Kneser's solution alone, in the way Écalle's median
+resummation makes a real sum out of two conjugate lateral sums~\cite{ecalle1981}.
+
+\begin{problem}\label{prob:median}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item On which real intervals are $\alpha_{b}^{\pm}$ defined for $1 < b < e^{1/e}$? Do they extend to $(p_{b}, q_{b})$?
+  \item On $(-\infty, p_{b})$, where the only end is $p_{b}$: is $M_{b}$ the regular Abel function at $p_{b}$? By
+    Theorem~\ref{thm:kopell} this holds iff $M_{b}$ is $C^{1}$ at $p_{b}$.
+  \item On $(p_{b}, q_{b})$: is $M_{b} = A_{\theta}$ for some $\theta$, and if so is $\theta = \tfrac12$?
+  \item Is $\alpha_{b}^{+} - \alpha_{b}^{-} = 2i\operatorname{Im}\alpha_{b}^{+}$, read as a periodic function of $A_{p}$, determined by the
+    transition function $\Delta_{b}$? For comparison, the imaginary part of the continued superfunction at $\sqrt2$, about
+    $10^{-48}$ at $x = \tfrac12$, is of the order of $\abs{c_{1}}^{2} \approx 1.3 \cdot 10^{-49}$.
+\end{enumerate}
+\end{problem}
+
+A positive answer to (c) would give Problem~\ref{prob:master} a solution that is \emph{forced}: the canonical iteration below
+$e^{1/e}$ would be the real part of the canonical iteration above, continued.
+
+\subsection{Non-vanishing and the size of the obstruction}
+
+\begin{conjecture}\label{conj:law}
+For every $1 < b < e^{1/e}$, $c_{1}(b) \ne 0$. More precisely,
+\[
+  \abs{c_{1}(b)} = C(b)\, \exp\Bigl(-\frac{\pi^{2}}{\abs{\log\lambda_{b}}} - \frac{\pi^{2}}{\log\mu_{b}}\Bigr)
+\]
+with $C$ continuous and positive on $(1, e^{1/e}]$, $C(e^{1/e}) = e^{\delta^{*}} \approx 2.39$, and $\abs{c_{k}(b)}$ behaves likewise with the
+exponent multiplied by $k$.
+\end{conjecture}
+
+\begin{problem}\label{prob:law}
+Prove Conjecture~\ref{conj:law}. Identify $C(e^{1/e})$, presumably in terms of the first Fourier coefficient of the horn map of the
+parabolic germ of $b^{x}$ at $b = e^{1/e}$. More generally, characterise the maps in $\Cl$ that have a $C^{1}$ root of order $m$ on
+$[p, q]$, that is, those whose transition function has period $1/m$, and decide whether any $b^{x}$ is among them.
+\end{problem}
+
+Conjecture~\ref{conj:law} would give $c_{1} \ne 0$ near both ends of the parameter interval, where certified computation becomes
+expensive: near $e^{1/e}$, $\abs{c_{1}}$ is below $10^{-135}$ already at $b = 1.444$.
+
+\subsection{Through the parabolic point}
+
+As $b \uparrow e^{1/e}$ the fixed points $p_{b}, q_{b}$ merge at $e$. As $b \downarrow e^{1/e}$ they are the complex pair
+$L_{b}, \bar L_{b}$ approaching $e$. At $b = e^{1/e}$ the map has a parabolic fixed point, with two Fatou coordinates and the horn
+map between them, which is the Écalle--Voronin invariant~\cite{ecalle1981}. Li~\cite{li2026} shows that, suitably normalised, the Fourier
+coefficients of $\Delta_{b}$ tend to those of the inverse horn map as $b \uparrow e^{1/e}$.
+
+\begin{problem}\label{prob:parabolic}
+Construct a single analytic object over a slit neighbourhood of $b = e^{1/e}$ containing Kneser's solutions for $b > e^{1/e}$,
+the two regular iterations for $b < e^{1/e}$, and the Fatou coordinates at $b = e^{1/e}$. Compute its monodromy around
+$e^{1/e}$, and express $\Delta_{b}$, $\operatorname{Im}\alpha_{b}^{+}$ and the constant of Conjecture~\ref{conj:law} in terms of the horn map.
+\end{problem}
+
+% =====================================================================================
+\section{Why this problem}\label{sec:why}
+
+\begin{itemize}[itemsep=2pt]
+  \item \emph{It is the base case.} Every real-analytic increasing map of the line decomposes into intervals of the three
+    kinds. Cases (I) and (II) are solved, so a theory of canonical fractional iteration is complete exactly when case (III) is.
+  \item \emph{It decides tetration below $e^{1/e}$.} For $1 < b < e^{1/e}$ there are two regular tetrations, and they differ by about
+    $10^{-25}$ at $b = \sqrt2$~\cite{kouznetsovtrappmann2010}. Problem~\ref{prob:master} asks which one is right, or whether a third is.
+  \item \emph{It connects three theories.} The transition function is Mather's invariant from smooth dynamics; its limit at
+    $e^{1/e}$ is the Écalle--Voronin invariant from holomorphic dynamics; and Kneser's solution comes from the theory of conformal
+    maps. A solution has to make them speak to each other.
+  \item \emph{The answer is computable and testable.} Every candidate in Section~\ref{sec:problems} produces a definite number,
+    $\theta$ or a periodic function, that can be computed to hundreds of digits and compared.
+\end{itemize}
+
+\emph{The most creative solution we can foresee} is a positive answer to Problem~\ref{prob:median}(c). It would show that the
+canonical fractional iterate below $e^{1/e}$ is neither of the two regular iterations but their median, forced by continuity
+in $b$ from Kneser's solution. The most likely \emph{negative} answer runs through Problem~\ref{prob:dw}: if the Denjoy--Wolff
+principle is the only coherent complex-analytic principle, then $R_{q}$ is canonical, and the asymmetry between the two ends is
+the asymmetry between an entire function and its logarithm.
+
+% =====================================================================================
+\begin{thebibliography}{99}
+\bibitem{ecalle1981} J.~Écalle, \emph{Les fonctions résurgentes}, Publications Mathématiques d'Orsay, 1981.
+\bibitem{eynardnavas2019mather} H.~Eynard-Bontemps and A.~Navas, Mather invariant, distortion, and conjugates for
+  diffeomorphisms of the interval, \emph{J. Funct. Anal.} 281 (2021), 109149.
+\bibitem{karlinmcgregor1968} S.~Karlin and J.~McGregor, Embedding iterates of analytic functions with two fixed points into
+  continuous groups, \emph{Trans. Amer. Math. Soc.} 132 (1968), 137--145.
+\bibitem{kneser1950} H.~Kneser, Reelle analytische Lösungen der Gleichung $\varphi(\varphi(x)) = e^{x}$ und verwandter
+  Funktionalgleichungen, \emph{J. Reine Angew. Math.} 187 (1950), 56--67.
+\bibitem{koenigs1884} G.~Koenigs, Recherches sur les intégrales de certaines équations fonctionnelles, \emph{Ann. Sci. École
+  Norm. Sup. (3)} 1 (1884), 3--41.
+\bibitem{kopell1970} N.~Kopell, Commuting diffeomorphisms, in \emph{Global Analysis}, Proc. Sympos. Pure Math. XIV, Amer.
+  Math. Soc., 1970, 165--184.
+\bibitem{kouznetsovtrappmann2010} D.~Kouznetsov and H.~Trappmann, Portrait of the four regular super-exponentials to base
+  $\sqrt2$, \emph{Math. Comp.} 79 (2010), 1727--1756.
+\bibitem{krassowskazdun2011} D.~Krassowska and M.~C.~Zdun, On iteration groups of $C^{1}$-diffeomorphisms with two fixed
+  points, \emph{J. Math. Anal. Appl.} 382 (2011), 204--213.
+\bibitem{kuczma1968} M.~Kuczma, \emph{Functional Equations in a Single Variable}, PWN, Warsaw, 1968.
+\bibitem{li2026} G.~Li, The separation between Kneser-type tetration and regular iteration for $1 < b < e^{1/e}$ and the inverse
+  horn map of $e^{u} - 1$, preprint (not refereed), 2026, \texttt{github.com/vaca22/kneser}.
+\bibitem{paulsen2019} W.~Paulsen, Tetration for complex bases, \emph{Adv. Comput. Math.} 45 (2019), 243--267.
+\bibitem{paulsencowgill2017} W.~Paulsen and S.~Cowgill, Solving $F(z + 1) = b^{F(z)}$ in the complex plane, \emph{Adv. Comput.
+  Math.} 43 (2017), 1261--1282.
+\bibitem{szekeres1958} G.~Szekeres, Regular iteration of real and complex functions, \emph{Acta Math.} 100 (1958), 203--258.
+\bibitem{trappmann2009} H.~Trappmann and D.~Kouznetsov, Uniqueness of holomorphic Abel functions at a complex fixed point
+  pair, \emph{Aequationes Math.} 81 (2011), 65--76.
+\end{thebibliography}
+
+\end{document}

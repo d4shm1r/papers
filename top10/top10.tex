@@ -1,0 +1,181 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.25cm,top=1.0cm,bottom=1.1cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}
+
+\newcommand{\Ach}{\mathfrak A}
+\newcommand{\Koe}{\mathfrak K}
+\newcommand{\Exp}{\mathfrak E}
+\newcommand{\Flow}{\mathfrak F}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\stag}[2]{\colorbox{#1!18}{\textsf{\scriptsize\color{#1!70!black}#2}}}
+\newcommand{\PROVED}{\stag{ForestGreen}{PROVED}}
+\newcommand{\LEAN}{\stag{Blue}{LEAN}}
+\newcommand{\CERT}{\stag{TealBlue}{CERT}}
+\newcommand{\NUM}{\stag{Gray}{NUM}}
+\newcommand{\NEW}{\stag{Orange}{NEW 2026-11-02}}
+\newcommand{\COND}[1]{\stag{Purple}{COND.\ #1}}
+\newcommand{\CONJ}{\stag{Red}{CONJECTURE}}
+\newcommand{\READ}{\stag{RoyalBlue}{HAND, MACHINE-READ}}
+\newcommand{\TOY}{\stag{Magenta}{TOY --- NOT A CLAIM}}
+\newcommand{\entry}[2]{\par\smallskip\textbf{#1}\hfill #2\par}
+\newcommand{\note}[1]{{\footnotesize\color{black!65}#1\par}}
+
+\begin{document}\small
+\begin{center}
+{\Large\bfseries Ten Formulas of Fractional Iteration}\\[1pt]
+{\small A two-page field guide to the series \emph{Fractional Iteration and Hyperoperations} \quad$\cdot$\quad D.~Mejdi, 2 November 2026}
+\end{center}
+\vspace{-2pt}
+{\footnotesize Notation: $\Ach$ Abel chart, $\Koe_p,\Koe_q$ Koenigs coordinates at the attracting/repelling fixed point, $\Exp=\exp$, $\Flow_t=\Ach^{-1}(\Ach+t)$,
+$L=e^{L}$ the principal fixed point of $\exp$, $\eta=e^{1/e}$, $\lambda_b=-W_0(-\ln b)$, $\mu_b=-W_{-1}(-\ln b)$, $r_b=\sqrt{2(1-e\ln b)}$, $p_b=|\ln\lambda_b|\ln\mu_b$,
+$\Lambda_b=e^{-4\pi^2/|\ln\lambda_b|}$. Every line carries its status; nothing tagged \CONJ\ or \TOY\ is a result.}
+
+\entry{1.\ The two-ends law (first Fourier mode of the Mather transition of $b^x$ on $[p_b,q_b]$)}{\NEW\ \COND{Li Thm A}}
+\begin{gather*}
+|\delta_1(b)|=|B_1|\exp\!\Bigl[\frac{2\pi^2}{\ln\bigl(-W_0(-\ln b)\bigr)}-\Re\kappa^{(1)}\ln\!\bigl(-W_0(-\ln b)\bigr)\ln\!\bigl(-W_{-1}(-\ln b)\bigr)+O(p_b^2)\Bigr]\\
+=|B_1|\,e^{\pi^2/3}\exp\!\Bigl[-\frac{2\pi^2}{r_b}+\frac{\pi^2}{4}\,r_b+O(r_b^2)\Bigr],\qquad |\tau_n(b)|=|\tilde\delta_n(b)|\,\Lambda_b^{-n/2}
+\end{gather*}
+\note{$\tilde\delta_n$: modes of the inverse transition; Li's half-period branch is the switch $\ln\Koe_p\to\ln(-\Koe_p)$. $|B_1|=0.0890584364122133$, $\Re\kappa^{(1)}=-0.0101990063$.
+Certified $|\delta_1(\sqrt2)|$ matches Li's $c_1(\sqrt2)$ to $2\cdot10^{-12}$. The old empirical constant is exact: $\delta(b)\to\pi^2/3+\ln|B_1|=0.8714056$. Settles the 6 Oct conjecture (cond.\ Li).}
+
+\entry{2.\ Two-ended rigidity: no $C^1$ root of $b^x$ for $1<b<\eta$}{\PROVED}
+\[
+\operatorname{Cent}_{C^1[p_b,q_b]}(b^x)=\{f_b^{\circ k}\}_{k\in\mathbb Z},\qquad
+\operatorname{Per}\Bigl(s\longmapsto\frac{\ln\bigl(-\Koe_q\circ\Koe_p^{-1}(\lambda_b^{\,s})\bigr)}{\ln\mu_b}-s\Bigr)=\mathbb Z,\qquad
+\nexists\,G\in\mathcal O(\mathbb C):\ G^{\circ m}=b^{z}\ (m\ge2).
+\]
+\note{A $C^1$ root equals both endpoint-regular roots, continues along $\ell=\operatorname{Log}/\ln b$ (Denjoy--Wolff point $q_b$) and along the basin of $p_b$, and glues to an entire root.}
+
+\entry{3.\ Selection along Kneser's own flow}{\CERT\ ($0<t\le4$) \quad\PROVED\ (formula)}
+\[
+\Ach_\diamond\bigl[\Flow^{K}_{t}\bigr]=\frac{\Ach_\diamond[\Exp]}{t}\quad\text{for }0<t<t^{*}=\Re\frac{2\pi i}{L}=\frac{2\pi\Im L}{|L|^{2}}=4.44695072\ldots,\qquad
+\diamond\ \text{undefined on }(t^*,\,5.02563)\cup(8.31523,\infty).
+\]
+
+\entry{4.\ The base where the disc condition breaks}{\CERT\ \quad parametrisation classical (book \texttt{prop:b-diamond})}
+\[
+\ln b_\diamond=\frac{y_\diamond}{\sin y_\diamond}\,e^{-y_\diamond\cot y_\diamond},\qquad
+\ln^{2}\!\frac{y_\diamond}{\sin y_\diamond}+y_\diamond^{2}-2\pi y_\diamond=0,\qquad y_\diamond=3.0107579631\ldots,\quad \ln b_\diamond=1.99551309895\ldots\times10^{11}.
+\]
+\note{$w=-W_0(-\ln b)=y\cot y+iy$ is the multiplier; the condition $|\ln w-\pi i|\le\pi$ fails beyond $b_\diamond$. The value falls inside the Arb enclosure $[1.99551309891,1.99551309899]\cdot10^{11}$.}
+
+\entry{5.\ The bottleneck law and the window of the base ladder}{\PROVED\ (by hand, unread)\quad\NUM\ ($K$)}
+\begin{gather*}
+n-\pi\sqrt{\frac{2}{e\,(\ln t_n-1/e)}}=\Ach_{-}(n)+1-\Ach_{+}(\eta)+o(1),\qquad K=1-\Ach_+(\eta)=-3.3626305\ldots,\\
+b^{*}=\max_{n\ge3}t_n=\{a:a^{a^{a}}=3\}=1.6350784746\ldots
+\end{gather*}
+\note{$t_n$ is the root of ${}^{n}a=n$; some continuous ladder alternates at every rank iff $a>b^*$.}
+
+\entry{6.\ Kneser's half-exponential and its exact domain}{\LEAN\ (vi), (i)--(iii)\quad\NUM\ (digits)}
+\begin{gather*}
+\varphi=\Ach_\diamond^{-1}\!\bigl(\Ach_\diamond+\tfrac12\bigr),\quad \varphi\circ\varphi=\Exp,\quad\varphi(0)=0.4985632879\ldots,\\
+\varphi\in\mathcal O\Bigl(\mathbb C\setminus\bigl(\{\Re L+it:|t|\ge\Im L\}\cup\{\ln|a|+it:|t|\ge\pi\}\bigr)\Bigr),\ a=\ln\varphi(0).
+\end{gather*}
+
+\entry{7.\ Coalescence at the cusp $b\uparrow\eta$}{\PROVED\ (formal series, checked to $r^4$)\quad$1/|\ln\lambda|$ term \NEW}
+\[
+\frac{q_b}{e}-1=r_b+\tfrac56r_b^2+\tfrac{47}{72}r_b^3+O(r_b^4),\qquad
+\begin{aligned}|\ln\lambda_b|&=r_b+\tfrac16r_b^2+\tfrac{11}{72}r_b^3+O(r_b^4),\\ \ln\mu_b&=r_b-\tfrac16r_b^2+\tfrac{11}{72}r_b^3+O(r_b^4),\end{aligned}\qquad
+\frac{1}{|\ln\lambda_b|}=\frac1{r_b}-\frac16-\frac{r_b}{8}+O(r_b^2).
+\]
+
+\entry{8.\ Finch's $\delta$ constant (a normalisation shift)}{\PROVED}
+\[
+\theta(x)=x-\sigma x^{\tau+1}-\rho x^{2\tau+1}\ \Longrightarrow\
+\delta=\Bigl(\frac{\tau+1}{2\tau}+\frac{\rho}{\tau\sigma^{2}}\Bigr)\ln\frac{1}{\tau\sigma}.
+\]
+
+\entry{9.\ Reshetnikov's completely monotone tetration ($1<b<\eta$)}{\PROVED\ (lab; priority unchecked)}
+\[
+F'(x)=\int_{[0,\infty)}e^{-xs}\,d\nu(s),\ \ F(0)=1,\ \ F(z+1)=b^{F(z)}\ \Longrightarrow\
+F(z)=\Koe_p^{-1}\bigl(\lambda_b^{\,z}\,\Koe_p(1)\bigr),\qquad F'(x)=\frac{F'(x+1)}{\ln b\;F(x+1)}.
+\]
+
+\entry{10.\ Resurgence of the cusp expansion}{\CONJ\ (heuristic: $\Lambda_b\approx e^{-4\pi^2/\sqrt{p_b}}$)}
+\[
+\ln\frac{\tau_1(b)}{B_1e^{2\pi i a}}\ \sim\ \sum_{j\ge1}\kappa^{(1)}_j\,p_b^{\,j},\qquad
+\kappa^{(1)}_j\ \asymp\ \frac{S\,\Gamma(2j+\beta)}{(4\pi^{2})^{2j}}\quad(j\to\infty),
+\]
+\note{Gevrey-2 in $p$, Borel-summable in $\sqrt p$, first singularity at $4\pi^2$. Answers open question (2) of the two-ends paper \emph{if true}. Test: fit $\kappa_j$ from Li's degree-2--4 data.}
+
+\par\smallskip\hrule\smallskip
+\entry{Bonus.\ The ``Abel Lagrangian''}{\TOY}
+\[
+\mathcal L_{\text{Abel}}=-\tfrac14\bigl(\Ach\circ f-\Ach-1\bigr)^{2}
++\sum_{k\ge1}\Lambda_b^{-k}\,\bigl|\delta_k\bigr|^{2}
++\bar\psi\bigl(i\,\partial\!\!\!/-\ln\lambda_b\bigr)\psi
+-\frac{t^{*}}{2\pi}\,|L|^{2}\,\Im\Bigl[\Gamma\bigl(\tfrac12+\tfrac{2\pi i}{L}\bigr)\zeta\bigl(1+\tfrac{2\pi i}{\ln\mu_b}\bigr)\Bigr]\cos(\ln 2)
+\]
+\note{Written to look like the Standard Model. Only the first term means anything: its minimisers with value $0$ are the Abel charts. Do not cite.}
+
+\newpage
+\begin{center}
+{\large\bfseries New Propositions, 2 November 2026}\\[1pt]
+{\small Taken from the two-ends review, Li's preprint (\texttt{vaca22/kneser@0bf6829}) and the checked parts of an outside note. Strategy Tree~II, chapter~Q.}
+\end{center}
+
+\entry{P1.\ Bernstein--Koenigs selection (every attracting map)}{\READ}
+\begin{gather*}
+F(x+1)=f\bigl(F(x)\bigr),\quad F\uparrow p,\quad F'(x)=\int_{[0,\infty)}e^{-xs}\,d\nu(s)\ \Longrightarrow\
+F(x)=\Koe_p^{-1}\!\bigl(C\lambda^{x}\bigr),\qquad C=\lim_{x\to\infty}\frac{F(x)-p}{\lambda^{x}}<0,\\
+\nu=\sum_{n\ge1}n\,k_n\,C^{n}\ln\lambda\;\delta_{-n\ln\lambda},\qquad
+\inf\operatorname{supp}\nu=-\ln\lambda,\qquad \nu\bigl(\{-\ln\lambda\}\bigr)=C\ln\lambda>0,\qquad \Koe_p^{-1}(w)=p+\sum_{n\ge1}k_nw^{n}.
+\end{gather*}
+\note{Proof on the real line: the moment ratio gives the edge, the edge atom gives a limit of the periodic factor $\lambda^{-x}\Koe_p(F(x))$, so it is constant.
+For $b^x$ this is Reshetnikov's theorem (lab, Remark \texttt{rem:edge}); the masses are the positive Poincar\'e coefficients.}
+
+\entry{P2.\ Bottleneck time $=$ cylinder height, continued across $\eta$}{\PROVED\ (expansion)\quad\COND{Li Thm A} (last identity)}
+\begin{gather*}
+h_b=\frac{2\pi}{|\ln\lambda_b|}=N_0-\frac{\pi}{3}-\frac{\pi}{4}\,r_b+O(r_b^{2}),\qquad N_0=\pi\sqrt{\frac{2}{e\,|\ln b-1/e|}}=\frac{2\pi}{r_b},\\
+\Lambda_b=e^{2\pi^{2}/3}\,e^{-2\pi N_0}\bigl(1+O(r_b)\bigr),\qquad |\delta_1(b)|\simeq|B_1|\,e^{\pi^{2}/3}\,e^{-\pi N_0}.
+\end{gather*}
+\note{$N_0$ is the leading term of the bottleneck law (formula 5) at the mirror base. Above $\eta$ it counts the steps through the bottleneck, below $\eta$ it is the height of the
+attracting cylinder. The real Fourier mode decays at half the bottleneck rate. Checked: $h-N_0$ agrees with $-\pi/3-\pi r/4$ to $10^{-6}$ at $b=1.4446$.}
+
+\entry{P3.\ The gauge between the real transition and Li's normalised transition}{\READ\quad\NUM\ ($2\cdot10^{-12}$)}
+\begin{gather*}
+\mathcal R_b^{-1}=A_p+\frac{i\pi}{|\ln\lambda_b|}+c_{\mathbb R},\quad S_b=A_q^{-1}
+\ \Longrightarrow\
+T^{\mathrm{inv}}_b(z)=T^{-1}(z)+c_b,\quad \Im c_b=\Im t_0=\frac{h_b}{2},\\
+\tau_n=\tilde\delta_n\,e^{-2\pi i n\Re t_0}\,\Lambda_b^{-n/2},\quad \tilde\delta_1=-e^{-2\pi i\delta_0}\delta_1\bigl(1+O(|\delta_1|)\bigr).
+\end{gather*}
+
+\entry{P4.\ Clock divergence of the two endpoint flows}{\PROVED\ (identity)\quad\NUM\ (value)}
+\[
+\mathcal J(T)=D_{\mathrm{KL}}(T_*m\Vert m)+D_{\mathrm{KL}}(m\Vert T_*m)=\int_0^1\bigl(T'(s)-1\bigr)\ln T'(s)\,ds
+=8\pi^{2}|\delta_1|^{2}+O\bigl(|\delta_2|^2+|\delta_1|^{3}\bigr),\qquad \mathcal J(T_{\sqrt2})=1.03816\cdot10^{-47}.
+\]
+\note{$\mathcal J=0$ iff the two regular flows agree. The generator ratio is $\mathfrak G_p/\mathfrak G_q=T'\circ A_p$. It is a scalar measure of the Mather mismatch, not a new invariant class.}
+
+\entry{P5.\ Root defect: a finite certificate for infinitely many non-existence statements}{\CERT\ (at $\sqrt2$)}
+\[
+\mathcal C(t)=\int_0^1\bigl|T(s+t)-T(s)-t\bigr|^{2}ds=4\sum_{k\ne0}\sin^{2}(\pi kt)\,|\delta_k|^{2},\qquad
+\gcd\{k:\delta_k\ne0\}=1\iff\mathcal C\bigl(\tfrac1m\bigr)>0\ \ \forall m\ge2\iff\operatorname{Cent}_{C^1}=\langle f\rangle .
+\]
+\note{The certified $\delta_1(\sqrt2)\ne0$ alone gives a second, purely numerical proof of formula 2 at $b=\sqrt2$.}
+
+\entry{P6.\ Real Stokes law for a generic saddle-node unfolding}{\CONJ}
+\[
+f_\varepsilon(u)=u+\alpha\varepsilon+\beta u^{2}+\gamma u^{3}+O(u^{4},\varepsilon u)\ \ (\varepsilon<0):\qquad
+|\delta_1(\varepsilon)|=|B_1[f_0]|\,e^{\pi^{2}c(\alpha,\beta,\gamma)}\exp\Bigl[-\frac{\pi^{2}}{\sqrt{\alpha\beta|\varepsilon|}}\Bigr]\bigl(1+O(\sqrt{|\varepsilon|})\bigr).
+\]
+\note{For $b^x$: $\alpha\beta|\varepsilon|=r^2/4$ and $c=1/3$. This is the real-gauge form of the two-ends paper's universality problem; $c$ would be fixed by the
+second multiplier coefficient, as $-1/6$ is in formula 7.}
+
+\par\smallskip\hrule\smallskip
+\entry{Bonus II.\ The two-ends partition function}{\TOY}
+\[
+\mathcal Z_b=\oint_{\mathbb R/\mathbb Z}\!\mathcal D\Ach\;\exp\Bigl[-\frac{1}{\hbar_b}\int_0^1\!\bigl(T'-1\bigr)\ln T'\,ds\Bigr]
+=\prod_{k\ge1}\Bigl(1-\Lambda_b^{k/2}\,e^{2\pi i k a}\,\frac{B_k}{B_1^{k}}\Bigr)^{-\chi(\mathbb{CP}^1)}\cdot
+\frac{\Gamma(1+t^{*})\,\zeta(3)}{\sqrt{2\pi}\,|W_{-1}(-1/e)|^{e}},\qquad \hbar_b=\frac{|\ln\lambda_b|\ln\mu_b}{4\pi^{2}}.
+\]
+\note{Not a theorem: it only reuses true ingredients (P4's integrand, Li's $B_k$, $t^*$). Do not cite.}
+\end{document}
