@@ -1,0 +1,1680 @@
+<title>Halfstep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>
+/* Layout: a workbench. Input strip on top; the plots are the main surface; the verdict sits beside them; exports below. */
+:root {
+  --bg: #f3f5f7; --panel: #ffffff; --ink: #14202b; --muted: #5b6b79; --line: #d8dfe6; --grid: #e8edf1;
+  --accent: #0b7a83; --accent-soft: #d9f0f1; --alt: #6d43c9; --alt-soft: #ece4fb; --fan: #8fb9bd;
+  --good: #23784a; --good-soft: #def2e6; --warn: #9a6512; --warn-soft: #fbefd9; --crit: #b3312f; --crit-soft: #fbe1df;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1418; --panel: #151d23; --ink: #e3eaef; --muted: #93a3b0; --line: #2a3640; --grid: #1d272e;
+  --accent: #3cc3cc; --accent-soft: #123338; --alt: #a98bf5; --alt-soft: #2a2140; --fan: #2f6a70;
+  --good: #5cc98a; --good-soft: #143222; --warn: #e2a84a; --warn-soft: #3a2b12; --crit: #f07a72; --crit-soft: #3d1a19; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1418; --panel: #151d23; --ink: #e3eaef; --muted: #93a3b0; --line: #2a3640; --grid: #1d272e;
+  --accent: #3cc3cc; --accent-soft: #123338; --alt: #a98bf5; --alt-soft: #2a2140; --fan: #2f6a70;
+  --good: #5cc98a; --good-soft: #143222; --warn: #e2a84a; --warn-soft: #3a2b12; --crit: #f07a72; --crit-soft: #3d1a19; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; padding-block: 22px 14px; }
+.brand { font: 700 30px/1 var(--f-display); letter-spacing: -0.02em; }
+.brand sup { font: 500 13px var(--f-math); font-style: italic; color: var(--accent); margin-left: 2px; }
+.thesis { color: var(--muted); flex: 1 1 320px; min-width: 0; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+nav.tabs a { padding: 9px 14px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+h2 { font: 700 19px/1.25 var(--f-display); margin: 0 0 10px; text-wrap: balance; }
+h3 { font: 600 13px/1.3 var(--f-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; }
+.math { font-family: var(--f-math); font-style: italic; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+small, .small { font-size: 13px; }
+
+/* input strip */
+.inrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+input[type=text], input[type=number], select, textarea { font: 15px var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; min-width: 0; width: 100%; }
+input.fx { font-size: 17px; }
+.range { display: flex; gap: 6px; align-items: center; }
+.range input { width: 92px; }
+button { font: 600 14px var(--f-body); border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 7px 12px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; align-items: baseline; }
+.pgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.pgroup > span { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.chip { font: 500 13px var(--f-body); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.chip:hover { background: var(--accent-soft); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); }
+.err { color: var(--crit); margin-top: 8px; font-size: 14px; }
+#tablebox { margin-top: 10px; }
+#tablebox textarea { height: 120px; font-size: 13px; }
+
+/* work area */
+.work { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.plots { display: grid; gap: 16px; }
+canvas { width: 100%; display: block; border-radius: 6px; touch-action: none; }
+.cvwrap { position: relative; }
+.readout { position: absolute; left: 10px; top: 8px; font: 12px var(--f-mono); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+.tbar { display: grid; grid-template-columns: auto minmax(0, 1fr) 92px; gap: 12px; align-items: center; }
+.tbar .tval { font: 600 26px var(--f-math); font-style: italic; white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.side { display: grid; gap: 16px; align-content: start; }
+
+/* verdict */
+.vcard { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.vcard + .vcard { margin-top: 10px; }
+.vhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; }
+.pill { font: 600 12px var(--f-body); padding: 3px 10px; border-radius: 999px; letter-spacing: 0.02em; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.crit { background: var(--crit-soft); color: var(--crit); }
+.vtext { font-size: 14px; }
+.meter { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.mbar { position: relative; height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.mbar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.mbar s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--muted); }
+.choose { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* export */
+.exp { margin-top: 16px; }
+.exphead { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.stepconv { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stepconv input { width: 80px; }
+pre.code { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; max-height: 340px; font: 12.5px/1.5 var(--f-mono); margin: 0; white-space: pre; }
+.note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* tetration */
+.tetgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; }
+.calc { display: grid; gap: 12px; }
+.calcrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.out { font: 500 22px var(--f-mono); word-break: break-all; }
+.prov { display: grid; gap: 8px; font-size: 14px; }
+.prov div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.badge { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 5px; height: fit-content; text-align: center; }
+.b-lean { background: var(--good-soft); color: var(--good); }
+.b-cert { background: var(--accent-soft); color: var(--accent); }
+.b-hand { background: var(--warn-soft); color: var(--warn); }
+.b-num { background: var(--grid); color: var(--muted); }
+.b-open { background: var(--crit-soft); color: var(--crit); }
+
+/* learn */
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stage { border-top: 3px solid var(--accent); padding-top: 10px; }
+.stage .k { font: 700 13px var(--f-mono); color: var(--accent); }
+.stage h4 { font: 700 17px/1.25 var(--f-display); margin: 4px 0 6px; }
+.stage p { margin: 0; font-size: 14px; }
+table.open { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.open td, table.open th { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.open th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.tw { overflow-x: auto; }
+.prose { max-width: 70ch; }
+a { color: var(--accent); }
+section[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .work, .tetgrid { grid-template-columns: minmax(0, 1fr); }
+  .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .inrow { grid-template-columns: minmax(0, 1fr); }
+  .stages { grid-template-columns: minmax(0, 1fr); }
+  .tbar { grid-template-columns: auto minmax(0, 1fr); }
+  .tbar input[type=number] { grid-column: 1 / -1; }
+  .meter { grid-template-columns: 90px minmax(0, 1fr) auto; }
+  .calcrow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">Halfstep<sup>f<sup>t</sup></sup></div>
+  <div class="thesis">Apply a function a fractional number of times, see whether that answer is the only sensible one, and take it away as a table or code.</div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#calc" data-tab="calc">Fractional steps</a>
+  <a href="#tetration" data-tab="tetration">Tetration</a>
+  <a href="#how" data-tab="how">How it works</a>
+</nav>
+
+<!-- ============================== calculator ============================== -->
+<section id="v-calc">
+  <div class="panel">
+    <div class="inrow">
+      <div class="field"><label>Input</label>
+        <div class="seg" role="group" aria-label="Input type"><button id="mFormula" aria-pressed="true">Formula</button><button id="mTable" aria-pressed="false">Data points</button></div></div>
+      <div class="field" id="fxfield"><label for="fx">One step of the map, <span class="math">f</span>(<span class="math">x</span>) =</label><input id="fx" class="fx" type="text" spellcheck="false" autocomplete="off"></div>
+      <div class="field"><label>Range of <span class="math">x</span></label><div class="range"><input id="ra" type="number" step="any" aria-label="from"><span class="muted">to</span><input id="rb" type="number" step="any" aria-label="to"></div></div>
+      <div class="field"><label>&nbsp;</label><button class="primary" id="run">Compute</button></div>
+    </div>
+    <div id="tablebox" hidden>
+      <label class="small muted" for="tbl">One line per point: <span class="math">x</span>, <span class="math">f</span>(<span class="math">x</span>). The map between points is a monotone cubic through them.</label>
+      <textarea id="tbl" spellcheck="false"></textarea>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="work">
+    <div class="plots">
+      <div class="panel">
+        <div class="tbar">
+          <div class="tval">t = <span id="tshow">0.5</span></div>
+          <input type="range" id="tslide" min="-1" max="2" step="0.001" value="0.5" aria-label="t">
+          <input type="number" id="tnum" step="any" value="0.5" aria-label="t value">
+        </div>
+        <div class="quick" id="quick"></div>
+      </div>
+      <div class="panel">
+        <h3>The map and its fractional step</h3>
+        <div class="cvwrap"><canvas id="cvMap" height="420"></canvas><div class="readout" id="roMap" hidden></div></div>
+        <div class="legend"><span><i style="border-color:var(--accent)"></i><span class="math">f<sup>t</sup></span></span><span><i style="border-color:var(--ink)"></i><span class="math">f</span></span><span><i style="border-color:var(--fan)"></i><span class="math">f</span><sup>¼</sup>, <span class="math">f</span><sup>½</sup>, <span class="math">f</span><sup>¾</sup></span><span id="lgAlt" hidden><i style="border-color:var(--alt);border-top-style:dashed"></i>the other natural answer</span><span><i style="border-color:var(--muted);border-top-style:dotted"></i><span class="math">y</span> = <span class="math">x</span></span></div>
+      </div>
+      <div class="panel">
+        <h3>One starting value through time</h3>
+        <div class="cvwrap"><canvas id="cvTraj" height="250"></canvas><div class="readout" id="roTraj" hidden></div></div>
+        <div class="legend"><span>Dots: whole steps <span class="math">f<sup>n</sup></span>(<span class="math">x</span>₀). Curve: <span class="math">f<sup>t</sup></span>(<span class="math">x</span>₀) between them. Drag on the plot to move <span class="math">x</span>₀.</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h2>Is this the answer?</h2>
+        <div class="small muted" style="margin-bottom:10px">The range splits at fixed points. Each piece gets its own verdict.</div>
+        <div id="verdicts"></div>
+      </div>
+      <div class="panel">
+        <h3>At the cursor</h3>
+        <div id="pointinfo" class="small"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel exp">
+    <div class="exphead">
+      <h2 style="margin:0">Take it away</h2>
+      <div class="seg" role="group" aria-label="Export format"><button data-ex="table" aria-pressed="true">Table</button><button data-ex="py" aria-pressed="false">Python</button><button data-ex="js" aria-pressed="false">JavaScript</button></div>
+    </div>
+    <div class="stepconv">
+      <span>Change the time step: one step of <span class="math">f</span> becomes</span>
+      <input type="number" id="nsub" min="1" step="1" value="12" aria-label="sub-steps"><span>smaller steps of <span class="math">f</span><sup>1/n</sup>.</span>
+      <button id="useN">Set t = 1/n</button>
+      <span id="stepcheck" class="small"></span>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+      <button id="copy">Copy</button><span class="small muted" id="copymsg"></span>
+    </div>
+    <pre class="code" id="code" tabindex="0" style="margin-top:10px"></pre>
+    <div class="note" id="expnote"></div>
+  </div>
+</section>
+
+<!-- ============================== tetration ============================== -->
+<section id="v-tetration" hidden>
+  <div class="tetgrid">
+    <div class="panel calc">
+      <h2>Tetration and the half-exponential</h2>
+      <div class="field"><label for="tbase">Base</label>
+        <select id="tbase"><option value="e">e (Kneser's solution)</option><option value="sqrt2">√2</option><option value="1.3">1.3</option><option value="eta">e^(1/e) ≈ 1.44467, the boundary</option></select></div>
+      <div class="calcrow">
+        <div class="field"><label for="tx">Height <span class="math">x</span> for <span class="math">b</span>↑↑<span class="math">x</span></label><input id="tx" type="number" step="any" value="0.5"></div>
+        <div class="field"><label>Value</label><div class="out" id="ttet">…</div></div>
+      </div>
+      <div class="calcrow">
+        <div class="field"><label for="ty">Value <span class="math">y</span> for the super-logarithm</label><input id="ty" type="number" step="any" value="10"></div>
+        <div class="field"><label>Height</label><div class="out" id="tslog">…</div></div>
+      </div>
+      <div class="calcrow">
+        <div class="field"><label for="tz"><span class="math">x</span> and <span class="math">t</span> for (<span class="math">b<sup>x</sup></span>)<sup>t</sup></label><div class="range"><input id="tz" type="number" step="any" value="1"><input id="tt" type="number" step="any" value="0.5"></div></div>
+        <div class="field"><label>Value</label><div class="out" id="tht">…</div></div>
+      </div>
+      <div class="small muted" id="tetcheck"></div>
+    </div>
+    <div class="panel">
+      <h3 id="tetplottitle" style="text-transform:none;letter-spacing:0;font-size:14px">b↑↑x for real heights</h3>
+      <div class="cvwrap"><canvas id="cvTet" height="360"></canvas><div class="readout" id="roTet" hidden></div></div>
+      <div class="legend"><span><i style="border-color:var(--accent)"></i><span class="math">b</span>↑↑<span class="math">x</span></span><span><i style="border-color:var(--alt)"></i>the half-step of <span class="math">b<sup>x</sup></span></span><span><i style="border-color:var(--ink)"></i><span class="math">b<sup>x</sup></span></span><span>Dots: whole heights 1, <span class="math">b</span>, <span class="math">b<sup>b</sup></span>, …</span></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h2>Where these numbers come from</h2>
+    <div class="prov" id="prov"></div>
+  </div>
+</section>
+
+<!-- ============================== how it works ============================== -->
+<section id="v-how" hidden>
+  <div class="panel prose" style="max-width:none">
+    <h2>Every fractional step answers four questions</h2>
+    <p class="prose">To apply <span class="math">f</span> half a time you need a coordinate <span class="math">A</span> in which <span class="math">f</span> is a shift by one: <span class="math">A</span>(<span class="math">f</span>(<span class="math">x</span>)) = <span class="math">A</span>(<span class="math">x</span>) + 1, the Abel equation. Then <span class="math">f<sup>t</sup></span> = <span class="math">A</span><sup>−1</sup>(<span class="math">A</span> + <span class="math">t</span>) for every real <span class="math">t</span>. Each answer this tool gives passes through the same four stages.</p>
+    <div class="stages" style="margin-top:16px">
+      <div class="stage"><div class="k">1 · existence</div><h4>An answer is easy to make</h4><p>Draw any increasing curve on one step, from <span class="math">x</span> to <span class="math">f</span>(<span class="math">x</span>). The Abel equation copies it to every other step. That already gives an <span class="math">f<sup>t</sup></span>.</p></div>
+      <div class="stage"><div class="k">2 · non-uniqueness</div><h4>So there are infinitely many</h4><p>Any two answers differ by a function that repeats once per step. That one periodic function is all the freedom there is. The verdict's “gap” is its size.</p></div>
+      <div class="stage"><div class="k">3 · selection</div><h4>A rule has to pick one</h4><p>The equation never chooses. A rule does: be smooth at a fixed point (Koenigs, Fatou, Szekeres–Kopell), or, for <span class="math">e<sup>x</sup></span>, which has no real fixed point, Kneser's rule at the complex one.</p></div>
+      <div class="stage"><div class="k">4 · coherence</div><h4>Do the choices fit together?</h4><p>Choices made for <span class="math">e<sup>x</sup></span>, for tetration and for pentation must agree with each other. This is where the open research problems are.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h2>What a verdict means</h2>
+    <div class="tw"><table class="open">
+      <tr><th>Verdict</th><th>What it says</th><th>What to do</th></tr>
+      <tr><td><span class="pill good">One canonical answer</span></td><td>Only one end of the piece is a fixed point with a natural coordinate. The answer is the only one that stays smooth up to that point.</td><td>Use it.</td></tr>
+      <tr><td><span class="pill good">Both ends agree</span></td><td>Both ends offer a rule, and the two answers agree to within the numerical floor. Example: Beverton–Holt, where they agree exactly.</td><td>Use it. The choice of end does not matter.</td></tr>
+      <tr><td><span class="pill warn">Two answers</span></td><td>The rule at each end gives a different answer, and no answer is smooth at both ends. The gap is the size of the periodic difference (the Mather invariant of the piece).</td><td>Pick the end where your model has to be right, for example the equilibrium. Quote the gap as model uncertainty.</td></tr>
+      <tr><td><span class="pill warn">No canonical answer</span></td><td>Nothing on the piece selects an answer. The one shown is one choice among infinitely many.</td><td>Don't treat it as a fact about <span class="math">f</span>.</td></tr>
+      <tr><td><span class="pill crit">No real fractional step</span></td><td><span class="math">f</span> is decreasing where the orbit turns around, for example Ricker with overshoot. No continuous half-step exists, because <span class="math">h</span>∘<span class="math">h</span> is increasing for every continuous one-to-one <span class="math">h</span>.</td><td>The yearly model is not the yearly snapshot of any smooth process. Model the process within the year instead.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h2>What is known, and what is open</h2>
+    <p class="small muted prose">From the research programme behind this tool: <em>Fractional Iteration and Hyperoperations</em>, by Dashmir Mejdi. Each badge records how a statement is established.</p>
+    <div class="tw"><table class="open" id="known"></table></div>
+  </div>
+</section>
+</div>
+
+<script>
+/*ZETA-START*/
+// ---------- Riemann ζ(s), complex, scalar (re, im) → o ----------
+// Re s ≥ ½: Borwein's alternating series for η, ζ = η / (1 − 2^{1−s}) (the denominator via expm1, accurate near the
+// pole s = 1); Re s < ½: the functional equation ζ(s) = 2^s π^{s−1} sin(πs/2) Γ(1−s) ζ(1−s), Γ by Lanczos (g = 7).
+// Checked against mpmath to ~1e-14 relative on |Im s| ≤ 30 (test_zeta.js).
+const ZETA = (() => {
+  const DK = {};
+  const dk = n => {
+    if (DK[n]) return DK[n];
+    const d = new Float64Array(n + 1); let term = 1 / n, sum = term;   // i = 0: (n−1)!/(n!·0!) = 1/n
+    d[0] = n * sum;
+    for (let i = 1; i <= n; i++) { term *= (n + i - 1) * (n - i + 1) * 4 / ((2 * i - 1) * (2 * i)); sum += term; d[i] = n * sum; }
+    return (DK[n] = d);
+  };
+  const LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  // log Γ(s) for Re s ≥ ½ (complex), returned as [re, im]
+  const lgamma = (sr, si) => {
+    const xr = sr - 1, xi = si; let ar = LG[0], ai = 0;
+    for (let k = 1; k < 9; k++) { const dr = xr + k, d = dr * dr + xi * xi; ar += LG[k] * dr / d; ai -= LG[k] * xi / d; }
+    const tr = xr + 7.5, ti = xi, lt = [Math.log(Math.hypot(tr, ti)), Math.atan2(ti, tr)];
+    // (x + ½) log t − t + log √(2π) + log a
+    const pr = (xr + 0.5) * lt[0] - xi * lt[1], pi = (xr + 0.5) * lt[1] + xi * lt[0];
+    return [pr - tr + 0.9189385332046727 + Math.log(Math.hypot(ar, ai)), pi - ti + Math.atan2(ai, ar)];
+  };
+  const borwein = (sr, si, o) => {
+    const n = Math.min(160, 30 + Math.ceil(1.4 * Math.abs(si))), d = dk(n), dn = d[n];
+    let er = 0, ei = 0;
+    for (let k = 0; k < n; k++) {
+      const w = (k % 2 ? 1 : -1) * (d[k] - dn) / dn, l = Math.log(k + 1), m = Math.exp(-sr * l) * w;   // (k+1)^{−s}
+      er += m * Math.cos(si * l); ei -= m * Math.sin(si * l);
+    }
+    // 1 − 2^{1−s} = −(e^{w} − 1), w = (1 − s) ln 2
+    const wr = (1 - sr) * Math.LN2, wi = -si * Math.LN2, ea = Math.expm1(wr), sh = Math.sin(wi / 2);
+    const qr = -(ea * Math.cos(wi) - 2 * sh * sh), qi = -(Math.exp(wr) * Math.sin(wi));
+    const q = qr * qr + qi * qi;
+    if (q === 0) { o[0] = Infinity; o[1] = 0; return; }
+    o[0] = (er * qr + ei * qi) / q; o[1] = (ei * qr - er * qi) / q;
+  };
+  const tmp = [0, 0];
+  return (sr, si, o) => {
+    if (sr === 1 && si === 0) { o[0] = Infinity; o[1] = 0; return; }
+  if (sr === 0 && si === 0) { o[0] = -0.5; o[1] = 0; return; }   // the functional equation gives sin(0)·ζ(1) = 0·∞ there
+    if (sr >= 0.5) { borwein(sr, si, o); return; }
+    // ζ(s) = 2^s π^{s−1} sin(πs/2) Γ(1−s) ζ(1−s): sum the logs of the first, second and fourth factors
+    borwein(1 - sr, -si, tmp);
+    const g = lgamma(1 - sr, -si);
+    let Lr = sr * Math.LN2 + (sr - 1) * Math.log(Math.PI) + g[0], Li = si * Math.LN2 + si * Math.log(Math.PI) + g[1];
+    const ar = Math.PI * sr / 2, ai = Math.PI * si / 2;            // sin(πs/2)
+    const snr = Math.sin(ar) * Math.cosh(ai), sni = Math.cos(ar) * Math.sinh(ai);
+    const M = Math.exp(Lr), pr = M * Math.cos(Li), pi = M * Math.sin(Li);
+    const ur = pr * snr - pi * sni, ui = pr * sni + pi * snr;
+    o[0] = ur * tmp[0] - ui * tmp[1]; o[1] = ur * tmp[1] + ui * tmp[0];
+  };
+})();
+/*ZETA-END*/
+/*CORE-START*/
+const Core = (() => {
+  'use strict';
+  // ---------- formula parser: text -> JS function of x ----------
+  const FUNCS = {exp:'Math.exp', ln:'Math.log', log:'Math.log', sqrt:'Math.sqrt', cbrt:'Math.cbrt',
+    sin:'Math.sin', cos:'Math.cos', tan:'Math.tan', asin:'Math.asin', acos:'Math.acos', atan:'Math.atan',
+    arcsin:'Math.asin', arccos:'Math.acos', arctan:'Math.atan', sinh:'Math.sinh', cosh:'Math.cosh', tanh:'Math.tanh', abs:'Math.abs', zeta:'zetaR'};
+  const NAMES = [...Object.keys(FUNCS), 'pi', 'x', 'e', 'π'].sort((a, b) => b.length - a.length);
+  class ParseError extends Error {}
+
+  function tokenize(s) {
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (/[0-9.]/.test(c)) {
+        let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+        const v = s.slice(i, j);
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(v)) throw new ParseError(`“${v}” is not a number`);
+        t.push({k: 'num', v}); i = j; continue;
+      }
+      if (/[A-Za-zπ]/.test(c)) {
+        let j = i; while (j < s.length && /[A-Za-zπ]/.test(s[j])) j++;
+        let w = s.slice(i, j);
+        while (w) {
+          const n = NAMES.find(n => w.startsWith(n));
+          if (!n) throw new ParseError(`Unknown name “${w}”. Use x, e, pi and exp, log, sqrt, sin, cos, zeta, …`);
+          t.push({k: 'id', v: n}); w = w.slice(n.length);
+        }
+        i = j; continue;
+      }
+      if (c === '*' && s[i + 1] === '*') { t.push({k: 'op', v: '^'}); i += 2; continue; }
+      if ('+-*/^(),|'.includes(c)) { t.push({k: 'op', v: c}); i++; continue; }
+      throw new ParseError(`Unexpected “${c}”`);
+    }
+    return t;
+  }
+
+  function toJS(s) {
+    const t = tokenize(s); let i = 0;
+    if (!t.length) throw new ParseError('Type a formula in x, for example e^x - 1');
+    const isOp = v => i < t.length && t[i].k === 'op' && t[i].v === v;
+    const expect = v => {
+      if (!isOp(v)) throw new ParseError(i < t.length ? `Expected “${v}” before “${t[i].v}”` : `Missing “${v}”`);
+      i++;
+    };
+    const startsPrimary = () => i < t.length && (t[i].k === 'num' || t[i].k === 'id' || (t[i].k === 'op' && t[i].v === '('));
+    function expr() { let a = term(); while (isOp('+') || isOp('-')) { const o = t[i++].v; a = `(${a}${o}${term()})`; } return a; }
+    function term() {
+      let a = unary();
+      for (;;) {
+        if (isOp('*') || isOp('/')) { const o = t[i++].v; a = `(${a}${o}${unary()})`; }
+        else if (startsPrimary()) a = `(${a}*${power()})`;
+        else return a;
+      }
+    }
+    function unary() {
+      if (isOp('-')) { i++; return `(-${unary()})`; }
+      if (isOp('+')) { i++; return unary(); }
+      return power();
+    }
+    function power() { const a = primary(); if (isOp('^')) { i++; return `Math.pow(${a},${unary()})`; } return a; }
+    function primary() {
+      if (i >= t.length) throw new ParseError('The formula ends too early');
+      const k = t[i++];
+      if (k.k === 'num') return k.v;
+      if (k.k === 'op' && k.v === '(') { const a = expr(); expect(')'); return `(${a})`; }
+      if (k.k === 'op' && k.v === '|') { const a = expr(); expect('|'); return `Math.abs(${a})`; }
+      if (k.k === 'id') {
+        if (k.v === 'x') return 'x';
+        if (k.v === 'e') return 'Math.E';
+        if (k.v === 'pi' || k.v === 'π') return 'Math.PI';
+        const F = FUNCS[k.v];
+        if (isOp('(')) {
+          i++; const a = expr();
+          if (k.v === 'log' && isOp(',')) { i++; const base = expr(); expect(')'); return `(Math.log(${a})/Math.log(${base}))`; }
+          expect(')'); return `${F}(${a})`;
+        }
+        return `${F}(${power()})`;
+      }
+      throw new ParseError(`Unexpected “${k.v}”`);
+    }
+    const out = expr();
+    if (i < t.length) throw new ParseError(`Unexpected “${t[i].v}”`);
+    return out;
+  }
+
+  const zetaR = (() => { const o = [0, 0]; return x => { ZETA(x, 0, o); return o[0]; }; })();   // ζ on the real line
+  function compile(text) {
+    const s = text.replace(/−/g, '-').replace(/[·×]/g, '*').replace(/√/g, 'sqrt').replace(/ζ/g, 'zeta');
+    const js = toJS(s);
+    try { return new Function('zetaR', `"use strict";return x => +(${js});`)(zetaR); }
+    catch (e) { throw new ParseError('Could not read this formula'); }
+  }
+
+  // ---------- the model: fixed points, invariant interval, Abel charts ----------
+  const NG = 513;          // samples of the smooth chart on the reference domain D0
+  const EX = 2;            // extra samples past each end of D0
+  const cr = (p0, p1, p2, p3, t) =>   // Catmull-Rom on a uniform grid
+    p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  function lagrange4(P, i0, t) {     // cubic through P[i0..i0+3] = [τ, S] pairs
+    let s = 0;
+    for (let i = 0; i < 4; i++) {
+      let w = 1;
+      for (let j = 0; j < 4; j++) if (j !== i) w *= (t - P[i0 + j][0]) / (P[i0 + i][0] - P[i0 + j][0]);
+      s += w * P[i0 + i][1];
+    }
+    return s;
+  }
+  const STEP_CAP = 10000;  // max orbit steps when bringing a point into D
+  let ids = 0;
+
+  class Model {
+    constructor(f, phiInf) {
+      this.id = ++ids; this.f = f; this.phiInf = phiInf || null; this.smCache = new Map();
+      this.ok = false; this.err = ''; this.R = null; this.rkey = ''; this.sm = null; this.smNote = '';
+      this.scan();
+    }
+
+    scan() {
+      const f = this.f, g = x => f(x) - x;
+      const xs = [];
+      for (let v = -1000; v < -60; v += 0.5) xs.push(v);
+      for (let i = -12000; i <= 12000; i++) xs.push(i * 0.005);
+      for (let v = 60.5; v <= 1000; v += 0.5) xs.push(v);
+      const n = xs.length, G = new Float64Array(n);
+      for (let i = 0; i < n; i++) { const v = g(xs[i]); G[i] = Number.isFinite(v) ? v : NaN; }
+      // overflow running off the end of the scan (e^x for x > 709.78) means ∞, not an edge of the domain
+      for (let i = n - 1; i >= 0 && Number.isNaN(G[i]) && Math.abs(f(xs[i])) === Infinity; i--) G[i] = Math.sign(f(xs[i])) * 1e300;
+      for (let i = 0; i < n && Number.isNaN(G[i]) && Math.abs(f(xs[i])) === Infinity; i++) G[i] = Math.sign(f(xs[i])) * 1e300;
+      const fin = i => !Number.isNaN(G[i]);
+      const fix = [], edges = [];
+      // runs of exact zeros: f(x) = x on a whole interval (the identity, or a map like |x| on x ≥ 0)
+      const zero = i => fin(i) && Math.abs(G[i]) <= 1e-14 * (1 + Math.abs(xs[i]));
+      const inRun = new Uint8Array(n); this.fixedIntervals = [];
+      for (let i = 0; i < n;) {
+        if (!zero(i)) { i++; continue; }
+        let j = i; while (j + 1 < n && zero(j + 1)) j++;
+        if (j - i >= 8) { for (let k = i; k <= j; k++) inRun[k] = 1; this.fixedIntervals.push([i === 0 ? -Infinity : xs[i], j === n - 1 ? Infinity : xs[j]]); }
+        i = j + 1;
+      }
+      for (let i = 0; i < n; i++) {
+        if (inRun[i] || (i > 0 && inRun[i - 1])) continue;
+        if (i > 0 && fin(i) !== fin(i - 1)) {
+          let a = xs[i - 1], b = xs[i]; const aok = fin(i - 1);
+          for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (Number.isFinite(g(m)) === aok) a = m; else b = m; }
+          edges.push((a + b) / 2);
+        }
+        if (!fin(i)) continue;
+        if (G[i] === 0) { fix.push(xs[i]); continue; }
+        if (i > 0 && fin(i - 1) && G[i - 1] !== 0 && (G[i - 1] < 0) !== (G[i] < 0)) {
+          let a = xs[i - 1], b = xs[i], ga = G[i - 1];
+          for (let k = 0; k < 90; k++) {
+            const m = (a + b) / 2, gm = g(m);
+            if (gm === 0) { a = b = m; break; }
+            if ((gm < 0) === (ga < 0)) { a = m; ga = gm; } else b = m;
+          }
+          let r = (a + b) / 2;
+          const q = Math.round(r * 1e6) / 1e6;
+          if (Math.abs(q - r) < 1e-11 * Math.max(1, Math.abs(r))) r = q;   // 4 rather than 3.9999999999999973
+          if (Math.abs(g(r)) < 1e-8 * (1 + Math.abs(r))) fix.push(r); else edges.push(r);  // a sign change through a pole is an edge
+        }
+        if (i > 0 && i < n - 1 && fin(i - 1) && fin(i + 1) && G[i - 1] !== 0 && G[i + 1] !== 0) {
+          const a0 = Math.abs(G[i - 1]), a1 = Math.abs(G[i]), a2 = Math.abs(G[i + 1]);
+          const same = (G[i - 1] < 0) === (G[i] < 0) && (G[i + 1] < 0) === (G[i] < 0);
+          if (same && a1 < a0 && a1 <= a2 && a1 < 1e-3) {          // touching zero: double root, no sign change
+            let a = xs[i - 1], b = xs[i + 1]; const r = 0.6180339887498949;
+            for (let k = 0; k < 120; k++) {
+              const c = b - r * (b - a), d = a + r * (b - a);
+              if (Math.abs(g(c)) < Math.abs(g(d))) b = d; else a = c;
+            }
+            const m = (a + b) / 2;
+            if (Math.abs(g(m)) < 1e-10) fix.push(m);
+          }
+        }
+      }
+      fix.sort((a, b) => a - b);
+      const fx = [];
+      for (const p of fix) if (!fx.length || p - fx[fx.length - 1] > 1e-7) fx.push(p);
+      this.fixed = fx.map(p => this.classify(p));
+      const bounds = this.fixed.map(fp => ({x: fp.x, kind: 'fix', fp}));
+      for (const e of edges) if (!bounds.some(q => Math.abs(q.x - e) < 1e-7)) bounds.push({x: e, kind: 'edge'});
+      for (const [a, b] of this.fixedIntervals) for (const e of [a, b]) if (Number.isFinite(e)) bounds.push({x: e, kind: 'edge'});
+      bounds.sort((a, b) => a.x - b.x);
+      this.bounds = bounds;
+    }
+
+    classify(p) {
+      const f = this.f, h = 1e-3 * Math.max(1, Math.abs(p));
+      const D = q => (f(p + q) - f(p - q)) / (2 * q);
+      const lam = (4 * D(h / 2) - D(h)) / 3;      // Richardson: O(h⁴), keeps the Koenigs log well clear of noise
+      const P = {x: p, lam, type: 'other'};
+      if (!Number.isFinite(lam)) return P;
+      if (Math.abs(lam - 1) < 1e-6) {
+        P.x = this.refinePara(p); P.lam = 1; P.type = 'para';
+        this.paraCoeffs(P);
+      } else if (lam > 1e-6 && lam < 1) P.type = 'attr';
+      else if (lam > 1) P.type = 'rep';
+      if (P.type === 'rep') {
+        // second-order Koenigs coordinate φ(w) = w + b₂w², with b₂ = (f''(p)/2)/(λ − λ²)
+        const h2 = 1e-4 * Math.max(1, Math.abs(p)), f2 = (f(p + h2) - 2 * f(p) + f(p - h2)) / (h2 * h2);
+        const b2 = Number.isFinite(f2) ? (f2 / 2) / (lam - lam * lam) : 0, ll = Math.log(lam);
+        P.phi = w => (Math.log(Math.abs(w)) + Math.log1p(b2 * w)) / ll;
+      }
+      return P;
+    }
+
+    // a parabolic point is a multiple root of f(x) - x; locate it as a root of g' (order 1) or g'' (order 2)
+    refinePara(p) {
+      const f = this.f, g = x => f(x) - x;
+      // Richardson-corrected differences, so the root is not biased by O(h²)
+      const D1 = (x, h) => (g(x + h) - g(x - h)) / (2 * h);
+      const D2 = (x, h) => (g(x + h) - 2 * g(x) + g(x - h)) / (h * h);
+      const d1 = x => (4 * D1(x, 5e-5) - D1(x, 1e-4)) / 3;
+      const d2 = x => (4 * D2(x, 1e-3) - D2(x, 2e-3)) / 3;
+      const fn = Math.abs(d2(p)) > 1e-3 ? d1 : d2;
+      let a = p - 3e-4, b = p + 3e-4, fa = fn(a);
+      const fb = fn(b);
+      if (!(fa * fb < 0)) return p;
+      for (let k = 0; k < 80; k++) {
+        const m = (a + b) / 2, fm = fn(m);
+        if (fm === 0) { a = b = m; break; }
+        if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else b = m;
+      }
+      let r = (a + b) / 2; const q = Math.round(r * 1e6) / 1e6;
+      if (Math.abs(q - r) < 1e-9) r = q;
+      return r;
+    }
+
+    // Fatou coordinate Φ with Φ(f(w)) = Φ(w) + 1 + O(w^{k+2}), w = x - p
+    paraCoeffs(P) {
+      const f = this.f, p = P.x, g = h => f(p + h) - p - h;
+      const E = h => (g(h) + g(-h)) / 2, O = h => (g(h) - g(-h)) / 2;
+      let h = 1e-3;
+      const a = (4 * E(h) / (h * h) - E(2 * h) / (4 * h * h)) / 3;
+      if (Math.abs(a) > 1e-6) {               // f = w + a w² + c w³ + …
+        const c = (4 * O(h) / h ** 3 - O(2 * h) / (8 * h ** 3)) / 3;
+        const beta = (a * a - c) / (a * a);
+        P.k = 1; P.a = a; P.c = c; P.beta = beta;
+        P.phi = w => -1 / (a * w) + beta * Math.log(Math.abs(w));
+        P.delta = 1 / (Math.abs(a) * 3000);
+        return;
+      }
+      h = 1e-2;                                // f = w + c w³ + e w⁴ + d w⁵ + …
+      const q1 = O(h) / h ** 3, q2 = O(2 * h) / (8 * h ** 3);
+      const c = (4 * q1 - q2) / 3, d = (q2 - q1) / (3 * h * h);
+      if (Math.abs(c) < 1e-6) return;          // higher order: not supported
+      const r1 = E(h) / h ** 4, r2 = E(2 * h) / (16 * h ** 4), e = (4 * r1 - r2) / 3;
+      const del = e / (c * c), beta = 1.5 - d / (c * c) + e * e / (c * c * c);
+      P.k = 2; P.c = c; P.beta = beta;
+      P.phi = w => -1 / (2 * c * w * w) + del / w + beta * Math.log(Math.abs(w));
+      P.delta = Math.sqrt(1 / (2 * Math.abs(c) * 15000));
+    }
+
+    fork() {                   // same map and fixed points, independent base and charts
+      const m = Object.create(Model.prototype);
+      Object.assign(m, {id: ++ids, f: this.f, phiInf: this.phiInf, fixed: this.fixed, bounds: this.bounds, smCache: this.smCache, fixedIntervals: this.fixedIntervals,
+        ok: false, err: '', R: null, rkey: '', sm: null, smNote: '', flip: null});
+      return m;
+    }
+
+    regionAt(x) {
+      let lo = null, hi = null;
+      for (const q of this.bounds) {
+        if (q.x < x) lo = q;
+        else if (q.x > x) { hi = q; break; }
+        else return null;
+      }
+      return {lo: lo || {x: -Infinity, kind: 'inf'}, hi: hi || {x: Infinity, kind: 'inf'}};
+    }
+
+    setBase(b, anchor) {
+      const f = this.f, fb = f(b);
+      this.b = b; this.fb = fb; this.ok = false; this.err = '';
+      const I = (this.fixedIntervals || []).find(([a, c]) => b >= a && b <= c);
+      if (I) {
+        this.err = I[0] === -Infinity && I[1] === Infinity
+          ? 'f(x) = x everywhere: the identity. Nothing moves, so A(f(x)) = A(x) + 1 would say A(x) = A(x) + 1. No Abel function exists, and every fractional iterate is the identity.'
+          : `f(x) = x on [${+I[0].toFixed(4)}, ${+I[1].toFixed(4)}]: every point there is fixed, so no Abel function exists on that interval. Move b outside it.`;
+        return;
+      }
+      if (!Number.isFinite(b) || !Number.isFinite(fb)) { this.err = 'f(b) is undefined. Move b.'; return; }
+      if ([-2.3, -0.7, 0.4, 1.9, 5.3].every(x => f(x) === fb)) {
+        this.err = `f is constant: every orbit lands on ${+fb.toFixed(4)} in one step. Then A(f(x)) = A(x) + 1 would give A(x) = A(${+fb.toFixed(4)}) − 1 for every x, including x = ${+fb.toFixed(4)} itself. No Abel function exists.`;
+        return;
+      }
+      if (Math.abs(fb - b) < 1e-12 * Math.max(1, Math.abs(b))) { this.err = 'b is a fixed point of f. Move b off it.'; return; }
+      const R = this.regionAt(b);
+      if (!R) { this.err = 'b sits on a fixed point. Move b off it.'; return; }
+      if (!(fb > R.lo.x && fb < R.hi.x)) {
+        const q = fb >= R.hi.x ? R.hi : R.lo;
+        if (q.kind === 'fix' && q.fp.lam < 0) { this.setFlip(b, q.fp); return; }
+        this.err = 'f(b) jumps past a fixed point or the edge of the domain, so b has no fundamental domain [b, f(b)) here. Move b.';
+        return;
+      }
+      // [b, f(b)) is a fundamental domain only if f is increasing on it (then it maps D onto the next copy of D)
+      { const n = 64, a0 = Math.min(b, fb), a1 = Math.max(b, fb); let prev = f(a0);
+        for (let i = 1; i <= n; i++) {
+          const x = a0 + (a1 - a0) * i / n, y = f(x);
+          if (!(y > prev)) {
+            this.err = `f is not increasing on [b, f(b)) = [${+b.toFixed(4)}, ${+fb.toFixed(4)}): it turns near x ≈ ${+(a0 + (a1 - a0) * (i - 0.5) / n).toFixed(3)}, so this is not a fundamental domain. Move b to one side of the turning point.`;
+            return;
+          }
+          prev = y;
+        } }
+      this.flip = null;
+      R.s = fb > b ? 1 : -1;
+      R.fwd = R.s > 0 ? R.hi : R.lo;
+      R.bwd = R.s > 0 ? R.lo : R.hi;
+      const key = `${this.id}|${R.lo.x}|${R.hi.x}|${anchor}`;
+      if (key !== this.rkey || !this.R) { this.R = R; this.rkey = key; this.buildSmooth(anchor); }
+      this.ok = true;
+      this.Sb = this.sm ? this.Sval(b) : NaN;
+      if (this.sm && !Number.isFinite(this.Sb)) this.sm = null;
+    }
+
+    // smooth chart: S on the reference domain D0 = [b0, f(b0)), from a local coordinate at one end of the interval
+    buildSmooth(anchor) {
+      this.sm = null; this.smNote = ''; this.smOpts = [];
+      const R = this.R, b0 = this.b, fb0 = this.fb, fwd = R.fwd, bwd = R.bwd, opts = [];
+      if (fwd.kind === 'fix' && (fwd.fp.type === 'attr' || (fwd.fp.type === 'para' && fwd.fp.phi))) opts.push({side: 'fwd', fp: fwd.fp});
+      if (fwd.kind === 'inf' && this.phiInf) opts.push({side: 'inf'});
+      if (bwd.kind === 'fix' && (bwd.fp.type === 'rep' || (bwd.fp.type === 'para' && bwd.fp.phi))) opts.push({side: 'bwd', fp: bwd.fp});
+      this.smOpts = opts;
+      if (!opts.length) { this.smNote = 'none'; return; }
+      let pick = opts[0];
+      if (anchor === 'rep') pick = opts.find(o => o.side === 'bwd') || pick;
+      if (anchor === 'attr') pick = opts.find(o => o.side !== 'bwd') || pick;
+      // the same table is often wanted twice (Graph's chart and one of Compare's): share it between a model and its forks
+      const ck = `${R.lo.x}|${R.hi.x}|${b0}|${fb0}|${pick.side}`;
+      if (this.smCache && this.smCache.has(ck)) { const c0 = this.smCache.get(ck); this.sm = c0.sm; this.smNote = c0.note; return; }
+      const save = () => { if (this.smCache) this.smCache.set(ck, {sm: this.sm, note: this.smNote}); };
+      // G[j] = S(τ) at τ = (j - EX)/n: the grid runs EX samples past both ends of D0
+      const n = NG - 1, len = NG + 2 * EX, G = new Float64Array(len);
+      if (pick.side !== 'bwd') {
+        for (let j = 0; j < len; j++) G[j] = this.fwdValue(b0 + (fb0 - b0) * (j - EX) / n, pick);
+      } else {
+        const P = pick.fp;
+        if (P.type === 'para') {
+          // seed at distance d and 2d from p; 2·T(d) − T(2d) removes the O(d) error of the Fatou coordinate
+          const T1 = this.pushTable(P, P.delta, b0, fb0), T2 = this.pushTable(P, 2 * P.delta, b0, fb0);
+          if (!T1 || !T2) { this.smNote = 'failed'; save(); return; }
+          for (let j = 0; j < len; j++) G[j] = 2 * T1[j] - T2[j];
+        } else {
+          const T = this.pushTable(P, 1e-5 * Math.max(1, Math.abs(P.x)), b0, fb0);
+          if (!T) { this.smNote = 'failed'; save(); return; }
+          G.set(T);
+        }
+      }
+      for (let j = 0; j < len; j++) if (!Number.isFinite(G[j])) { this.smNote = 'failed'; save(); return; }
+      for (let j = 1; j < len; j++) if (!(G[j] > G[j - 1])) { this.smNote = 'failed'; save(); return; }
+      const seam = Math.abs(G[EX + n] - G[EX] - 1);
+      // interpolation error: Catmull-Rom on the even samples predicts the odd ones with ~16× the full-grid error
+      const Hh = k => G[EX + 2 * k];
+      let ie = 0;
+      for (let k = 0; k < n / 2; k++) ie = Math.max(ie, Math.abs(cr(Hh(k - 1), Hh(k), Hh(k + 1), Hh(k + 2), 0.5) - G[EX + 2 * k + 1]));
+      this.sm = {b0, fb0, G, pick, seam, interp: ie / 16, err: Math.max(seam, ie / 16)};
+      save();
+    }
+
+    // S(y) by running y forward into the anchor's local coordinate
+    fwdValue(y, pick) {
+      const f = this.f;
+      if (pick.side === 'inf') {
+        let n = 0;
+        while (Math.abs(y) < 200 && n < 400000) { y = f(y); n++; if (!Number.isFinite(y)) return NaN; }
+        return this.phiInf(y) - n;
+      }
+      const P = pick.fp, p = P.x;
+      if (P.type === 'attr') {
+        // stop at |w| ~ 1e-5 (well clear of cancellation in y - p) and remove the O(w) linearisation error
+        const tol = 1e-5 * Math.max(1, Math.abs(p)), ll = Math.log(P.lam);
+        let w = y - p, n = 0;
+        while (Math.abs(w) > tol && n < 20000) { y = f(y); w = y - p; n++; }
+        if (w === 0 || !Number.isFinite(w)) return NaN;
+        const E1 = Math.log(Math.abs(w)) / ll - n, w2 = f(y) - p;
+        if (w2 === 0 || !Number.isFinite(w2) || w2 === w) return E1;
+        const E2 = Math.log(Math.abs(w2)) / ll - n - 1;
+        return (E2 * w - E1 * w2) / (w - w2);
+      }
+      const d = P.delta; let w = y - p, n = 0, E1 = NaN, w1 = NaN;
+      while (n < 400000) {
+        if (Number.isNaN(E1) && Math.abs(w) < 2 * d) { E1 = P.phi(w) - n; w1 = w; }
+        if (Math.abs(w) < d) break;
+        y = f(y); w = y - p; n++;
+        if (!Number.isFinite(w)) return NaN;
+      }
+      const E2 = P.phi(w) - n;
+      if (Number.isNaN(E1) || w1 === w) return E2;
+      return (E2 * w1 - E1 * w) / (w1 - w);       // remove the O(w) tail error
+    }
+
+    // backward anchor: seed a tiny fundamental domain next to p with the local coordinate, push it forward into D0
+    pushTable(P, d, b0, fb0) {
+      const f = this.f, s = this.R.s, p = P.x;
+      if (!(s * (p + s * d) < s * b0)) d = Math.abs(b0 - p) / 4;
+      const z0 = p + s * d, z1 = f(z0);
+      if (!(s * z1 > s * z0)) return null;
+      const phi = P.phi;
+      // a parabolic seed takes thousands of steps per sample; 400 samples keep the table error unchanged (~10⁻¹⁰) at 40% of the cost
+      const M = P.type === 'para' ? 400 : 1000, pts = [], tau = y => (y - b0) / (fb0 - b0), edge = 0.05;
+      let landed = 0;
+      for (let j = 0; j < M; j++) {
+        let y = z0 + (z1 - z0) * (j + 0.5) / M, prev = NaN; const S0 = phi(y - p); let m = 0;
+        while (s * y < s * b0 && m < 400000) { prev = y; y = f(y); m++; if (!Number.isFinite(y)) break; }
+        if (!(s * y >= s * b0 && s * y < s * fb0)) continue;
+        landed++;
+        pts.push([tau(y), S0 + m]);
+        // the neighbours on the same orbit are genuine samples just outside D0
+        if (m > 0 && tau(prev) > -edge) pts.push([tau(prev), S0 + m - 1]);
+        const nx = f(y); if (Number.isFinite(nx) && tau(nx) < 1 + edge) pts.push([tau(nx), S0 + m + 1]);
+      }
+      if (landed < M * 0.8) return null;
+      pts.sort((a, b) => a[0] - b[0]);
+      const P2 = [];
+      for (const q of pts) if (!P2.length || q[0] - P2[P2.length - 1][0] > 1e-12) P2.push(q);
+      const n = NG - 1, len = NG + 2 * EX, T = new Float64Array(len); let k = 0;
+      for (let j = 0; j < len; j++) {
+        const t = (j - EX) / n;
+        while (k < P2.length - 2 && P2[k + 1][0] < t) k++;
+        const i0 = Math.max(0, Math.min(P2.length - 4, k - 1));
+        T[j] = lagrange4(P2, i0, t);
+      }
+      return T;
+    }
+
+    interp(tau) {
+      const G = this.sm.G, n = NG - 1;
+      let i = Math.floor(tau * n); if (i >= n) i = n - 1; if (i < 0) i = 0;
+      return cr(G[EX + i - 1], G[EX + i], G[EX + i + 1], G[EX + i + 2], tau * n - i);
+    }
+
+    inRegion(x) { return !!this.R && x > this.R.lo.x && x < this.R.hi.x && !(this.flip && x === this.flip.p); }
+
+    // ---- orientation-reversing fixed point (λ < 0): orbits alternate sides of p ----
+    // signed Koenigs φ∘f = λφ gives A = log|φ| / log|λ| with A∘f = A + 1, and the sheet σ = sign φ flips at every step
+    setFlip(b, P) {
+      const f = this.f, p = P.x, lam = P.lam, sc = Math.max(1, Math.abs(p));
+      this.sm = null; this.rkey = ''; this.flip = null;
+      if (Math.abs(Math.abs(lam) - 1) < 1e-6) {
+        const inv = [0.37, 1.3, 2.9, -0.8].map(x => p + x * sc).every(x => { const y = f(f(x)); return !Number.isFinite(f(x)) || Math.abs(y - x) < 1e-9 * Math.max(1, Math.abs(x)); });
+        this.err = inv
+          ? `f is an involution: f(f(x)) = x. Then A(x) + 2 = A(f(f(x))) = A(x), which is impossible, so no Abel function exists (and f has no real fractional iterates between 0 and 1 that are continuous).`
+          : `f reverses orientation at p = ${+p.toFixed(4)} with λ = −1, so f∘f has λ = 1 there (parabolic). Type f(f(x)) as the map to see its Fatou coordinate; A_f itself is not built here.`;
+        return;
+      }
+      // largest interval around p on which f is strictly decreasing (domain of the local inverse)
+      const side = sg => {
+        let r = 0, st = 1e-3 * sc;
+        while (r < 50 * sc) {
+          const x1 = p + sg * r, x2 = p + sg * (r + st), d = (f(x2) - f(x1)) / (x2 - x1);
+          if (!(d < 0)) break;
+          r += st; st *= 1.2;
+        }
+        return r;
+      };
+      const h = 1e-4 * sc, a2 = (f(p + h) - 2 * f(p) + f(p - h)) / (2 * h * h);
+      const F = {p, lam, ll: Math.log(Math.abs(lam)), b2: Number.isFinite(a2) ? a2 / (lam - lam * lam) : 0,
+        rL: side(-1), rR: side(1), att: Math.abs(lam) < 1, fp: P};
+      this.flip = F;
+      const left = this.regionAt(p - 1e-9 * sc), right = this.regionAt(p + 1e-9 * sc);
+      this.R = {lo: left ? left.lo : {x: -Infinity, kind: 'inf'}, hi: right ? right.hi : {x: Infinity, kind: 'inf'},
+        s: 0, flip: true, fwd: {kind: 'fix', x: p, fp: P}, bwd: {kind: 'fix', x: p, fp: P}};
+      const tol = 1e-5 * sc, K = this.flipRaw(b, tol);
+      if (!K) { this.err = F.att ? 'The orbit of b does not reach p. Move b closer to p.' : 'b is outside the region where f can be inverted near p. Move b closer to p.'; this.flip = null; return; }
+      F.c0 = K.a; F.sgb = K.sg;
+      this.b = b; this.fb = f(f(b));      // D = [b, f²(b)): the f-orbit meets b's side once per two steps
+      const y = (b + this.fb) / 2, K1 = this.flipRaw(y, tol), K2 = this.flipRaw(y, tol / 4), K0 = this.flipRaw(b, tol / 4);
+      F.err = K1 && K2 && K0 ? Math.abs((K1.a - K.a) - (K2.a - K0.a)) : NaN;
+      this.ok = true; this.Sb = 0;
+    }
+
+    finvLocal(y) {             // the preimage of y in the decreasing neighbourhood of p
+      const F = this.flip, f = this.f; let lo = F.p - F.rL, hi = F.p + F.rR;
+      if (!(f(lo) >= y && f(hi) <= y)) return NaN;
+      for (let i = 0; i < 70; i++) { const m = 0.5 * (lo + hi); if (m === lo || m === hi) break; if (f(m) > y) lo = m; else hi = m; }
+      return 0.5 * (lo + hi);
+    }
+
+    flipRaw(x, tol) {
+      const F = this.flip, f = this.f, p = F.p;
+      let w = x - p, n = 0;
+      if (F.att) { while (Math.abs(w) > tol && n < 20000) { x = f(x); if (!Number.isFinite(x)) return null; w = x - p; n++; } }
+      else { while (Math.abs(w) > tol && n < 5000) { x = this.finvLocal(x); if (!Number.isFinite(x)) return null; w = x - p; n++; } }
+      if (!(Math.abs(w) <= tol)) return null;
+      const ph = w * (1 + F.b2 * w);
+      if (ph === 0) return null;
+      return {a: Math.log(Math.abs(ph)) / F.ll + (F.att ? -n : n), sg: Math.sign(ph) * (n % 2 ? -1 : 1)};
+    }
+
+    sheet(x) {                 // σ(x) = ±1 relative to b's sheet, NaN off the flip chart
+      if (!this.flip || !this.ok) return NaN;
+      const K = this.flipRaw(x, 1e-5 * Math.max(1, Math.abs(this.flip.p)));
+      return K ? K.sg * this.flip.sgb : NaN;
+    }
+
+    // bring x into D = [base, f(base)) along its orbit: returns {y, k} with y = f^k(x)
+    toD(x, base, fbase) {
+      const f = this.f, R = this.R, s = R.s, lo = R.lo.x, hi = R.hi.x, tb = s * base, tf = s * fbase;
+      let k = 0;
+      for (let it = 0; it < STEP_CAP; it++) {
+        if (!(x > lo && x < hi)) return null;
+        const t = s * x;
+        if (t < tb) { x = f(x); k++; }
+        else if (t >= tf) { x = this.finvIn(x, base); k--; }
+        else return {y: x, k};
+      }
+      return null;
+    }
+
+    finvIn(x, base) {          // the preimage of x lying between base and x
+      return this.solve(x, Math.min(base, x), Math.max(base, x));
+    }
+
+    // f(y) = x on [lo, hi] with f(lo) ≤ x ≤ f(hi): Illinois false position, bisection as a fallback
+    solve(x, lo, hi) {
+      const f = this.f;
+      let flo = f(lo) - x, fhi = f(hi) - x, side = 0;
+      if (!Number.isFinite(flo) || !Number.isFinite(fhi)) {
+        for (let i = 0; i < 70; i++) { const m = 0.5 * (lo + hi); if (m === lo || m === hi) break; if (f(m) < x) lo = m; else hi = m; }
+        return 0.5 * (lo + hi);
+      }
+      if (flo >= 0) return lo;
+      if (fhi <= 0) return hi;
+      // Illinois steps; when the bracket spans many orders of magnitude on one side of 0 (a root near a
+      // superattracting point, e.g. ∛(4·10⁻⁴³)), bisect geometrically. Tolerance is relative, and failure is NaN, never a guess.
+      for (let i = 0; i < 400; i++) {
+        let m;
+        if (lo * hi > 0 && Math.max(hi / lo, lo / hi) > 8) m = Math.sign(lo) * Math.sqrt(lo * hi);
+        else { m = (lo * fhi - hi * flo) / (fhi - flo); if (!(m > lo && m < hi)) m = 0.5 * (lo + hi); }
+        const fm = f(m) - x;
+        if (fm === 0 || hi - lo <= 4e-16 * Math.abs(m) + 1e-300) return m;
+        if (fm < 0) { lo = m; flo = fm; if (side === -1) fhi /= 2; side = -1; }
+        else { hi = m; fhi = fm; if (side === 1) flo /= 2; side = 1; }
+      }
+      return hi - lo <= 1e-12 * Math.max(Math.abs(lo), Math.abs(hi)) ? 0.5 * (lo + hi) : NaN;
+    }
+
+    finvBack(y) {              // one backward step inside the interval
+      const f = this.f, R = this.R, s = R.s; let a;
+      if (R.bwd.kind === 'fix') a = R.bwd.x;
+      else if (R.bwd.kind === 'edge') {
+        a = R.bwd.x + s * 1e-9 * Math.max(1, Math.abs(R.bwd.x));
+        const fa = f(a); if (!Number.isFinite(fa) || s * fa > s * y) return NaN;
+      } else {
+        // march outward while f stays monotone; the first bracket is the preimage on this branch
+        let st = 0.05 * (1 + Math.abs(y)), prevF = f(y), found = false;
+        for (let i = 0; i < 120; i++) {
+          a = y - s * st; const fa = f(a);
+          if (!Number.isFinite(fa) || !(s * fa < s * prevF)) return NaN;
+          if (s * fa <= s * y) { found = true; break; }
+          prevF = fa; st *= 1.5;
+        }
+        if (!found) return NaN;
+      }
+      const r = this.solve(y, Math.min(a, y), Math.max(a, y));
+      return this.inRegion(r) ? r : NaN;
+    }
+
+    Sval(x) {
+      const sm = this.sm;
+      const r = this.toD(x, sm.b0, sm.fb0);
+      return r ? this.interp((r.y - sm.b0) / (sm.fb0 - sm.b0)) - r.k : NaN;
+    }
+
+    hasSmooth() { return !!this.sm; }
+
+    A(x, chart) {
+      if (!this.ok || !this.inRegion(x)) return NaN;
+      if (this.flip) { const K = this.flipRaw(x, 1e-5 * Math.max(1, Math.abs(this.flip.p))); return K ? K.a - this.flip.c0 : NaN; }
+      if (chart === 'smooth' && this.sm) return this.Sval(x) - this.Sb;
+      const r = this.toD(x, this.b, this.fb);
+      return r ? (r.y - this.b) / (this.fb - this.b) - r.k : NaN;
+    }
+
+    Ainv(u, chart) {
+      if (!this.ok || !Number.isFinite(u) || this.flip) return NaN;
+      let y, m;
+      if (chart === 'smooth' && this.sm) {
+        const sm = this.sm, tgt = u + this.Sb;
+        m = Math.floor(tgt - sm.G[EX]); const fr = tgt - m;      // G[EX] is S at the start of D0 (the table has EX extra samples)
+        let a = 0, b = 1;
+        for (let i = 0; i < 52; i++) { const c = (a + b) / 2; if (this.interp(c) < fr) a = c; else b = c; }
+        y = sm.b0 + (sm.fb0 - sm.b0) * (a + b) / 2;
+      } else { m = Math.floor(u); y = this.b + (this.fb - this.b) * (u - m); }
+      if (Math.abs(m) > STEP_CAP) return NaN;
+      if (m >= 0) for (let i = 0; i < m; i++) { y = this.f(y); if (!Number.isFinite(y)) return NaN; }
+      else for (let i = 0; i < -m; i++) { y = this.finvBack(y); if (!Number.isFinite(y)) return NaN; }
+      return y;
+    }
+
+    // fractional iteration for this chart: fᵗ(x) = A⁻¹(A(x) + t). A decreasing map has no continuous real fᵗ for
+    // non-integer t, so in flip mode only integer t is allowed.
+    ft(x, t, chart) {
+      if (!this.ok || !this.inRegion(x) || !Number.isFinite(t)) return NaN;
+      if (this.flip) {
+        if (Math.abs(t - Math.round(t)) > 1e-12) return NaN;
+        let y = x; const n = Math.round(t);
+        for (let k = 0; k < Math.abs(n); k++) { y = n > 0 ? this.f(y) : this.finvLocal(y); if (!Number.isFinite(y)) return NaN; }
+        return y;
+      }
+      const u = this.A(x, chart);
+      return Number.isFinite(u) ? this.Ainv(u + t, chart) : NaN;
+    }
+
+    orbit(x0, N, M) {
+      const pts = [{k: 0, x: x0}]; let x = x0;
+      for (let k = 1; k <= N; k++) { x = this.f(x); if (!Number.isFinite(x) || Math.abs(x) > 1e12) break; pts.push({k, x}); }
+      if (this.ok && this.inRegion(x0)) {
+        let y = x0;
+        for (let k = 1; k <= M; k++) { y = this.flip ? this.finvLocal(y) : this.finvBack(y); if (!Number.isFinite(y)) break; pts.unshift({k: -k, x: y}); }
+      }
+      return pts;
+    }
+  }
+
+  return {compile, Model, ParseError};
+})();
+/*CORE-END*/
+const ENGINE = ((Core) => {
+  'use strict';
+
+  // ---------- monotone cubic interpolation (Fritsch–Carlson), NaN outside the data ----------
+  function pchip(xs, ys) {
+    const n = xs.length;
+    if (n < 2) throw new Error('Give at least two points.');
+    for (let i = 1; i < n; i++) if (!(xs[i] > xs[i - 1])) throw new Error('The x values must increase.');
+    const h = [], d = [], m = new Float64Array(n);
+    for (let i = 0; i < n - 1; i++) { h.push(xs[i + 1] - xs[i]); d.push((ys[i + 1] - ys[i]) / h[i]); }
+    if (n === 2) { m[0] = m[1] = d[0]; }
+    else {
+      for (let i = 1; i < n - 1; i++) {
+        if (d[i - 1] * d[i] <= 0) { m[i] = 0; continue; }
+        const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+        m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+      }
+      const end = (h0, h1, d0, d1) => {
+        let v = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+        if (Math.sign(v) !== Math.sign(d0)) v = 0;
+        else if (Math.sign(d0) !== Math.sign(d1) && Math.abs(v) > Math.abs(3 * d0)) v = 3 * d0;
+        return v;
+      };
+      m[0] = end(h[0], h[1], d[0], d[1]);
+      m[n - 1] = end(h[n - 2], h[n - 3], d[n - 2], d[n - 3]);
+    }
+    const lo = xs[0], hi = xs[n - 1];
+    return x => {
+      if (!(x >= lo && x <= hi)) return NaN;
+      let a = 0, b = n - 1;
+      while (b - a > 1) { const c = (a + b) >> 1; if (xs[c] <= x) a = c; else b = c; }
+      const t = (x - xs[a]) / h[a], t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[a] + (t3 - 2 * t2 + t) * h[a] * m[a] + (-2 * t3 + 3 * t2) * ys[a + 1] + (t3 - t2) * h[a] * m[a + 1];
+    };
+  }
+
+  // "x, y" per line (comma, tab, semicolon or spaces); a header line is skipped
+  function parseTable(text) {
+    const xs = [], ys = [];
+    for (const line of text.split(/\r?\n/)) {
+      const s = line.trim(); if (!s || s.startsWith('#')) continue;
+      const p = s.split(/[\s,;]+/).map(Number);
+      if (p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { if (!xs.length) continue; throw new Error(`Can't read the line “${s}”. Use two numbers per line: x, f(x).`); }
+      xs.push(p[0]); ys.push(p[1]);
+    }
+    const ord = xs.map((_, i) => i).sort((i, j) => xs[i] - xs[j]);
+    return {xs: ord.map(i => xs[i]), ys: ord.map(i => ys[i])};
+  }
+
+  // ---------- the session: one map, one working range ----------
+  // The core's fixed-point scan works on [-1000, 1000] with step 0.005 near the origin, so a range far from that
+  // scale is moved there by an affine change x = a + s·y (fᵗ commutes with affine conjugacy).
+  const KIND_TEXT = {
+    attr: 'regular iteration at an attracting fixed point (Koenigs)',
+    rep: 'regular iteration at a repelling fixed point (Koenigs)',
+    para: 'the Fatou coordinate at a parabolic fixed point (Écalle)',
+    inf: 'the asymptotic coordinate at infinity',
+  };
+
+  class Session {
+    constructor(spec, range) {
+      this.spec = spec; this.range = range; this.notes = [];
+      let f0;
+      if (spec.kind === 'table') { f0 = pchip(spec.xs, spec.ys); this.label = `table of ${spec.xs.length} points`; }
+      else { f0 = Core.compile(spec.text); this.label = spec.text; }
+      this.f0 = f0;
+      const [a, b] = range, w = b - a;
+      const need = spec.kind === 'table' || Math.max(Math.abs(a), Math.abs(b)) > 50 || w < 0.5 || w > 100;
+      this.sc = need ? {a, s: w / 20} : {a: 0, s: 1};
+      const {a: A0, s} = this.sc;
+      this.toY = x => (x - A0) / s; this.toX = y => A0 + s * y;
+      const f = need ? (y => (f0(A0 + s * y) - A0) / s) : f0;
+      this.f = f;
+      this.model = new Core.Model(f, spec.phiInf || null);
+      this.buildRegions();
+    }
+
+    // fixed points inside the range, in user units
+    get fixed() { return this.model.fixed.map(p => ({...p, x: this.toX(p.x)})); }
+
+    buildRegions() {
+      const M = this.model, ya = this.toY(this.range[0]), yb = this.toY(this.range[1]);
+      const cuts = [-Infinity, ...M.bounds.map(q => q.x), Infinity];
+      this.regions = [];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const lo = cuts[i], hi = cuts[i + 1];
+        if (hi <= ya || lo >= yb) continue;
+        const L = Math.max(lo, ya), H = Math.min(hi, yb);
+        if (H - L < 1e-9) continue;
+        this.regions.push(this.buildRegion(lo, hi, L, H));
+      }
+    }
+
+    // a base point b with b and f(b) in the piece and f increasing between them
+    buildRegion(lo, hi, L, H) {
+      const M = this.model, reg = {lo, hi, L, H, canon: null, alt: null, flip: false, err: ''};
+      const cands = [];
+      for (const fr of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9, 0.05, 0.95, 0.02, 0.98]) cands.push(L + (H - L) * fr);
+      let m1 = null;
+      for (const b of cands) {
+        const m = M.fork(); m.setBase(b, 'attr');
+        if (m.ok) { m1 = m; reg.b = b; break; }
+        if (!reg.err) reg.err = m.err;
+      }
+      if (!m1) return reg;
+      reg.err = '';
+      if (m1.flip) { reg.flip = true; reg.canon = m1; return reg; }
+      const m2 = M.fork(); m2.setBase(reg.b, 'rep');
+      const desc = m => m.sm ? {side: m.sm.pick.side, kind: m.sm.pick.side === 'inf' ? 'inf' : m.sm.pick.fp.type, at: m.sm.pick.fp ? this.toX(m.sm.pick.fp.x) : Infinity, lam: m.sm.pick.fp ? m.sm.pick.fp.lam : NaN, err: m.sm.err} : null;
+      reg.canon = m1; reg.canonInfo = desc(m1);
+      if (m2.ok && m2.sm && m1.sm && m2.sm.pick.side !== m1.sm.pick.side) { reg.alt = m2; reg.altInfo = desc(m2); }
+      if (!m1.sm && m2.ok && m2.sm) { reg.canon = m2; reg.canonInfo = desc(m2); }
+      reg.dir = m1.R.s;     // +1: orbits move right, -1: left
+      return reg;
+    }
+
+    regionOf(y) { return this.regions.find(r => y > r.lo && y < r.hi) || null; }
+
+    // fᵗ(x) in user units. which: 'canon' | 'alt' | 'seed' (the piecewise-linear seed chart, a valid but arbitrary answer)
+    ft(x, t, which = 'canon') {
+      const y = this.toY(x);
+      if (this.model.fixed.some(p => Math.abs(p.x - y) < 1e-12 * Math.max(1, Math.abs(y)))) return x;
+      const r = this.regionOf(y); if (!r || !r.canon) return NaN;
+      const m = which === 'alt' ? r.alt : r.canon; if (!m) return NaN;
+      const chart = which === 'seed' || !m.sm ? 'piece' : 'smooth';
+      const v = m.ft(y, t, chart);
+      return Number.isFinite(v) ? this.toX(v) : NaN;
+    }
+    // the Abel coordinate (normalised A(b) = 0 on each piece) and its inverse
+    A(x, which = 'canon') {
+      const y = this.toY(x), r = this.regionOf(y); if (!r || !r.canon) return NaN;
+      const m = which === 'alt' ? r.alt : r.canon; if (!m) return NaN;
+      return m.A(y, m.sm ? 'smooth' : 'piece');
+    }
+
+    // ---------- the verdict for one piece ----------
+    // gap: max |fᵗ_canon − fᵗ_alt| over x in the piece and t in (0, 1), relative to the full step |f(x) − x|
+    verdict(r, nx = 48) {
+      const out = {lo: this.toX(r.L), hi: this.toX(r.H), loEnd: this.toX(r.lo), hiEnd: this.toX(r.hi)};
+      if (!r.canon) { out.status = 'none'; out.why = r.err || 'No fundamental domain was found on this piece.'; return out; }
+      if (r.flip) { out.status = 'flip'; out.why = 'f reverses direction at the fixed point next to this piece (its slope there is negative). Then no continuous real fᵗ exists for non-integer t: a half-step h would need h∘h = f, but h∘h is increasing for every continuous one-to-one h.'; return out; }
+      const xs = [];
+      for (let i = 1; i < nx; i++) {
+        const y = r.L + (r.H - r.L) * i / nx;
+        if (Number.isFinite(this.f(y))) xs.push(this.toX(y));
+      }
+      out.canon = r.canonInfo; out.alt = r.altInfo || null;
+      if (!r.canonInfo) {
+        out.status = 'choice';
+        out.why = 'Neither end of this piece is a fixed point or an end with a natural coordinate, so nothing singles out one answer: every smooth seed on one step gives a valid fᵗ. The answer shown uses a straight-line seed and is one choice among infinitely many.';
+        out.seedOnly = true;
+        return out;
+      }
+      // numerical self-checks: f¹ = f and f^½∘f^½ = f
+      let selfErr = 0, n = 0;
+      for (const x of xs) {
+        const fx = this.f0(x), sc = Math.abs(fx - x) || 1;
+        const e1 = Math.abs(this.ft(x, 1) - fx) / sc, h = this.ft(x, 0.5), e2 = Math.abs(this.ft(h, 0.5) - fx) / sc;
+        if (Number.isFinite(e1) && Number.isFinite(e2)) { selfErr = Math.max(selfErr, e1, e2); n++; }
+      }
+      out.selfErr = n ? selfErr : NaN;
+      if (r.alt) {
+        // Δ = A_alt − A_canon is 1-periodic in A_canon (the Mather invariant of the piece). Its oscillation over one
+        // fundamental domain is how far apart the two answers are, in fractions of a full step, for every t.
+        // The floor is what rebuilding each chart on a shifted base changes.
+        const M = this.model, b2 = r.canon.Ainv(0.43, 'smooth');
+        const rb = anchor => { const m = M.fork(); m.smCache = null; m.setBase(b2, anchor); return m.ok && m.sm ? m : null; };
+        const c2 = rb('attr'), a2 = rb('rep');
+        let lo = Infinity, hi = -Infinity, noise = 0, off = NaN;
+        for (let j = 0; j < 64; j++) {
+          const y = r.canon.Ainv(j / 64 + 0.5, 'smooth'); if (!Number.isFinite(y)) continue;
+          const d = r.alt.A(y, 'smooth') - r.canon.A(y, 'smooth');
+          if (!Number.isFinite(d)) continue;
+          lo = Math.min(lo, d); hi = Math.max(hi, d);
+          if (c2 && a2) {
+            const d2 = a2.A(y, 'smooth') - c2.A(y, 'smooth');
+            if (Number.isFinite(d2)) { if (Number.isNaN(off)) off = d2 - d; else noise = Math.max(noise, Math.abs(d2 - d - off)); }
+          }
+        }
+        out.gap = hi - lo;
+        out.floor = Math.max(10 * noise, 10 * Math.max(r.canonInfo.err, r.altInfo.err), 5e-9);
+        out.status = out.gap <= out.floor ? 'agree' : 'two';
+      } else out.status = 'unique';
+      out.why = whyText(out);
+      return out;
+    }
+    verdicts() { return this.regions.map(r => this.verdict(r)); }
+
+    // ---------- step conversion: g = f^{1/n}, checked by composing it n times ----------
+    stepCheck(n, xs) {
+      let worst = 0;
+      for (const x of xs) {
+        let y = x; for (let k = 0; k < n; k++) y = this.ft(y, 1 / n);
+        const fx = this.f0(x), st = Math.abs(fx - x), e = Math.abs(y - fx) / st;
+        if (st > 1e-9 * (1 + Math.abs(x)) && Number.isFinite(e)) worst = Math.max(worst, e);
+      }
+      return worst;
+    }
+  }
+
+  const fmt = (v, d = 4) => {
+    if (!Number.isFinite(v)) return String(v);
+    const a = Math.abs(v);
+    return a !== 0 && (a < 1e-3 || a >= 1e5) ? v.toExponential(2).replace(/e([+-]?)(\d+)/, (_, s, d) => '·10' + (s === '-' ? '⁻' : '') + [...d].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')) : String(+v.toFixed(d));
+  };
+  function whyText(v) {
+    const k = v.canon, end = Number.isFinite(k.at) ? `x = ${fmt(k.at)}` : '∞';
+    const rule = `${KIND_TEXT[k.kind]} at ${end}`;
+    if (v.status === 'unique') return `Canonical: ${rule}. It is the only fractional iterate on this piece that stays smooth (C¹) up to ${end} (Szekeres–Kopell), and the other end gives no competing rule.`;
+    const a = v.alt, aend = Number.isFinite(a.at) ? `x = ${fmt(a.at)}` : '∞';
+    if (v.status === 'agree') return `Both natural rules give the same answer to within the numerical floor: ${rule}, and ${KIND_TEXT[a.kind]} at ${aend}. Exact answers smooth at both ends exist only in special cases such as Möbius maps (Karlin–McGregor 1968), so for other maps the two still differ, by less than ${fmt(v.floor)} of a full step.`;
+    return `Two natural answers: smooth at ${end} (${KIND_TEXT[k.kind]}) or smooth at ${aend} (${KIND_TEXT[a.kind]}). Each is the unique C¹ answer at its own end (Szekeres–Kopell); they differ by up to ${fmt(v.gap, 3)} of a full step for every t, so no answer is smooth at both ends. Choose the end where your model must be right.`;
+  }
+
+  // ---------- Kneser's tetration for base e, from the C0 approximant (|tet − u₀| ≤ 2.3·10⁻⁶ on the core) ----------
+  const Kneser = {
+    data: null,
+    load(j) {
+      const n = j.t.length, tr = new Float64Array(n), ti = new Float64Array(n), qr = new Float64Array(n), qi = new Float64Array(n);
+      for (let k = 0; k < n; k++) { tr[k] = j.t[k][0]; ti[k] = j.t[k][1]; qr[k] = j.q[k][0]; qi[k] = j.q[k][1]; }
+      this.data = {s0: j.s0, tr, ti, qr, qi, n};
+      this.lo = this.u0(-0.5); this.hi = this.u0(0.5);
+    },
+    u0(x) {                    // u₀ on the real segment: Re Σ q / (t − (s₀ + x))
+      const D = this.data, Z = D.s0 + x; let s = 0;
+      for (let k = 0; k < D.n; k++) { const dr = D.tr[k] - Z, di = D.ti[k], den = dr * dr + di * di; s += (D.qr[k] * dr + D.qi[k] * di) / den; }
+      return s;
+    },
+    tet(x) {                   // tet(0) = 1, tet(x + 1) = e^{tet(x)}, defined for x > −2
+      if (!(x > -2)) return NaN;
+      const n = Math.round(x); let w = this.u0(x - n);
+      for (let k = 0; k < n; k++) { w = Math.exp(w); if (!Number.isFinite(w)) return Infinity; }
+      for (let k = 0; k < -n; k++) { if (!(w > 0)) return NaN; w = Math.log(w); }
+      return w;
+    },
+    slog(y) {                  // the inverse of tet on ℝ (values in (−2, ∞))
+      if (!Number.isFinite(y)) return NaN;
+      let n = 0;
+      while (y > this.hi) { y = Math.log(y); n++; }
+      while (y < this.lo) { y = Math.exp(y); n--; if (n < -3) return NaN; }
+      let a = -0.5, b = 0.5;
+      for (let i = 0; i < 60; i++) { const c = (a + b) / 2; if (this.u0(c) < y) a = c; else b = c; }
+      return (a + b) / 2 + n;
+    },
+    ft(x, t) { const s = this.slog(x); return Number.isFinite(s) ? this.tet(s + t) : NaN; },
+  };
+
+  return {Session, pchip, parseTable, Kneser, KIND_TEXT, fmt};
+});
+
+</script>
+<script>
+'use strict';
+const E = ENGINE(Core);
+const $ = id => document.getElementById(id);
+const fmt = E.fmt;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------------- presets: the examples a first visit can try ----------------
+const PRESETS = [
+  {g: 'Population models', items: [
+    {name: 'Beverton–Holt', text: '2.5*x/(1+0.015*x)', r: [0, 200], t: 1 / 12, x0: 10, note: 'Yearly stock-recruitment with carrying capacity 100. Its fractional steps are known exactly, which makes it a good test.'},
+    {name: 'Ricker', text: 'x*exp(0.8*(1-x))', r: [0, 1.2], t: 1 / 12, x0: 0.05},
+    {name: 'Ricker, overshoot', text: 'x*exp(1.8*(1-x))', r: [0, 2], t: 0.5, x0: 0.2},
+    {name: 'Branching process', text: '0.2+0.3*x+0.5*x^2', r: [0, 1], t: 0.5, x0: 0, note: 'Generating function of offspring numbers 0, 1, 2 with probabilities 0.2, 0.3, 0.5. Its fixed point 0.4 is the extinction probability.'},
+  ]},
+  {g: 'Curves', items: [
+    {name: 'Gamma 2.2', text: 'x^2.2', r: [0, 1], t: 0.5, x0: 0.9},
+    {name: 'Logistic step', text: 'x+0.9*x*(1-x)', r: [0, 1], t: 0.5, x0: 0.02},
+  ]},
+  {g: 'Classics', items: [
+    {name: 'eˣ (half-exponential)', text: 'e^x', r: [-3, 3], t: 0.5, x0: 0, kneser: true},
+    {name: '√2ˣ', text: 'sqrt(2)^x', r: [-2, 6], t: 0.5, x0: 0},
+    {name: 'sin x', text: 'sin(x)', r: [0, 3], t: 0.5, x0: 1.5},
+    {name: 'cos x', text: 'cos(x)', r: [-1, 2], t: 0.5, x0: 0},
+  ]},
+];
+const EXAMPLE_TABLE = `# Example only: spawners → recruits next year (a fitted curve, in thousands)
+0, 0
+500, 1180
+1000, 2010
+2000, 3050
+3000, 3560
+4000, 3810
+5000, 3930
+6000, 3990
+8000, 4030
+10000, 4040`;
+
+const S = {mode: 'formula', text: '', range: [0, 1], t: 0.5, x0: 0.1, sess: null, kneser: false, vs: [], ex: 'table', pick: {}, preset: null, hover: null};
+
+// ---------------- the plots ----------------
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return {g, w, h};
+}
+function niceTicks(a, b, n) {
+  const span = b - a, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0))), m = step0 / p;
+  const step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9 * span; v += step) out.push(Math.abs(v) < 1e-12 * span ? 0 : v);
+  return out;
+}
+const tickLabel = v => { const a = Math.abs(v); return a >= 1e4 || (a > 0 && a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(6)); };
+function frame(g, w, h, X, Y, xl, yl) {
+  const P = {l: 52, r: 12, t: 12, b: 30};
+  const sx = x => P.l + (x - X[0]) / (X[1] - X[0]) * (w - P.l - P.r), sy = y => h - P.b - (y - Y[0]) / (Y[1] - Y[0]) * (h - P.t - P.b);
+  g.font = '11px "IBM Plex Mono", monospace'; g.lineWidth = 1;
+  g.fillStyle = css('--muted'); g.strokeStyle = css('--grid');
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const v of niceTicks(X[0], X[1], Math.max(3, Math.floor(w / 90)))) { g.beginPath(); g.moveTo(sx(v), P.t); g.lineTo(sx(v), h - P.b); g.stroke(); g.fillText(tickLabel(v), sx(v), h - P.b + 6); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of niceTicks(Y[0], Y[1], Math.max(3, Math.floor(h / 60)))) { g.beginPath(); g.moveTo(P.l, sy(v)); g.lineTo(w - P.r, sy(v)); g.stroke(); g.fillText(tickLabel(v), P.l - 6, sy(v)); }
+  g.strokeStyle = css('--line'); g.strokeRect(P.l, P.t, w - P.l - P.r, h - P.t - P.b);
+  g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(yl, P.l + 6, P.t + 16); g.textAlign = 'right'; g.fillText(xl, w - P.r - 4, h - P.b - 4);
+  return {sx, sy, P, ix: px => X[0] + (px - P.l) / (w - P.l - P.r) * (X[1] - X[0])};
+}
+function curve(g, sx, sy, xs, fn, Y, color, width, dash) {
+  g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []); g.beginPath();
+  let pen = false; const span = Y[1] - Y[0];
+  for (const x of xs) {
+    const y = fn(x);
+    if (!Number.isFinite(y) || y < Y[0] - span || y > Y[1] + span) { pen = false; continue; }
+    if (pen) g.lineTo(sx(x), sy(y)); else { g.moveTo(sx(x), sy(y)); pen = true; }
+  }
+  g.stroke(); g.setLineDash([]);
+}
+const ft = (x, t, w) => S.kneser ? E.Kneser.ft(x, t) : S.sess ? S.sess.ft(x, t, w) : NaN;
+const f1 = x => S.kneser ? Math.exp(x) : S.sess.f0(x);
+const pieceChoice = x => {             // the answer the user picked for the piece containing x
+  if (!S.sess) return 'canon';
+  const y = S.sess.toY(x), i = S.sess.regions.findIndex(r => y > r.lo && y < r.hi);
+  return S.pick[i] || 'canon';
+};
+const ftU = (x, t) => ft(x, t, pieceChoice(x));
+const ftOther = (x, t) => ft(x, t, pieceChoice(x) === 'alt' ? 'canon' : 'alt');
+
+function drawMap() {
+  const cv = $('cvMap'), {g, w, h} = setupCanvas(cv);
+  if (!S.sess && !S.kneser) return;
+  const X = S.range, pad = 0.04 * (X[1] - X[0]), Y = [X[0] - pad, X[1] + pad];
+  const F = frame(g, w, h, X, Y, 'x', 'y'), xs = [];
+  for (let i = 0; i <= 360; i++) xs.push(X[0] + (X[1] - X[0]) * i / 360);
+  g.save(); g.beginPath(); g.rect(F.P.l, F.P.t, w - F.P.l - F.P.r, h - F.P.t - F.P.b); g.clip();
+  curve(g, F.sx, F.sy, xs, x => x, Y, css('--muted'), 1, [2, 4]);
+  for (const t of [0.25, 0.5, 0.75]) curve(g, F.sx, F.sy, xs, x => ftU(x, t), Y, css('--fan'), 1.2);
+  curve(g, F.sx, F.sy, xs, f1, Y, css('--ink'), 1.8);
+  const twoAlt = S.vs.some(v => v.status === 'two');
+  if (twoAlt) curve(g, F.sx, F.sy, xs, x => ftOther(x, S.t), Y, css('--alt'), 1.6, [6, 4]);
+  curve(g, F.sx, F.sy, xs, x => ftU(x, S.t), Y, css('--accent'), 2.6);
+  if (S.sess) for (const p of S.sess.fixed) if (p.x >= X[0] && p.x <= X[1]) {
+    g.fillStyle = p.type === 'attr' ? css('--good') : p.type === 'rep' ? css('--crit') : css('--warn');
+    g.beginPath(); g.arc(F.sx(p.x), F.sy(p.x), 4.5, 0, 7); g.fill();
+  }
+  if (S.hover != null) {
+    const x = S.hover, y = ftU(x, S.t);
+    g.strokeStyle = css('--muted'); g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(F.sx(x), F.P.t); g.lineTo(F.sx(x), h - F.P.b); g.stroke(); g.setLineDash([]);
+    if (Number.isFinite(y)) { g.fillStyle = css('--accent'); g.beginPath(); g.arc(F.sx(x), F.sy(y), 4, 0, 7); g.fill(); }
+  }
+  g.restore();
+  $('lgAlt').hidden = !twoAlt;
+  cv._F = F;
+}
+function drawTraj() {
+  const cv = $('cvTraj'), {g, w, h} = setupCanvas(cv);
+  if (!S.sess && !S.kneser) return;
+  const N = S.kneser ? 2 : 6, x0 = S.x0, ts = [], ys = [];
+  for (let i = 0; i <= 300; i++) { const t = N * i / 300; ts.push(t); ys.push(ftU(x0, t)); }
+  const dots = []; let y = x0;
+  for (let n = 0; n <= N; n++) { dots.push([n, y]); y = f1(y); }
+  const vals = [...ys, ...dots.map(d => d[1])].filter(Number.isFinite);
+  let lo = Math.min(...vals, S.range[0]), hi = Math.max(...vals, S.range[1]);
+  if (S.kneser) { lo = Math.min(...vals); hi = Math.max(...vals); }
+  const pd = 0.06 * (hi - lo || 1), Y = [lo - pd, hi + pd];
+  const F = frame(g, w, h, [0, N], Y, 'time (steps)', 'x');
+  g.save(); g.beginPath(); g.rect(F.P.l, F.P.t, w - F.P.l - F.P.r, h - F.P.t - F.P.b); g.clip();
+  curve(g, F.sx, F.sy, ts, t => ftU(x0, t), Y, css('--accent'), 2.4);
+  g.fillStyle = css('--ink');
+  for (const [n, v] of dots) if (Number.isFinite(v)) { g.beginPath(); g.arc(F.sx(n), F.sy(v), 4.5, 0, 7); g.fill(); }
+  const yt = ftU(x0, S.t);
+  if (Number.isFinite(yt) && S.t >= 0 && S.t <= N) { g.strokeStyle = css('--accent'); g.lineWidth = 2; g.beginPath(); g.arc(F.sx(S.t), F.sy(yt), 6, 0, 7); g.stroke(); }
+  g.restore();
+  cv._F = F; cv._Y = Y;
+}
+function drawAll() { drawMap(); drawTraj(); pointInfo(); }
+
+// ---------------- verdicts ----------------
+const PILL = {unique: ['good', 'One canonical answer'], agree: ['good', 'Both ends agree'], two: ['warn', 'Two answers'], choice: ['warn', 'No canonical answer'], flip: ['crit', 'No real fractional step'], none: ['crit', 'Not iterable here']};
+function meter(label, v, floor, tone) {
+  const pos = v => Math.max(0, Math.min(1, (Math.log10(Math.max(v, 1e-16)) + 16) / 15));
+  return `<div class="meter"><span>${label}</span><span class="mbar"><b style="width:${(100 * pos(v)).toFixed(1)}%;background:var(--${tone})"></b>${floor ? `<s style="left:${(100 * pos(floor)).toFixed(1)}%" title="numerical floor"></s>` : ''}</span><span class="num">${fmt(v)}</span></div>`;
+}
+function renderVerdicts() {
+  const box = $('verdicts');
+  if (S.kneser) {
+    box.innerHTML = `<div class="vcard"><div class="vhead"><span class="num small">all real x</span><span class="pill good">One canonical answer</span></div>
+      <div class="vtext">eˣ has no real fixed point, so no smoothness rule on the line applies, and real data alone cannot select (Abel, Thm 3.3). Kneser's rule selects at the complex fixed point L ≈ 0.3181 + 1.3372i. The Selection Theorem says this chart exists (machine-checked), is the only good ⋄-chart (proof by hand, now being independently read), and that its end at L is forced.</div>
+      ${meter('accuracy', 2.3e-6, 0, 'accent')}<div class="small muted">Accuracy: the certified bound on the data, |tet − u₀| ≤ 2.3·10⁻⁶ on the core strip. See Tetration for the provenance.</div></div>`;
+    return;
+  }
+  box.innerHTML = S.vs.map((v, i) => {
+    const [tone, label] = PILL[v.status];
+    let body = `<div class="vtext">${v.why}</div>`;
+    if (v.status === 'two' || v.status === 'agree') body += meter('gap', v.gap, v.floor, v.status === 'two' ? 'warn' : 'good');
+    if (Number.isFinite(v.selfErr)) body += meter('self-check', Math.max(v.selfErr, 1e-16), 0, 'accent');
+    if (v.status === 'two') {
+      const k = v.canon, a = v.alt, nm = q => Number.isFinite(q.at) ? `smooth at ${fmt(q.at)}` : 'smooth at ∞', cur = S.pick[i] || 'canon';
+      body += `<div class="choose"><button class="chip ${cur === 'canon' ? 'on' : ''}" data-pick="${i}:canon">${nm(k)}</button><button class="chip ${cur === 'alt' ? 'on' : ''}" data-pick="${i}:alt">${nm(a)}</button></div>`;
+    }
+    const ends = `${fmt(v.lo)} … ${fmt(v.hi)}`;
+    return `<div class="vcard"><div class="vhead"><span class="num small">${ends}</span><span class="pill ${tone}">${label}</span></div>${body}</div>`;
+  }).join('') || '<div class="muted">No piece of the range could be iterated.</div>';
+}
+$('verdicts').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const [i, w] = b.dataset.pick.split(':'); S.pick[+i] = w; renderVerdicts(); drawAll(); renderExport();
+});
+
+function pointInfo() {
+  const x = S.hover != null ? S.hover : S.x0;
+  if (!S.sess && !S.kneser) { $('pointinfo').textContent = ''; return; }
+  const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px"><span class="muted">${k}</span><span class="num">${v}</span></div>`;
+  let h = row('x', fmt(x, 6)) + row('f(x)', fmt(f1(x), 6)) + row(`f<sup>${fmt(S.t, 4)}</sup>(x)`, fmt(ftU(x, S.t), 8));
+  if (S.vs.some(v => v.status === 'two')) h += row('other answer', fmt(ftOther(x, S.t), 8));
+  $('pointinfo').innerHTML = h;
+}
+
+// ---------------- export ----------------
+function sig(v) { return Number.isFinite(v) ? (+v.toPrecision(12)).toString() : 'nan'; }
+function abelTables() {
+  // per piece: x and the Abel coordinate A on a grid that is uniform in A (dense near the fixed points)
+  const out = [];
+  if (!S.sess) return out;
+  S.sess.regions.forEach((r, i) => {
+    const v = S.vs[i]; if (!v || !['unique', 'agree', 'two', 'choice'].includes(v.status)) return;
+    const which = S.pick[i] || 'canon', L = S.sess.toX(r.L), H = S.sess.toX(r.H), e = 2e-3 * (H - L);
+    const a0 = S.sess.A(L + e, which), a1 = S.sess.A(H - e, which);
+    if (!Number.isFinite(a0) || !Number.isFinite(a1)) return;
+    const X = [], A = [], n = 240;
+    for (let j = 0; j <= n; j++) {
+      const u = a0 + (a1 - a0) * j / n, m = which === 'alt' ? r.alt : r.canon, y = m.Ainv(u, m.sm ? 'smooth' : 'piece');
+      if (Number.isFinite(y)) { X.push(S.sess.toX(y)); A.push(u); }
+    }
+    const ord = X.map((_, k) => k).sort((p, q) => X[p] - X[q]);
+    out.push({i, lo: v.lo, hi: v.hi, X: ord.map(k => X[k]), A: ord.map(k => A[k]), rule: v.status === 'choice' ? 'a seed (no canonical rule)' : (which === 'alt' ? v.alt : v.canon).kind});
+  });
+  return out;
+}
+function exportAccuracy(T) {        // how well the exported tables reproduce the engine's fᵗ
+  let worst = 0;
+  for (const p of T) {
+    if (p.X.length < 4) continue;
+    const A = E.pchip(p.X, p.A), inc = p.A[p.A.length - 1] > p.A[0];
+    const ax = inc ? p.A : [...p.A].reverse(), xx = inc ? p.X : [...p.X].reverse(), Ai = E.pchip(ax, xx);
+    const scale = Math.abs(p.hi - p.lo);
+    for (let k = 1; k < 20; k++) {
+      const x = p.X[0] + (p.X[p.X.length - 1] - p.X[0]) * k / 20, want = ftU(x, 0.5), got = Ai(A(x) + 0.5);
+      if (Number.isFinite(want) && Number.isFinite(got)) worst = Math.max(worst, Math.abs(got - want) / scale);
+    }
+  }
+  return worst;
+}
+function renderExport() {
+  const pre = $('code'), note = $('expnote'); let txt = '', nt = '';
+  if (S.kneser) {
+    if (S.ex === 'table') {
+      txt = 'x,exp(x),exp^t(x)  t=' + sig(S.t) + '\n';
+      for (let i = 0; i <= 60; i++) { const x = S.range[0] + (S.range[1] - S.range[0]) * i / 60; txt += `${sig(x)},${sig(Math.exp(x))},${sig(E.Kneser.ft(x, S.t))}\n`; }
+      nt = 'Kneser\'s fractional iterate of eˣ, from the certified approximant (about 6 correct digits).';
+    } else {
+      txt = S.ex === 'py' ? '# Kneser\'s eˣ needs its 5920-pole approximant (450 KB of data); a table export is the practical route.\n# Switch to Table, or use the Tetration tab for single values.' : '// Kneser\'s eˣ needs its 5920-pole approximant (450 KB of data); a table export is the practical route.';
+    }
+  } else if (S.sess) {
+    const T = abelTables(), t = S.t;
+    if (S.ex === 'table') {
+      txt = `x,f(x),f^t(x)   f = ${S.sess.label}, t = ${sig(t)}\n`;
+      const [a, b] = S.range;
+      for (let i = 0; i <= 100; i++) { const x = a + (b - a) * i / 100; txt += `${sig(x)},${sig(f1(x))},${sig(ftU(x, t))}\n`; }
+      nt = `101 rows over the range. Blank values (nan) are points where fᵗ is not defined.`;
+    } else {
+      const acc = exportAccuracy(T), py = S.ex === 'py';
+      const arr = v => (py ? '[' : '[') + v.map(sig).join(', ') + ']';
+      if (py) {
+        txt = `# Halfstep export: fractional iterates of f(x) = ${S.sess.label}\n# f^t(x) = A^-1(A(x) + t) with A the Abel coordinate of each piece (A(f(x)) = A(x) + 1).\n# Valid for x strictly inside a piece, and for t while A(x) + t stays inside the piece's table.\nimport numpy as np\nfrom scipy.interpolate import PchipInterpolator\n\nPIECES = [\n`;
+        for (const p of T) txt += `    # piece ${fmt(p.lo)} .. ${fmt(p.hi)}, rule: ${p.rule}\n    (${sig(p.lo)}, ${sig(p.hi)},\n     np.array(${arr(p.X)}),\n     np.array(${arr(p.A)})),\n`;
+        txt += `]\n_CH = []\nfor lo, hi, X, A in PIECES:\n    o = np.argsort(A)\n    _CH.append((lo, hi, PchipInterpolator(X, A), PchipInterpolator(A[o], X[o]), A.min(), A.max()))\n\ndef f_t(x, t):\n    """f applied t times (t may be fractional or negative). Returns nan outside the tables."""\n    for lo, hi, A, Ainv, amin, amax in _CH:\n        if lo < x < hi:\n            u = float(A(x)) + t\n            return float(Ainv(u)) if amin <= u <= amax else float('nan')\n    return float('nan')\n\n# example: the 1/12 step\n# print(f_t(${sig((S.range[0] + S.range[1]) / 2)}, 1/12))\n`;
+      } else {
+        txt = `// Halfstep export: fractional iterates of f(x) = ${S.sess.label}\n// fT(x, t) = A^-1(A(x) + t) with A the Abel coordinate of each piece (A(f(x)) = A(x) + 1).\nconst PIECES = [\n`;
+        for (const p of T) txt += `  // piece ${fmt(p.lo)} .. ${fmt(p.hi)}, rule: ${p.rule}\n  {lo: ${sig(p.lo)}, hi: ${sig(p.hi)}, X: ${arr(p.X)}, A: ${arr(p.A)}},\n`;
+        txt += `];\n${E.pchip.toString().replace(/^function pchip/, 'function pchip')}\nconst CH = PIECES.map(p => { const o = p.A.map((_, i) => i).sort((i, j) => p.A[i] - p.A[j]);\n  return {...p, Af: pchip(p.X, p.A), Ai: pchip(o.map(i => p.A[i]), o.map(i => p.X[i])), amin: p.A[o[0]], amax: p.A[o[o.length - 1]]}; });\nexport function fT(x, t) {\n  const c = CH.find(c => x > c.lo && x < c.hi); if (!c) return NaN;\n  const u = c.Af(x) + t; return u >= c.amin && u <= c.amax ? c.Ai(u) : NaN;\n}\n`;
+      }
+      nt = T.length ? `The exported tables reproduce this page's f^½ to within ${fmt(acc)} of the piece's width. For more digits, add rows or use the Table export at the t you need.` : 'Nothing to export: no piece of the range has a fractional step.';
+    }
+  }
+  pre.textContent = txt; note.textContent = nt;
+}
+document.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => {
+  S.ex = b.dataset.ex; document.querySelectorAll('[data-ex]').forEach(c => c.setAttribute('aria-pressed', c === b)); renderExport();
+}));
+$('copy').addEventListener('click', () => {
+  const t = $('code').textContent;
+  const done = m => { $('copymsg').textContent = m; setTimeout(() => $('copymsg').textContent = '', 2500); };
+  try { navigator.clipboard.writeText(t).then(() => done('Copied.'), () => { selectCode(); done('Selected. Press Ctrl+C to copy.'); }); }
+  catch (e) { selectCode(); done('Selected. Press Ctrl+C to copy.'); }
+});
+function selectCode() { const r = document.createRange(); r.selectNodeContents($('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function stepCheck() {
+  const n = Math.max(1, Math.round(+$('nsub').value || 1));
+  if (S.kneser) {
+    let w = 0; for (const x of [-1, 0, 0.7, 1.5]) { let y = x; for (let k = 0; k < n; k++) y = E.Kneser.ft(y, 1 / n); w = Math.max(w, Math.abs(y - Math.exp(x)) / Math.exp(x)); }
+    $('stepcheck').innerHTML = `Check: f<sup>1/${n}</sup> composed ${n} times gives eˣ to within <span class="num">${fmt(w)}</span> (relative).`;
+    return;
+  }
+  if (!S.sess) return;
+  const xs = []; for (let i = 1; i < 30; i++) xs.push(S.range[0] + (S.range[1] - S.range[0]) * i / 30);
+  let w = 0;
+  for (const x of xs) { let y = x; for (let k = 0; k < n; k++) y = ftU(y, 1 / n); const fx = f1(x), st = Math.abs(fx - x), e = Math.abs(y - fx) / st; if (st > 1e-9 * (1 + Math.abs(x)) && Number.isFinite(e)) w = Math.max(w, e); }
+  const ok = S.vs.some(v => ['unique', 'agree', 'two', 'choice'].includes(v.status));
+  $('stepcheck').innerHTML = ok ? `Check: f<sup>1/${n}</sup> composed ${n} times gives f back to within <span class="num">${fmt(w)}</span> of a full step.` : '<span style="color:var(--crit)">No fractional step exists here, so there is nothing to convert.</span>';
+}
+$('nsub').addEventListener('change', stepCheck);
+$('useN').addEventListener('click', () => { const n = Math.max(1, Math.round(+$('nsub').value || 1)); setT(1 / n); stepCheck(); });
+
+// ---------------- input ----------------
+function setT(t) {
+  S.t = t; $('tshow').textContent = fmt(t, 4); $('tnum').value = +t.toFixed(6);
+  $('tslide').value = Math.max(-1, Math.min(2, t)); drawAll(); renderExport();
+}
+$('tslide').addEventListener('input', e => setT(+e.target.value));
+$('tnum').addEventListener('change', e => { const v = +e.target.value; if (Number.isFinite(v)) setT(v); });
+$('quick').innerHTML = [['½', 0.5], ['⅓', 1 / 3], ['¼', 0.25], ['1/12', 1 / 12], ['1/52', 1 / 52], ['1', 1], ['−½', -0.5], ['3/2', 1.5]]
+  .map(([l, v]) => `<button class="chip" data-t="${v}">t = ${l}</button>`).join('');
+$('quick').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setT(+b.dataset.t); });
+
+$('presets').innerHTML = PRESETS.map((G, gi) => `<div class="pgroup"><span>${G.g}</span>${G.items.map((p, k) => `<button class="chip" data-p="${gi}:${k}">${p.name}</button>`).join('')}</div>`).join('') +
+  `<div class="pgroup"><span>Data</span><button class="chip" data-p="table">Example table</button></div>`;
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  if (b.dataset.p === 'table') { setMode('table'); $('tbl').value = EXAMPLE_TABLE; $('ra').value = 0; $('rb').value = 10000; S.x0 = 300; S.preset = 'table'; compute(1 / 12); return; }
+  const [gi, k] = b.dataset.p.split(':').map(Number), p = PRESETS[gi].items[k];
+  setMode('formula'); $('fx').value = p.text; $('ra').value = p.r[0]; $('rb').value = p.r[1]; S.x0 = p.x0; S.preset = b.dataset.p;
+  compute(p.t);
+});
+function markPreset() { document.querySelectorAll('#presets [data-p]').forEach(c => c.classList.toggle('on', c.dataset.p === S.preset)); }
+function setMode(m) {
+  S.mode = m; $('mFormula').setAttribute('aria-pressed', m === 'formula'); $('mTable').setAttribute('aria-pressed', m === 'table');
+  $('tablebox').hidden = m !== 'table'; $('fxfield').style.visibility = m === 'table' ? 'hidden' : 'visible';
+}
+$('mFormula').addEventListener('click', () => setMode('formula'));
+$('mTable').addEventListener('click', () => { setMode('table'); if (!$('tbl').value.trim()) $('tbl').value = EXAMPLE_TABLE; });
+$('run').addEventListener('click', () => { S.preset = null; compute(); });
+$('fx').addEventListener('keydown', e => { if (e.key === 'Enter') { S.preset = null; compute(); } });
+
+const isExp = s => /^\s*(e\s*\^\s*\(?\s*x\s*\)?|exp\s*\(\s*x\s*\))\s*$/.test(s);
+function compute(t) {
+  $('err').textContent = ''; markPreset();
+  const a = +$('ra').value, b = +$('rb').value;
+  if (!(b > a)) { $('err').textContent = 'The range needs two numbers with the first smaller than the second.'; return; }
+  S.range = [a, b]; S.pick = {}; S.hover = null;
+  if (!(S.x0 > a && S.x0 < b)) S.x0 = a + 0.1 * (b - a);
+  $('run').textContent = 'Computing…'; $('run').disabled = true;
+  setTimeout(() => {
+    try {
+      if (S.mode === 'formula' && isExp($('fx').value)) {
+        S.sess = null; S.vs = [];
+        if (!E.Kneser.data) { $('err').textContent = 'Loading Kneser\'s data…'; loadKneser().then(() => { $('err').textContent = ''; compute(t); }); return; }
+        S.kneser = true;
+      } else {
+        S.kneser = false;
+        const spec = S.mode === 'formula' ? {kind: 'formula', text: $('fx').value} : {kind: 'table', ...E.parseTable($('tbl').value)};
+        S.sess = new E.Session(spec, S.range);
+        S.vs = S.sess.verdicts();
+      }
+      renderVerdicts(); stepCheck();
+      setT(t != null ? t : S.t);
+      try { localStorage.setItem('halfstep', JSON.stringify({mode: S.mode, fx: $('fx').value, tbl: $('tbl').value, a, b})); } catch (e) {}
+    } catch (e) {
+      S.sess = null; S.vs = []; S.kneser = false; $('verdicts').innerHTML = ''; drawAll(); renderExport();
+      $('err').textContent = e.message || String(e);
+    } finally { $('run').textContent = 'Compute'; $('run').disabled = false; }
+  }, 20);
+}
+
+// ---------------- pointer on the plots ----------------
+function hoverMap(e) {
+  const cv = $('cvMap'), F = cv._F; if (!F) return;
+  const r = cv.getBoundingClientRect(), x = F.ix(e.clientX - r.left);
+  if (x < S.range[0] || x > S.range[1]) { leaveMap(); return; }
+  S.hover = x; drawMap(); pointInfo();
+  const ro = $('roMap'); ro.hidden = false; ro.innerHTML = `x ${fmt(x, 5)} → f<sup>${fmt(S.t, 3)}</sup> ${fmt(ftU(x, S.t), 6)}`;
+}
+function leaveMap() { S.hover = null; $('roMap').hidden = true; drawMap(); pointInfo(); }
+$('cvMap').addEventListener('pointermove', hoverMap); $('cvMap').addEventListener('pointerleave', leaveMap);
+$('cvMap').addEventListener('pointerdown', e => { hoverMap(e); if (S.hover != null) { S.x0 = S.hover; drawTraj(); } });
+function dragTraj(e) {
+  if (!(e.buttons & 1) && e.type !== 'pointerdown') return;
+  const cv = $('cvTraj'), F = cv._F; if (!F) return;
+  const r = cv.getBoundingClientRect(), py = e.clientY - r.top, Y = cv._Y;
+  const v = Y[0] + (Y[1] - Y[0]) * (r.height - 30 - py) / (r.height - 42);
+  if (Number.isFinite(v)) { S.x0 = Math.max(S.range[0], Math.min(S.range[1], v)); drawTraj(); pointInfo(); }
+}
+$('cvTraj').addEventListener('pointerdown', dragTraj); $('cvTraj').addEventListener('pointermove', dragTraj);
+
+// ---------------- Kneser data ----------------
+let kneserP = null;
+function loadKneser() {
+  return kneserP || (kneserP = fetch('data/c0_u0.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => E.Kneser.load(j)).catch(e => { kneserP = null; $('err').textContent = `Couldn't load Kneser's data (${e.message}).`; throw e; }));
+}
+
+// ---------------- tetration tab ----------------
+const ETA = Math.exp(1 / Math.E);
+const TB = {base: 'e', sess: null};
+function baseVal() { return {e: Math.E, sqrt2: Math.SQRT2, '1.3': 1.3, eta: ETA}[TB.base]; }
+function tetFns() {
+  if (TB.base === 'e') return {tet: x => E.Kneser.tet(x), slog: y => E.Kneser.slog(y), ft: (x, t) => E.Kneser.ft(x, t), f: Math.exp};
+  const b = baseVal();
+  if (!TB.sess || TB.sess._b !== b) { TB.sess = new E.Session({kind: 'formula', text: `${b}^x`}, [-4, 1.2 * (b === ETA ? Math.E : 6)]); TB.sess._b = b; }
+  const s = TB.sess;
+  return {tet: x => s.ft(1, x), slog: y => { const a1 = s.A(1); return s.A(y) - a1; }, ft: (x, t) => s.ft(x, t), f: x => Math.pow(b, x)};
+}
+function tetRender() {
+  const ready = TB.base !== 'e' || E.Kneser.data;
+  if (!ready) { $('ttet').textContent = 'loading…'; loadKneser().then(tetRender, () => {}); return; }
+  const F = tetFns(), x = +$('tx').value, y = +$('ty').value, z = +$('tz').value, t = +$('tt').value;
+  $('ttet').textContent = fmt(F.tet(x), 10); $('tslog').textContent = fmt(F.slog(y), 10); $('tht').textContent = fmt(F.ft(z, t), 10);
+  const back = F.slog(F.tet(x)), h = F.ft(F.ft(z, t), t), want = F.ft(z, 2 * t);
+  $('tetcheck').innerHTML = `Consistency: slog(tet(${fmt(x)})) − ${fmt(x)} = <span class="num">${fmt(back - x)}</span>; applying the t-step twice versus the 2t-step: <span class="num">${fmt(h - want)}</span>.`;
+  $('tetplottitle').textContent = TB.base === 'e' ? 'e↑↑x for real heights (Kneser)' : `${fmt(baseVal(), 5)}↑↑x for real heights (regular iteration)`;
+  drawTet(F); renderProv();
+}
+function drawTet(F) {
+  const cv = $('cvTet'), {g, w, h} = setupCanvas(cv), e = TB.base === 'e';
+  const X = e ? [-1.95, 3] : [-1.95, 8], Y = e ? [-2.5, 9] : [-1, Math.min(6, baseVal() === ETA ? 3.2 : 4.5)];
+  const Fr = frame(g, w, h, X, Y, 'x', 'y'), xs = [];
+  for (let i = 0; i <= 400; i++) xs.push(X[0] + (X[1] - X[0]) * i / 400);
+  g.save(); g.beginPath(); g.rect(Fr.P.l, Fr.P.t, w - Fr.P.l - Fr.P.r, h - Fr.P.t - Fr.P.b); g.clip();
+  curve(g, Fr.sx, Fr.sy, xs, x => x, Y, css('--muted'), 1, [2, 4]);
+  curve(g, Fr.sx, Fr.sy, xs, F.f, Y, css('--ink'), 1.5);
+  curve(g, Fr.sx, Fr.sy, xs.filter((_, i) => i % 2 === 0), x => F.ft(x, 0.5), Y, css('--alt'), 2);
+  curve(g, Fr.sx, Fr.sy, xs.filter((_, i) => i % 2 === 0), F.tet, Y, css('--accent'), 2.6);
+  g.fillStyle = css('--accent');
+  for (let n = -1; n <= 4; n++) { const v = F.tet(n); if (Number.isFinite(v) && v < Y[1]) { g.beginPath(); g.arc(Fr.sx(n), Fr.sy(v), 4, 0, 7); g.fill(); } }
+  g.restore(); cv._F = Fr; cv._Fn = F;
+}
+$('cvTet').addEventListener('pointermove', e => {
+  const cv = $('cvTet'), Fr = cv._F; if (!Fr) return;
+  const r = cv.getBoundingClientRect(), x = Fr.ix(e.clientX - r.left), ro = $('roTet');
+  ro.hidden = false; ro.textContent = `x ${fmt(x, 4)}   tet ${fmt(cv._Fn.tet(x), 6)}   half-step ${fmt(cv._Fn.ft(x, 0.5), 6)}`;
+});
+$('cvTet').addEventListener('pointerleave', () => $('roTet').hidden = true);
+$('tbase').addEventListener('change', e => { TB.base = e.target.value; tetRender(); });
+['tx', 'ty', 'tz', 'tt'].forEach(id => $(id).addEventListener('input', tetRender));
+
+const B = (k, t) => `<span class="badge b-${k}">${t}</span>`;
+function renderProv() {
+  const rows = TB.base === 'e' ? [
+    [B('lean', 'Lean'), 'Kneser\'s Abel chart for exp exists. Machine-checked with no hypotheses (ocac_2, abelChartData_exp, October 2026).'],
+    [B('cert', 'Certified'), 'The data behind these numbers is a sum of 5920 poles with |tet − u₀| ≤ 2.3·10⁻⁶ on the core strip, proved in ball arithmetic (Arb). This assumes the independent check of the C0 existence lemma. The numbers on this page are floating-point evaluations of that data and are not themselves certified.'],
+    [B('hand', 'Proof'), 'Uniqueness: every good ⋄-chart of exp is Kneser\'s (the Selection Theorem, S2). Proved by hand; the independent reading is in progress.'],
+    [B('num', 'Check'), 'The half-exponential at 0 is 0.4985632879. This page and a strip-coordinate computation agree to 8·10⁻¹³.'],
+    [B('open', 'Open'), 'Kneser\'s chart for other bases b > e^(1/e). The input is proved for 2.3 ≤ b ≤ 4.5, the construction is not done yet, and beyond b⋄ (ln b⋄ ≈ 2.0·10¹¹) no such chart exists under the disc rule. That is why this page offers only base e above e^(1/e).'],
+  ] : [
+    [B('lean', 'Classical'), `For b ≤ e^(1/e), bˣ has a real fixed point it is attracted to (${fmt(TB.sess ? TB.sess.fixed[0].x : NaN, 6)}). Regular iteration there is the only fractional iterate smooth at that point (Koenigs, Szekeres–Kopell).`],
+    [B('num', 'Measured'), 'Below e^(1/e), the regular iterations at the two real fixed points differ by an amount too small for double precision to see. At √2 it is 3.6·10⁻²⁵ (research register, R8).'],
+    [B('open', 'Open'), 'Which of the two regular iterations is "the" one below e^(1/e) is a selection question with no settled answer (R8).'],
+  ];
+  $('prov').innerHTML = rows.map(([b, t]) => `<div>${b}<span>${t}</span></div>`).join('');
+}
+
+// ---------------- known / open table ----------------
+$('known').innerHTML = `<tr><th>Question</th><th>Status</th><th>In short</th></tr>` + [
+  ['Does every map have fractional steps?', B('lean', 'Theorem'), 'Yes, wherever it is increasing and has no fixed point inside the piece, and there are infinitely many. The freedom is one periodic function.'],
+  ['Can real data choose the step for eˣ?', B('lean', 'Theorem'), 'No. No rule that uses only the real line can pick one (Abel, Thm 3.3). The choice has to be made in the complex plane.'],
+  ['Is Kneser\'s half-exponential the right one?', B('hand', 'Proved, being read'), 'Within its class, yes: existence is machine-checked, uniqueness and the forced end are proved by hand. Independent readings of the end argument found no errors and two small repairs (October 2026).'],
+  ['Kneser\'s chart for every base b > e^(1/e)?', B('open', 'Open'), 'The input is proved for 2.3 ≤ b ≤ 4.5. Under the disc rule it is impossible beyond b⋄, with ln b⋄ ≈ 2.0·10¹¹.'],
+  ['Is the half-exponential convex?', B('open', 'Open'), 'Numerics support it. No proof.'],
+  ['Does a smooth answer exist at both ends of a piece?', B('lean', 'Theorem'), 'Only when the gap, the Mather invariant, is zero. This tool measures it for any map.'],
+  ['Pentation: which one?', B('num', 'Numerical'), 'Kneser\'s two descriptions give different answers at rank 5. They differ by |c₁| = 9.44·10⁻⁶.'],
+  ['The half-rank value H₇/₂(2) between e² and eᵉ?', B('open', 'Open'), 'It needs monotonicity in rank, which no current axiom gives. Without it, every value in the interval occurs.'],
+].map(([q, b, t]) => `<tr><td>${q}</td><td>${b}</td><td>${t}</td></tr>`).join('');
+
+// ---------------- tabs, theme, start ----------------
+const TABS = ['calc', 'tetration', 'how'];
+function route() {
+  const h = location.hash.slice(1), tab = TABS.includes(h) ? h : 'calc';
+  for (const t of TABS) $('v-' + t).hidden = t !== tab;
+  document.querySelectorAll('nav.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (tab === 'tetration') tetRender();
+  if (tab === 'calc') drawAll();
+}
+window.addEventListener('hashchange', route);
+const redraw = () => { if (!$('v-calc').hidden) drawAll(); if (!$('v-tetration').hidden && (TB.base !== 'e' || E.Kneser.data)) drawTet(tetFns()); };
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redraw, 120); });
+
+(function start() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('halfstep') || 'null'); } catch (e) {}
+  route();
+  if (saved && saved.fx) {
+    setMode(saved.mode || 'formula'); $('fx').value = saved.fx; $('tbl').value = saved.tbl || ''; $('ra').value = saved.a; $('rb').value = saved.b;
+    S.x0 = saved.a + 0.1 * (saved.b - saved.a); compute(0.5);
+  } else {
+    const p = PRESETS[0].items[1]; $('fx').value = p.text; $('ra').value = p.r[0]; $('rb').value = p.r[1]; S.x0 = p.x0; S.preset = '0:1'; compute(p.t);
+  }
+})();
+</script>

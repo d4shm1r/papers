@@ -1,0 +1,293 @@
+% ============================================================================
+%  stepcounter.tex --- Abel's Equation, Step by Step: a beginners' note.
+%  A six-part pedagogical note (1 November 2026). Build: ../build.sh stepcounter
+%  Style: no subsections; one line of text, one line of mathematics. Prose version: stepcounter-v1.tex.
+%  Part One: where A(f(x)) = A(x) + 1 comes from.  Part Two: A(f^n(x)) = A(x) + n.
+%  Part Three: many functions f_m sharing one counter: A(f_m(x)) = A(x) + c_m.
+%  Part Four: the step replaced by a function g: A(f(x)) = A(x) + g(x).
+%  Part Five: A on functions: A[UV] = A[U] + A[V] (series [map] notation).
+%  Part Six: order matters: B[UV] = B[U] + B[V] + C(U,V), ax+b example, overview of Parts 1-6.
+%  Companion to primer/ (Repeating Functions) and abelsets/ (Abel Sets).
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\newcommand{\iter}[1]{^{\circ #1}}
+\newtcolorbox{result}[1]{colback=orange!4,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=1pt,bottom=1pt,fonttitle=\bfseries\small,title={#1}}
+
+\newcounter{partno}
+\newcommand{\partheading}[2]{\par\needspace{8\baselineskip}\bigskip\stepcounter{partno}%
+  {\noindent\small\scshape Part \thepartno\par}\vspace{1pt}%
+  {\noindent\Large\bfseries #1\par}\vspace{2pt}{\noindent\itshape #2\par}\vspace{4pt}\hrule\vspace{6pt}}
+
+\title{\vspace{-1.4cm}\bfseries Abel's Equation, Step by Step}
+\author{Dashmir Mejdi\\[2pt]\normalsize\itshape Individual Researcher\\[2pt]\small\normalfont IG: @d4shm1r\quad TikTok: @d4shm1r}
+\date{1 November 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+% =====================================================================================
+\partheading{Where the equation comes from}{Label every point by how many steps it took to get there.}
+
+Start at a point $x_0$ and apply $f$ again and again.
+\[
+  x_0,\qquad x_1 = f(x_0),\qquad x_2 = f(x_1),\qquad x_3 = f(x_2),\qquad\ldots
+\]
+Each point is $f$ of the point before.
+\[
+  x_{n+1} = f(x_n)
+\]
+We want a counter $A$ that reads off the step number.
+\[
+  A(x_n) = n
+\]
+The next point has the next number.
+\[
+  A(x_{n+1}) = n + 1
+\]
+Replace $x_{n+1}$ by $f(x_n)$, and $n$ by $A(x_n)$.
+\[
+  A\bigl(f(x_n)\bigr) = A(x_n) + 1
+\]
+Ask for this at every point $x$.
+\begin{result}{Abel's equation (N.\,H. Abel, 1826)}
+\[
+  A\bigl(f(x)\bigr) = A(x) + 1
+\]
+\end{result}
+Example: doubling, $f(x) = 2x$, starting at $x_0 = 1$.
+\begin{center}
+\begin{tikzpicture}[x=1.4cm,y=0.75cm,>={Stealth[length=2mm]}]
+  \draw[gray!60] (-0.3,1.6) -- (7.3,1.6);
+  \node[left,font=\small] at (-0.3,1.6) {point $x$};
+  \foreach \p/\lab [count=\i from 0] in {0/1, 1.3/2, 3.0/4, 5.1/8, 7.0/16} {
+    \fill (\p,1.6) circle (1.6pt) coordinate (t\i);
+    \node[above,font=\small] at (\p,1.6) {$\lab$};
+  }
+  \foreach \a/\b in {0/1, 1/2, 2/3, 3/4}
+    \draw[->,orange!70!black,bend left=35] (t\a) to node[above,font=\scriptsize]{$f$} (t\b);
+  \draw[gray!60] (-0.3,0) -- (7.3,0);
+  \node[left,font=\small] at (-0.3,0) {count $A(x)$};
+  \foreach \i in {0,...,4} {
+    \fill ({1.75*\i},0) circle (1.6pt) coordinate (b\i);
+    \node[below,font=\small] at ({1.75*\i},0) {$\i$};
+  }
+  \foreach \a/\b in {0/1, 1/2, 2/3, 3/4}
+    \draw[->,blue!55!black,bend right=35] (b\a) to node[below,font=\scriptsize]{$+1$} (b\b);
+  \foreach \i in {0,...,4} \draw[->,dashed,gray] (t\i) -- (b\i);
+  \node[font=\small,gray!40!black,right] at (0,0.8) {$A$};
+\end{tikzpicture}
+\end{center}
+The count is the exponent of $2$.
+\[
+  A(x) = \log_2 x
+\]
+Check.
+\[
+  A(2x) = \log_2 2 + \log_2 x = A(x) + 1
+\]
+
+% =====================================================================================
+\partheading{From one step to $n$ steps}{Feed the equation into itself.}
+
+Abel's equation holds at every point, so also at the point $f(x)$.
+\[
+  A\bigl(f(f(x))\bigr) = A\bigl(f(x)\bigr) + 1
+\]
+Use the equation once more on the right.
+\[
+  A\bigl(f(f(x))\bigr) = A(x) + 1 + 1 = A(x) + 2
+\]
+Again, at the point $f(f(x))$.
+\[
+  A\bigl(f(f(f(x)))\bigr) = A\bigl(f(f(x))\bigr) + 1 = A(x) + 3
+\]
+Each $f$ peeled off the inside becomes one $+1$ on the outside. Write $f\iter n$ for $f$ applied $n$ times.
+\begin{result}{The iterated equation}
+\[
+  A\bigl(f\iter n(x)\bigr) = A\bigl(f\iter{(n-1)}(x)\bigr) + 1 = \cdots = A(x) + n
+\]
+\end{result}
+Check on doubling, where $f\iter n(x) = 2^{n}x$.
+\[
+  \log_2\bigl(2^{n}x\bigr) = \log_2 x + n
+\]
+Undo $A$ on both sides.
+\[
+  f\iter n(x) = A^{-1}\bigl(A(x) + n\bigr)
+\]
+Nothing forces $n$ to be a whole number: $n = \tfrac12$ gives half a step.
+\[
+  f\iter{1/2}(x) = 2^{\log_2 x + 1/2} = \sqrt2\,x,
+  \qquad
+  \sqrt2\cdot\sqrt2\,x = 2x
+\]
+
+% =====================================================================================
+\partheading{Many functions, one counter}{Each function $f_m$ moves the count by its own constant $c_m$.}
+
+Use the recipe with any constant $c_m$ in place of $n$.
+\[
+  f_m(x) = A^{-1}\bigl(A(x) + c_m\bigr),\qquad m = 1, 2, 3, \ldots
+\]
+Apply $A$ to both sides.
+\begin{result}{One counter for many functions}
+\[
+  A\bigl(f_m(x)\bigr) = A(x) + c_m
+\]
+\end{result}
+Example: $A = \ln$, so the recipe gives $f_m(x) = e^{c_m}x$.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$c_m$ & $\ln 2$ & $\ln 3$ & $-\ln 2$ & $\tfrac12\ln 2$\\
+$f_m(x)$ & $2x$ & $3x$ & $x/2$ & $\sqrt2\,x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Apply $f_1$, then $f_2$: the constants add.
+\[
+  A\bigl(f_2(f_1(x))\bigr) = A\bigl(f_1(x)\bigr) + c_2 = A(x) + c_1 + c_2
+\]
+Addition does not care about order, so neither do $f_1$ and $f_2$.
+\[
+  c_1 + c_2 = c_2 + c_1
+  \quad\Longrightarrow\quad
+  f_1\bigl(f_2(x)\bigr) = f_2\bigl(f_1(x)\bigr)
+\]
+So two functions that do not commute cannot share a counter.
+\[
+  f(x) = 2x,\quad g(x) = x + 1:
+  \qquad f(g(x)) = 2x + 2 \;\ne\; 2x + 1 = g(f(x))
+\]
+
+% =====================================================================================
+\partheading{When each step adds a different amount}{Replace the constant step by a function $g$.}
+
+So far every step was a constant. Now let the step depend on where you stand.
+\[
+  A\bigl(f(x)\bigr) = A(x) + g(x)
+\]
+Apply it at $f(x)$: the second step adds $g(f(x))$, not $g(x)$.
+\[
+  A\bigl(f(f(x))\bigr) = A\bigl(f(x)\bigr) + g\bigl(f(x)\bigr) = A(x) + g(x) + g\bigl(f(x)\bigr)
+\]
+Repeat $n$ times.
+\begin{result}{The iterated equation with a step function}
+\[
+  A\bigl(f\iter n(x)\bigr) = A(x) + g(x) + g\bigl(f(x)\bigr) + \cdots + g\bigl(f\iter{(n-1)}(x)\bigr)
+  = A(x) + \sum_{k=0}^{n-1} g\bigl(f\iter k(x)\bigr)
+\]
+\end{result}
+For a constant step this is Part 2; in general it is \emph{not} $n\cdot g(x)$.
+\[
+  g = 1:\ \textstyle\sum = n,\qquad g = c:\ \sum = nc
+\]
+Example: $f(x) = 2x$ and $g(x) = x$, with counter $A(x) = x$.
+\[
+  A(2x) = 2x = x + x = A(x) + g(x)
+\]
+Walk from $x = 3$ for $n = 4$ steps.
+\[
+  A(48) = A(3) + (3 + 6 + 12 + 24) = 3 + 45 = 48
+\]
+The equation is called the \emph{cohomological equation}, and the sum a \emph{Birkhoff sum}.
+
+% =====================================================================================
+\partheading{The counter of a function}{Composition becomes addition: $A[UV] = A[U] + A[V]$.}
+
+Back to constant steps: each $f_m$ of Part 3 adds the same $c_m$ wherever it starts, so the step belongs to the function.
+\[
+  A[U] = A\bigl(U(x)\bigr) - A(x)
+  \qquad\text{(round brackets: a point; square brackets: a function)}
+\]
+Write $UV$ for ``first $V$, then $U$'', and peel.
+\[
+  A\bigl(U(V(x))\bigr) = A\bigl(V(x)\bigr) + A[U] = A(x) + A[V] + A[U]
+\]
+Subtract $A(x)$.
+\begin{result}{The counter of a composition}
+\[
+  A[UV] = A[U] + A[V]
+\]
+\end{result}
+With $A = \ln$, $U(x) = ax$ and $V(x) = bx$, this is the rule of logarithms.
+\[
+  A[UV] = \ln(ab) = \ln a + \ln b
+\]
+The other rules of logarithms carry over.
+\[
+  A[\mathrm{id}] = 0,\qquad A[U^{-1}] = -A[U],\qquad A[U\iter n] = n\,A[U],\qquad A[U\iter{1/2}] = \tfrac12 A[U]
+\]
+All of this needs the step to be the same number everywhere; Part 4 dropped that for the place, Part 6 drops it for
+the order.
+
+% =====================================================================================
+\partheading{When the order matters}{A correction term: $B[UV] = B[U] + B[V] + C(U,V)$.}
+
+Take the two functions from Part 3 that do not commute.
+\[
+  U(x) = 2x,\quad V(x) = x + 1:
+  \qquad UV(x) = 2x + 2,\qquad VU(x) = 2x + 1
+\]
+An additive counter cannot tell them apart.
+\[
+  A[UV] = A[U] + A[V] = A[V] + A[U] = A[VU]
+\]
+Add a correction term $C$.
+\begin{result}{The counter with a correction}
+\[
+  B[UV] = B[U] + B[V] + C(U,V)
+\]
+\end{result}
+Swap the order: only $C$ changes.
+\[
+  B[UV] - B[VU] = C(U,V) - C(V,U)
+\]
+Example: maps $U(x) = ax + b$, with $B[U] = (\ln a,\ b)$, a pair added entry by entry.
+\[
+  U(V(x)) = a_1(a_2x + b_2) + b_1 = a_1a_2\,x + (a_1b_2 + b_1)
+\]
+The first entry adds; the second needs a correction.
+\[
+  B[UV] = B[U] + B[V] + \bigl(0,\ (a_1 - 1)\,b_2\bigr),
+  \qquad C(U,V) = \bigl(0,\ (a_1 - 1)\,b_2\bigr)
+\]
+For the pair above, $C$ is exactly what tells the two orders apart.
+\[
+  C(U,V) = (0,\ 1),\qquad C(V,U) = (0,\ 0)
+\]
+\needspace{10\baselineskip}
+Overview of Parts 1--6.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Part} & \textbf{equation} & \textbf{what it establishes}\\
+\midrule
+1 & $A(f(x)) = A(x) + 1$ & one step of $f$ becomes $+1$\\
+2 & $A(f\iter n(x)) = A(x) + n$ & $n$ steps become $+n$; then $n$ can be $\tfrac12$\\
+3 & $A(f_m(x)) = A(x) + c_m$ & many functions, one counter; they commute\\
+4 & $A(f(x)) = A(x) + g(x)$ & the step depends on \emph{where}; $n$ steps add up $g$\\
+5 & $A[UV] = A[U] + A[V]$ & composition becomes addition\\
+6 & $B[UV] = B[U] + B[V] + C(U,V)$ & the step depends on the \emph{order}; $C$ measures it\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

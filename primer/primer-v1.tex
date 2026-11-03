@@ -1,0 +1,471 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\iter}[1]{^{\circ #1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newtcolorbox{learned}{colback=blue!3,colframe=blue!45!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=What we learned}
+\newtcolorbox{idea}{colback=orange!4,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=The key idea}
+
+\newcounter{paper}
+\newcommand{\paper}[2]{\clearpage\stepcounter{paper}\setcounter{section}{0}%
+  {\noindent\small\scshape Paper \thepaper\par}\vspace{2pt}%
+  {\noindent\LARGE\bfseries #1\par}\vspace{4pt}{\noindent\itshape #2\par}\vspace{10pt}\hrule\vspace{8pt}}
+\renewcommand{\thesection}{\thepaper.\arabic{section}}
+
+\title{\bfseries Halfway Iterates\\[4pt]\large\normalfont Four short papers on doing a function ``half a time''}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\begin{minipage}{0.86\textwidth}
+\small
+Apply $f(x) = 2x$ twice and you get $4x$. Is there a function $g$ that you can apply twice to get $2x$? Yes:
+$g(x) = \sqrt2\,x$. Now ask the same of $e^{x}$: is there a $g$ with $g(g(x)) = e^{x}$? This booklet answers that
+question and the ones it leads to, in four short papers. Each paper has one idea, a few formulas derived step by step,
+and a table that checks the formulas with numbers.
+
+\medskip
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{1.} The Abel equation & how to iterate a function a fractional number of times\\
+\textbf{2.} The half-exponential & solving $g(g(x)) = e^{x}$; Kneser's complex fixed point\\
+\textbf{3.} The ladder of operations & $+,\ \times,\ \wedge$, towers, and why $2 \circ 2 = 4$ on every rung\\
+\textbf{4.} Towers and thresholds & when $a^{a^{a^{\cdots}}}$ converges; the bases $1.4447$, $1.6351$
+\end{tabular}
+
+\medskip
+\textbf{Notation.} $f\iter2 = f \circ f$, and in general $f\iter n$ is $f$ applied $n$ times; $f\iter 0$ is the identity.
+A \emph{half-iterate} of $f$ is a function $g$ with $g \circ g = f$; we also write it $f\iter{1/2}$.
+The tower ${}^{n}a$ is $a^{a^{\cdot^{\cdot^{a}}}}$ with $n$ copies of $a$.
+\end{minipage}
+\end{center}
+
+% =====================================================================================
+\paper{The Abel equation}{Counting steps turns iteration into addition.}
+
+\section{Iterating is hard, adding is easy}
+
+Applying $f(x) = x + 3$ five times gives $x + 15$: the iterates of a translation are just repeated addition, and
+there is no difficulty in going ``half a step'': $f\iter{1/2}(x) = x + 1.5$. Most functions are not translations. The idea
+of this paper is to \emph{make} them translations by changing the coordinate.
+
+\begin{idea}
+Find a function $A$ that counts the steps of $f$:
+\[
+  \boxed{\;A\bigl(f(x)\bigr) = A(x) + 1\;}
+  \qquad\text{(the Abel equation, 1826).}
+\]
+In the coordinate $u = A(x)$, applying $f$ means adding $1$. So applying it $t$ times means adding $t$, and
+\[
+  \boxed{\;f\iter t(x) = A^{-1}\bigl(A(x) + t\bigr)\;}
+\]
+works for every real $t$, including $t = \tfrac12$.
+\end{idea}
+
+\textbf{Why it works.} Apply the recipe twice, with $s$ then $t$:
+\[
+  f\iter s\bigl(f\iter t(x)\bigr) = A^{-1}\Bigl(A\bigl(A^{-1}(A(x) + t)\bigr) + s\Bigr) = A^{-1}\bigl(A(x) + t + s\bigr) = f\iter{(s+t)}(x).
+\]
+With $s = t = \tfrac12$ this is $f\iter{1/2}\circ f\iter{1/2} = f\iter1 = f$. And with $t = 1$,
+$A^{-1}(A(x) + 1) = A^{-1}(A(f(x))) = f(x)$, so the recipe gives back $f$ itself.
+
+\section{Four examples}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$f(x)$ & counting function $A(x)$ & $f\iter t(x)$ & half-iterate $f\iter{1/2}(x)$\\
+\midrule
+$x + c$ & $x/c$ & $x + tc$ & $x + c/2$\\
+$2x$ & $\log_{2} x$ & $2^{t}x$ & $\sqrt2\,x$\\
+$x^{2}$ ($x > 1$) & $\log_{2}\ln x$ & $x^{2^{t}}$ & $x^{\sqrt2}$\\
+$x^{2} + 2x$ ($x > 0$) & $\log_{2}\ln(x + 1)$ & $(x + 1)^{2^{t}} - 1$ & $(x + 1)^{\sqrt2} - 1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Deriving the third row.} For $f(x) = x^{2}$ we need $A(x^{2}) = A(x) + 1$. Taking logarithms turns squaring
+into doubling, $\ln(x^{2}) = 2\ln x$, and $\log_{2}$ turns doubling into adding $1$: $\log_{2}(2y) = \log_{2}y + 1$. So
+$A(x) = \log_{2}\ln x$. Then
+\[
+  f\iter t(x) = A^{-1}\bigl(\log_{2}\ln x + t\bigr) = \exp\bigl(2^{t}\ln x\bigr) = x^{2^{t}}.
+\]
+
+\textbf{Deriving the fourth row.} $x^{2} + 2x = (x + 1)^{2} - 1$. So $f$ is ``squaring, seen through the shift
+$\varphi(x) = x + 1$'': $f = \varphi^{-1}\circ(\text{square})\circ\varphi$. Whenever $f = \varphi^{-1}\circ g\circ\varphi$,
+\[
+  f\iter t = \varphi^{-1}\circ g\iter t\circ\varphi, \qquad A_{f} = A_{g}\circ\varphi .
+\]
+\emph{Check by numbers.} With $h(x) = (x + 1)^{\sqrt2} - 1$:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$x$ & $h(x)$ & $h(h(x))$ & $f(x) = x^{2} + 2x$\\
+\midrule
+$1$ & $1.6651$ & $3.0000$ & $3$\\
+$2$ & $3.7288$ & $8.0000$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(Indeed $h(h(x)) = \bigl((x+1)^{\sqrt2}\bigr)^{\sqrt2} - 1 = (x + 1)^{2} - 1$.)
+
+\section{Too many answers}
+
+If $A$ counts the steps of $f$, so does
+\[
+  B(x) = A(x) + p\bigl(A(x)\bigr) \qquad\text{for any } p \text{ with } p(u + 1) = p(u),
+\]
+because $B(f(x)) = A(x) + 1 + p(A(x) + 1) = B(x) + 1$. (We also need $1 + p' > 0$, so that $B$ stays increasing.)
+Each such $B$ gives its own half-iterate.
+
+\emph{Check by numbers.} For $f(x) = 2x$ take $A = \log_{2}x$ and the wiggle $p(u) = 0.05\sin(2\pi u)$:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& half-iterate at $x = 3$ & applied twice\\
+\midrule
+from $A$ (the straight one) & $\sqrt2\cdot3 = 4.2426$ & $6$\\
+from $B$ (the wiggled one) & $4.1280$ & $6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both are honest half-iterates of doubling. So ``the'' half-iterate needs a rule that picks one. For $2x$ the rule is
+easy: only the straight one is smooth at the fixed point $0$, where $2x$ looks like multiplication. For $e^{x}$ there
+is no real fixed point, which is what Paper~2 is about.
+
+\begin{learned}
+\begin{itemize}[nosep,leftmargin=*]
+\item A counting function $A$, with $A(f(x)) = A(x) + 1$, turns $f$ into ``$+1$'', and then $f\iter t = A^{-1}(A + t)$.
+\item Changing coordinates by $\varphi$ changes the iterates by $\varphi$ as well: $f\iter t = \varphi^{-1}\circ g\iter t\circ\varphi$.
+\item Counting functions are never unique: $A + p(A)$ with $p$ of period $1$ also works. A good answer needs a
+rule, and the rules come from fixed points.
+\end{itemize}
+\end{learned}
+
+% =====================================================================================
+\paper{The half-exponential}{Solving $g(g(x)) = e^{x}$, first by hand and then with a complex fixed point.}
+
+\section{What makes $e^{x}$ hard}
+
+The rule from Paper~1 needs a fixed point, and $e^{x}$ has no real one: $e^{x} \ge 1 + x > x$ for every $x$. So we
+start differently, from what the equation itself forces.
+
+\section{Everything is decided on one short interval}
+
+Let $g$ be increasing, with $g(g(x)) = e^{x}$, and put $c = g(0)$.
+
+\textbf{Step 1: $0 < c < 1$.} First, $g(c) = g(g(0)) = e^{0} = 1$. If $c \le 0$, then $g(c) \le g(0) = c \le 0$, which
+contradicts $g(c) = 1$. Next, $g(x) > x$ for all $x$: otherwise $g(x) \le x$ at some $x$ gives
+$e^{x} = g(g(x)) \le g(x) \le x$, which is impossible. So $1 = g(c) > c$.
+
+\textbf{Step 2: the chain.} Write $x_{0} = 0$ and $x_{k+1} = g(x_{k})$. Then two steps of $g$ are one step of $\exp$:
+\[
+  x_{k+2} = e^{x_{k}}:\qquad 0 \;\to\; c \;\to\; 1 \;\to\; e^{c} \;\to\; e \;\to\; e^{e^{c}} \;\to\; e^{e} \;\to\;\cdots
+\]
+
+\textbf{Step 3: the rest is forced.} Choose $g$ on $[0, c]$, increasing from $c$ to $1$ (the \emph{seed}). Then
+$g(g(x)) = e^{x}$ gives $g$ on the next interval, $g(y) = e^{g^{-1}(y)}$ for $y \in [c, 1]$; and so on to the right.
+Going left, $g(x) = g^{-1}(e^{x})$. So a half-exponential is the same thing as a seed on $[0, c]$.
+
+\section{A half-exponential you can write down}
+
+Take $c = \tfrac12$ and the simplest seed, a straight line. Steps 2--3 give, piece by piece:
+\[
+  g(x) =
+  \begin{cases}
+    e^{x} - \tfrac12, & -\ln 2 \le x \le 0\quad(\text{since } g^{-1}(y) = y - \tfrac12 \text{ on } [\tfrac12, 1]),\\[2pt]
+    x + \tfrac12, & 0 \le x \le \tfrac12\quad(\text{the seed}),\\[2pt]
+    e^{\,x - 1/2}, & \tfrac12 \le x \le 1\quad(\text{since } g^{-1}(x) = x - \tfrac12),\\[2pt]
+    \sqrt e\;x, & 1 \le x \le \sqrt e\quad(\text{since } g^{-1}(x) = \tfrac12 + \ln x).
+  \end{cases}
+\]
+\emph{Check by numbers.}
+\begin{center}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$x$ & $g(x)$ & $g(g(x))$ & $e^{x}$\\
+\midrule
+$-0.5$ & $0.10653$ & $0.60653$ & $0.60653$\\
+$0$ & $0.5$ & $1$ & $1$\\
+$0.25$ & $0.75$ & $1.28403$ & $1.28403$\\
+$0.5$ & $1$ & $1.64872$ & $1.64872$\\
+$0.8$ & $1.34986$ & $2.22554$ & $2.22554$\\
+$1$ & $1.64872$ & $2.71828$ & $2.71828$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pieces even join with matching slopes. At $0$ and at $\tfrac12$ both sides have slope $1$, and at $1$ both have
+slope $\sqrt e$. The curvature jumps, though: it is $0$ for $x + \tfrac12$ and $1$ for $e^{x - 1/2}$. A smoother seed
+removes that jump. But even infinitely smooth half-exponentials are not unique (Paper~1, \S1.3), so smoothness alone
+cannot pick one.
+
+\section{The complex fixed point}
+
+$e^{x}$ has no real fixed point, but it has a complex one. Write $L = x + iy$ with $e^{L} = L$:
+\[
+  e^{x}(\cos y + i\sin y) = x + iy
+  \quad\Longrightarrow\quad
+  |L| = e^{x}, \qquad \arg L = y .
+\]
+So $L$ is a point whose distance from $0$ is $e^{\operatorname{Re} L}$ and whose angle is $\operatorname{Im} L$. To
+find it, run the equation backwards, $z \leftarrow \log z$. Near $L$ the logarithm shrinks distances by the factor
+$1/|L| \approx 0.7275$, so the iteration converges:
+\begin{center}
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+\toprule
+step & $z$ & step & $z$\\
+\midrule
+start & $i$ & $5$ & $0.2228 + 1.3094\,i$\\
+$1$ & $1.5708\,i$ & $10$ & $0.2982 + 1.3402\,i$\\
+$2$ & $0.4516 + 1.5708\,i$ & $20$ & $0.3177 + 1.3379\,i$\\
+$3$ & $0.4913 + 1.2909\,i$ & $40$ & $0.3181 + 1.3372\,i$\\
+\bottomrule
+\end{tabular}
+\[
+  L = 0.3181315\ldots + 1.3372357\ldots\,i, \qquad |L| = 1.3745570\ldots = e^{0.3181315\ldots}.
+\]
+\end{center}
+
+\section{Kneser's solution}
+
+Near $L$, $\exp$ acts like multiplication by $e^{L} = L$: it rotates by $\arg L \approx 76.6^{\circ}$ and stretches
+by $|L|$. That is a fixed point with a ``multiply'' rule, just like $2x$ at $0$ in Paper~1, and there the counting
+function is a logarithm, $A \approx \log(z - L)/\log L$. Kneser (1950) showed that this complex counting function can be
+bent so that it is real on the real line. The resulting half-exponential is real-analytic. It is the one that this
+complex fixed point selects, and it is the only one with that property. Its chain from \S2.2:
+\begin{center}
+\begin{tabular}{@{}c*{7}{c}@{}}
+\toprule
+$0$ & $\to\; 0.49856$ & $\to\; 1$ & $\to\; 1.64635$ & $\to\; e$ & $\to\; 5.18803$ & $\to\; 15.154$ & $\to\; 179.12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every second entry is $e$ to the power of the entry two places before, for example $e^{1.64635} = 5.18803$. And
+Kneser's $c = g(0) = 0.49856\ldots$ is close to the $\tfrac12$ of our hand-made solution.
+
+\begin{learned}
+\begin{itemize}[nosep,leftmargin=*]
+\item A half-exponential is decided by its values on $[0, c]$, $c = g(0) \in (0, 1)$, and every seed gives one.
+\item Real conditions, even smoothness, do not pick one out.
+\item $e^{z} = z$ has a complex solution $L$ with $|L| = e^{\operatorname{Re} L}$ and $\arg L = \operatorname{Im} L$.
+Its counting function, made real on $\R$, gives Kneser's half-exponential, with $g(0) = 0.49856\ldots$.
+\end{itemize}
+\end{learned}
+
+% =====================================================================================
+\paper{The ladder of operations}{Each operation is the previous one, repeated, and its inverse is a counting function.}
+
+\section{Repeating repetition}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+rung & $a \circ n$ means & example with $a = 2$, $n = 3$\\
+\midrule
+addition & $a + 1 + 1 + \cdots$ ($n$ ones) & $2 + 3 = 5$\\
+multiplication & $a + a + \cdots + a$ ($n$ times) & $2\cdot3 = 6$\\
+exponentiation & $a\cdot a\cdots a$ ($n$ times) & $2^{3} = 8$\\
+tetration & $a^{a^{\cdot^{\cdot^{a}}}}$ ($n$ times) & ${}^{3}2 = 2^{2^{2}} = 16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+One rule builds every rung from the one below. Writing $H_{k}(a, n)$ for rung $k$,
+\[
+  \boxed{\;H_{k+1}(a, n + 1) = H_{k}\bigl(a,\ H_{k+1}(a, n)\bigr)\;}
+\]
+For example $2^{3+1} = 2\cdot 2^{3}$ and ${}^{3+1}2 = 2^{\,{}^{3}2}$.
+
+\section{The inverse of each rung counts the rung below}
+
+Fix $a$ and look at the step $x \mapsto H_{k}(a, x)$. Its iterates, started at the right point, are the next rung, so
+the \emph{counting function} of the step (Paper~1) is the \emph{inverse} of the next rung:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+step map $s(x)$ & counting function $A$, with $A(s(x)) = A(x) + 1$ & which is the inverse of\\
+\midrule
+$x + a$ & $x/a$ & multiplication\\
+$a\cdot x$ & $\log_{a}x$ & exponentiation\\
+$a^{x}$ & $\operatorname{slog}_{a}x$ (the ``super-logarithm'') & tetration\\
+\bottomrule
+\end{tabular}
+\end{center}
+So extending tetration to all real heights is the same problem as Paper~2: find a good counting function for $a^{x}$.
+For $a = e$ it is the inverse of Kneser's tetration, and $e^{x}$ applied ``half a time'' is
+$g(x) = {}^{\,\operatorname{slog} x + 1/2}e$.
+
+\section{Two and two make four, on every rung}
+
+\[
+  2 + 2 = 4, \qquad 2\cdot 2 = 4, \qquad 2^{2} = 4, \qquad {}^{2}2 = 2^{2} = 4, \qquad \ldots
+\]
+\textbf{Why.} From multiplication up, every rung has $H_{k}(a, 1) = a$ (one copy of $a$). Then the boxed rule gives
+\[
+  H_{k+1}(2, 2) = H_{k}\bigl(2, H_{k+1}(2, 1)\bigr) = H_{k}(2, 2),
+\]
+so all rungs from addition up give the same value, $2 + 2 = 4$. For $a = 3$ the values grow fast: $6,\ 9,\ 27,\
+3^{27} \approx 7.6\times10^{12}$.
+
+\section{Fixed points alternate}
+
+Does $H_{k}(a, x) = x$ have a real solution? Take $a = 2$.
+\begin{itemize}[nosep]
+\item $2 + x = x$: never.
+\item $2x = x$: at $x = 0$.
+\item $2^{x} = x$: never, since $2^{x} > x$ for all $x$.
+\item ${}^{x}2 = x$: yes, between $-2$ and $-1$. Going down the ladder, ${}^{-1}2 = \log_{2}({}^{0}2) = \log_{2}1 = 0 > -1$,
+  while ${}^{x}2 \to -\infty$ as $x \to -2$. A continuous curve that starts above the diagonal and ends below it must
+  cross it. (For base $e$ the crossing is at $x \approx -1.85$.)
+\end{itemize}
+The pattern \emph{none, one, none, one,~\ldots} continues up the whole ladder exactly when the base is at least $2$.
+This threshold is the same $2$ as in $2 \circ 2 = 4$, and it explains why base $2$ is the dividing line.
+
+\begin{learned}
+\begin{itemize}[nosep,leftmargin=*]
+\item One rule, $H_{k+1}(a, n + 1) = H_{k}(a, H_{k+1}(a, n))$, builds the whole ladder.
+\item The inverse of each rung is the counting function of the rung below. Real-height tetration is a counting
+problem for $a^{x}$, so it is Paper~2 again.
+\item $2 \circ 2 = 4$ on every rung, and real fixed points alternate up the ladder exactly when $a \ge 2$.
+\end{itemize}
+\end{learned}
+
+% =====================================================================================
+\paper{Towers and thresholds}{When a power tower settles down, and how slowly it gets stuck.}
+
+\section{Three towers}
+
+Build ${}^{n}a$ by $x_{1} = a$, $x_{n+1} = a^{x_{n}}$:
+\begin{center}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$a$ & $n = 1$ & $2$ & $3$ & $5$ & $10$ & $100$\\
+\midrule
+$\sqrt2 = 1.41421$ & $1.41421$ & $1.63253$ & $1.76084$ & $1.89271$ & $1.98367$ & $2.00000$\\
+$1.44$ & $1.44$ & $1.69060$ & $1.85237$ & $2.04725$ & $\cdots$ & $2.39381$\\
+$1.5$ & $1.5$ & $1.83712$ & $2.10624$ & $2.59200$ & \multicolumn{2}{l}{grows without bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The towers of $\sqrt2$ and $1.44$ settle down, and the tower of $1.5$ does not. Where is the dividing line?
+
+\section{The largest base whose tower converges}
+
+If the tower settles at $x$, then $x = a^{x}$: the curve $y = a^{x}$ meets the line $y = x$. At the largest such base the
+curve just touches the line, so the two also have the same slope:
+\[
+  a^{x} = x \quad\text{and}\quad a^{x}\ln a = 1
+  \;\Longrightarrow\; x\ln a = 1
+  \;\Longrightarrow\; \ln x = \ln(a^{x}) = 1
+  \;\Longrightarrow\; x = e,\quad a = e^{1/e}.
+\]
+So the tower converges up to $\eta = e^{1/e} = 1.44467\ldots$, and at $\eta$ itself it creeps up to $e$. (Euler proved
+the full range: convergence exactly for $e^{-e} \le a \le e^{1/e}$.)
+
+\emph{A puzzle.} ``Solve $x^{x^{x^{\cdots}}} = 4$'': setting $x^{4} = 4$ gives $x = \sqrt2$. But the table shows that the
+tower of $\sqrt2$ is $2$, not $4$. Both $2$ and $4$ solve $(\sqrt2)^{x} = x$, and the tower, climbing from below, stops at the
+first one.
+
+\section{The tower thresholds}
+
+For each height $n$, let $t_{n}$ be the base whose $n$-tower equals exactly $n$: ${}^{n}t_{n} = n$.
+\begin{center}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$n$ & $2$ & $3$ & $4$ & $5$ & $10$ & $\infty$\\
+\midrule
+$t_{n}$ & $1.55961$ & $\mathbf{1.63508}$ & $1.62037$ & $1.59341$ & $1.50850$ & $\eta = 1.44467$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The thresholds rise from height $2$ to height $3$ and then fall towards $\eta$. Height $3$ is the peak:
+$b^{*} = 1.63508\ldots$, the root of $a^{a^{a}} = 3$. A height-$2$ tower is too short to have grown. From height $4$ on,
+the tower has passed the narrow place near $e$, and each extra storey adds more than one unit.
+
+\section{The bottleneck}
+
+For a base just above $\eta$, write $\ln a = \tfrac1e + \varepsilon$. Near $x = e$ each step of the tower adds
+\[
+  a^{x} - x \;\approx\; e^{2}\varepsilon + \frac{(x - e)^{2}}{2e},
+\]
+which is tiny: the tower crawls through a narrow gap. Treat the steps as a continuous flow,
+$\dfrac{dx}{dn} = e^{2}\varepsilon + \dfrac{u^{2}}{2e}$ with $u = x - e$. The number of steps to cross the gap is
+\[
+  n \approx \int_{-\infty}^{\infty}\frac{du}{e^{2}\varepsilon + u^{2}/(2e)} = \pi\sqrt{\frac{2e}{e^{2}\varepsilon}} = \pi\sqrt{\frac{2}{e\,\varepsilon}},
+\]
+using $\int_{-\infty}^{\infty}\frac{du}{c + u^{2}/k} = \pi\sqrt{k/c}$. Almost all the $n$ storeys are spent in the gap, so
+solving for $\varepsilon$ and using $t_{n} = e^{1/e + \varepsilon} \approx \eta(1 + \varepsilon)$ gives
+\[
+  \boxed{\; t_{n} \approx \eta + \frac{2\pi^{2}\eta}{e}\cdot\frac{1}{n^{2}} = \eta + \frac{10.4907}{n^{2}}\;}
+\]
+\emph{Check by numbers.}
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$n$ & $50$ & $100$ & $200$ & $400$ & $1600$ & $1.6\times10^{6}$ & limit\\
+\midrule
+$n^{2}(t_{n} - \eta)$ & $9.590$ & $10.050$ & $10.277$ & $10.388$ & $10.467$ & $10.4907$ & $10.4907$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The approach to the limit is slow, because the time spent before and after the gap is not quite negligible. After
+the gap the tower must still climb from about $3$ up to $n$, and the number of storeys that takes grows with $n$, though
+very slowly (like the number of times you can take a logarithm before the value drops below a fixed size).
+
+\begin{learned}
+\begin{itemize}[nosep,leftmargin=*]
+\item A tower converges exactly when $a^{x}$ meets the diagonal. The last base is the tangent case $a = e^{1/e}$, where the
+limit is $e$.
+\item The bases $t_{n}$ with ${}^{n}t_{n} = n$ peak at height $3$, at $b^{*} = 1.63508$, and fall to $e^{1/e}$.
+\item Near $e^{1/e}$ a tower spends almost all its storeys squeezing past $e$, which gives $t_{n} \approx \eta + 10.49/n^{2}$.
+\end{itemize}
+\end{learned}
+
+% =====================================================================================
+\clearpage
+\section*{One idea, four views}
+\addcontentsline{toc}{section}{One idea, four views}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}p{2.9cm}p{5.2cm}p{5.6cm}@{}}
+\toprule
+paper & the counting function $A$ & what decides it\\
+\midrule
+1. Abel equation & $A(f(x)) = A(x) + 1$; then $f\iter t = A^{-1}(A + t)$ & unique only up to $A + p(A)$; a fixed point picks one\\
+2. Half-exponential & the counting function of $e^{x}$ & no real fixed point; the complex one, $e^{L} = L$, picks Kneser's\\
+3. Ladder & the inverse of the next rung & each rung is a counting problem for the one below\\
+4. Towers & counts the storeys of $a^{x}$ & near $e^{1/e}$ almost all of the count is spent near $x = e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All four papers rest on one move: find the coordinate in which a step is ``$+1$''. After that, iterating means adding,
+half a step means adding $\tfrac12$, the next operation on the ladder is the inverse of a count, and the speed of a tower
+is the length of a count. What is genuinely hard is choosing among the many counting functions, and the choice is
+made at a fixed point, real or complex.
+
+\vspace{1em}
+{\small\textbf{Sources.} N.\,H. Abel (1826) on the equation; G. Koenigs (1884) on fixed points; H. Kneser (1950) on the
+half-exponential; L. Euler (1783) on infinite towers. Papers 1--4 summarise the series \emph{Fractional Iteration
+and Hyperoperations}: \emph{The Orbit Space of a Map}, \emph{Half-exp}, \emph{Hyperoperations} and \emph{Bases}. Every
+number in the tables was recomputed for this booklet.}
+
+\end{document}

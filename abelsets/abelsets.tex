@@ -1,0 +1,238 @@
+% ============================================================================
+%  abelsets.tex --- Abel Sets: every admissible local Abel function of a map, and its domain.
+%  A short, non-technical paper (31 October 2026). Build: ../build.sh abelsets
+%  The precise statements live in the book (~/book/monograph): transport.tex (def:diamond),
+%  orbit-space.tex, selection-theorem.tex.
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\iter}[1]{^{\circ #1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\AS}{\mathcal A}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtcolorbox{idea}[1][In one sentence]{colback=orange!4,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=#1}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}
+
+\title{\bfseries Abel Sets\\[4pt]\large\normalfont\itshape all the ways to count the steps of a map, and where each one works}
+\author{}
+\date{31 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}
+The Abel set of a map $f$ is the collection of every admissible local Abel function of $f$, each with the region on which
+it lives. Each member is a way to number the steps of $f$, and so a way to take half a step, or any fraction of one.
+The Abel set is always large. The questions are which members are large, and whether one of them can be singled out.
+\end{idea}
+
+% =====================================================================================
+\section{The map}
+
+Everything starts from one map $f$. Apply it again and again:
+\[
+  x,\quad f(x),\quad f(f(x)),\quad f(f(f(x))),\ \dots
+\]
+We write $f\iter n$ for $f$ applied $n$ times; the list above is the \emph{orbit} of $x$. Three maps serve as examples
+throughout:
+\[
+  f(x) = x + 1, \qquad f(x) = 2x, \qquad f(x) = e^{x}.
+\]
+Whole numbers of steps are easy. The question behind this paper is what \emph{half} a step should mean: a map $h$ with
+$h(h(x)) = f(x)$. For $x + 1$ the answer is obviously $x + \tfrac12$, and for $2x$ it is $\sqrt2\,x$. For $e^{x}$ nothing is
+obvious.
+
+% =====================================================================================
+\section{Counting the steps: Abel functions}
+
+For $x + 1$ half a step is easy because the map already \emph{counts}: one step adds one. The idea, due to Abel, is to look
+for a new coordinate in which every map looks like that. An \emph{Abel function} of $f$ is a function $A$ with
+\[
+  A(f(x)) = A(x) + 1 .
+\]
+In the coordinate $A$, applying $f$ means adding $1$; so $A$ counts how many steps of $f$ separate two points.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+  % left: the region and an orbit
+  \draw[rounded corners=14pt, fill=teal!6, draw=teal!60!black] (0,0) .. controls (0.2,1.6) and (2.6,2.0) .. (4.2,1.3)
+        .. controls (5.0,0.8) and (4.6,-0.9) .. (3.0,-1.0) .. controls (1.4,-1.1) and (-0.2,-0.9) .. (0,0);
+  \node[teal!50!black] at (0.6,1.4) {$U$};
+  \foreach \p/\l in {(0.8,0)/x, (2.0,0.45)/f(x), (3.4,0.3)/f\iter2(x)} { \fill \p circle (1.6pt); \node[below] at \p {$\l$}; }
+  \draw[->, gray] (0.85,0.08) to[bend left=25] (1.95,0.5);
+  \draw[->, gray] (2.05,0.5) to[bend left=25] (3.35,0.38);
+  % arrow A
+  \draw[->, thick] (4.9,0.2) -- node[above] {$A$} (6.3,0.2);
+  % right: the number line
+  \draw[->] (6.6,0.2) -- (11.8,0.2);
+  \foreach \x/\l in {7.1/{A(x)}, 8.9/{A(x)+1}, 10.7/{A(x)+2}} { \fill (\x,0.2) circle (1.6pt); \node[below] at (\x,0.2) {$\l$}; }
+  \draw[->, gray] (7.15,0.28) to[bend left=30] node[above] {$+1$} (8.85,0.28);
+  \draw[->, gray] (8.95,0.28) to[bend left=30] node[above] {$+1$} (10.65,0.28);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Examples.} For $x + 1$, $A(x) = x$. For $2x$ on $x > 0$, $A(x) = \log_{2} x$, since $\log_{2}(2x) = \log_{2} x + 1$.
+For $e^{x}$ there is no formula; the best known Abel function is Kneser's, built in 1950.
+
+\textbf{From an Abel function to fractional steps.} If $A$ is one-to-one, its inverse turns ``add $t$'' back into $f$:
+\[
+  f\iter t(x) = A^{-1}\bigl(A(x) + t\bigr).
+\]
+For $t = 1$ this is $f$, for $t = \tfrac12$ it is a half-step, and $f\iter s\circ f\iter t = f\iter{(s+t)}$ wherever both
+sides make sense. So an Abel function is the same thing as a way to iterate $f$ a fractional number of times. For $2x$ and
+$A = \log_{2}$ this gives $f\iter t(x) = 2^{t}x$, as expected.
+
+% =====================================================================================
+\section{Why local, and what admissible means}
+
+An Abel function usually cannot live everywhere. The simplest reason is a fixed point.
+
+\begin{fact}[no Abel function sees a fixed point]
+If $f(q) = q$, then no Abel function is defined at $q$: it would need $A(q) = A(q) + 1$.
+\end{fact}
+
+So $2x$ has no Abel function at $0$, and $\log_{2} x$ indeed lives only on $x > 0$. For $e^{x}$ there is no real fixed point,
+but there are complex ones (the nearest is $L \approx 0.318 + 1.337i$), and every Abel function of $e^{x}$ must avoid them.
+Other obstacles are subtler, so we never ask for a global Abel function. We ask for one on a \emph{region} $U$, and we ask
+the equation only where it makes sense, when both $x$ and $f(x)$ lie in $U$.
+
+\begin{definition}[admissible]
+A \emph{local Abel function} of $f$ is a pair $(U, A)$: a connected region $U$ and a function $A$ on $U$. It is
+\emph{admissible} when four simple things hold:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{it counts:} $A(f(x)) = A(x) + 1$ whenever $x$ and $f(x)$ both lie in $U$;
+  \item \emph{it is smooth:} $A$ is analytic (given locally by a power series);
+  \item \emph{it does not repeat:} $A$ is one-to-one on $U$, so that its inverse, and the fractional steps, exist;
+  \item \emph{it respects the real line:} when $f$ is real, $U$ meets the real line, $A$ is real there and increasing,
+    and $A(x_{0}) = 0$ at a chosen base point $x_{0}$ of $U$.
+\end{enumerate}
+\end{definition}
+
+Condition (4) is a normalisation: it fixes the starting point of the count, so that $A$ answers ``how many steps from
+$x_{0}$?''. Without it, every Abel function $A$ would come with all its shifts $A + c$.
+
+% =====================================================================================
+\section{The Abel set}
+
+\begin{definition}[Abel set]
+The \emph{Abel set} of $f$ is the collection of all its admissible local Abel functions,
+\[
+  \AS(f) = \bigl\{\, (U, A) \;:\; (U, A) \text{ is an admissible local Abel function of } f \,\bigr\}.
+\]
+The \emph{domain} of a member $(U, A)$ is its region $U$.
+\end{definition}
+
+It helps to think of $\AS(f)$ as a map of the plane covered by many overlapping patches. Each patch is a domain $U$, and
+each patch carries its own count $A$. Four facts describe its shape.
+
+\textbf{1. It is never empty, and it is very large.} Take any real point $x$ that is not fixed, and a disc $U$ around it
+so small that $U$ and $f(U)$ do not meet. Then condition (1) asks nothing, and $A(z) = z - x$, or any other one-to-one
+analytic function that is real and increasing on the line, is a member. Small members are therefore cheap and say nothing.
+Every real point except the fixed points lies in some domain.
+
+\textbf{2. Members can be shrunk.} If $(U, A)$ is a member and $V \subset U$ is a smaller connected region, then
+$(V, A)$ is a member too. So the Abel set is ordered: one member \emph{extends} another if its domain is larger and it agrees
+with the other on the smaller domain. The interesting members are the ones that extend far.
+
+\textbf{3. Members can be wiggled.} If $A$ is a member and $p$ is a function of period $1$, small enough that $A + p(A)$
+stays increasing, then $A + p(A)$ is again an Abel function:
+\[
+  A(f(x)) + p\bigl(A(f(x))\bigr) = A(x) + 1 + p\bigl(A(x) + 1\bigr) = \bigl(A(x) + p(A(x))\bigr) + 1 .
+\]
+For $2x$, $\log_{2} x + 0.01\sin(2\pi\log_{2} x)$ is a perfectly good Abel function, with its own half-step, different from
+$\sqrt2\,x$.
+
+\textbf{4. Wiggles are the only freedom.} Two members whose domains overlap, on a part of the overlap where the orbits stay
+inside both domains, differ by exactly such a wiggle: $B = A + p(A)$ with $p$ of period $1$. This is the classical
+description of all solutions of Abel's equation.
+
+So the Abel set has a simple anatomy. \emph{Locally} it is one Abel function together with all its periodic wiggles.
+\emph{Globally} it is a question of domains: how far a member can be extended before it hits a fixed point, starts to repeat
+values, or stops being real. That is why the domains are part of the definition and not an afterthought: two members with the
+same formula but different domains can behave completely differently.
+
+% =====================================================================================
+\section{Choosing one member}
+
+Since every member can be wiggled, the equation alone never decides what ``half a step'' means. One needs a rule that
+picks one member out of the Abel set: a \emph{selection}. A selection is good when it is natural (it uses only $f$), when its
+member is large, and when it is unique.
+
+\textbf{Near a fixed point the choice is forced.} Close to a fixed point $q$ with $f'(q) = \mu$, $\mu \ne 0, 1$, there is
+Koenigs' coordinate, in which $f$ is just multiplication by $\mu$. Its logarithm, divided by $\log\mu$, is an Abel function
+(for $2x$ it is exactly $\log_{2} x$). It is the only member whose fractional steps stay smooth at $q$ itself: a non-zero wiggle, read near $q$,
+oscillates faster and faster as one approaches $q$. So at an attracting or repelling end, \emph{the end selects the member}.
+At a parabolic fixed point ($\mu = 1$) Fatou's coordinates play the same role, and at a superattracting one ($\mu = 0$)
+B\"ottcher's.
+
+\textbf{For $e^{x}$ the end is complex.} $e^{x}$ has no real fixed point; its ends are the complex pair $L, \bar L$.
+Kneser's Abel function is the member of the Abel set that is real on the real line, one-to-one on a large region, and
+behaves like Koenigs' coordinate near $L$ and $\bar L$. The \emph{Selection Theorem} of the book says that these demands
+pick exactly one member: every other member with them agrees with Kneser's on the common part of the domains. The second
+pair of fixed points $L_{1}, \bar L_{1}$ can carry no such member, and the growth rate near the end, the exponent $L$, is
+forced rather than chosen. (Status: proved; part machine-checked in Lean, part by hand and awaiting a human reading.)
+
+\textbf{When two ends compete.} If a real interval has a fixed point at each end, each end selects its own member, and the
+two usually differ by a non-zero wiggle. For $\sqrt2^{\,x}$ between its fixed points $2$ and $4$ the two members differ by
+about $10^{-25}$; a 1968 theorem of Karlin and McGregor points to M\"obius maps as essentially the only case in which
+they agree. Which of the two is
+``the'' half-step is an open question.
+
+% =====================================================================================
+\section{A small atlas}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}L{2.3cm}L{4.9cm}L{6.6cm}@{}}
+\toprule
+\textbf{map} & \textbf{the Abel set} & \textbf{the selected member} \\
+\midrule
+$x + 1$ & one global member $x$, plus wiggles & $A(x) = x$: no fixed point, no competition \\
+$2x$ & members on $x > 0$ (and $x < 0$); $0$ excluded & $\log_{2} x$, chosen by the end at $0$ \\
+$x^{2}$, $x > 1$ & members avoid $0$ and $1$ & B\"ottcher's at $\infty$; Koenigs at $1$ gives the same one \\
+$\sqrt2^{\,x}$ & three real intervals, cut at $2$ and $4$ & one member per end; on $(2, 4)$ two ends compete (open) \\
+$e^{x/e}$ & one parabolic fixed point at $e$ & Fatou's coordinate on each side of $e$ \\
+$e^{x}$ & no real fixed point; complex ends $L, \bar L$ & Kneser's, the only one with the Selection Theorem's demands \\
+$\cos x$ & the end flips sides ($f' < 0$) & none real: no real half-step exists \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================================
+\section{What is open}
+
+Seen through the Abel set, the open problems of the series are all of one kind: a question about which member to pick,
+or about how far a member reaches.
+\begin{itemize}[nosep]
+  \item \emph{Two ends.} On an interval with two ends, which member, if any, is canonical?
+  \item \emph{Other bases.} For $b^{x}$ with $b > e^{1/e}$ the selection is stated but the selected member is not yet
+    built in full generality.
+  \item \emph{Reach.} How large can the domain of the selected member be? Where does it stop, and why?
+  \item \emph{Beyond exponentials.} Which maps have a selected member at all? For maps with an inverse branch from the
+    upper half-plane to itself the end is known to be forced; existence is open in general.
+\end{itemize}
+
+\begin{idea}[In one picture]
+The Abel set is a large, wiggly family of local counts of the steps of $f$. Fixed points cut holes in it, periodic wiggles
+blur it, and a selection rule picks one member. The theory of fractional iteration is the study of that choice.
+\end{idea}
+
+\end{document}

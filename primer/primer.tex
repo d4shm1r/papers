@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\iter}[1]{^{\circ #1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newtcolorbox{learned}{colback=blue!3,colframe=blue!45!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=Side by side}
+\newtcolorbox{idea}[1][The key idea]{colback=orange!4,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=#1}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\bfseries Repeating Functions\\[4pt]\large\normalfont Real analysis and iteration theory, side by side}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\begin{minipage}{0.88\textwidth}
+\small
+Real analysis repeats \emph{addition}: it adds numbers, forms sums, follows sequences to their limits. Iteration theory
+repeats \emph{functions}: it applies $f$ again and again and asks where the points go. The two subjects have the same
+shape, and this booklet lays them side by side, one idea per section:
+
+\medskip
+\begin{tabular}{@{}rL{5.0cm}L{6.6cm}@{}}
+& \textbf{real analysis} & \textbf{iteration theory}\\[2pt]
+1. & repeated addition, $na$ & repeated composition, $f\iter n$\\
+2. & a sequence $a_{n}$ & an orbit $x_{n} = f\iter n(x_{0})$\\
+3. & a limit $\lim a_{n}$ & a fixed point $f(x^{*}) = x^{*}$\\
+4. & the derivative; the ratio test & the multiplier $\lambda = f'(x^{*})$; attracting or repelling\\
+5. & an infinite series & an infinite composition, $a^{a^{a^{\cdots}}}$\\
+6. & $t\cdot a$ for real $t$ & $f\iter t$ for real $t$, a fractional iterate
+\end{tabular}
+
+\medskip
+\textbf{Notation.} $f\iter2 = f\circ f$, $f\iter n$ is $f$ applied $n$ times, and $f\iter0(x) = x$.
+\end{minipage}
+\end{center}
+
+% =====================================================================================
+\clearpage
+\section{Repeating an operation}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis: repeat addition} & \textbf{iteration: repeat a function}\\
+\midrule
+$\underbrace{a + a + \cdots + a}_{n} = na$ & $\underbrace{f\circ f\circ\cdots\circ f}_{n} = f\iter n$\\
+$na + ma = (n + m)a$ & $f\iter n\circ f\iter m = f\iter{(n + m)}$\\
+$0\cdot a = 0$ (adds nothing) & $f\iter0 = \text{identity}$ (does nothing)\\
+order does not matter: $a + b = b + a$ & order matters: $f\circ g \ne g\circ f$ in general\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Example.} $f(x) = 2x$ gives $f\iter2(x) = 4x$, $f\iter3(x) = 8x$, and in general $f\iter n(x) = 2^{n}x$.
+
+\textbf{Order matters.} With $f(x) = 2x$ and $g(x) = x + 1$:
+$f(g(x)) = 2x + 2$, but $g(f(x)) = 2x + 1$.
+
+\textbf{The bridge.} For a translation, repeating the function \emph{is} repeated addition:
+\[
+  f(x) = x + c \quad\Longrightarrow\quad f\iter n(x) = x + nc .
+\]
+So iteration contains addition as a special case. The central idea of the subject is that, in a suitable coordinate,
+\emph{every} iteration looks like this.
+
+\begin{idea}[The key idea: a logarithm for composition]
+The logarithm turns multiplication into addition, $\log(ab) = \log a + \log b$. Look for a function $A$ that turns
+\emph{applying $f$} into \emph{adding $1$}:
+\[
+  \boxed{\;A\bigl(f(x)\bigr) = A(x) + 1\;}\qquad\text{(Abel's equation, 1826).}
+\]
+Then $A\bigl(f\iter n(x)\bigr) = A(x) + n$: in the coordinate $u = A(x)$, iterating is counting.
+\end{idea}
+
+\textbf{Check.} For $f(x) = 2x$, take $A(x) = \log_{2}x$. Then $A(2x) = \log_{2}2 + \log_{2}x = A(x) + 1$. \checkmark
+
+% =====================================================================================
+\section{Sequences and orbits}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration}\\
+\midrule
+a sequence of numbers $a_{1}, a_{2}, a_{3}, \ldots$ & the \emph{orbit} of a point: $x_{0},\ x_{1} = f(x_{0}),\ x_{2} = f(x_{1}), \ldots$\\
+a sequence of functions $f_{1}, f_{2}, \ldots$ & the iterates $f\iter1, f\iter2, f\iter3, \ldots$ of one $f$\\
+e.g.\ $a_{n} = 1/n$ & e.g.\ $f(x) = x/2$: $f\iter n(x) = x/2^{n}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two columns meet in the \emph{recursive sequence}: any rule $x_{n+1} = f(x_{n})$ is an orbit. Evaluating the iterates
+$f\iter n$ at a starting point $x_{0}$ gives the sequence $x_{n} = f\iter n(x_{0})$.
+
+\textbf{Example: Newton's method for $\sqrt2$.} Iterate $f(x) = \tfrac12\bigl(x + \tfrac2x\bigr)$ from $x_{0} = 1$:
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$n$ & $x_{n}$ & error $\abs{x_{n} - \sqrt2}$\\
+\midrule
+$0$ & $1$ & $0.414$\\
+$1$ & $1.5$ & $0.0858$\\
+$2$ & $1.416666\ldots$ & $0.00245$\\
+$3$ & $1.414215686\ldots$ & $2.1\times10^{-6}$\\
+$4$ & $1.414213562374\ldots$ & $1.6\times10^{-12}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sequence of numbers on the left is the orbit of $1$ under one function. Section~4 explains why the errors shrink so fast.
+
+% =====================================================================================
+\section{Limits are fixed points}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration}\\
+\midrule
+$a_{n} \to L$ & $x_{n} \to x^{*}$\\
+a limit is a number & the limit of an orbit is a \emph{fixed point}: $f(x^{*}) = x^{*}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Why.} If $x_{n} \to x^{*}$ and $f$ is continuous, let $n \to \infty$ in $x_{n+1} = f(x_{n})$:
+\[
+  x^{*} = \lim x_{n+1} = \lim f(x_{n}) = f\bigl(\lim x_{n}\bigr) = f(x^{*}).
+\]
+
+\textbf{Example.} $f(x) = \dfrac{x + 2}{2}$ from $x_{0} = 0$ gives $0,\ 1,\ 1.5,\ 1.75,\ 1.875,\ 1.9375, \ldots \to 2$, and indeed
+$f(2) = 2$.
+
+\textbf{A series is an orbit.} The partial sums of the geometric series
+\[
+  s_{n} = 1 + \tfrac12 + \tfrac14 + \cdots + \tfrac1{2^{n}}
+\]
+satisfy $s_{n+1} = 1 + \tfrac12 s_{n}$. So they are the orbit of $0$ under $f(s) = 1 + \tfrac{s}{2}$, and the sum of the series is
+the fixed point: $s = 1 + \tfrac{s}{2}$ gives $s = 2$. The numbers $1,\ 1.5,\ 1.75,\ 1.875, \ldots$ are the same as in
+the example above, shifted by one step.
+
+\textbf{But not every fixed point is a limit.} $f(x) = 2x$ has the fixed point $0$, and orbits run away from it:
+$1, 2, 4, 8, \ldots$ The next section says which fixed points attract.
+
+% =====================================================================================
+\section{The derivative decides: attracting or repelling}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration}\\
+\midrule
+the derivative is the local rate of change & the \emph{multiplier} $\lambda = f'(x^{*})$ is the local stretch at $x^{*}$\\
+ratio test: $\abs{a_{n+1}/a_{n}} \to r < 1$ converges, $r > 1$ diverges & $\abs\lambda < 1$: $x^{*}$ \emph{attracts}; $\abs\lambda > 1$: $x^{*}$ \emph{repels}\\
+$r = 1$: the test is silent & $\abs\lambda = 1$: the borderline case\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Why.} Near $x^{*}$, Taylor's formula gives $f(x) \approx x^{*} + \lambda(x - x^{*})$. So the error is multiplied by
+$\lambda$ at every step:
+\[
+  \boxed{\;x_{n+1} - x^{*} \approx \lambda\,(x_{n} - x^{*})\;}
+\]
+The errors behave like a geometric sequence with ratio $\lambda$. This is the ratio test, read inside an orbit.
+
+\textbf{Check.} For $f(x) = \frac{x + 2}{2}$, $\lambda = \tfrac12$. The errors $2 - x_{n}$ are $2,\ 1,\ 0.5,\ 0.25,\ 0.125, \ldots$, with ratio
+exactly $\tfrac12$. For $f(x) = 2x$ at $0$, $\lambda = 2 > 1$: repelling.
+
+\textbf{When $\lambda = 0$.} Newton's map $f(x) = \tfrac12(x + 2/x)$ has $f'(x) = \tfrac12(1 - 2/x^{2})$, which vanishes at $\sqrt2$. The
+first-order term is gone, so the error is roughly \emph{squared} at each step. That's why the number of correct digits
+doubled in the Newton table: $10^{-3}, 10^{-6}, 10^{-12}$.
+
+% =====================================================================================
+\section{Infinite towers: an infinite composition}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration}\\
+\midrule
+an infinite series $a_{1} + a_{2} + a_{3} + \cdots$ & an infinite tower $a^{a^{a^{\cdots}}}$\\
+partial sums $s_{n}$ & partial towers $x_{1} = a$, $x_{n+1} = a^{x_{n}}$: the orbit of $1$ under $f(x) = a^{x}$\\
+converges iff $s_{n}$ has a limit & converges iff the orbit has a limit, a fixed point $a^{x} = x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{5.1\quad The multiplier of $a^{x}$, and a rule with $e$}
+
+Let $x^{*}$ be a fixed point of $f(x) = a^{x}$, so $a^{x^{*}} = x^{*}$.
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*,itemsep=2pt]
+\item Take logarithms: $x^{*}\ln a = \ln x^{*}$.
+\item Differentiate: $f'(x) = a^{x}\ln a$, so $\lambda = a^{x^{*}}\ln a = x^{*}\ln a$.
+\item Combine the two: \qquad $\boxed{\;\lambda = \ln x^{*}\;}$
+\end{enumerate}
+So the multiplier of a tower at its fixed point is just the logarithm of that fixed point, and section~4 gives
+\[
+  x^{*} < e \;\Longrightarrow\; \lambda < 1:\ \text{attracting},\qquad\qquad
+  x^{*} > e \;\Longrightarrow\; \lambda > 1:\ \text{repelling}.
+\]
+
+\textbf{Example: $a = \sqrt2$.} Both $2$ and $4$ are fixed points, since $\sqrt2^{\,2} = 2$ and $\sqrt2^{\,4} = 4$. The multipliers are
+$\ln 2 = 0.693$ and $\ln 4 = 1.386$, so $2$ attracts and $4$ repels. The numbers agree:
+\begin{center}
+\begin{tabular}{@{}cccc@{\qquad}c@{}}
+\toprule
+$n$ & $x_{n}$ & error $2 - x_{n}$ & ratio of errors & \\
+\midrule
+$1$ & $1.41421$ & $0.58579$ & & \\
+$5$ & $1.89271$ & $0.10729$ & $0.6744$ & \\
+$10$ & $1.98367$ & $0.01633$ & $0.6903$ & \\
+$20$ & $1.99959$ & $0.00041$ & $0.6931$ & $\to \ln 2 = 0.6931$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Near $4$ the orbit leaves in either direction: from $4.01$ it climbs $4.0139,\ 4.0193,\ 4.0268, \ldots$, and from $3.99$ it
+falls $3.9862,\ 3.9809,\ 3.9736, \ldots$ towards $2$. That's why ``solve $x^{x^{x^{\cdots}}} = 4$'' has no honest answer: the tower of
+$\sqrt2$ stops at the attracting fixed point $2$ and never reaches the repelling one, $4$.
+
+\subsection*{5.2\quad The largest base: the borderline $\lambda = 1$}
+
+The tower converges as long as there is an attracting fixed point. The last base is the one where the two fixed points
+merge, which happens where $\lambda = 1$:
+\[
+  \lambda = \ln x^{*} = 1 \;\Longrightarrow\; x^{*} = e,\qquad a^{e} = e \;\Longrightarrow\; a = e^{1/e} = 1.44467\ldots
+\]
+\textbf{The borderline is slow.} In section~4 the ratio test was silent at $r = 1$. Here too, at $a = e^{1/e}$ the tower still
+reaches $e$, but the errors no longer shrink geometrically. They fall like $1/n$, the rate of the harmonic sequence:
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$n$ & $10$ & $100$ & $1000$ & $10\,000$ & $100\,000$\\
+\midrule
+$e - x_{n}$ & $0.398$ & $0.0521$ & $0.00541$ & $0.000543$ & $0.0000544$\\
+$n\,(e - x_{n})$ & $3.98$ & $5.21$ & $5.41$ & $5.433$ & $5.436$\ \ $\to 2e = 5.4366$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Where does $2e$ come from? Near $e$, $f(x) - x \approx (x - e)^{2}/(2e)$: the step is the \emph{square} of the distance, as for
+the sequence $u_{n+1} = u_{n} - u_{n}^{2}/(2e)$, whose solutions behave like $u_{n} \approx 2e/n$.
+
+% =====================================================================================
+\section{Fractional repetition}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{6.6cm}L{6.6cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration}\\
+\midrule
+$n\cdot a$ for whole $n$ extends to $t\cdot a$ for every real $t$ & $f\iter n$ for whole $n$ extends to $f\iter t$, e.g.\ $f\iter{1/2}$ with $f\iter{1/2}\circ f\iter{1/2} = f$\\
+rule: $(s + t)a = sa + ta$ & rule: $f\iter{(s + t)} = f\iter s\circ f\iter t$\\
+\emph{one} continuous answer: $t \mapsto ta$ & \emph{many} answers; a fixed point picks one\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The formula.} With Abel's $A$ from section~1, $f\iter n(x) = A^{-1}(A(x) + n)$. Now let $n$ be any real $t$:
+\[
+  \boxed{\;f\iter t(x) = A^{-1}\bigl(A(x) + t\bigr)\;}
+\]
+Applying it with $s$ and then with $t$ adds $s + t$ in the $A$-coordinate, so the rule $f\iter{(s+t)} = f\iter s\circ f\iter t$ holds.
+
+\textbf{Examples.}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$f(x)$ & $A(x)$ & $f\iter t(x)$ & $f\iter{1/2}(x)$\\
+\midrule
+$x + c$ & $x/c$ & $x + tc$ & $x + c/2$\\
+$2x$ & $\log_{2}x$ & $2^{t}x$ & $\sqrt2\,x$\\
+$x^{2}$ & $\log_{2}\ln x$ & $x^{2^{t}}$ & $x^{\sqrt2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row is addition itself, $t\cdot c$. The other rows are addition seen through a logarithm.
+
+\textbf{Many answers.} If $A$ works, so does $B = A + p(A)$ for any $p$ with $p(u + 1) = p(u)$:
+$B(f(x)) = A(x) + 1 + p(A(x) + 1) = B(x) + 1$. For $f(x) = 2x$, the wiggle $p(u) = 0.05\sin 2\pi u$ gives a second half-doubling with
+$g(3) = 4.1280$ instead of $\sqrt2\cdot3 = 4.2426$, and still $g(g(3)) = 6$. In real analysis, ``$t\cdot a$'' is forced by the rule
+$(s + t)a = sa + ta$ together with continuity. In iteration it is not, because the periodic $p$ is invisible to the rule.
+
+\textbf{The fixed point picks one.} Near an attracting fixed point, $f$ is ``multiply the error by $\lambda$'' (section~4),
+and the natural $t$-th power is ``multiply by $\lambda^{t}$'':
+\[
+  f\iter t(x) \approx x^{*} + \lambda^{t}\,(x - x^{*}).
+\]
+For $f(x) = \frac{x + 2}{2}$ ($x^{*} = 2$, $\lambda = \tfrac12$) this is exact:
+$g(x) = 2 + \dfrac{x - 2}{\sqrt2}$, and $g(g(x)) = 2 + \dfrac{x - 2}{2} = \dfrac{x + 2}{2}$. \checkmark
+
+\textbf{Where it gets hard.} $f(x) = e^{x}$ has no real fixed point, since $e^{x} > x$ everywhere, so nothing on the real line
+picks a half-iterate. It does have a complex one, $L = 0.3181 + 1.3372\,i$ with $e^{L} = L$. Its multiplier is $L$ itself, of
+size $\abs L = 1.3746 > 1$, so it is repelling. Kneser (1950) used this complex fixed point to pick one real half-exponential,
+with $g(0) = 0.4986$, $g(0.4986) = 1$, $g(1) = 1.6464$, $g(1.6464) = e$.
+
+% =====================================================================================
+\clearpage
+\section*{The dictionary}
+\addcontentsline{toc}{section}{The dictionary}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}L{6.3cm}L{7.0cm}@{}}
+\toprule
+\textbf{real analysis} & \textbf{iteration theory}\\
+\midrule
+addition, $a + b$ & composition, $f\circ g$ (not commutative)\\
+$na$ & $f\iter n$\\
+logarithm: turns $\times$ into $+$ & Abel function $A$: turns ``apply $f$'' into ``$+1$''\\
+sequence $a_{n}$ & orbit $x_{n} = f\iter n(x_{0})$\\
+limit $L$ & fixed point $x^{*}$, $f(x^{*}) = x^{*}$\\
+partial sums of a geometric series & the orbit of one affine map, e.g.\ $s \mapsto 1 + s/2$\\
+ratio $r$ of a geometric sequence & multiplier $\lambda = f'(x^{*})$\\
+ratio test: $r < 1$ converges, $r > 1$ diverges & $\abs\lambda < 1$ attracts, $\abs\lambda > 1$ repels\\
+ratio test silent at $r = 1$; harmonic-type rate $1/n$ & parabolic case $\lambda = 1$; error $\approx c/n$\\
+quadratic convergence (digits double) & $\lambda = 0$ (Newton's method)\\
+infinite series & infinite composition, e.g.\ $a^{a^{a^{\cdots}}}$; multiplier $\lambda = \ln x^{*}$\\
+$t\cdot a$, unique by continuity & $f\iter t = A^{-1}(A + t)$, unique only once a fixed point decides\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+One move runs through every row: \emph{find the coordinate in which the repeated step is ``add one''}. In real analysis
+that coordinate is given, because addition is already there. In iteration it has to be found (Abel's function $A$),
+and the freedom in finding it is the one genuinely new feature: a periodic wiggle that addition never has. Fixed points
+remove the wiggle. The derivative there, the multiplier, says whether orbits come in or go out, how fast, and which
+fractional iterate is the natural one.
+
+\vspace{1em}
+{\small\textbf{Sources.} N.\,H. Abel (1826); G. Koenigs (1884); L. Euler (1783) on infinite towers; H. Kneser (1950). Every
+number in the tables was recomputed for this booklet.}
+
+\end{document}
