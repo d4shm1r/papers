@@ -30,7 +30,7 @@ theorem's feeds are **sequel problems** (list below) and are off the critical pa
 theorem can declare a criterion correct, so "solving selection" means: here is the canonical rule, here is its exact
 domain, and here is why it cannot be extended.*
 
-**Selection Theorem (target).** Let `𝒦_b = {bˣ : b > e^{1/e}}` together with its real affine conjugates (the sequel
+**Selection Theorem (target).** Let `𝒦_b = {bˣ : e^{1/e} < b ≤ b_⋄}` together with its real affine conjugates (restricted 2026-10-26: `ln b_⋄ = 1.99551·10¹¹` NUM, the base past which the forced end's exponent leaves the disc; book Thm `thm:base-axis-ends`) (the sequel
 target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
 
 - **(S1) Existence.** Every `f ∈ 𝒦_b` has a good ⋄-chart (*Framework* Def `def:diamond`).
@@ -44,19 +44,22 @@ target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
 
 | clause | status 2026-10-21 | feeds (register / record) | owed |
 |---|---|---|---|
-| **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: input `KneserInput` **LEAN** for `b ∈ [2.3, 4.5]`; the construction for that input is open | **B5** (X8a = port of 50 modules; X3–X7, X9); H (closed) | (i) the X8a port (serial builds, see X1 memory); (ii) **decision D-END-1** below for `b` outside the chain's window `(1.88394, e^{π/2})` |
+| **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: input `KneserInput` **LEAN** for `b ∈ [2.3, 4.5]`; the construction for that input is open. **False for all `b > η`** (2026-10-26): for `ln b > exp(π + exp π)` no fixed point carries an admissible exponent, **LEAN** `not_admissibleEndExponent_cpow` (`OCAC/LargeBaseNoDisc.lean`); at the forced end already for `ln b > 1.99551·10¹¹` (NUM) | **B5** (X8a = port of 50 modules; X3–X7, X9); H (closed) | (i) the X8a port (serial builds, see X1 memory); (ii) **decision D-END-1** below for `b` outside the chain's window `(1.88394, e^{π/2})` |
 | **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND**, given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading; Lean `U_abs` optional for the end (a hand proof that has been read counts) |
 | **S3** | end forced on `𝒦_DW` ⊃ `𝒦_b`: **HAND** (`selection-dw.pdf` Thm 2.3); accessible pair for exp: **LEAN** (`goodDiamond_exp_end_im_le_pi`), for `bˣ` HAND (`second-pair.pdf`); affine naturality: **LEAN** (`diamond_affine_conj`). The axiomatic "only rule" statement is not yet written | R2 (e) criterion choice, `SELECTION.md` §§2–3 | write the characterisation as one theorem in *Framework* §`sec:diamond`, assembling the above; independent reading |
-| **S4** | (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
+| **S4** | (f) **NEW 2026-10-26**: the base axis ends, **LEAN** (threshold at the forced end NUM); same mechanism as (c)/(d) (`Re τ < 1`). (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
 
 **Decisions (yours).**
-- **D-END-1, range of S1.** Either (a) state the theorem for the bases where `KneserInput` is proved (now
+- **D-END-1, range of S1.** *Settled by mathematics 2026-10-26:* option (b) is impossible beyond `b_⋄` (Thm `thm:base-axis-ends`); the book states S1 on `(η, b_⋄]`, a target for bˣ. Original text: either (a) state the theorem for the bases where `KneserInput` is proved (now
   `[2.3, 4.5]`, at most the window `(1.88394, e^{π/2})`) and put all `b > η` as the first sequel conjecture; or (b) keep
   all `b > η`, which needs a route other than the exponential-type chain near `η` and above `e^{π/2}` (Li 2026's joint
   holomorphy gives Kneser's chart there, not its ⋄-goodness). Recommended: (a), widened as far as the chain reaches.
+- **D-END-3, keep the disc in Def (I)?** (new 2026-10-26, from DS; 2026-10-30: on 𝒦_DW branch uniqueness holds without the disc, book `thm:exponent-forced`, so dropping it costs nothing there once that proof is read) Keep: ⋄ ends at b_⋄ on the base axis and on the flow gaps
+  (theorems about the definition), branch uniqueness is free. Drop: Kneser's chart of every bˣ is a candidate (TK region), S1 for all
+  b > η becomes plausible from the literature, but branch uniqueness (BR) must be proved. **DECIDED 2026-11-03 (author): keep the disc**, read as an admissibility condition of the construction; on 𝒦_DW the exponent is selected without it (thm:exponent-forced). BR off 𝒦_DW stays a sequel problem.
 - **D-END-2, rank 5 in S4.** Either (a) keep (d) as a theorem, which puts R2 (a) existence of `pent_K` and a certified
   `c₁ ≠ 0` (Arb) on the critical path; or (b) state (d) as a numerical remark next to the theorem, so the critical path
-  stays at rank 4. Recommended: (b). R2 is open-ended.
+  stays at rank 4. Recommended: (b). R2 is open-ended. **DECIDED 2026-11-03 (author): (b)**, a numerical remark (`|c₁| = 9.44·10⁻⁶`); R2 is a sequel.
 
 **Freeze criteria (after S1–S4).**
 - **F1.** *Framework* §`sec:diamond`: Rem `diamondstatus` is replaced by the Selection Theorem. §`sec:assumptions` is
@@ -67,7 +70,7 @@ target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
   *Bases* numbering (Thm 3.5 / 4.2), `band-lemma` 9.3 vs 10.3 (REGISTER 2026-10-20, `second-pair`).
 - **F4.** Every hand proof that S1–S4 use has had an independent reading: `second-pair`, `band-lemma`, `selection-dw`.
 
-**Critical path, in order.** F4 readings (cheap; S2 and S3 are blocked on them) → S3 write-up → D-END-1, D-END-2 →
+**Critical path, in order** (status 2026-11-03: S3 write-up done as `thm:only-rule`; D-END-2, D-END-3 decided; D-END-1 settled 10-26). F4 readings (cheap; S2 and S3 are blocked on them) → S3 write-up → D-END-1, D-END-2 →
 B5 X8a port (S1) → F1–F3.
 
 **Sequel problems (off the critical path).** C1, C2, C3 remainder (Lean (iv)–(v)), T second window `5.026 ≤ t ≤ 8.315`,
@@ -97,7 +100,7 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 | **R5** | the half-rank value `H_{7/2}(2) ∈ (e², e^e)` | *Hyperoperations* `prob:halfrank`; *Uniqueness* §9 item 9 | reduced | `~/book/lab/FINDINGS.md` §5: `H_{7/2}(2) = H_{5/2}(e)`. **2026-09-27: the bracket itself is open** — it is monotonicity in `z` across a strip, which *Hyperoperations* Prop 3.3 (unit rank steps only) does not give; *Hyperoperations* had cited it as a consequence (corrected, table row moved to open) | a proof of monotonicity in `z` for a chosen semiflow; no digit is known. **Lab 2026-10-06** (`~/book/lab/mejdi.pdf`, not a paper): the bracket needs only monotonicity of `z ↦ H_z(2)` (pointwise axiom M4); a ladder satisfying it exists for every `a ≥ 2` (explicit, rank-ordered on `[a,∞)`); and under axioms pointwise in rank the bracket is **sharp** — every value in `(e², e^e)` occurs (strip reparametrisation `z ↦ ⌊z⌋+ρ({z})`), so a selection must compare ranks at non-integer distance, i.e. something like (F) |
 | **R6** | continuity across the transitions (joint continuity in `(z,x)`) | *Hyperoperations* `prob:transitions` | open | *Linearisation* Prop 10.1 assumes a transversal tangency here | — |
 | **R7** | complex rank | *Hyperoperations* `prob:complexrank` | open | — | — |
-| **R8** | two regular iterations below `η` | *Uniqueness* §9 item 4 | open; **reformulated 2026-09-29** as the Mather invariant of `E_a` on `[p,q]`, (α) picks `q` (`SELECTION.md` §4b; lit. pass owed) | Li 2026 (preprint): the two Koenigs rules differ near η (`B₁ ≠ 0`); the continuation of ⋄ in `b` is **not real** below η (`Im K^W_{√2}(1/2) = −1.189·10⁻⁴⁸`) | `~/book/record/REAL-ENDS-SELECTION.md` (separate project) |
+| **R8** | two regular iterations below `η` | *Uniqueness* §9 item 4 | open (choice); **weak form closed 2026-10-31/11-01**: no C¹ root at both ends for any 1 < b < η (twoends, machine-read); **reformulated 2026-09-29** as the Mather invariant of `E_a` on `[p,q]`, (α) picks `q` (`SELECTION.md` §4b; lit. pass owed) | Li 2026 (preprint): the two Koenigs rules differ near η (`B₁ ≠ 0`); the continuation of ⋄ in `b` is **not real** below η (`Im K^W_{√2}(1/2) = −1.189·10⁻⁴⁸`) | `~/book/record/REAL-ENDS-SELECTION.md` (separate project) |
 | **R9** | inhabitation: is any half-iterate of `exp` resurgent? | *Uniqueness* §9 item 5 | **owned elsewhere** (in part) | ocac: resurgence closed at function level (D3); `A-GUC` conjecture, residual rewritten 2026-08-27 (no known obstruction); refuted D2 | check `registry.yaml` `A-GUC` first |
 | **R10** | the strip bound in the corrected periodicity rigidity | *Uniqueness* §9 item 6 | open | atlas X6 | — |
 | **R11** | global uniqueness for the height matching field | *Uniqueness* §9 item 7 | open | atlas X10–X11; ocac P5 (height coordinates) closed | check ocac P5 nodes |
@@ -122,7 +125,16 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 | **B2** | the cascade of critical bases | *Bases* Thm 5.5, §6 (1) | **reduced 2026-09-29**: shape proved for every family (`η < b* ≤ a₄ ≤ a₅ ≤ ⋯ ≤ 2`, ends attained, via propagation Lemma 5.1); values need a family | refuted: `a_n → e`, `a_4 ≤ 1.5596` (*Bases* Rem 3.3); lives on `(η, 2)`. **Prior numerics for the Kneser-type family** (*Bases* Rem `prior`): `a_4 ≈ 1.6353` (TK 2012), `1.635 / 1.738 / 1.799` for ranks 4/5/6 (Tetration Forum 2017) | choose the family `F_{n,a}` (a decision) |
 | **B3** | bases `≤ η`, the parabolic base, `a < 1` | *Bases* Thm 5.2, Prop 5.4, Rem 5.7 | **closed 2026-09-29** for increasing rungs; `a < 1` only through `a^{a^x}` (§6 (4)) | `lim s_n` set by the seeds (Thm 5.3: `a` attainable, and any lower bound `< min(2, a^a)`); attainable set open (§6 (2)) | — |
 | **B4** | the `a = 2` tower anomaly: shadow of Thm 2.5 or numerology? | `~/book/lab/FINDINGS.md` §3 | **closed 2026-09-27: numerology** | the discrete comparison's real threshold is `t_b → ≈ 2.158` (`t_2 = 2.0973`), not `2`; both thresholds lie in `(2,3)` | — |
-| **B5** | ⋄ for `bˣ` and the class-A theorem: `∃! 𝔄⋄` for `bˣ`, `b > e^{1/e}`, and for which other maps | `~/book/record/KNESER-INPUT.md` (interface, audit); roadmap `~/book/record/BASE-B.md` | **active (Lean cone)**. Interface `KneserInput f` (Lean, 2026-10-20): (E) exponential type, (L) `0 < Im L < π/2`, (S) `Re L < e^c` in normal form `𝔈_c = exp(z+c)`; all other fixed-point facts derived, reach included. **Proved:** `kneserInput_base` (`b ∈ [2.3, 4.5]`), U_rel for every map, both sides of X8a at `c = 0`. **Restated, open:** X8a (`X8aChart`, `X8aDiamond`) = port of 50 modules (~14k lines); U_abs (stated only). Geometric window of the chain `(1.88394, e^{π/2})`. Audit verdict: the chain is no more general than the exponential family; another class-A map needs the fundamental domain as data (KNESER-INPUT §6) | X3–X7, X9 (Lean/Arb, BASE-B); certificates K1/K2 Arb on `[2.3, 4.5]`; Li 2026 (joint holomorphy in `b`, preprint) — not a ⋄ statement; Paulsen–Cowgill assumes item 4 (LIT §3a) | the port (KNESER-INPUT §5); separate, non-blocking: X9 thresholds, openness at `e` (`OPENNESS-E.md`), X8b emission |
+| **B5** | ⋄ for `bˣ` and the class-A theorem: `∃! 𝔄⋄` for `bˣ`, `e^{1/e} < b ≤ b_⋄` (none beyond, Thm `thm:base-axis-ends`), and for which other maps | `~/book/record/KNESER-INPUT.md` (interface, audit); roadmap `~/book/record/BASE-B.md` | **active (Lean cone)**. Interface `KneserInput f` (Lean, 2026-10-20): (E) exponential type, (L) `0 < Im L < π/2`, (S) `Re L < e^c` in normal form `𝔈_c = exp(z+c)`; all other fixed-point facts derived, reach included. **Proved:** `kneserInput_base` (`b ∈ [2.3, 4.5]`), U_rel for every map, both sides of X8a at `c = 0`. **Restated, open:** X8a (`X8aChart`, `X8aDiamond`) = port of 50 modules (~14k lines); U_abs (stated only). Geometric window of the chain `(1.88394, e^{π/2})`. Audit verdict: the chain is no more general than the exponential family; another class-A map needs the fundamental domain as data (KNESER-INPUT §6) | X3–X7, X9 (Lean/Arb, BASE-B); certificates K1/K2 Arb on `[2.3, 4.5]`; Li 2026 (joint holomorphy in `b`, preprint) — not a ⋄ statement; Paulsen–Cowgill assumes item 4 (LIT §3a) | the port (KNESER-INPUT §5); separate, non-blocking: X9 thresholds, openness at `e` (`OPENNESS-E.md`), X8b emission |
+
+| **B6** | the bottleneck law for the tower thresholds `ⁿt_n = n` | *Bases* `conj:bottleneck` → book Thm `thm:bottleneck`, Cor `cor:bottleneck-error` | **closed 2026-10-26** (hand, unread): limit `2π²η/e` as conjectured; `O(n⁻³)` false; third term `𝔄₋(n) + K`, `K = 1 − 𝔄₊(η) = −3.3626305` NUM | `lab/bottleneck.pdf`; numerics `numerics/counterexamples` | independent reading; optional rate `O(1/n)` |
+
+## The disc condition
+
+| id | problem | canonical statement | status | prior routes | next action |
+|---|---|---|---|---|---|
+| **DS** | is `|ℓ − πi| ≤ π` necessary for a good chart whose image is not strip-like? | book Prop `prop:disc-not-necessary` | **answered: no** (2026-10-26, hand; given Kneser's construction at every base, TK 2009 preprint Cor 1): Kneser's Ψ_b on TK's initial region G_b (segment [L̄_b, L_b] + its image arc) is good in every respect, image slanted along −ℓ̄_b, collision distance 2π/Im ℓ_b > 2; for b > b_⋄ its exponent is outside the disc. So the disc in Def (I) is a *choice* (vertical strips + branch uniqueness) | `trappmann2009slog` (new bib key) | D-END-3; BR |
+| **BR** | which exponent without the disc: can one end carry good charts with exponents ℓ and ℓ + 2πik? | book Problem `prob:branch-without-disc`; Thm `thm:exponent-forced` | **answered on 𝒦_DW, no** (2026-10-30, hand, unread; `plan/SCOUTS-2026-10-30.md` §3): every good chart has exponent ℓ_R(f), a winding invariant of the real axis; off 𝒦_DW it reduces to a band lemma. Earlier text: **open** (2026-10-26). Radial regions (boundary meeting q along fixed directions) avoid collisions iff Im ℓ ≤ 2π, which picks 0 < Im ℓ ≤ 2π; are all good regions radial up to chart-preserving changes? | Thm `endchart`(iii) (disc ⇒ unique) | needed only if D-END-3 drops the disc |
 
 ## Workspace-only
 
@@ -615,3 +627,121 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   pending): at every even promotion rule (α) points to the real fixed point q_n and rule (β) cannot sit there, so the two rules
   point to different fixed points. That is the even half of the parity statement (V4), proved at the level of fixed points.
   That the *functions* differ stays V3 (NUM, |c₁|). The odd half stays conditional on V1. Hypothesis (S) is replaced.
+- 2026-10-26 — **counterexample hunt** (`~/book/numerics/counterexamples/README.md`; lit. not checked, grade pending).
+  (1) **B2 / *Bases* `conj:bottleneck` false in its error term**: the limit 2π²η/e is right, but
+  n − π√(2/(eε_n)) = K + Φ(n) + O(1/n), K = −3.362631, Φ the escaping Fatou coordinate of η^x (unbounded), so
+  t_n − η − A/n² is not O(n⁻³) (NUM to n = 1.6·10⁶). (2) **END / S1 as stated (all b > η) false**: for
+  ln b > 1.99551·10¹¹ the principal exponent log(−W₀(−ln b)) has |ℓ − πi| > π on every branch, so by `thm:endchart`(ii)
+  and (S3) bˣ has no good ⋄-chart; GSP (selection-dw) fails at those bases. Bears on D-END-1: (b) is impossible, (a) is
+  forced; a new S4 clause is available.
+- 2026-10-26 (cont.) — **bottleneck correction proved** (hand, unread): `~/book/lab/bottleneck.pdf` Thm 3.1,
+  n − π√(2/(eε_n)) = Φ(n) + 1 − Φ⁻(η) + o(1) (Φ, Φ⁻ the Fatou coordinates of η^x at e, normalised −2e/u + ⅓ln|u|);
+  Cor 3.2: n³(t_n − η − A/n²) = 2A(Φ(n) + K) + o(1) → ∞, K = −3.3626305 NUM. *Bases* `conj:bottleneck` is now a theorem
+  for its limit and false for its error term; the chapter text awaits the author.
+- 2026-10-26 (cont.) — **END / S1 counterexample machine-checked**: `~/ocac_2/OCAC/LargeBaseNoDisc.lean`,
+  `not_admissibleEndExponent_cpow` (standard axioms, uncommitted on `reach-base`): for ln b > exp(π + exp π) no fixed point of
+  b^z carries an end exponent in the disc, so `def:diamond` (I) fails. Flag: `thm:endchart`(ii) assumes a vertical strip
+  in α(U) through its proof but not in its hypotheses; `prop:flowreach`(ii) (no chart on the gaps) inherits this.
+- 2026-10-26 (cont.) — **folded into the book** (build clean, 189 pp, 0 load-bearing violations): *bases* `thm:bottleneck`,
+  `cor:bottleneck-error` (replace `conj:bottleneck`); *selection-theorem* `thm:base-axis-ends` (LEAN), target restated on
+  `(e^{1/e}, b_⋄]`, floors V1 (E′ needs the disc proviso) and V2 (range ends at b_⋄); *parity* sharpness clause (f), `thm:endchart`(ii)
+  given its strip hypothesis, `prop:flowreach`(ii) restated (⋄ undefined; no strip chart), new `prob:disc-without-strip` (= DS);
+  *transport* remarks; *speculative* every-base cone conjecture corrected to `(η, b_⋄]`; floor plan rows S1, S4, D-END-1, DS, T,
+  B5, B6. Constants `\Kbottle`, `\lnbdiamond` in `constants.tex`. Strategy Tree II: chapter N, nodes X14–X15, SD9, SE10, SC11,
+  remaining-work cards V6, B5, F3; wall card (E′) carries the disc proviso.
+- 2026-10-26 (cont.) — **b_⋄ certified** (`numerics/counterexamples/b_diamond_cert.py`, Arb, 81 boxes + elementary tails): with
+  the multiplier `y cot y + iy`, disc ⇔ `D(y) = ln²(y/sin y) + y² − 2πy ≤ 0` ⇔ `ln b ≤ 1.9955130989·10¹¹` (rel. width 4e-11); book
+  `prop:b-diamond`. **DS answered (no)** by TK's own initial region (preprint *Uniqueness of holomorphic superlogarithms*, Cor 1):
+  the S1 counterexample and sharpness (d), (f) are statements about the disc clause of Def (I), not about Kneser's chart. New
+  decision D-END-3, new problem BR. Book `prop:disc-not-necessary`, `rem:disc-is-a-choice`, `prob:branch-without-disc`.
+- 2026-10-26 (cont.) — **verification pass of the Selection Theorem for exp** (`~/book/monograph/notes/verification-2026-10-26.md`;
+  machine reading, F4 still needs a human). Formal: all central theorems on standard axioms, modules up to date; **new Lean**
+  `OCAC/AccessibilityBase.lean`: `goodDiamond_exp_end_eq`, `goodDiamond_base_end_eq` (S3 for exp formal; the end of every good
+  chart of b^z is its principal pair, every base). Hand: accessibility, band lemma, uniqueness-exp correct; one gap in
+  `prop:canonical-psi` (zero drift) repaired in the book by a periodic-function argument.
+- 2026-10-30 — **scout pass** (`plan/SCOUTS-2026-10-30.md`; all machine work, nothing here is a human reading). **S3**: AI reading of
+  second-pair + selection-dw: no fatal error; repairs owed — second-pair Thm 5.5 (F(a) real by reflection + injectivity; path step) and
+  selection-dw Prop 6.1(ii) (unwritten; five-line proof in the note); S3 is independent of the disc. **S2**: AI reading of book
+  `thm:uniqueness-exp`: no fatal error; three local gaps (cluster set in λ(∂V ∪ {∞}); equality of the two cluster sets at ζ\*; one branch
+  factor λ); lab `band-lemma.tex` still lacks the E-repair — the book is the text of record. **BR answered no on 𝒦_DW** (HAND, unread,
+  lit. check owed): every good chart's exponent is ℓ_R(f), a winding invariant of the real axis, with no disc (Thm A); corollaries: exp
+  and bˣ (all b > η) principal exponent; exp^{∘n} has ℓ = nL, so no good chart of exp^{∘6,7,8} at nL − 2πi (`prob:window` for good charts).
+  Open: BR off 𝒦_DW = a band lemma. **D-END-3** leans to dropping the disc (or defining ℓ := ℓ_R). **R8**: Karlin–McGregor 1968 would make
+  "the two regular iterations differ" a theorem for every 1 < b < η (grade OVERLAPS; read the original first). Tool: `lab/abel-lab/halfstep/`
+  computes the R8 gap (Mather invariant, peak-to-peak) for any user map; reproduces the lab's amplitudes for x + c·x(1−x).
+- 2026-10-30 (evening) — **swarm wave 1** (`plan/SWARM.md`; reports in `~/book/monograph/notes/wave1-2026-10-30/`, six agents, all machine
+  work). **S3:** second, independent readings of `second-pair` and `selection-dw` — no fatal error; the one real repair (F maps real points to
+  real points, by reflection + injectivity) and the missing proof of `selection-dw` Prop 6.1(ii) are now **written into the lab notes**, with the
+  minor repairs (both notes rebuild clean). **S2:** a skeptic of the afternoon's book repairs found two sentences describing the transport near the
+  puncture wrongly (log^∘k needed; Q∘exp = Q only on {0 < Im z < Im L}); a cold referee added the degree-one map Θ behind "traced once", the
+  normalisation at x₀ and the comparison, and a global real Abel function for the class version — **all repaired in the book**. **BR:** Theorem
+  `thm:exponent-forced` stands under a skeptic (four precision repairs made, independent 40-digit numerics agree); lit. check found no prior →
+  **grade NEW** (partial overlaps: TK Thm 1 on one region; tetration-graph r25, AI, unchecked). **R8:** Karlin–McGregor read in the original:
+  the two regular groups are not one group for any 1 < b < η (weak form; C₁ ≠ 0 at every b and the choice stay open). F4 is unchanged: no person
+  has read any of this.
+- 2026-10-31 — **literature (`newLiterature.md`, LITERATURE §11)**: nothing closes a problem. **R8**: Kopell's lemma and Eynard 2011
+  (centralisers of interval diffeomorphisms; flow iff Mather invariant trivial) are new priors; lit. pass owed before citing.
+  New paper `abelsets/` (Abel Sets, 4 pp, non-technical; no new results).
+- 2026-10-31 — **R8, smoothness half closed**: book `prop:two-end-centraliser` (orbit-space): by Kopell–Szekeres the C¹
+  centraliser of `E_b` on `[p,q]` is the period group of the transition; `|c₁|` NUM-nonzero at b = 1.3, √2, 1.44 (stable over 120/200/300
+  digits, `~/book/numerics/transition_fourier.py`), and with Li's `B₁ ≠ 0` nonzero off a discrete set of b. So no non-integer
+  iterate is C¹ at both ends: smoothness cannot select. R8's question (which end, if any) is unchanged. Hand, unread; Li unrefereed.
+- 2026-10-31 — **Krassowska–Zdun 2011 read**: Cor 20 (C¹-embeddable iff the two one-sided regular groups coincide) + Karlin–McGregor ⇒
+  `E_b` embeds in no C¹ flow of `[p,q]` for every 1 < b < η (book, orbit-space §transition-map). `prop:two-end-centraliser` (ii)–(iii)
+  graded NEW, lit. checked: single non-integer times are not treated there.
+- 2026-10-31 — **c₁(√2) certified (Arb)**: `|c₁| = 3.62608777301531…e-25`, aliasing < 4.2e-42 (`~/book/numerics/transition_c1_arb.py`,
+  0.4 s). So no non-integer iterate of `√2^x` is C¹ at both 2 and 4; with analyticity in b, the same off a discrete set of b in (1,η),
+  **without Li**. `prop:two-end-centraliser` (ii) CERT, (iii) THM (analyticity in b: sketch). R8's choice question unchanged.
+- 2026-10-31 — **audit extended**: `KneserChartRegion` (X12), `LargeBaseNoDisc` (X14), `AccessibilityBase` (bˣ end = DW point) pinned in
+  `OCAC/AxiomAudit.lean`; `lake build` of the audit passes (8557 jobs). The last two modules are still uncommitted in ocac_2.
+  diamond.svg now shows verification levels (Lean audited / not pinned / certified / hand AI-read / hand unread).
+- 2026-10-31 — **committed** in ocac_2 (branch `reach-base`): `00f24d1` (LargeBaseNoDisc, AccessibilityBase), `1177d36` (audit pins).
+  Maps: selectionRule.svg now uses the same verification levels as diamond.svg; new node SC12 (smoothness cannot select at real ends).
+- 2026-10-31 — **R8 written up as an open-problem paper** `~/papers/twoends/` (*Which Fractional Iterate?*, 8 pp, standard notation): master
+  problem (one property across the three regimes) + four problems (Denjoy–Wolff principle = (α) picks q; **median of Kneser's lateral
+  continuations** — the Abel equation is affine, so REAL-ENDS-SELECTION's 'averaging is not a solution' holds for superfunctions only;
+  non-vanishing law; parabolic limit). **New NUM law**: −ln|c₁(b)| = π²(1/|ln λ| + 1/ln μ) − δ(b), δ: 0.79 → 0.872
+  (`~/book/numerics/transition_law.txt`).
+- 2026-10-31 — **twoends strengthened** (v1 kept as twoends-v1.tex). **New theorem (hand, unread)**: for every 1 < b < e^{1/e}, bˣ has no C¹
+  root of any order on [p,q]; C¹ centraliser = {fᵏ}; Fourier support of Δ_b generates ℤ (a C¹ root continues, via global Koenigs/Poincaré
+  functions and the inverse branch's DW point q, to an entire root of b^z, which Picard excludes). Supersedes 'off a discrete set'.
+  Conjectures: **welding** (continued Kneser = conformal welding of T_b; predicts |Im| on (−∞,p) ≈ |c₁|e^{−2π²/|lnλ|} = 1.478e-48 at √2 vs
+  published 1.189e-48), **Stokes** (canonical tet C^∞ not analytic in b at e^{1/e}), **coherence** (no canonical rule analytic across e^{1/e});
+  the median idea of v1 conflicts with regularity on (−∞,p) at second order. Lit check owed for the theorem.
+- 2026-11-02 — **R8, two ends (Strategy Tree II ch. Q).** The refined two-ends PDF (outside revision, source not in repo) was machine-read:
+  the no-C¹-root theorem stands (two small gaps: the G_q domains, and the order of the diffeomorphism argument). **Gauge fixed**: Li's lemma
+  "Real structure" (`vaca22/kneser@0bf6829`) gives S = A_q⁻¹ and R⁻¹ = A_p + iπ/|ln λ| + real, so |τ_n| = |δ̃_n|Λ^{−n/2}. The certified
+  c₁(√2) and Li's sewing c₁(√2) agree to 2e-12. So the **2026-10-06 conjecture** lim|c_k|e^{2π²k/ℓ} = |b̃_k| holds for k = 1, **conditional
+  on Li Thm A**. The 10-06 b̃_k are the forward horn coefficients A_k: Li's B₂ = −A₂ + 2πiA₁² gives |A₂| = 0.03735 ✓. Near the cusp:
+  |c₁| = |B₁|e^{π²/3}exp(−2π²/r + π²r/4 + O(r²)), r = √(2(1−e ln b)), deficit → π²/3 + ln|B₁| = 0.8714056. The 10-31 law π²(1/|lnλ|+1/lnμ)
+  is superseded. Bottleneck time = cylinder height across η: h = N₀ − π/3 − πr/4 + O(r²). **Reshetnikov**: a real-variable uniqueness proof
+  (Laplace edge; spectrum = lattice {−n ln λ}) was added to `~/book/lab/reshetnikov.tex` as Remark `rem:edge`. Its source is the outside note
+  `papers/monograph.md` §1; the note's other items were judged cosmetic, and its cusp-monodromy claim unfounded. (b⋄'s closed form, rederived, is the book's
+  prop:b-diamond: not new.) Li erratum (tab:chat √2 row). Sheet: `papers/top10/top10.pdf`. Open: which end (unchanged),
+  and the Gevrey-2 conjecture for the cusp expansion. All of this is machine work; F4 is unchanged.
+- 2026-11-02 — **Selection progress report** `papers/selection/` (9 pp, added to build.sh): the whole history of the selection theory
+  (29 Sep → 2 Nov) with every clause's verification level, and an assessment: closed for exp modulo F4; S1 for bˣ closable by the X8a port on
+  [2.3, 4.5]; no route on (η, 1.88394] ∪ [e^{π/2}, b⋄]. No new mathematics.
+- 2026-11-02 — **S1 off the window gets a route** (second outside note, `monograph.md`; checked). The KneserInput window (1.88394, e^{π/2}) is exactly the
+  **entry index n = 1**: the real orbit of 0 under a·e^z enters the tile's fundamental interval [Re L, ‖L‖) at step 1. (S) fails ⇔ n ≥ 2 (n = 283 at
+  b = 1.4447, unbounded at e^{1/e}); (L) fails ⇔ n = 0 (0 lies in the tile). |Im| < π on the tile holds to ln b = 26.308. So off-window S1 = the seam modules
+  for n ≠ 1, not a new construction (book `rem:entry-index`, `record/KNESER-INPUT.md` §Entry index, Strategy Tree II Q9/X16, `papers/selection` Rem 6.2). The
+  parabolic edge (n → ∞) stays the hard part. Also: `prop:b-diamond` monotonicity is now a sum of squares. Rejected from the note: "the construction uses
+  log_b∘γ" (it uses the chord-and-arc lens already) and "Im z < θ on the upper lens" (false for θ > π/2). D-END-1's recommendation (a) still stands until n ≠ 1 is done.
+- 2026-11-02 (later) — third outside note checked. Kept:
+  (i) **entry transport**, in corrected form. Q∘g = Q makes the orbit-space objects independent of the fundamental interval, so n ≠ 1 is a transported
+  puncture lemma plus the tile estimates, not 13 new modules.
+  (ii) **S1 is pointwise**: no uniformity in n is needed for b > e^{1/e}; the base e^{1/e} itself is a separate parabolic statement.
+  (iii) separate fields for the entry index and the logarithm lift (deck index) past ln b = 26.3.
+  (iv) D-END-2 → remark, D-END-3 → keep the disc (both agree with the recommendations; still the author's).
+  NUM: n·θ → π (n = 8197 at b = 1.4446679), the offset drifting like the bottleneck law's. Corrected: the note's A₀ = A_n∘f^n − n is only the Abel extension.
+  Plan in `record/KNESER-INPUT.md` §Entry transport.
+- 2026-11-02 (night) — **S3 written as one theorem**: book `thm:only-rule` (with `def:end-rule`). Every end rule (a good ⋄-chart at a pair the rule chooses)
+  equals 𝔄⋄ near x₀: on exp and its conjugates outright, and on 𝒦_DW given one chart with injective ψ. Naturality follows rather than being assumed.
+  An assembly of accessibility, `thm:endchart`(iii) and the two uniqueness theorems; hand, awaits F4. This closes the S3 row's "only rule not yet written".
+  **Lean**: `OCAC/EntryTransport.lean` (four theorems, standard axioms, not pinned): the entry index exists for every b > e^{1/e}, plus the Q-step drift
+  lemma and the deck condition for exp. KNESER-INPUT.md §Entry transport has a branch caveat: Q∘g = Q only along a continuous branch; crossing Γ gives
+  λ₀^{−m}.
+- 2026-11-03 — **audit passed** (8558 jobs; the audit file alone took 2262 s, so run it in the background with no timeout). `OCAC/EntryTransport.lean`:
+  11 theorems pinned on the standard axioms. They cover the entry index for every b > e^{1/e}, the drift-free transport of the puncture's inverse orbit,
+  n = 0 ⇔ Re L ≤ 0, and the deck condition for exp. Uncommitted on `reach-base`. F4 reader's packet: `~/book/monograph/notes/F4-reader-packet.md`.

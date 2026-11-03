@@ -496,3 +496,103 @@ Searches: web (standard and extended), OEIS by value, Tetration Forum by keyword
 **Incidental.** `github.com/vaca22/kneser` is the repository of Li 2026 (`li2026`, already cited): preprint
 *Kneser's tetration continued around the cusp e^{1/e}: separation from regular iteration*, Arb certificates, and a
 small Lean project on the two coordinates at the cusp. Nothing in it touches the book's grades.
+
+## 9. Pass 2026-10-26: the counterexample results
+
+Searches: web (extended), three queries; the Trappmann–Kouznetsov preprint read in full. No MathSciNet or zbMATH.
+
+**Bases `thm:bottleneck`, `cor:bottleneck-error`** (`n − π√(2/(eε_n)) = 𝔄₋(n) + K + o(1)`; the `O(n⁻³)` of the old conjecture false).
+- Power-tower sources (MathWorld; arXiv:1908.05559 on the infinite tower; arXiv:2207.00916) treat convergence at `e^{1/e}`,
+  not the finite thresholds `ⁿa = n` or their rate.
+- Saddle-node / near-parabolic passage: arXiv:0807.1546 (scaling of saddle-node passage), arXiv:2202.12372 (Fatou coordinates
+  `w + b₁ log w + const + o(1)`), the Dulac-germ Fatou coordinate (arXiv:1710.01268). The `1/√ε` law and Fatou coordinates are
+  classical; no source states a passage count with its constant term matched to Fatou coordinates for the tower.
+- **Grade: NEW** (both), annotated "the passage time is classical".
+
+**Selection-theorem `thm:base-axis-ends`, `prop:b-diamond`.** Elementary statements about the book's Definition (I); the
+parametrisation `y cot y + iy` of the fixed points is classical. **Grade: NEW PROOF OR ROLE** (dashed): new is the reading and
+the certified threshold.
+
+**Parity `prop:disc-not-necessary`.** Its region is Trappmann–Kouznetsov's initial region: *Uniqueness of holomorphic
+superlogarithms* (preprint, eretrandre.org/rb/files/Trappmann2009_82.pdf; new bib key `trappmann2009slog`, distinct from
+`trappmann2009` = Aequationes 2011). There: Theorem 1 (uniqueness on a simple initial region, image with unbounded imaginary
+part both ways), the region `G` bounded by the segment `[L̄, L]` and its image arc on `|z| = |L|`, and Corollary 1 for every
+`b > e^{1/e}`, resting on the remark "the proof of Kneser similarly succeeds". TK impose no disc or strip condition. **Grade:
+NEW PROOF OR ROLE**: new is only that this region answers DS (slanted image, collision distance `2π/Im ℓ`). **Consequence for
+the record**: the S1 counterexample and sharpness (d), (f) are statements about the disc clause of Def (I) (decision D-END-3).
+
+Sources: [MathWorld, Power Tower](https://mathworld.wolfram.com/PowerTower.html); [arXiv:1908.05559](https://arxiv.org/pdf/1908.05559);
+[arXiv:0807.1546](https://arxiv.org/pdf/0807.1546); [arXiv:2202.12372](https://arxiv.org/pdf/2202.12372);
+[arXiv:1710.01268](https://arxiv.org/pdf/1710.01268); [Trappmann–Kouznetsov preprint](http://eretrandre.org/rb/files/Trappmann2009_82.pdf);
+[Paulsen, tetration2.pdf](http://myweb.astate.edu/wpaulsen/tetration2.pdf).
+
+## 10. Pass 2026-10-30 (scout agent): since 2026-10-21
+
+Full entries in `plan/SCOUTS-2026-10-30.md` §4. Nothing closes S1–S4, BR, D-END-3, B5.
+- **Karlin–McGregor, Trans. AMS 132 (1968) 137–145**: an analytic map with an attracting and a repelling fixed point on an invariant
+  segment embeds in a continuous group fixing both iff it is Möbius. Prior for R8's "the two regular iterations differ" (all 1 < b < η).
+  **OVERLAPS**; original not yet read (AMS paywall), confirm the group's regularity hypotheses before citing. Secondary: arXiv:math/0511718.
+- **tetration-graph** rounds 2026-10-18 and 2026-10-25 (unlogged so far; AI-agent, unchecked): Q\* reduction of mike3's criterion (tid 882),
+  k-branch exclusion within Paulsen–Cowgill (BR context), natural boundary of θ for attracting-point superfunctions (R2), an unfinished
+  Arb convexity certificate for the half-exp (**C1, watch for priority**). CITE.
+- Justus, Zenodo 10.5281/zenodo.21363809: base-derivative of the Kneser family, conditional on Paulsen's base holomorphy. CITE.
+- Empty: uniqueness without a strip, rigorous Kneser for all b > η, pentation, half-exp convexity, arXiv after 10-21. MathOverflow not reached.
+
+## 11. Pass 2026-10-31: `newLiterature.md` (an outside AI overview of fields around the Abel set)
+
+Checked against refs.bib, this log and the book chapters. Nothing closes a register problem; no grade changes. Sources not yet
+opened: confirm venue and statements before citing.
+
+- **Already in the record**: wiggles = centraliser of 𝔰 (transport, glance); cohomological equation (orbit-space
+  `eq:cohomological`); flow/generator, C = ∫du/v (𝔉, 𝔊; Szekeres cited); simultaneous Abel equations
+  (`jarczykloskotzdun1994`); two ends and their transition (Mather invariant, R8, Karlin–McGregor §10); Kuczma–Choczewski–Ger, Koenigs.
+- **§8 "dense increments kill the wiggles"**: CLASSICAL (a continuous function with incommensurable periods is constant).
+  It does not select: for a single f the extra map f^α presupposes a chart. The direction "can the centraliser choose the
+  half-iterate" is answered no for the real-analytic centraliser by `thm:real-data-cannot-select` (§7, grade NEW, unchanged).
+- **New to the record, for R8 (lit. pass owed)**: Kopell's lemma (C² centralisers on [0,1) lie in the Szekeres flow) and
+  H. Eynard(-Bontemps) 2011, *On the centralizer of diffeomorphisms of the half-line* and *A connectedness result for commuting
+  diffeomorphisms of the interval*. On a two-ended interval the C¹ centraliser is a flow iff the Mather invariant is trivial:
+  the smooth-dynamics form of R8's "two regular iterations". Expected grade for R8's reformulation: OVERLAPS; check whether
+  the analytic case below η is covered.
+- **CITE (background)**: Zdun–Solarz, *Recent results on iteration theory: iteration groups and semigroups in the real case*,
+  Aequationes Math. 2014 (sweep its bibliography); Zdun 1989, *On simultaneous Abel's equations*; Zdun–Zhang 2011, Koenigs embedding
+  flow with global C¹ smoothness.
+- **Not useful**: Biswas 2012 and Arosio–Bracci 2017 (simultaneous linearisation at a common fixed point, not our ends);
+  Malyutin 2007 (group actions on ℝ and S¹), Forni (cohomological equations): too general.
+- **Possible lead, unchecked**: the analytic centraliser of eᶻ in ℂ (classical permutable entire functions, Baker) as a
+  selection device; checking it would start there.
+- **Follow-up, same day (R8 lit. pass, partial).** Read the abstracts and recaps, not yet the originals: Kopell 1970 and Szekeres 1958
+  (C¹ centraliser on [0,1) = the Szekeres flow; uniqueness of the generating field), Eynard-Bontemps–Navas arXiv:1912.09305
+  (the Mather invariant is trivial iff the C¹ centraliser on [0,1] is ℝ). Eynard 2011 (CMH 86) is about higher regularity C^r, r ≥ 2,
+  on the half-line, so not needed. Applied in the book as `prop:two-end-centraliser` (orbit-space §transition-map):
+  C¹ centraliser of f on [p,q] = period group of Δ = A₊ − A₋; numerically |c₁| = 8.76e-11 (b = 1.3), 3.626e-25 (√2), 7.80e-65 (1.44);
+  with Li's B₁ ≠ 0 and analyticity in b, c₁ ≠ 0 off a discrete set. Grade of (i): CLASSICAL (Kopell–Szekeres–Mather);
+  of (ii)–(iii) for E_b: NEW · lit. check owed (it removes the "weak form" caveat of Karlin–McGregor away from a discrete set).
+  Bib keys `kopell1970`, `eynardnavas2019mather`.
+- **Link check of the revised `newLiterature.md` (R8 reading list), 2026-10-31.** All 8 links resolve once `utm_source` is stripped
+  (ScienceDirect returns 403 to scripts; Crossref confirms the DOI). Citations checked on Crossref:
+  - Szekeres 1958, Acta Math. 100, 203–258: OK (`szekeres1958`). Zdun–Solarz, Aequationes Math. 87 (2014), 201–245: OK.
+  - Eynard, CMH 86 (2011), 415–435: OK; abstract cites Sergeraert (centraliser in C^r, r ≥ 2, can be cyclic). Sergeraert, Invent. Math. 39 (1977), 253–275: OK.
+  - Eynard-Bontemps–Navas, JFA 281 (2021) 109149: OK. Their §2 (read) defines the Szekeres–Kopell fields X, Y and the Mather invariant
+    for C^r, r ≥ 2, with no interior fixed point and **any** endpoints; trivial iff X = Y; C¹ centraliser on [0,1) = flow of X. So the
+    document's warning that the invariant is "for parabolic endpoints" is wrong: the parabolic hypothesis belongs to their Theorem A only.
+    Bib entry corrected (it wrongly said "trivial iff centraliser is ℝ" was stated there; that is a consequence, via Kopell).
+  - Karlin–McGregor 1968: OK. Kopell: PSPM 14, 165–184, published **1970** (the document's 1968 is the conference year).
+  - Krassowska–Zdun, JMAA 382 (2011), 204–213: OK, doi:10.1016/j.jmaa.2011.04.045. Cites Karlin–McGregor, Szekeres 1958, Lundberg 1964.
+    **Nearest prior to `prop:two-end-centraliser`; abstract not reachable (paywall); must be read before grading (ii)–(iii) NEW.** Bib `krassowskazdun2011`.
+  - Szekeres "1961", *Fractional iteration of exponentially growing functions*: venue is **J. Austral. Math. Soc. 2 (1962) 301–320**, not
+    Proc. Roy. Soc. Edinburgh. Already in the record (`szekeres1962`, kneser-chart.tex: his solution is a second real-analytic half-exp).
+    The document's claim to have "inspected the original" is therefore doubtful.
+  - The mathnet link is O'Farrell–Roginskaya, *Conjugacy of real diffeomorphisms. A survey*, Algebra i Analiz 22 (2010) 3–56: real,
+    on topic (conjugacy in Diff(I)); CITE as background.
+  - Domański, Rev. Mat. Iberoam. 26 (2010) 175–238: OK, background only. Arb/FLINT links: OK (our certifications already use Arb).
+  - Valid point taken: (iii)'s analyticity of c₁ in b has a one-line proof only; and (ii) is NUM, not certified (Arb enclosure owed).
+- **Krassowska–Zdun 2011 read (PDF supplied by the user), 2026-10-31.** Hypothesis (R): f ∈ Diff¹[0,1], two fixed points, f′ = s + O(x^δ)
+  at 0 and M + O((1−x)^δ) at 1, s < 1 < M. Thm 1: every C¹ iteration group is ψ⁻¹∘p_k^t∘ψ, k = −log M/log s, ψ a C¹ diffeo. Thm 19:
+  Szekeres uniqueness of C¹ Schröder solutions on each half-open side. **Cor 20: at most one C¹ group on [0,1]; exactly two one-sided
+  C¹ groups; f is C¹-embeddable iff they coincide.** Thm 2: without (R) (parabolic ends) a C¹ group need not conjugate to p_k.
+  No single roots, no centraliser elements, no Fourier/period group, no b^x. **Grades:** `prop:two-end-centraliser` (i) CLASSICAL
+  (Kopell–Szekeres; group form = K–Z Cor 20); (ii)–(iii) **NEW · lit. checked** (K–Z, Eynard-Bontemps–Navas §2, Karlin–McGregor).
+  Consequence written into the book: K–M + K–Z Cor 20 ⇒ for every 1 < b < η, E_b embeds in no C¹ flow of [p,q].
+- **Certified 2026-10-31**: c₁ at b = √2 by Arb (`transition_c1_arb.py`): |c₁| = 3.62608777301531e-25, strip |Im s| ≤ ½ certified holomorphic,
+  aliasing < 4.2e-42. (iii) of the proposition now rests on this point and analyticity in b, not on Li's preprint. Grades unchanged (NEW).
