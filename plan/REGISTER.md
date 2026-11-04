@@ -764,3 +764,12 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   KneserInput (94 general theorems imported, the exp-specific ones restated); tested at θ = π/3. Parts C–F remain.
 - 2026-11-04 — **port part C core done** (`~/ocac_base`, audited): the winding theory for any Koenigs datum and log; SplitInput's band K2 now consumed
   (winding ≤ −1 off the puncture). Rest of C re-scoped: certificate modules and exp-numerics reach are replaced, not ported; C and D interleave.
+- 2026-11-04 — **port part D through the normalized chart** (`~/ocac_base` ec472dd, audited 282 + 20): for every KneserInput the quotient map,
+  route S, the raw Abel equation, hlim and hcusp are PROVED; a new Koenigs uniqueness lemma carries SplitInput's K2/Q1 to the chain's own chart.
+  `exists_normalizedChart_of_splitInput`: SplitInput + N-step reach + V ≠ ℂ ⟹ the normalized chart. Owed in D: N-step reach over KneserInput (exp's
+  two-step reach used exp numerics; ReachBase's is in base coordinates), Q2 (with ChordSectorBC §2), Q4FromSeam, the Reduction Theorem.
+- 2026-11-04 (later) — **port part D complete; test (a) passes** (`~/ocac_base` 187e29b, audited 318 + 20). For every KneserInput:
+  **N-step reach PROVED over KneserInput** (soft proof: c > −1, height growth, drift; replaces exp's two-step numerics;
+  ReachBase, X6, already had reach for e^{λz} with a uniform bound), **Q2 from hfib**, Q4 from the seam
+  extension, and `reduction_theorem`: **SplitInput + seam ⟹ AbelChartData (e^{z+c})**. Instantiated at θ = π/3. Remaining hypotheses on the
+  path: SplitInput (K2/Q1 certificates) and the seam (part E).

@@ -1,6 +1,6 @@
 % ============================================================================
 %  selection.tex --- The Selection Theory: the whole progress, from the beginning.
-%  A progress report (2 November 2026). Build: ../build.sh selection
+%  A progress report (2 November 2026; port status updated 5 November). Build: ../build.sh selection
 %  Sources of record: ~/book/monograph/chapters/selection-theorem.tex (statements and proofs),
 %  transport.tex (def:diamond), parity.tex, orbit-space.tex; plan/SELECTION.md; plan/REGISTER.md (END);
 %  ~/book/strategy-tree2 (maps diamond.svg, selectionRule.svg, remain.svg). Nothing here is new mathematics:
@@ -71,7 +71,7 @@ For $\Exp=\exp$ (and its real affine conjugates) all three clauses of the theore
 \item existence and the forced end are machine-checked in Lean;
 \item absolute uniqueness is a hand proof that has survived three machine readings.
 \end{itemize}
-For $b^x$ the end is machine-checked and uniqueness reduces to existence. Existence is a bounded Lean port on a window of bases. Outside it, the same construction applies with the puncture moved (the entry index
+For $b^x$ the end is machine-checked and uniqueness reduces to existence. Existence is a bounded Lean port on a window of bases, done up to the seam (4 Nov). Outside it, the same construction applies with the puncture moved (the entry index
 $n\ne1$), and the hard part is the parabolic edge. Every claim carries its verification level. The last section says plainly how close the theory is to closed.
 \end{abstract}
 
@@ -208,6 +208,7 @@ date & step & level\\ \midrule\endhead
 31 Oct & Real ends: smoothness cannot select; $c_1(\sqrt2)$ certified; Karlin--McGregor read in the original. Audit pins for X12, X14, S10 (8557 jobs). & \sCert\ \sLean \\
 1--2 Nov & No $C^1$ root of $b^x$ for any $b<e^{1/e}$ (Thm~\ref{thm:twoends}); gauge $|\tau_n|=|\tilde\delta_n|\Lambda^{-n/2}$ (cond.\ Li). & \sRead \\
 2 Nov & The window of the construction is the entry index $n=1$ (Remark~\ref{rem:entry}); the off-window bases get a route. & \sNum \\
+3--4 Nov & \textbf{The X8a port, parts A--D}, in a light Lean workspace (\code{ocac\_base}): for every \code{KneserInput} $e^{z+c}$, \code{SplitInput} $+$ the seam $\Rightarrow$ Kneser's chart datum (\code{reduction\_theorem}); proved on the way: raw Abel equation, reach (soft, from $c>-1$), corner limit, cusp, $V\ne\C$, Q4; Koenigs uniqueness. Instantiated at $\theta=\pi/3$. & \sLean \\
 \bottomrule
 \end{longtable}
 
@@ -285,7 +286,8 @@ reach in $N(b)$ steps & \sLean & \code{ReachBase} \\
 Q1: visits $\ge1$, $y<\pi/2$, $0<\Re L_b<1$ & \sLean; two thresholds owed & \code{Q1Base} \\
 interface instance, $b\in[2.3,4.5]$ & \sLean & \code{KneserInput} \\
 K1, K2 margins on $[2.3,4.5]$ & \sCert; Lean emission owed & Arb scripts \\
-\textbf{X8a}: SplitInput $\Rightarrow$ good chart & \sOpen\ --- a port of $\approx50$ modules & B5 \\
+\textbf{X8a}, A--D: SplitInput $+$ seam $\Rightarrow$ chart datum & \sLean\ (4 Nov) & \code{ocac\_base} \code{reduction\_theorem} \\
+\textbf{X8a}, E--F: the seam; the $\diamond$ layer & \sOpen & B5 \\
 $b\in(e^{1/e},1.88394]\cup[e^{\pi/2},b_\diamond]$ & \sOpen\ --- same construction, entry index $n\ne1$ & floor V2; Rem.~\ref{rem:entry} \\
 \bottomrule
 \end{tabular}
@@ -358,7 +360,7 @@ teal certified, blue hand (machine-read), pale blue hand (unread), orange partia
 \toprule
 & item & kind & cost and obstacle \\ \midrule
 1 & \textbf{F4}: a person reads U-abs, accessibility (\code{second-pair} \S5), \code{selection-dw} \S2, \code{exponent-forced} & reading & cheap, but needs a human; blocks ``established'' for S2 and the hand half of S3 \\
-2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$ & Lean & bounded ($\approx50$ modules, serial 11\,GB builds); gives S2 there too via Thm~\ref{thm:ukdw} \\
+2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$ & Lean & parts A--D done (4 Nov, light workspace, no 11\,GB builds); left: the seam (E) and the $\diamond$ layer (F); gives S2 there too via Thm~\ref{thm:ukdw} \\
 3 & Lean emission of K1/K2; the two Q1 thresholds & Lean & small \\
 4 & S1 on $(e^{1/e},1.88394]$ and $[e^{\pi/2},b_\diamond]$ & Lean + mathematics & the seam modules redone for entry index $n\ge2$ and $n=0$ (Rem.~\ref{rem:entry}); near $e^{1/e}$, $n\to\infty$ and the estimates must be uniform or per-base \\
 5 & D-END-2 (rank 5 in S4), D-END-3 (keep the disc?) & \sDec & \textbf{decided 3 Nov}: rank 5 is a remark; the disc stays \\
