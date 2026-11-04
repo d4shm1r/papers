@@ -760,3 +760,5 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   port. Strategy Tree II Q11, X18–X21; `record/KNESER-INPUT.md`.
 - 2026-11-03 (evening) — **port part A done** (`~/ocac_base`, audited there): the Koenigs datum and TK model of the normal form for every
   input (every b > e^{1/e}), via KoenigsBase §1–§2 plus a new general injectivity lemma; tests n = 0, 1, 2. Parts B–F remain (`ocac_base` README).
+- 2026-11-04 — **port part B done** (`~/ocac_base`, audited): the lens geometry, the puncture e^c on the seam, coverage and the half-disk chart for every
+  KneserInput (94 general theorems imported, the exp-specific ones restated); tested at θ = π/3. Parts C–F remain.
