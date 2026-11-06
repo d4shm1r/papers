@@ -806,3 +806,8 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   (winding = −visits, VisitCountBase) ports without numerics; the M = 5 thresholds all become "M large, δ small" (exact logN p = 0;
   the real orbit of e^c escapes, and 𝔈(e^c) > ‖L‖ forbids short returns into the ball), but δ₀ is then non-explicit while the band
   certificate needs an explicit δ — an elementary explicit δ₀ estimate is the remaining number.
+- 2026-11-06 (night) — **Q1 proved, soft** (`~/ocac_base` Port/Q1, commit after 9113a2b; audit 514 + 21). Winding = −visits ported
+  (no numerics); **`exists_punctureNonzero`**: ∃ δ₀ > 0, ∀ δ ≤ δ₀, every return touching B(e^c, δ) has nonzero winding — none of the
+  M = 5 machinery. **`diamondExistsN_of_collar_only`: for every KneserInput the good ⋄-chart follows from `CollarArg` alone** (arg χ band
+  of width Im L + 2κ on the 1-D collar of the excised tile, away from L). Owed before a certificate can be applied: an explicit lower
+  bound for δ₀ (elementary); then the Arb collar run at that δ for b ∈ [2.3, 4.5] (S1 = Lean + Arb).
