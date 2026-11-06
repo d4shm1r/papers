@@ -795,3 +795,7 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   **`diamondExistsN_of_off`**: ∃ ρ₀ > 0, ∀ ρ ≤ ρ₀, `NoZeroReturnOff K ρ` ⟹ good ⋄-chart. **What remains of S1 for bˣ is
   `NoZeroReturnOff` on the compact part of the tile away from L** (K2/Q1 there). OPENNESS-E step 2 (uniform Koenigs germ at the corner)
   is no longer needed for route B.
+- 2026-11-06 (later) — **K2 reduced to a collar certificate** (`~/ocac_base` Port/Band, audited 465 + 21, uncommitted). Corner band soft
+  (any κ > 0); exp's K2Assembly (frames, exhaustion, maximum principle, one branch) ported for every input. **`diamondExistsN_of_collar`:
+  CollarArg (1-D arg χ band on chord, arc collar, seam strip, semicircle, away from L) ∧ Q1 ⟹ good ⋄-chart.** S1 for bˣ now = Lean +
+  {CollarArg (Arb), Q1 (port owed: Q1Base, ~1.2k lines)}.
