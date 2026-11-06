@@ -773,3 +773,25 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   ReachBase, X6, already had reach for e^{λz} with a uniform bound), **Q2 from hfib**, Q4 from the seam
   extension, and `reduction_theorem`: **SplitInput + seam ⟹ AbelChartData (e^{z+c})**. Instantiated at θ = π/3. Remaining hypotheses on the
   path: SplitInput (K2/Q1 certificates) and the seam (part E).
+- 2026-11-05 — **port part E done: the seam is a theorem for every input; X8aChart PROVED** (`~/ocac_base`, audited, uncommitted).
+  Six modules (Contract, Limit, Height, Puncture, Assembly, TestsE; ~1.3k lines), restating ocac_2's SeamInterface/SeamFrontier/SeamLimit/
+  SeamHeight/SeamPuncture/SeamAssembly for `𝔈_c` (logN in place of log, puncture e^c in place of 1). Field (S) `Re L < e^c` is exactly what
+  the continuation right of the puncture needs. The puncture needs no numerics: exp's `1/10 < e^{−2}` becomes `η = e^{c−‖L‖}`.
+  **`abelChartData_of_splitInput : K.SplitInput δ → Nonempty (AbelChartData (expN K.c))`**, so `x8aChart : X8aChart`; test (b) at θ = π/3.
+  Remaining for S1 (bˣ): the ⋄ layer (X8aDiamond, exp: 8 modules ~2.4k lines, two call certificates); SplitInput (K2/Q1) for bˣ;
+  entry ≠ 1 and the lift past ln b = 26.3.
+- 2026-11-05 (later) — **⋄ layer ported: X8aDiamond PROVED** (`~/ocac_base`, uncommitted). Four modules (Port/Diamond: OrbitClosed, Cusp,
+  Exists, Tests; ~890 lines) restating KneserOrbitClosed, KneserCuspAsymptotics §0–§1, KneserTetration §1, KneserTKCriterion (T3),
+  KneserRouteA §1, `kneser_diamond_data`; Kneser's `tet` is not needed. exp's numerics in this layer (two-step reach, `orbit_short`) are
+  replaced by soft arguments: the first exit time, and a **winding bound at L** (Im Λ grows by Im L per step along an orbit in D, while
+  χ ≈ z − L misses the ray ℝ₊L on D near L, so Im Λ has a window of width 2π: ≤ 2π/Im L steps). **`diamondExistsN_of_splitInput`**,
+  **`x8aDiamond : X8aDiamond`**, and in the bridge **`diamondExists_base`**: for b ∈ [2.3, 4.5], `SplitInput δ ⟹` a good ⋄-chart of bˣ,
+  unique on its region. **S1 for bˣ on [2.3, 4.5] now rests on SplitInput (K2/Q1) alone.** Remaining for S1: SplitInput for bˣ; bases
+  outside [2.3, 4.5] (entry ≠ 1, lift).
+- 2026-11-06 — **certificate interface weakened; the corner L is a theorem** (`~/ocac_base`, audited, uncommitted). Parts E and ⋄ now
+  take tile injectivity only; `NoZeroReturn` (no zero-winding return tile → tile under logNʳ, r ≥ 2) implies it, and SplitInput implies
+  `NoZeroReturn`. **`noZeroReturn_near_L`** (Lean, no numerics): no such return starts near L — the tile's corner has opening arg L = Im L,
+  χ ≈ z − L keeps Im Λ in a window of width (3/2)Im L there, and a zero-winding return moves it by r·Im L ≥ 2 Im L. So
+  **`diamondExistsN_of_off`**: ∃ ρ₀ > 0, ∀ ρ ≤ ρ₀, `NoZeroReturnOff K ρ` ⟹ good ⋄-chart. **What remains of S1 for bˣ is
+  `NoZeroReturnOff` on the compact part of the tile away from L** (K2/Q1 there). OPENNESS-E step 2 (uniform Koenigs germ at the corner)
+  is no longer needed for route B.
