@@ -811,3 +811,8 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   M = 5 machinery. **`diamondExistsN_of_collar_only`: for every KneserInput the good ⋄-chart follows from `CollarArg` alone** (arg χ band
   of width Im L + 2κ on the 1-D collar of the excised tile, away from L). Owed before a certificate can be applied: an explicit lower
   bound for δ₀ (elementary); then the Arb collar run at that δ for b ∈ [2.3, 4.5] (S1 = Lean + Arb).
+- 2026-11-06 (night, later) — **Q1 at an explicit radius** (`~/ocac_base` Port/Q1/Explicit; audit 523 + 21): `punctureNonzero_explicit`
+  with every constant explicit (M an admissible parameter, k, two Lipschitz moduli). Numbers for bˣ (mpmath, uncertified,
+  `ocac_base/numerics/q1_delta0.py`): admissible relative radius δ₀/e^c ≥ 5.3·10⁻⁴ on [2.3, 4.5]; the existing bˣ frontier run at radius
+  10⁻³ is admissible except on b ∈ [3.26, 3.47] (there: rerun the semicircle at ≈ 5·10⁻⁴, or sharpen case (b)). What remains for S1 on
+  [2.3, 4.5]: the Arb collar certificate in the CollarArg form (chord, arc collar, seam strip, semicircle, away from L) at such a radius.
