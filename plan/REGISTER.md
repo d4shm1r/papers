@@ -799,3 +799,10 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   (any κ > 0); exp's K2Assembly (frames, exhaustion, maximum principle, one branch) ported for every input. **`diamondExistsN_of_collar`:
   CollarArg (1-D arg χ band on chord, arc collar, seam strip, semicircle, away from L) ∧ Q1 ⟹ good ⋄-chart.** S1 for bˣ now = Lean +
   {CollarArg (Arb), Q1 (port owed: Q1Base, ~1.2k lines)}.
+- 2026-11-06 (end) — **commits** (ocac_base master): d6db4b4 (part E, ⋄ layer, TileInj interface, corner; audit 429 + 21), 56daa20
+  (K2 → collar certificate; 465 + 21), and **GlobalArgumentBand ⟹ NoZeroReturn** (`Port/Diamond/Return`; 473 + 21): one window of width
+  < 2 Im L for Im Λ excludes zero-winding returns, so the numerics owe exactly (i) that window on the excised tile (CollarArg) and
+  (ii) `PunctureNonzero` (winding ≠ 0 at the puncture; weaker than Q1). **Q1 analysis** (ocac_base README, step 8): branch coherence
+  (winding = −visits, VisitCountBase) ports without numerics; the M = 5 thresholds all become "M large, δ small" (exact logN p = 0;
+  the real orbit of e^c escapes, and 𝔈(e^c) > ‖L‖ forbids short returns into the ball), but δ₀ is then non-explicit while the band
+  certificate needs an explicit δ — an elementary explicit δ₀ estimate is the remaining number.
