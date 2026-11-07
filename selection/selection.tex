@@ -1,6 +1,6 @@
 % ============================================================================
 %  selection.tex --- The Selection Theory: the whole progress, from the beginning.
-%  A progress report (2 November 2026; port status updated 5 November). Build: ../build.sh selection
+%  A progress report (2 November 2026; port status updated 5 November; S1 for b^x on [2.3, 4.5] added 7 November). Build: ../build.sh selection
 %  Sources of record: ~/book/monograph/chapters/selection-theorem.tex (statements and proofs),
 %  transport.tex (def:diamond), parity.tex, orbit-space.tex; plan/SELECTION.md; plan/REGISTER.md (END);
 %  ~/book/strategy-tree2 (maps diamond.svg, selectionRule.svg, remain.svg). Nothing here is new mathematics:
@@ -58,7 +58,7 @@
 \title{\bfseries The Selection Theory of Fractional Iteration\\[3pt]
 \large from the first question to the Selection Theorem --- a complete progress report}
 \author{Dashmir Mejdi}
-\date{2 November 2026}
+\date{2 November 2026; updated 7 November 2026}
 
 \begin{document}
 \maketitle
@@ -71,12 +71,14 @@ For $\Exp=\exp$ (and its real affine conjugates) all three clauses of the theore
 \item existence and the forced end are machine-checked in Lean;
 \item absolute uniqueness is a hand proof that has survived three machine readings.
 \end{itemize}
-For $b^x$ the end is machine-checked and uniqueness reduces to existence. Existence is a bounded Lean port on a window of bases, done up to the seam (4 Nov). Outside it, the same construction applies with the puncture moved (the entry index
-$n\ne1$), and the hard part is the parabolic edge. Every claim carries its verification level. The last section says plainly how close the theory is to closed.
+For $b^x$ the end is machine-checked and uniqueness reduces to existence. Existence is now proved for every $b\in[2.3,4.5]$ (7 Nov): the
+construction is ported to Lean for every input of the interface, and its one remaining hypothesis, a band for $\arg\chi$ on a collar together with
+an explicit puncture radius, is certified in interval arithmetic. The rest of the window needs the same run; outside the window the same
+construction applies with the puncture moved (the entry index $n\ne1$), and the hard part is the parabolic edge. Every claim carries its verification level. The last section says plainly how close the theory is to closed.
 \end{abstract}
 
 \begin{box1}[How to read the status tags]
-\sLean\ machine-checked in \code{\textasciitilde/ocac\_2}, axiom audit passed (standard axioms only) \quad
+\sLean\ machine-checked in \code{\textasciitilde/ocac\_2} or \code{\textasciitilde/ocac\_base}, axiom audit passed (standard axioms only) \quad
 \sCert\ certified in interval arithmetic (Arb) \quad
 \sThm\ classical, or proved in a paper of the series \quad
 \sRead\ a hand proof read by independent machine agents, gaps repaired \quad
@@ -209,6 +211,9 @@ date & step & level\\ \midrule\endhead
 1--2 Nov & No $C^1$ root of $b^x$ for any $b<e^{1/e}$ (Thm~\ref{thm:twoends}); gauge $|\tau_n|=|\tilde\delta_n|\Lambda^{-n/2}$ (cond.\ Li). & \sRead \\
 2 Nov & The window of the construction is the entry index $n=1$ (Remark~\ref{rem:entry}); the off-window bases get a route. & \sNum \\
 3--4 Nov & \textbf{The X8a port, parts A--D}, in a light Lean workspace (\code{ocac\_base}): for every \code{KneserInput} $e^{z+c}$, \code{SplitInput} $+$ the seam $\Rightarrow$ Kneser's chart datum (\code{reduction\_theorem}); proved on the way: raw Abel equation, reach (soft, from $c>-1$), corner limit, cusp, $V\ne\C$, Q4; Koenigs uniqueness. Instantiated at $\theta=\pi/3$. & \sLean \\
+5 Nov & \textbf{Parts E and F}: the seam (the puncture without numerics) and the $\diamond$ layer, for every \code{KneserInput}: \code{x8aChart}, \code{x8aDiamond}. & \sLean \\
+6 Nov & The certificate shrinks to one statement. The corner $L$ is a theorem; K2's maximum principle is in Lean, so K2 becomes a band on a collar (\code{CollarArg}); Q1 is proved soft (winding $=-$visits, no $M=5$) and at an explicit puncture radius (\code{punctureNonzero\_explicit}); \code{diamondExistsN\_of\_certificate}. & \sLean \\
+7 Nov & \textbf{S1 for $b^x$, $b\in[2.3,4.5]$}: the collar band and the Q1 inequalities certified for every $b$ in the interval (3\,660 cells, puncture radius $5\cdot10^{-4}$, worst margin $0.183$; \code{numerics/collar\_cert.py}). & \sLean\ \sCert \\
 \bottomrule
 \end{longtable}
 
@@ -268,6 +273,20 @@ it. For $b^x$, the construction of Section~\ref{sec:existence} would supply it.
 $\Exp$ and its real affine conjugates have a good $\diamond$-chart. \sLean\ (\code{kneser\_diamond\_data}, \code{exists\_unique\_diamondChart\_affine\_exp})
 \end{theorem}
 
+\begin{theorem}[existence for $b^x$ on an interval; 7 Nov]\label{thm:exist-base}
+For every $b\in[2.3,4.5]$, $b^x$ has a good $\diamond$-chart. \sLean\ \sCert
+\end{theorem}
+\noindent The proof has two parts. In Lean (\code{ocac\_base}, audit 525 $+$ 21 theorems, standard axioms), for every \code{KneserInput}:
+\code{diamondExistsN\_of\_certificate} derives a good $\diamond$-chart from
+\begin{itemize}[nosep]
+\item the band $\arg\chi\in[-\pi/2-\kappa,\ \Im L-\pi/2+\kappa]$, $\kappa<\min(\Im L/2,\pi/4)$, on the collar of the tile, i.e.\ the chord, a thin arc collar, a thin
+seam strip and the puncture semicircle (\code{CollarArg});
+\item explicit inequalities for the puncture radius $\delta$ (\code{punctureNonzero\_explicit}).
+\end{itemize}
+In Arb (\code{numerics/collar\_cert.py}), both are checked for every $b$ in each of 3\,660 cells covering $[2.3,4.5]$, with $\delta=5\cdot10^{-4}$ and
+worst margin $0.183$. Near $L$ the band comes from the Koenigs tail $|\chi(z)-(z-L)|\le K|z-L|^2$. Elsewhere a centred form bounds it, in the
+point and in the base at once.
+
 For $b^x$ the formal construction is \emph{exponential-type}: it uses $|e^z|=e^{\Re z}$ throughout, and an entire $f$ with $|f|$ a function of
 $\Re z$ is $Ce^{az}$. So the route covers exactly the family $b^x$, and only where the interface \code{KneserInput} holds:
 \begin{itemize}[nosep]
@@ -275,7 +294,7 @@ $\Re z$ is $Ce^{az}$. So the route covers exactly the family $b^x$, and only whe
 \item (L) $0<\Im L_b<\pi/2$;
 \item (S) $\Re L_b<e^{c}$ in the normal form $e^{z+c}$.
 \end{itemize}
-Its window is $1.88394<b<e^{\pi/2}=4.810$, and the machine-checked instance is $b\in[2.3,4.5]$.
+Its window is $1.88394<b<e^{\pi/2}=4.810$, and Theorem~\ref{thm:exist-base} covers $b\in[2.3,4.5]$.
 
 \begin{center}\small
 \begin{tabular}{@{}L{5.6cm}L{4.4cm}L{4.6cm}@{}}
@@ -283,11 +302,13 @@ Its window is $1.88394<b<e^{\pi/2}=4.810$, and the machine-checked instance is $
 ingredient for S1 at $b^x$ & status & where \\ \midrule
 fixed point $L_b$, Koenigs datum, visit count & \sLean & \code{KoenigsBase} \\
 reach in $N(b)$ steps & \sLean & \code{ReachBase} \\
-Q1: visits $\ge1$, $y<\pi/2$, $0<\Re L_b<1$ & \sLean; two thresholds owed & \code{Q1Base} \\
+Q1: visits $\ge1$; small puncture balls; explicit radius & \sLean & \code{Q1Base}; \code{ocac\_base} Port/Q1 \\
 interface instance, $b\in[2.3,4.5]$ & \sLean & \code{KneserInput} \\
-K1, K2 margins on $[2.3,4.5]$ & \sCert; Lean emission owed & Arb scripts \\
 \textbf{X8a}, A--D: SplitInput $+$ seam $\Rightarrow$ chart datum & \sLean\ (4 Nov) & \code{ocac\_base} \code{reduction\_theorem} \\
-\textbf{X8a}, E--F: the seam; the $\diamond$ layer & \sOpen & B5 \\
+\textbf{X8a}, E--F: the seam; the $\diamond$ layer & \sLean\ (5 Nov) & \code{x8aChart}, \code{x8aDiamond} \\
+K2 as a collar band; the corner; Q1 explicit & \sLean\ (6 Nov) & \code{diamondExistsN\_of\_certificate} \\
+collar band and Q1 radius, $b\in[2.3,4.5]$ & \sCert\ (7 Nov; no Lean emission needed) & \code{collar\_cert.py} \\
+$b\in(1.88394,2.3)\cup(4.5,e^{\pi/2})$ & \sOpen\ --- the same run & entry index $1$ \\
 $b\in(e^{1/e},1.88394]\cup[e^{\pi/2},b_\diamond]$ & \sOpen\ --- same construction, entry index $n\ne1$ & floor V2; Rem.~\ref{rem:entry} \\
 \bottomrule
 \end{tabular}
@@ -326,7 +347,7 @@ open for every other member \sOpen.
 
 \begin{theorem}[target for $b^x$; book \code{thm:selection-target}]
 On $\Kcl_b=\{b^x:e^{1/e}<b\le b_\diamond\}$ with its real affine conjugates: (S3) \sLean; (S2) follows from (S1) by Theorem~\ref{thm:ukdw};
-(S1) \sOpen.
+(S1) for $b\in[2.3,4.5]$ \sLean\ \sCert\ (Theorem~\ref{thm:exist-base}), elsewhere \sOpen.
 \end{theorem}
 
 \textbf{(S4) Sharpness.} Outside the class, canonicity fails, and each failure is a theorem or a number:
@@ -342,7 +363,7 @@ Mechanisms (c), (d) and (f) are one: $\Re(2\pi i/\ell)<1$.
 % ============================================================================
 \section{The map}\label{sec:map}
 
-Figure~\ref{fig:sel} is the selection-rule map of Strategy Tree~II (\code{selectionRule.svg}, regenerated 2 November). Each node is one result, coloured by
+Figure~\ref{fig:sel} is the selection-rule map of Strategy Tree~II (\code{selectionRule.svg}, regenerated 7 November). Each node is one result, coloured by
 verification level. The remaining-work map (\code{remain.svg}) groups every unfinished node by problem.
 
 \begin{figure}[p]
@@ -360,8 +381,8 @@ teal certified, blue hand (machine-read), pale blue hand (unread), orange partia
 \toprule
 & item & kind & cost and obstacle \\ \midrule
 1 & \textbf{F4}: a person reads U-abs, accessibility (\code{second-pair} \S5), \code{selection-dw} \S2, \code{exponent-forced} & reading & cheap, but needs a human; blocks ``established'' for S2 and the hand half of S3 \\
-2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$ & Lean & parts A--D done (4 Nov, light workspace, no 11\,GB builds); left: the seam (E) and the $\diamond$ layer (F); gives S2 there too via Thm~\ref{thm:ukdw} \\
-3 & Lean emission of K1/K2; the two Q1 thresholds & Lean & small \\
+2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$ & Lean + Arb & \textbf{done 7 Nov} (Thm~\ref{thm:exist-base}); gives S2 there too via Thm~\ref{thm:ukdw} \\
+3 & S1 on the rest of the window, $(1.88394,2.3)\cup(4.5,e^{\pi/2})$ & Arb & the same run: the Lean side holds for every \code{KneserInput}; near the window's ends the margins shrink ($y\to\pi/2$ at $e^{\pi/2}$; the puncture meets the seam's end at $1.88394$) \\
 4 & S1 on $(e^{1/e},1.88394]$ and $[e^{\pi/2},b_\diamond]$ & Lean + mathematics & the seam modules redone for entry index $n\ge2$ and $n=0$ (Rem.~\ref{rem:entry}); near $e^{1/e}$, $n\to\infty$ and the estimates must be uniform or per-base \\
 5 & D-END-2 (rank 5 in S4), D-END-3 (keep the disc?) & \sDec & \textbf{decided 3 Nov}: rank 5 is a remark; the disc stays \\
 6 & (S3) as one axiomatic ``only rule'' theorem & writing & \textbf{done 2 Nov}: book \code{thm:only-rule}; every end rule is $\diamond$, so naturality is a consequence \\
@@ -382,24 +403,24 @@ What it lacks is a human reader (item~1), plus, if wanted, Lean for the band lem
 
 For the family $b^x$ the picture is different, and the gaps are not all of one kind:
 \begin{itemize}[nosep]
-\item \emph{verification and engineering} on a window: (S3) is done in Lean; (S1) on $[2.3,4.5]$ is a bounded port (item~2), and (S2) follows from it with no new mathematics;
+\item \emph{done or engineering} on the window: (S3) is done in Lean; (S1) on $[2.3,4.5]$ is done in Lean $+$ Arb (item~2), and (S2) follows from it with no new mathematics; the rest of the window is the same run (item~3);
 \item \emph{a generalisation} on the rest of $(e^{1/e},b_\diamond]$ (item~4): the same construction with the puncture at the $n$-th orbit point. The one genuinely hard part is the parabolic edge, where $n$ is unbounded.
 \end{itemize}
-``Most of it is Lean-verifiable'' is accurate for (S1) on the window and for (S3) everywhere. It is not yet accurate for (S2), which is hand-proved,
+``Most of it is Lean-verifiable'' is accurate for (S1) on $[2.3,4.5]$ (Lean, with an Arb certificate for one explicit hypothesis) and for (S3) everywhere. It is not yet accurate for (S2), which is hand-proved,
 or for (S1) off the window, which is unproved.
 
 So the honest verdict:
 \begin{itemize}[nosep]
 \item \textbf{closed for $\exp$}, modulo one human reading;
-\item \textbf{closable by engineering for $b\in[2.3,4.5]$}, after the X8a port;
+\item \textbf{closed for $b\in[2.3,4.5]$} in (S1) and (S3), with (S2) by the same reading as for $\exp$; the rest of the window by the same certificate run;
 \item \textbf{open in the full range $(e^{1/e},b_\diamond]$}, but with a route: entry index $n\ne1$ (Remark~\ref{rem:entry}). The hard part is uniformity as $n\to\infty$ near $e^{1/e}$.
 \end{itemize}
 The shortest path to declaring the programme finished is
-item~1 $\to$ item~2 (items~5 and~6 are done; the entry index exists for every base, in Lean). Item~4 then becomes the first sequel conjecture, as recommended under D-END-1(a).
+item~1 (items~2, 5 and~6 are done; the entry index exists for every base, in Lean). Item~4 then becomes the first sequel conjecture, as recommended under D-END-1(a).
 
 \bigskip
 {\footnotesize\sloppy Sources of record: \code{\textasciitilde/book/monograph/chapters/selection-theorem.tex}, \code{transport.tex}, \code{parity.tex}, \code{orbit-space.tex};
-\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, S1--S4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_2}
+\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, S1--S4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_base} (\code{Port/}, \code{numerics/collar\_cert.py}, 06cf31f) and \code{\textasciitilde/ocac\_2}
 (\code{OCAC/AccessibilityDW*}, \code{AccessibilityBase}, \code{LargeBaseNoDisc}, \code{KneserInput}, \code{ReachBase}, \code{Q1Base}, \code{KoenigsBase}, \code{AxiomAudit}).
 Every hand proof listed here awaits an independent human reading.}
 \end{document}
