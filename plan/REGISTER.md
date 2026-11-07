@@ -816,3 +816,10 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   `ocac_base/numerics/q1_delta0.py`): admissible relative radius δ₀/e^c ≥ 5.3·10⁻⁴ on [2.3, 4.5]; the existing bˣ frontier run at radius
   10⁻³ is admissible except on b ∈ [3.26, 3.47] (there: rerun the semicircle at ≈ 5·10⁻⁴, or sharpen case (b)). What remains for S1 on
   [2.3, 4.5]: the Arb collar certificate in the CollarArg form (chord, arc collar, seam strip, semicircle, away from L) at such a radius.
+- 2026-11-07 — **S1 for bˣ on [2.3, 4.5] CERTIFIED (Lean + Arb)** (`~/ocac_base` 06cf31f; audit 525 + 21, all standard).
+  Lean: `diamondExistsN_of_certificate` (Port/Q1/Certificate) — `CollarArg K δ η κ 0` + side conditions + the explicit Q1 inequalities ⟹
+  good ⋄-chart. Arb: `numerics/collar_cert.py` checks all of them for every b ∈ [2.3, 4.5] at δ = 5·10⁻⁴, η = 10⁻⁵ (base coordinates):
+  corner disc B(L, 0.04) by the Koenigs tail, chord/arc collar/seam strip/semicircle by a two-part centred form (disc iteration at the
+  midpoint base, λ-derivative of w − L over the cell); 3 660 cells, gap-free (`check_cover.py`), worst margin min(y/2, π/4) − κ ≥ 0.183.
+  The old frontier run (book/numerics, radius 10⁻³, curves only) had stopped at b ≈ 2.336 and is superseded. Remaining for END:
+  window edges outside [2.3, 4.5], F1–F4 (human readings).
