@@ -821,5 +821,6 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   good ⋄-chart. Arb: `numerics/collar_cert.py` checks all of them for every b ∈ [2.3, 4.5] at δ = 5·10⁻⁴, η = 10⁻⁵ (base coordinates):
   corner disc B(L, 0.04) by the Koenigs tail, chord/arc collar/seam strip/semicircle by a two-part centred form (disc iteration at the
   midpoint base, λ-derivative of w − L over the cell); 3 660 cells, gap-free (`check_cover.py`), worst margin min(y/2, π/4) − κ ≥ 0.183.
-  The old frontier run (book/numerics, radius 10⁻³, curves only) had stopped at b ≈ 2.336 and is superseded. Remaining for END:
+  The 10-17 frontier run (book/numerics/frontier_pieces, 2 880 cells, radius 10⁻³) certified curves only (chord, seam, circle, arc), not
+  the CollarArg form (2D strips, fixed band position, corner); it is superseded, not wrong. Remaining for END:
   window edges outside [2.3, 4.5], F1–F4 (human readings).
