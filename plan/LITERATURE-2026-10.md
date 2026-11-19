@@ -596,3 +596,36 @@ opened: confirm venue and statements before citing.
   Consequence written into the book: K–M + K–Z Cor 20 ⇒ for every 1 < b < η, E_b embeds in no C¹ flow of [p,q].
 - **Certified 2026-10-31**: c₁ at b = √2 by Arb (`transition_c1_arb.py`): |c₁| = 3.62608777301531e-25, strip |Im s| ≤ ½ certified holomorphic,
   aliasing < 4.2e-42. (iii) of the proposition now rests on this point and analyticity in b, not on Li's preprint. Grades unchanged (NEW).
+
+## 12. Pass 2026-11-07: the truncated exponentials F_n (`~/papers/fn`)
+- **Searched** (web, standard): fractional iteration of Taylor partial sums of exp; dynamics/fixed points of partial sums; Tetration
+  Forum on truncated polynomials vs Kneser/Böttcher.
+- **Trappmann (bo198214), Tetration Forum, 8 June 2011**, "Fractional iteration of x^2+1 at infinity and fractional iteration of exp"
+  (showthread.php?pid=5969; page 1 read, page 2 not): proposes exactly the Böttcher-at-∞ half-iterate of Σ_{k≤n} x^k/k! as an
+  approach to exp's, and leaves convergence open ("needs to be investigated", "possible to terribly fail"). No numbers for exp.
+  **Our answer (NUM): no convergence for n ≤ 1000** (h_n oscillates, −0.058 at n = 57, +0.055 at n = 1000). Grade NEW · lit. checked.
+- Szegő 1924 (zeros of s_n(nz) on |ze^{1−z}| = 1), Varga–Carpenter–Lewis ETNA 30 (2008), Ketcheson–Kocsis–Lóczi arXiv:1312.0216:
+  zeros/stability regions only, nothing on fixed points or iteration. **Three-curve law for the fixed points**: NEW (heuristic + NUM).
+- Nesargi–Roudenko arXiv:2509.24049 (2025): real-axis series for slog/half-exp; not truncations. Background only.
+- **Grades:** Kneser-type (complex-end) half-iterates of F_n and h_n → h_∞ at rate ~1/(n+1)!: NEW (NUM). λ_n − n → e/(e+1) for the real
+  fixed point of odd F_n: NEW (HEUR + NUM). C¹ uniqueness for odd n: CLASSICAL method (Koenigs + Kuczma/Szekeres), elementary proof in
+  the paper. Positivity of even partial sums: CLASSICAL.
+
+## 13. Pass 2026-11-19: since the 10-30 scout pass (critical path and the register)
+- **Searched**: web (standard + extended) on Kneser/tetration, half-exp uniqueness, Abel/Fatou/Denjoy–Wolff, base holomorphy, Mather
+  invariant, pentation, Lean; the arXiv API sorted by date (tetration, Kneser, Abel equation, half-iterate, fractional iteration,
+  superfunction, Denjoy–Wolff, Fatou coordinate, iterative roots, Mather invariant, Koenigs+exponential, super-logarithm); Tetration Forum
+  feed; `tetration-graph` commits.
+- **Mino, arXiv:2611.08944 (2026-11-06)**, *Centralizers of elliptic univalent self-maps and the embeddability problem in the unit disc*.
+  For an elliptic univalent non-automorphic self-map with multiplier 0<|λ|<1: for each branch μ_k = −Log λ + 2πik a local sector
+  alternative decides embeddability with spectral value μ_k; the admissible k form ∅, a finite interval of integers, or ℤ. The inverse
+  branch g: ℍ→ℍ of any f ∈ 𝒦_DW is such a map (DW point = the end), so this is the semigroup-embedding analogue of **BR** (exponents
+  ℓ + 2πik) and bears on **T** (`prop:tkbranch`: Kneser's flow branched at L ⇒ expect the admissible set for g = Log to be ∅). Good
+  charts are not semigroup embeddings, so no overlap is claimed yet. **Grade: CITE; read §§ sector alternative before regrading
+  `thm:exponent-forced` and `prop:tkbranch`** (possible OVERLAPS for the embedding half).
+- Not relevant: Thornton 2611.03895 (tower CDFs on [0,1]); Berezin 2611.23317 (ultralogarithm branches, Lambert-W type); Dağlı et al.
+  2611.11641 (Collatz entire extension, Lean); 2611.10018 (integer tetration congruences); Liu, Zenodo 19372608 (Apr 2026, "Operational
+  Mathematics": claims existence + uniqueness at every level, conditions not stated in the abstract; no theorem to check).
+- Tetration Forum since 10-20: tid 1830 (online calculator), tid 1831 (computability of arrow notation). Nothing for the register.
+- `tetration-graph`: no commits since 2026-10-25 (16e3a33); the C1 convexity-certificate watch is unchanged.
+- Empty: anything on Kneser's construction, ⋄-type selection, Kneser for all b > η, off-window bases, pentation, half-exp convexity.
