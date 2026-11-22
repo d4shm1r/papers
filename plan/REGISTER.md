@@ -45,7 +45,7 @@ target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
 | clause | status 2026-10-21 | feeds (register / record) | owed |
 |---|---|---|---|
 | **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: **LEAN + Arb on `[1.9, 4.75]`** (2026-11-07 for `[2.3, 4.5]`, 2026-11-19 for `[4.5, 4.75]` and `[2.21, 2.3]`, 2026-11-20 for `[1.9, 2.21]`; instance on `[1.9, 4.75]` by `OcacBase.Bridge.kneserInput_base_19`; `~/ocac_base` 06cf31f: X8aChart/X8aDiamond proved for every `KneserInput`, collar band + Q1 certified by `collar_cert.py`); open elsewhere, split 2026-11-19 into S1-port (Lean, entry n ≠ 1), S1-cert on compacts, Lemma T (transition bases `β_n`, where the margins vanish), Lemma P (parabolic edge, research), Lemma H (`[e^{π/2}, b⋄]`), `~/book/record/KNESER-INPUT.md` §"S1 off [2.3, 4.5]". **False for all `b > η`** (2026-10-26): for `ln b > exp(π + exp π)` no fixed point carries an admissible exponent, **LEAN** `not_admissibleEndExponent_cpow` (`OCAC/LargeBaseNoDisc.lean`); at the forced end already for `ln b > 1.99551·10¹¹` (NUM) | **B5** (X8a port done in `ocac_base`; X3–X7, X9); H (closed) | (i) S1-port for n ≠ 1; (ii) the window's thin ends `(1.88394, 1.9)` and `(4.75, e^{π/2})` (Lemma T at β₁, β₀; no finite run reaches them); (iii) Lemmas T, H, P (P is the research piece); until P, D-END-1 (a) = S1 on the certified compacts |
-| **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND**, given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading; Lean `U_abs` optional for the end (a hand proof that has been read counts) |
+| **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND at every `b > e^{1/e}`** (2026-11-21, `plan/LEMMA-P-GATE.md` Cor 9.4): the segment `[x*, L]` is a fundamental arc (Thm 9.3), and a fundamental arc gives S2 (Thm 9.1), with no existence, column or disc needed. Earlier: given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. `𝒦_DW`: ⇐ the Fundamental Arc Conjecture (open; the segment works numerically for `e^z + εe^{2z}`). Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading of LEMMA-P-GATE §9 and `thm:uniqueness-kdw`; the Fundamental Arc Conjecture on `𝒦_DW`; Lean `U_abs` optional for the end |
 | **S3** | end forced on `𝒦_DW` ⊃ `𝒦_b`: **HAND** (`selection-dw.pdf` Thm 2.3); accessible pair for exp: **LEAN** (`goodDiamond_exp_end_im_le_pi`), for `bˣ` HAND (`second-pair.pdf`); affine naturality: **LEAN** (`diamond_affine_conj`). The axiomatic "only rule" statement is not yet written | R2 (e) criterion choice, `SELECTION.md` §§2–3 | write the characterisation as one theorem in *Framework* §`sec:diamond`, assembling the above; independent reading |
 | **S4** | (f) **NEW 2026-10-26**: the base axis ends, **LEAN** (threshold at the forced end NUM); same mechanism as (c)/(d) (`Re τ < 1`). (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
 
@@ -87,7 +87,7 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 | **C1** | global convexity of the canonical half-iterate | *Half-exp* `prob:convex` | open | shape does not select: *Half-exp* §5 (ranges reproduced 2026-09-26, earlier wider ranges withdrawn; full numerics in `halfexp/archive/`) | — |
 | **C2** | log-concavity of `f_{1/2}′` | *Half-exp* `prob:logconcave` | open | same remark; log-concave range width `7.1·10⁻⁵`, `κ(0)` inside | — |
 | **C3** | the domain of the canonical rung (does it extend holomorphically at all?) | *Half-exp* `prob:omega`; restated as the last clause of (HI) | **answered 2026-10-08**: no invariant domain exists for any real solution (*Half-exp* Thm 6.2); open now: the largest non-invariant domain (*Half-exp* Problem 6.3) — **ill-posed** (`tet` attains `L`, LEDGER §73); **restated 2026-10-15** as the vertical star `Ω_v` (`~/book/record/PHI-DOMAIN.md`): solved on paper left of `Re L` (ρ(0) = `|L|`, branch points at `L` and `ln|a|+(2k+1)πi`, periodic half-plane, shift-periodic strip); **right of `Re L` solved on paper 2026-10-16** (Theorem 4: `φ` holomorphic on `Re z > Re L` via the first-entrance branch; `Ω_v = ℂ ∖ ({Re L + it : |t| ≥ Im L} ∪ {ln|a| + it : |t| ≥ π})`); *Half-exp* Thm `thm:domain`, Cor `cor:vstar` accepted 2026-10-16; **(i)–(iii) and (vi) machine-checked** (`exists_kneser_halfPlane`, `exists_kneser_vertical_star`; *Half-exp* note accepted 2026-10-16); open: Lean for (iv)–(v) (branch points), an independent reading | `Thm 6.3` (`L, L̄ ∉ Ω`); ocac P6 builds the chart, not this domain — check `P6-FRONT.md` before starting | — |
-| **T** | ⋄ and time: does the selection commute with Kneser's own iteration, ⋄[f_t] = ⋄[𝔈]/t? | *Framework* App. B Problem `prob:extend`, `prop:flowreach`, Problem `prob:window` (accepted 2026-10-17) | **ill-posed on C_TK** (f_t branched at L for t ∉ ℤ: `prop:tkbranch` THM, θ₁ ≠ 0 NUM); **first answer 2026-10-17** in C_end (end exponent, (T3_end)): yes for 0 < t < t* = 4.44695 (uniqueness THM; strip injectivity **certified (Arb) for t ≤ 4**, `kneser_strip_cert.py`, conditional on C0's lemma check; NUM for 4 < t < t*); no chart on (t*, 5.026) ∪ (8.315, ∞) (THM); open: the second window 5.026 ≤ t ≤ 8.315 (incl. 𝔈^6, 𝔈^7, 𝔈^8) and a certified strip | LEDGER §83–84; `~/book/numerics/kneser_strip_width.py`, `kneser_theta1.py`; diamond.svg O7 | probe the k = 1 chart of 𝔈^6 (pent_K mechanism); certify width 4.4 |
+| **T** | ⋄ and time: does the selection commute with Kneser's own iteration, ⋄[f_t] = ⋄[𝔈]/t? | *Framework* App. B Problem `prob:extend`, `prop:flowreach`, Problem `prob:window` (accepted 2026-10-17) | **ill-posed on C_TK** (f_t branched at L for t ∉ ℤ: `prop:tkbranch` THM, θ₁ ≠ 0 NUM); **first answer 2026-10-17** in C_end (end exponent, (T3_end)): yes for 0 < t ≤ 2 (**corrected 2026-11-21**, LEMMA-P-GATE §8: (T1) on a vertical strip of width t needs `tet` injective on width 2t, certified width 4 (Arb, `kneser_strip_cert.py`, conditional on C0's lemma check); NUM to t*/2 = 2.2235; for t > t*/2 a vertical-strip chart violates (T1) at the top, checked at 𝔈³, 𝔈⁴; on (t*/2, t*] the exponent is admissible and existence on a slanted region is open); no chart on (t*, 5.026) ∪ (8.315, ∞) (THM); open: the second window 5.026 ≤ t ≤ 8.315 (incl. 𝔈^6, 𝔈^7, 𝔈^8) and a certified strip | LEDGER §83–84; `~/book/numerics/kneser_strip_width.py`, `kneser_theta1.py`; diamond.svg O7 | probe the k = 1 chart of 𝔈^6 (pent_K mechanism); certify width 4.4 |
 
 ## Level 1 — rank (*Hyperoperations*, *Uniqueness*, *Linearisation*)
 
@@ -867,3 +867,155 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 - 2026-11-19 — **S1 for bˣ on `[2.3, 4.75]`** (ocac_base 2be5b23; *instance only on `[2.3, 4.5]`, see the correction above*): collar + Q1 certified on `[4.5, 4.75]`, 125 cells, δ = 5·10⁻⁴; gap-free
   cover of `[2.3, 4.75]`, 3 785 cells, min margin 0.1708. The left edge `[1.9, 2.3]` is not run: the engine's λ-part bound (box iteration,
   Bv ≈ 123 at b = 1.95) fails at any cell width; it needs disc iteration (KNESER-INPUT). The Q1 radius there dips to 1.3·10⁻⁴ (b ≈ 2.204).
+- 2026-11-21 — **END / S1, Lemma P: a route through the gate** (`plan/LEMMA-P-GATE.md`, HAND, unread). The ⋄-definition is local, so the
+  near-parabolic (Douady–Lavaurs–Shishikura) Fatou coordinate of bˣ on the gate between `L_b, L̄_b` is itself a good ⋄-chart. The (T3) bound
+  comes from hyperbolic geometry: univalence onto a strip of width `k` gives growth `e^{π Im w/k}`, which is below the `e^{2π Im w}` of a negative
+  mode. Orbit-closed comes from the convexity of the strip; end-proper from Carathéodory; reality from Liouville on the cylinder. Consequence:
+  Lemma P holds non-effectively, covering every `β_n < b_par` with no puncture analysis. P1/P2 (the renormalised collar band) are no longer on
+  the path. External input (G): the perturbed Fatou coordinate for **complex** α (repelling pair; `arg α → 0`). The version read is Zhang
+  arXiv:2202.12372 Prop. 3.11, for real α; the exact Shishikura 2000 / Lavaurs reference is owed. New sub-items: **P-eff** (explicit
+  `b_par`) or **G-cert** (certify (G) at one base), to join the certified range. Lavaurs convergence gives `MathProblem.md` Conjecture 2
+  items 1–2 *for the ⋄-chart*, with `Re(1/α_b) = π√(2/(eσ)) + O(√σ)` and `Im(1/α_b) → π/3 = π(1 − ι)` (NUM, consistent with Bases
+  `prop:torus-at-eta`); the identification with Kneser's construction is S2 at these bases. Grade pending a literature pass (likely dashed).
+- 2026-11-21 (2) — **END / S2 at the gate bases: ψ-injectivity proved** (`plan/LEMMA-P-GATE.md` §6, Thm 6.3, HAND, unread). The
+  hypotheses of Thm 6.3 are a good chart on `𝒦_DW` whose image contains a vertical strip of width 3 down to ℝ (Σ), and whose upper
+  half lies in `g(ℍ)` (B). Under them, the canonical map ψ is injective. The proof cuts ℍ along the chart's own column `Γ* = F(c₀ + iℝ₊)`.
+  The jump `h* = u*∘f − u* − 1` is then 0 off the column `C` just before the cut, and a single value `±τ` on `C`. A ψ-collision forces a
+  zero-sum orbit segment (`χ` injective), while every re-entry into the chart passes through `C` (last-exit argument). This replaces
+  the case analysis of returns near the end, near ℝ and through the puncture. Corollary 6.4: for every `b ∈ (η, b_par]`, the gate chart
+  meets (Σ) and (B), so with `thm:uniqueness-kdw` the ⋄-chart exists and is unique (S1 + S2), modulo the input (G). The
+  near-parabolic Fatou coordinate *is* `𝔄⋄[bˣ]` there. NUM check: 3 910 sampled returns, all through `R_up`, none with zero winding.
+  Next target: (Σ) and (B) for some chart of a general `f ∈ 𝒦_DW`, which would give S2 on the class with no ψ hypothesis.
+- 2026-11-21 (3) — **END / S2 on 𝒦_DW: column criterion** (`plan/LEMMA-P-GATE.md` §7, Thm 7.1, HAND, unread). If some good chart of
+  `f ∈ 𝒦_DW` has a *column* (a closed curved band of width 1 in its image, from ℝ to the top, with `F(K) ⊂ g(ℍ)`), then ψ is injective,
+  and S2 holds for `f`. The proof cuts along the column's right edge. The jump `h'` is `τ' ≠ 0` on the column and in `{0, τ'}` elsewhere:
+  steps cross the cut only left to right, and the disc condition `|ℓ − πi| ≤ π` is exactly `Re τ ≥ 1`. A ψ-collision then needs a
+  zero-sum orbit that starts in the column, which is impossible. This supersedes Thm 6.3. Cor. 7.2: S2 holds wherever S1 is known
+  (exp, bˣ on [1.9, 4.75], gate bases). The whole class is reduced to the **Column Conjecture**: every f with a good chart has a column
+  chart. The open part is the middle heights of a pathological region.
+- 2026-11-21 (4) — **Column Conjecture attacked; withdrawn as stated; record error found** (`plan/LEMMA-P-GATE.md` §8; hand,
+  unread; numerics `plan/t1_top_collision.py`).
+  - **Lemma 8.1 ((T1) at the top).** A good ⋄-chart whose image contains, above some height, a band of direction `d` and width 1
+    has `r(d) = Re τ − cot(arg d) Im τ ≥ 2`. For a vertical strip this is `Re τ ≥ 2`, that is `|ℓ − πi/2| ≤ π/2` (half the disc).
+    Proof: Rouché at `w + 1 − τ` gives `f(F(w)) = F(w')` with `w' ≠ w + 1`.
+  - **Consequence for the conjecture.** No vertical column exists when `1 ≤ Re τ < 2` (`bˣ`: `ln b ∈ (62.535, 1.99551·10¹¹]`), so
+    the Column Conjecture as stated is withdrawn.
+  - **Thm 8.2.** The column criterion holds for slanted columns.
+  - **Cor 8.3.** For `bˣ` with `ln b ≤ 26.308`, Kneser's Ψ_b being biholomorphic on the TK region `G_b` gives S2, hence `∃!`.
+    Beyond 26.308 (the deck lift) the column is owed.
+  - **New target: the Slanted Column Conjecture** (open, middle heights).
+  - **Book errors flagged, not edited.**
+    - `prop:flowreach`(iii)–(iv): `A/t` on `tet` of a vertical strip violates (T1) for `t > t*/2 = 2.2235`. Checked at `exp^{∘3}`
+      and `exp^{∘4}`: `tet(w') = exp³(tet(w))` to `6·10⁻¹⁷` with `w' ∈ S`. The claim is certified only for `t ≤ 2` (T1 needs injectivity on width `2t`) and numerical to `2.2235`;
+      "`A/n` selected for `n ≤ 4`" holds only for `n ≤ 2`.
+    - `rem:disc-is-a-choice` and the comment after `def:diamond`: "the disc admits exactly the ends at which a vertical strip works"
+      is false; it is the half disc. The rationale for D-END-3 needs rewording; the decision itself stands.
+  - **Not affected:** the S1 window `[1.9, 4.75]` (`Re τ ≥ 3.70`), `exp`, the gate, Lemma H (slanted TK charts), and `b⋄`.
+- 2026-11-21 (5) — **S2 for `bˣ` at every base `b > η`; S2 on `𝒦_DW` reduced to the Fundamental Arc Conjecture**
+  (`plan/LEMMA-P-GATE.md` §9; hand, unread).
+  - **Thm 9.1.** If `f ∈ 𝒦_DW` (D4) has a fundamental arc, every good chart has injective `ψ`, and S2 holds with or without the
+    disc. A fundamental arc is a Jordan arc `Γ ⊂ B₀` from `x* ∈ ℝ ∖ P` to `q`, transverse at `x*`, with `Γ ∩ g(Γ) = {q}`.
+    - Proof outline: cut along `Γ`, glue `gΓ ~ Γ` by `f`, uniformise to get `ψ_Γ`. The jump `h` is computed at the real axis via
+      `ℓ_ℝ`: `τ'` on `C`, 0 on `O`. Telescoping shows `ψ_Γ` is injective. The `q`-end is a puncture (harmonic measure). Then the
+      counting argument of `thm:uniqueness-kdw` with `ψ_Γ` as reference.
+    - Needs no chart region, no column interior, no end geometry and no disc. It contains Thms 7.1 and 8.2.
+  - **Thm 9.3.** For `e^{λz}`, `λ > 1/e`, the segment `[x*, L]` (`x* > 0`) is a fundamental arc. In polar form, `log R` is convex
+    on the segment and linear on its image, and the two meet only at `L`.
+  - **Cor 9.4.** S2 for `bˣ` at every `b > e^{1/e}`, so S2 on `𝒦_b` is closed (hand). It depends on `thm:uniqueness-kdw` (audit)
+    and `thm:exponent-forced` (machine-read twice), and supersedes the S2 parts of Cor 6.4, 7.2 and 8.3.
+  - **Open:** the Fundamental Arc Conjecture on `𝒦_DW`. Numerically the segment works for `e^z + εe^{2z}`
+    (`plan/fundamental_arc_check.py`).
+  - **Slanted Column Conjecture:** not proved, and no longer needed for S2.
+  - **Noted, not pursued:** S1 by gluing needs `f(C) ∩ C = f²(C) ∩ C = ∅`.
+- 2026-11-22 (6) — **Proposal.md read; the gluing route to S1 is the next step** (`plan/LEMMA-P-GATE.md` §9, last paragraph).
+  - The proposal's "fundamental-arc Kneser construction" is the existence half of Thm 9.1. Of its three decisive questions, the
+    conformal type and the ⋄-asymptotics are answered (Thm 9.1, Step 7). (T1) reduces to `f(C) ∩ C = ∅`, given collars on the `Γ`
+    side only and `r = 2π/Im ℓ > 2`.
+  - Numerics (`plan/glue_t1_check.py`): `f(C) ∩ C = ∅` for `bˣ`, `ln b ∈ [0.38, 1000]`, three `x*` each. `f²(C) ∩ C ≠ ∅` for
+    `ln b ≥ 20`; it is not needed.
+  - **Lemma G** (`gΓ` radially inside `Γ`, `x* > 1`) would give S1 by hand on `(η, b⋄]`.
+  - The hybrid and exhaustion variants are kept as fallbacks near `η`; the extremal one is a sequel.
+  - Book coverage checked: P6 in full. P1–P5 appear only as atlas refutations (P2, P3, P5); P4 is "its own paper"; P1 is absent.
+- 2026-11-22 (7) — **telescoping.md reviewed** (outside proposal).
+  - §§1–4 and §6 are the affine structure of the solution set: `thm:chart-torsor`, solutions affine over `I(f)`. Affine combinations
+    with `Σaⱼ = 1` are Abel solutions but generally not charts (injectivity and (T3) fail), and complex weights break reality. Nothing
+    new.
+  - §5 (limits) is the exhaustion variant of Proposal.md: it needs normality, Hurwitz and a uniform (T3) bound.
+  - §7 ("iterative Abel selection" by Fourier-mode elimination): selection is one step (Liouville) once an admissible chart exists. As
+    an existence method it is a convergence proof for a Kouznetsov/Paulsen-type iteration. Kept as a fallback, after Lemma G.
+  - The telescoping that matters in the record is along orbits (the jump cocycle `Σ h(ζ_j)` in Thms 7.1 and 9.1), not across
+    solutions.
+- 2026-11-22 (8) — **Lemma G proved; S1 for `bˣ` at every base `b ∈ (η, b⋄]`, by hand** (`plan/LEMMA-P-GATE.md` §10, Thm 10.1;
+  HAND, unread).
+  - **Lemma G.** The line `l` through `x*` and `L` separates `C` from `f(C)`, for every `x* > 0` and every `λ > 1/e`.
+    - `G(t) = (g(w_t) − x*)/(L − x*)` has `G' = 1/(λw_t)`, so `Im G` decreases strictly to `G(1) = 1`. Hence `gΓ` lies on the
+      `0`-side of `l`.
+    - `fΓ` lies beyond `l` (Thm 9.3).
+    - So `C ⊂ H₀` and `f(C) ⊂ ℂ ∖ H̄₀`.
+    - No polar argument, no `x* > 1`, no asymptotics. NUM agrees at 40 digits up to `ln b = 1.99·10¹¹` (`plan/lemma_g_check.py`).
+  - **Thm 10.1.** The glued chart on `U = C ∪ Γ° ∪ f(V)`, symmetrised, is a good ⋄-chart: (T1)–(T4), orbit-closed, end-proper.
+    Near `L`, (T1) needs only `y = Im ℓ < π`. With Cor 9.4, `∃!𝔄⋄[bˣ]` holds on all of `𝒦_b`.
+    - It needs no Lean, Arb, Lemma P, (G) or Lemma T.
+    - It rests on Thm 9.1 Steps 3–7 (hand) and `thm:exponent-forced`.
+  - **Paulsen–Cowgill's unproved simple connectivity** (LIT §3a) is filled by another route. Grade NEW, to regrade.
+  - **(E′) on `𝒦_DW`** reduces to a *Separated Fundamental Arc Conjecture* (an arc with `f(C) ∩ C = ∅` and `Im ℓ < π`).
+  - **Not edited:** the book, the selection report (`sec:existence`, `sec:split`), the strategy-tree maps.
+  - **Owed:** a human reading (it now carries S1 and S2 for `bˣ`); a numerical comparison of `𝔄_Γ` with Kneser at `b = e`.
+- 2026-11-22 (9) — **The glued chart is Kneser's chart at `b = e` (NUM)** (`plan/glued_chart_compare.py`; LEMMA-P-GATE §10, Owed).
+  - **Method.** `𝔄_Γ` was computed directly from Thm 10.1's data. The domain is `D = C ∪ C̄` for `Γ = [x*, L]`, `x* ∈ {1.5, 2, 2.5}`;
+    the gluing is `log w ↦ w` on `Γ`; the asymptotics are Koenigs at `L, L̄`. It uses the strip-coordinate least-squares method of
+    `kneser_lean_window.py`, and no Kneser, TK or `H` data.
+  - **Agreement with Kneser.**
+    - The gluing residual is `≤ 2·10⁻¹¹`.
+    - `φ(0)` matches TK to `≤ 3.8·10⁻¹³`, and `tet(1/2)` matches to `≤ 6.4·10⁻¹³`.
+    - `A(x) − A(0)` matches the Lean-window chart on `[−3, 12]` to `≤ 1.6·10⁻¹¹`.
+    - So the existence construction lands on the expected chart, independently of the arc.
+  - **Pitfalls recorded:** keep `K/X ≈ 3.75`; compute the corner data in mpmath (`e^L − L` in double precision); use a gentle
+    switch (`a = 0.5`).
+  - **Not certified.**
+- 2026-11-22 (10) — **Selection report updated** (`selection/selection.tex`, 14 pp; clean build).
+  - New Thm `thm:exist-glue`: Lemma G with its proof, and the gluing route.
+  - The NUM comparison with Kneser.
+  - Timeline rows for 22 Nov.
+  - `thm:selection-target`: (S1) at every base by hand.
+  - `sec:split` relabelled as the machine route.
+  - (E′) reduced to the Separated Fundamental Arc Conjecture.
+  - Remains item 1′: read LEMMA-P-GATE §§9–10.
+  - Verdict: proved by hand on all of `(η, b⋄]`, unread.
+  - The book and the strategy-tree maps are still not edited.
+- 2026-11-22 (11) — **Book updated** (`~/book/monograph`, 200 pp; clean build: 0 errors or undefined refs, load-bearing, citecheck and lint pass).
+  - **New §10.5 "Existence by gluing"** (selection-theorem chapter):
+    - `def:farc-separated`;
+    - `thm:exist-farc` (a separated fundamental arc gives a good ⋄-chart on `𝒦_DW`);
+    - `lem:segment-separated` (Lemma G);
+    - `cor:exist-unique-base` (∃! at every base up to `b⋄`);
+    - `rem:gluing-check` (numerics, Paulsen–Cowgill, the Separated Fundamental Arc Conjecture).
+    - Each is in a "grade pending, 2026-11-22, by hand, unread" box.
+  - **Stale text corrected** (the book still stopped at 4 Nov for S1):
+    - the status table, now including the Lean + Arb result on `[1.9, 4.75]` (formal statement not yet printed);
+    - the "target" sentence: the title is kept until floor V2 is read;
+    - the chapter intro, contract and general form;
+    - `rem:exponential-type` and the "Existence beyond 𝔈" paragraph;
+    - floors V2 and V1;
+    - floor-plan rows S1, S2, D-END-1 and B5;
+    - the programme contribution paragraph and the Paulsen–Cowgill row.
+  - **Catalogue:** `thm:farc`, `thm:exist-farc` and `cor:exist-unique-base` added.
+  - **Scripts:** `lemma_g_check.py` and `glued_chart_compare.py` copied to `~/book/numerics/` and cited there.
+  - **Not committed.** The book also carries the uncommitted 21 Nov edits (parity, transport, STATUS). The strategy-tree maps are not regenerated.
+- 2026-11-22 (12) — **Strategy Tree II maps updated** (`~/book/strategy-tree2`, clean build; uncommitted, together with the 21 Nov edits).
+  - **Lane T, now "the fundamental arc (21–22 Nov)":**
+    - T11 (S1 by gluing) goes from open to by hand;
+    - new cards: T13 (Lemma G, by hand), T14 (glued chart = Kneser at `b = e`, NUM), T15 (Separated Fundamental Arc Conjecture, open).
+  - **⋄ map:**
+    - X43 goes from owed to unread (S1 at every base);
+    - new X44 (NUM) and X45 (owed);
+    - U11's reading now includes U12, U13 and X43;
+    - X40, X41, X16 and R9–R11 are relabelled "machine route".
+  - **Selection-rule map:** new SE12 (unread) and SE13 (owed).
+  - **Goal and target texts:** ∃! for `bˣ` at every base `≤ b⋄`, by hand.
+  - **Remain map:** 38 cards cover the 67 unfinished nodes.
+    - The bˣ lane is now "machine route optional".
+    - B6 is now the Arb enclosure for T14.
+    - E1 is the Separated Fundamental Arc Conjecture.
+    - V1 includes the reading of gate §§9–10 (book §10.5).
+  - **Selection report:** rebuilt with the new map (14 pp).
