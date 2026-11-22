@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx,amsmath,amssymb}
+\usepackage[font=small,labelfont=bf,labelsep=period,name=Fig.,justification=justified,singlelinecheck=false]{caption}
+\usepackage{lmodern}
+\captionsetup[figure]{name=Fig.}
+\pagestyle{plain}
+\setlength{\abovecaptionskip}{4pt}
+\newcommand{\fig}[3][0.92]{\begin{figure}[p]\centering\includegraphics[width=#1\textwidth]{figures/#2.pdf}\caption{#3}\end{figure}}
+\newcommand{\tet}{\operatorname{tet}}\newcommand{\slog}{\operatorname{slog}}
+\begin{document}
+\renewcommand{\floatpagefraction}{0.4}
+
+\fig[0.85]{a1_tet}{Kneser's tetration $\tet(x)$ on $(-2,2.2)$ with the diagonal $y=x$. The marked points are $\tet(-1)=0$, $\tet(0)=1$, $\tet(1)=e$, $\tet(2)=e^{e}$ and the real fixed point $q_4=-1.8504$.}
+
+\fig[0.85]{a2_dtet}{$\tet'(x)$ on a logarithmic scale. Its minimum is $0.9565$, at $x=-0.522$. At the fixed point $\tet'(q_4)=6.4607$, so $q_4$ is repelling.}
+
+\fig[0.85]{a3_slog}{The super-logarithm $\slog=\tet^{-1}$ on the real line, with $\slog(0)=-1$, $\slog(1)=0$, $\slog(e)=1$, $\slog(e^{e})=2$. It tends to $-2$ as $y\to-\infty$ and grows slower than any iterated logarithm as $y\to\infty$.}
+
+\fig[0.8]{a4_flow}{The fractional iterates $\exp^{t}(x)=\tet(\slog x+t)$ for $0\le t\le 1$. The highlighted curve $t=\tfrac12$ is the half-exponential $\kappa$.}
+
+\fig{a5_halfexp}{The half-exponential $\kappa=\exp^{1/2}$, which satisfies $\kappa\circ\kappa=\exp$. Left: $\kappa$ between $x$ and $e^{x}$, with $\kappa(0)=0.49856$ and $\kappa(x)\to a=-0.69602$ as $x\to-\infty$. Right: $\kappa'$ against $e^{x}$ on a logarithmic scale.}
+
+\fig[0.85]{a6_time}{Orbits in time, $t\mapsto\exp^{t}(x)$, for $x=-2,0,1,3$. Each curve passes through $(0,x)$, has a vertical asymptote at $t=-2-\slog x$, and blows up as $t$ increases.}
+
+\fig{a7_schwarzian}{Shape of Kneser's $F=\tet$ on the window $[-0.65,0.65]$. Left: $F'$ and $F''$. Right: the Schwarzian derivative $\mathcal S F=F'''/F'-\tfrac32(F''/F')^2$, which stays positive and decreases.}
+
+\fig[0.85]{a8_cheb}{Chebyshev coefficients of $\tet$ on $[-1,0]$. They decay geometrically at rate $\rho^{-k}$ with fitted $\rho=6.35$, down to the double-precision floor.}
+
+\fig[0.85]{e1_ladder}{The rank ladder $e+x$, $ex$, $e^{x}$, $\tet(x)$, with each rung the superfunction of the one before. All four pass through $(1,e)$.}
+
+\fig[0.85]{e2_ladder_log}{The same four rungs on $[0.25,2]$ on a logarithmic scale, where they cross at $x=1$.}
+
+\fig[0.9]{b1_flow_disc}{The disc condition along the flow $f_t=\exp^{t}$. Its end exponents are $tL+2\pi i k$, and the black curve is $\min_k|tL+2\pi ik-\pi i|-\pi$, which is $\le 0$ (shaded) exactly when some exponent lies in the disc $|\ell-\pi i|\le\pi$. It holds on $(0,t^*]$ with $t^*=2\pi\,\mathrm{Im}L/|L|^2=4.4470$ and again on the window $[5.026,8.315]$. Dashed: the branches $k=0,-1,-2$.}
+
+\fig{b2_huge_bases}{The end exponent of $b^{x}$ for $b>e^{1/e}$: $\ell=\operatorname{Log}m+2\pi ik$ with $m=-W_0(-\ln b)$. Left: $\mathrm{Re}\,\ell$ and $|\mathrm{Im}\,\ell|$ against $\ln\ln b$. Right: the margin $\min_k|\ell_k-\pi i|-\pi$, which changes sign at $\ln\ln b=26.019$. No good $\diamond$-chart exists beyond that base.}
+
+\fig[0.85]{b3_towers}{The towers ${}^{n}a$, $n=2,\dots,6$, as functions of the base $a$. Each dot marks the threshold $t_n$ where ${}^{n}a=n$. In particular $t_2=\sqrt2$ and $t_3=b^*=1.63508$, the root of $a^{a^{a}}=3$. The thresholds decrease towards $\eta=e^{1/e}$.}
+
+\fig[0.85]{b4_tower_gap}{${}^{n}a-n$ against $n$ for bases near $b^*$. The sequence stays positive iff $a>b^*$, and at $a=b^*$ it touches zero at $n=3$. This is the window theorem: some ladder of base $a$ alternates iff $a>b^*$.}
+
+\fig{b5_tn}{The thresholds $t_n$ (where ${}^{n}t_n=n$) approach $\eta$, computed in quadruple precision up to $n=5.2\cdot10^{7}$. Left: $t_n-\eta$ against $A/n^{2}$. Right: $n^{2}(t_n-\eta)$ converges to $A=2\pi^{2}\eta/e=10.49067$.}
+
+\fig[0.85]{b6_small_bases}{Regular tetration $\tet_b$ for bases $1<b<e^{1/e}$, obtained by Schröder linearisation at the attracting fixed point. Each curve rises to its lower fixed point (dotted).}
+
+\fig[0.85]{b7_cm}{The signed derivatives $(-1)^{k+1}F^{(k)}$, $k=1,\dots,4$, of regular tetration at $b=\sqrt2$, on a logarithmic scale. All four are positive, as complete monotonicity of $F'$ requires.}
+
+\fig{d1_two_ends_sqrt2}{Two ends of $(\sqrt2)^{x}$ on $(2,4)$. Left: the Koenigs–Abel function $\alpha_2$ of the attracting point $2$ and the shifted $\alpha_4$ of the repelling point $4$; the two curves coincide to plotting accuracy. Right: their transition $\theta=\alpha_4-\alpha_2$ as a function of $u=\alpha_2$. It is $1$-periodic with mean $4.0324954324537430$ and a pure first harmonic of amplitude $7.25\cdot10^{-25}$ (80-digit arithmetic).}
+
+\fig{d2_two_ends_sweep}{The first Fourier amplitude $|\theta_1|$ of the transition for $b^{x}$, $1<b<e^{1/e}$, with multipliers $\lambda,\mu$ at the two fixed points. Left: $\log_{10}|\theta_1|$ against $b$; the open point at $b=1.44$ is at the noise floor. Right: against $1/(\ln\mu-\ln\lambda)$ the points lie on a line of fitted slope $-17.04$, compared with $-4\pi^2/\ln10=-17.15$ (dotted).}
+
+\fig[0.85]{c4_ladder_fraction}{Monte Carlo over random continuous ladders: 600 seeds per base, each increasing and piecewise linear with 6 random knots. The curves show the fraction of $\tet_a$ (rank 4) and $\mathrm{pent}_a$ (rank 5) with a fixed point in $[1,4]$. Every rank-4 ladder has one for $a\le b^*$; none has one for $a\ge2$. The decay between depends on the seed model, the endpoints do not.}
+
+\fig[0.85]{c5_fixed_point_hist}{The same Monte Carlo: histogram of the least fixed point $s_4\ge1$ of $\tet_a$. At $a=1.55$ the fixed points pile up below $a^{a}=1.973$. As $a$ grows they move right. At $a=1.70>b^*$ only 49 of 600 ladders have a fixed point, and at $a=1.80$ none does.}
+
+\fig{c1_cert_margins}{The Arb certificates over $b\in[2.3,4.5]$: K1 (chord) has 2006 cells and K2 (frontier) has 2880. Top: the certified margin of every cell, with each K2 slice's minimum as a horizontal tick. Bottom: the cell widths. The cover is gap-free, with smallest margins $7.9\cdot10^{-4}$ (K1) and $2.0\cdot10^{-3}$ (K2).}
+
+\fig{c2_cert_stats}{Distributions over the certificate cells. Left: $\log_{10}$ of the margin (K1 median $0.577$, K2 median $0.524$). Middle: cell widths, which come in dyadic steps from $3\cdot10^{-5}$ to $2\cdot10^{-3}$. Right: CPU time per K2 slice, $4.0$ hours in total, concentrated near $b=2.3$.}
+
+\fig[0.8]{c3_margin_width}{Cell width against certified margin. The subdivision refines only where the margin is small.}
+
+\end{document}

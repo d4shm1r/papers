@@ -1,0 +1,96 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.3cm,top=1.2cm,bottom=1.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{array,booktabs,colortbl}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{setc}{HTML}{1F5C99}
+\definecolor{logc}{HTML}{9A3B1E}
+\definecolor{band}{HTML}{F3F1EC}
+\definecolor{rule}{HTML}{8A8578}
+
+\newcommand{\co}[1]{#1^{\mathsf c}}
+\newcommand{\U}{U}
+\newcommand{\lab}[1]{\textsc{\small #1}}
+\newcommand{\band}{\rowcolor{band}}
+\newcolumntype{R}{>{$}r<{$}}
+\newcolumntype{M}{>{$}c<{$}}
+\newcolumntype{L}{>{$}l<{$}}
+
+\begin{document}
+\centering
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l >{\hspace{10pt}$}r<{$} M L >{\hspace{22pt}$}r<{$} M L@{}}
+\arrayrulecolor{rule}\toprule
+ & \multicolumn{3}{c}{\textbf{\color{setc}Set theory}}
+ & \multicolumn{3}{c}{\textbf{\color{logc}Logic}}\\
+\midrule
+\band\lab{Commutativity}
+ & A\cup B &=& B\cup A & A+B &\equiv& B+A\\
+\band
+ & A\cap B &=& B\cap A & A\times B &\equiv& B\times A\\
+\lab{Associativity}
+ & (A\cup B)\cup C &=& A\cup(B\cup C) & (A+B)+C &\equiv& A+(B+C)\\
+ & (A\cap B)\cap C &=& A\cap(B\cap C) & (A\times B)\times C &\equiv& A\times (B\times C)\\
+\band\lab{Identity}
+ & A\cup\varnothing &=& A & A+0 &\equiv& A\\
+\band
+ & A\cap \U &=& A & A\times 1 &\equiv& A\\
+\lab{Domination}
+ & A\cup \U &=& \U & A+1 &\equiv& 1\\
+ & A\cap\varnothing &=& \varnothing & A\times 0 &\equiv& 0\\
+\band\lab{Idempotence}
+ & A\cup A &=& A & A+A &\equiv& A\\
+\band
+ & A\cap A &=& A & A\times A &\equiv& A\\
+\lab{Distributivity}
+ & A\cap(B\cup C) &=& (A\cap B)\cup(A\cap C) & A\times (B+C) &\equiv& (A\times B)+(A\times C)\\
+ & A\cup(B\cap C) &=& (A\cup B)\cap(A\cup C) & A+(B\times C) &\equiv& (A+B)\times (A+C)\\
+\band\lab{De Morgan}
+ & \co{(A\cup B)} &=& \co A\cap\co B & \lnot(A+B) &\equiv& \lnot A\times \lnot B\\
+\band
+ & \co{(A\cap B)} &=& \co A\cup\co B & \lnot(A\times B) &\equiv& \lnot A+\lnot B\\
+\lab{Complement}
+ & A\cup\co A &=& \U & A+\lnot A &\equiv& 1\\
+ & A\cap\co A &=& \varnothing & A\times \lnot A &\equiv& 0\\
+\band\lab{Double negation}
+ & \co{(\co A)} &=& A & \lnot\lnot A &\equiv& A\\
+\lab{Absorption}
+ & A\cup(A\cap B) &=& A & A+(A\times B) &\equiv& A\\
+ & A\cap(A\cup B) &=& A & A\times (A+B) &\equiv& A\\
+\midrule
+\band\lab{Implication}
+ & A\subseteq B &\iff& \co A\cup B=\U & A\to B &\equiv& \lnot A+B\\
+\lab{Contrapositive}
+ & A\subseteq B &\iff& \co B\subseteq\co A & A\to B &\equiv& \lnot B\to\lnot A\\
+\band\lab{Difference}
+ & A\setminus B &=& A\cap\co B & \lnot(A\to B) &\equiv& A\times \lnot B\\
+\lab{Equivalence}
+ & A=B &\iff& A\subseteq B,\ B\subseteq A & A\leftrightarrow B &\equiv& (A\to B)\times (B\to A)\\
+\band\lab{Exclusive or}
+ & A\mathbin{\triangle}B &=& (A\setminus B)\cup(B\setminus A) & A\oplus B &\equiv& (A\times \lnot B)+(B\times \lnot A)\\
+\band
+ & A\mathbin{\triangle}B &=& (A\cup B)\setminus(A\cap B) & A\oplus B &\equiv& (A+B)\times \lnot(A\times B)\\
+\lab{Syllogism}
+ & A\subseteq B,\ B\subseteq C &\implies& A\subseteq C & (A\to B)\times (B\to C) &\implies& A\to C\\
+\band\lab{Modus ponens}
+ & A\cap(\co A\cup B) &\subseteq& B & A\times (A\to B) &\implies& B\\
+\lab{Exportation}
+ & A\cap B\subseteq C &\iff& A\subseteq\co B\cup C & (A\times B)\to C &\equiv& A\to(B\to C)\\
+\midrule
+\band\lab{Quantifiers}
+ & x\in\bigcup_i A_i &\iff& \exists i\ (x\in A_i) & \exists x\,A(x) &\equiv& A(x_1)+A(x_2)+\cdots\\
+\band
+ & x\in\bigcap_i A_i &\iff& \forall i\ (x\in A_i) & \forall x\,A(x) &\equiv& A(x_1)\times A(x_2)\times \cdots\\
+\lab{General De Morgan}
+ & \co{\bigl(\bigcup_i A_i\bigr)} &=& \bigcap_i\co{A_i} & \lnot\exists x\,A(x) &\equiv& \forall x\,\lnot A(x)\\
+ & \co{\bigl(\bigcap_i A_i\bigr)} &=& \bigcup_i\co{A_i} & \lnot\forall x\,A(x) &\equiv& \exists x\,\lnot A(x)\\
+\bottomrule
+\end{tabular}
+
+\end{document}

@@ -1,0 +1,777 @@
+\documentclass[11pt,a4paper,fleqn]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm,top=2.7cm,bottom=2.5cm,headsep=0.9cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{microtype,booktabs,longtable,array,enumitem}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{groupplots}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec,fancyhdr,needspace}
+\usepackage[colorlinks,linkcolor=accent!85!black,urlcolor=accent!85!black,citecolor=accent!85!black]{hyperref}
+\definecolor{ink}{HTML}{1F2A44}\definecolor{accent}{HTML}{1F5FBF}\definecolor{warm}{HTML}{C76A00}\definecolor{quiet}{HTML}{5A6270}
+\definecolor{cK}{HTML}{1F5FBF}\definecolor{cB}{HTML}{C76A00}\definecolor{cP}{HTML}{7B3FB5}\definecolor{ok}{HTML}{1E8A3A}
+\newcommand{\lab}[1]{{\small\sffamily\color{quiet}[#1]}}\newcommand{\st}[1]{\lab{#1}\hspace{0.45em}\ignorespaces}
+\newcommand{\PROVED}{\st{\color{ok}proved here}}
+\newcommand{\CLASSICAL}{\st{classical}}
+\newcommand{\NUM}{\st{\color{warm}numerical}}
+\newcommand{\HEUR}{\st{\color{warm}heuristic + numerical}}
+\setlength{\mathindent}{1.5em}\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{quiet}From $x+1$ to $e^x$}\fancyhead[R]{\small\color{quiet}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{quiet}\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\newtcolorbox{keybox}[1][]{enhanced,colback=accent!4,colframe=accent!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries,coltitle=ink,colbacktitle=accent!12,#1}
+\newtcolorbox{notebox}[1][]{enhanced,colback=warm!5,colframe=warm!55,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries,coltitle=ink,colbacktitle=warm!14,#1}
+\theoremstyle{plain}\newtheorem{theorem}{Theorem}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{conjecture}[theorem]{Conjecture}\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Cx}{\mathbb C}\newcommand{\Hh}{\mathbb H}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\color{accent}\rule{\linewidth}{0.8pt}}\\[16pt]
+{\LARGE\bfseries\color{ink} From $x+1$ to $e^x$}\\[8pt]
+{\Large\color{ink} Half-iterates of the truncated exponentials $F_n$}\\[12pt]
+{\large $F_n(x) = \dfrac{x^0}{0!} + \dfrac{x^1}{1!} + \dots + \dfrac{x^n}{n!}$, \qquad $F_0 = 1,\ F_1 = 1+x,\ F_2 = 1 + x + \tfrac{x^2}{2},\ \dots,\ F_n \to e^x$}\\[12pt]
+{\color{accent}\rule{\linewidth}{0.8pt}}\\[10pt]
+{\large Dashmir Mejdi}\\[2pt]
+{\color{quiet}7 November 2026}
+\end{center}
+\vspace{6pt}
+\begin{keybox}[title={The goal, in one line}]
+For every $n$, find the functions $g$ with $g(g(x)) = F_n(x)$, decide which one is the right one, and follow one number,
+\[
+  h_n = g(0) \quad\text{(the half-iterate of $F_n$ at $0$)},
+\]
+as $n\to\infty$. At the two ends the answers are known: $F_1(x) = x+1$ has $g(x) = x + \tfrac12$, so $h_1 = 0.5$, and for
+$e^x$ Kneser's half-exponential gives $h_\infty = 0.498\,563\,287\,9$ (the series' \emph{Half-exp} value). The question is
+what happens in between, and which choice of $g$ carries $h_n$ from one end to the other.
+\end{keybox}
+\begin{keybox}[title={What comes out}]
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The shape depends on parity.} For even $n$, $F_n$ has no real fixed point, like $e^x$. For odd $n\ge3$ it has
+exactly one, $p_n<0$, and it repels (Theorem~\ref{thm:shape}).
+\item \textbf{The fixed points of $F_n$ converge to those of $e^x$}, with error about $L^{n+1}/((n+1)!\,(L-1))$. Scaled by $n$,
+all of them lie near three curves (Section~\ref{sec:fixed}).
+\item \textbf{Odd $n$ has exactly one smooth flow.} The only $C^1$ half-iterates on $\R$ are $\sigma^{-1}(\pm\sqrt{\lambda}\,\sigma)$,
+built from the real fixed point (Theorem~\ref{thm:odd}). For $F_3$ everything is in closed form, with $u = \sqrt[3]{4+\sqrt{15}}$.
+\item \textbf{Only the complex fixed point survives the limit.} There are three ways to choose $g$: by the complex fixed
+point $L_n$ (Kneser-type), by the real fixed point $p_n$, and by the point at infinity (B\"ottcher). The first gives
+$h_n\to h_\infty$ very fast: $|h_n - h_\infty|\approx 10^{-3}/(n+1)!$, and $h_{12}$ already agrees to 12 digits.
+The other two do not converge to $h_\infty$: the real end drifts down to $h_n\approx0.181$, and B\"ottcher
+oscillates with a growing swing, from $0.441$ at $n = 57$ to $0.554$ at $n = 1000$.
+This answers, numerically and in the negative, a question Trappmann asked in 2011 (Section~\ref{sec:bottcher}).
+\item \textbf{In the series' language} the surviving choice is the end at the Denjoy--Wolff point of the inverse branch. For
+$F_2$ this is exact, with $g(w) = -1+\sqrt{2w-1}$ and end $i\sqrt2$. For $n\ge3$ the branch fails only at two critical
+values, which shrink to $0$, the value $e^x$ omits (Section~\ref{sec:kneser}).
+\end{enumerate}
+\end{keybox}
+\begin{notebox}[title={How to read the labels}]
+\lab{\color{ok}proved here}: a complete proof is given here. \lab{classical}: a known theorem, quoted. \lab{\color{warm}numerical}: computed and cross-checked, not proved.
+\lab{\color{warm}heuristic + numerical}: a derivation that drops controlled terms, confirmed by the numbers. Every number in the paper is produced and
+checked by one program (Appendix~\ref{app:how}); notation $F_n$ here is $f_{n+1}$ of the companion paper \emph{Iterates of
+the Truncated Exponentials}.
+\end{notebox}
+\vspace{8pt}
+\tableofcontents
+\newpage
+\section{The family}\label{sec:family}
+
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lll}\toprule
+$F_0(x) = 1$ & constant & every point goes to $1$ in one step\\
+$F_1(x) = 1 + x$ & translation & the successor map $\mathfrak s$ of the series\\
+$F_2(x) = 1 + x + \tfrac{x^2}{2} = \tfrac{(x+1)^2+1}{2}$ & a parabola & conjugate to $z^2 + \tfrac34$ (Section~\ref{sec:small})\\
+$F_3(x) = 1 + x + \tfrac{x^2}{2} + \tfrac{x^3}{6}$ & cubic & one real fixed point, $p_3 = -3.492\,0$\\
+$\quad\vdots$ & & \\
+$F_\infty(x) = e^x$ & & the exponential $\mathfrak E$ of the series\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent Everything in this paper comes from five identities, each one line:
+\begin{align}
+  F_n' &= F_{n-1}, \qquad F_n(0) = 1, \qquad F_n - F_{n-1} = \frac{x^n}{n!}, \label{eq:basic}\\
+  F_n'(q) &= q - \frac{q^n}{n!} \quad\text{at a fixed point } F_n(q) = q, \label{eq:mult}\\
+  F_n(c) &= \frac{c^n}{n!} \quad\text{at a critical point } F_n'(c) = 0. \label{eq:critval}
+\end{align}
+(\ref{eq:mult}) and (\ref{eq:critval}) are (\ref{eq:basic}) read at the special point: $F_n'(q) = F_{n-1}(q) = F_n(q) - q^n/n!$.
+
+\begin{theorem}[shape by parity]\label{thm:shape}\PROVED
+\begin{enumerate}[label=(\alph*)]
+\item If $n$ is even, $F_n$ is convex and positive, has exactly one critical point $c_n<0$ (the real zero of $F_{n-1}$), and
+$F_n(x) > x$ for every real $x$. Its smallest value is $m_n = c_n^n/n! > 0$.
+\item If $n\ge3$ is odd, $F_n$ is an increasing bijection of $\R$ with exactly one real fixed point $p_n$. It satisfies
+$p_n < d_n < 0$, where $d_n$ is the negative solution of $F_{n-1}(d) = 1$, and $\lambda_n = F_n'(p_n) > 1$, so $p_n$ repels.
+Points right of $p_n$ go to $+\infty$ and points left of it to $-\infty$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Step 1: $F_k>0$ for even $k$, and $F_k$ is increasing with one real zero for odd $k$.} By induction. $F_0 = 1$. If
+$F_{k-1}>0$ ($k$ odd), then $F_k' = F_{k-1} > 0$, so $F_k$ increases from $-\infty$ to $+\infty$ and has one zero $c$, and
+$c\ne0$ since $F_k(0)=1$. If $F_{k-1}$ has one zero $c$ ($k$ even), then $F_k$ decreases before $c$ and increases after,
+and its minimum is $F_k(c) = c^k/k! > 0$ by (\ref{eq:critval}), $k$ being even.
+
+(a) $F_n'' = F_{n-2} > 0$ gives convexity, and Step 1 gives the rest. For $x<0$, $F_n(x) > 0 > x$. For $x\ge0$, $F_n(x) \ge 1+x > x$.
+
+(b) $F_n' = F_{n-1} > 0$ by Step 1. Put $\Delta(x) = F_n(x) - x$, so $\Delta' = F_{n-1} - 1$. The function $F_{n-1}$ is convex,
+since $F_{n-1}'' = F_{n-3} > 0$. So $F_{n-1} = 1$ has at most two solutions. One is $x = 0$, crossed with slope
+$F_{n-2}(0) = 1 > 0$. Since $F_{n-1}(x)\to+\infty$ as $x\to-\infty$, the other is some $d_n<0$. Hence $\Delta$ increases on
+$(-\infty,d_n)$, decreases on $(d_n,0)$ and increases on $(0,\infty)$. Its local minimum is $\Delta(0) = 1 > 0$, so its
+local maximum $\Delta(d_n)$ exceeds $1$. Since $\Delta(-\infty) = -\infty$, $\Delta$ has exactly one zero $p_n$, it lies in
+$(-\infty,d_n)$, and there $\Delta' > 0$, that is $\lambda_n = F_{n-1}(p_n) > 1$. The sign of $\Delta$ on each side of $p_n$
+gives the last sentence.
+\end{proof}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\linewidth,height=8.6cm,xmin=-5.4,xmax=2.6,ymin=-5.2,ymax=6,axis lines=middle,
+  xlabel={$x$},tick label style={font=\scriptsize},grid=major,grid style={quiet!12},clip=true,
+  legend style={font=\scriptsize,draw=quiet!40,fill=white,at={(0.98,0.03)},anchor=south east},legend cell align=left,legend columns=2]
+\addplot[quiet!45,thick,domain=-5.4:2.4,samples=200] {1};\addlegendentry{$F_0$}
+\addplot[cK!30,thick,domain=-5.4:2.4,samples=200] {1+x*(1)};\addlegendentry{$F_1$}
+\addplot[cK!45,thick,domain=-5.4:2.4,samples=200] {1+x*(1+x/2*(1))};\addlegendentry{$F_2$}
+\addplot[cK!62,thick,domain=-5.4:2.4,samples=200] {1+x*(1+x/2*(1+x/3*(1)))};\addlegendentry{$F_3$}
+\addplot[cK!80,thick,domain=-5.4:2.4,samples=200] {1+x*(1+x/2*(1+x/3*(1+x/4*(1))))};\addlegendentry{$F_4$}
+\addplot[cK!100,thick,domain=-5.4:2.4,samples=200] {1+x*(1+x/2*(1+x/3*(1+x/4*(1+x/5*(1)))))};\addlegendentry{$F_5$}
+\addplot[black,very thick,domain=-5.4:1.8,samples=160] {exp(x)};\addlegendentry{$e^x$}
+\addplot[quiet,dashed,domain=-5.4:2.6] {x};\addlegendentry{$y = x$}
+\addplot[only marks,mark=*,mark size=2pt,cP,forget plot] coordinates {(-3.4920,-3.4920) (-4.1081,-4.1081)};
+\node[font=\scriptsize,text=cP,anchor=west] at (axis cs:-3.372,-3.592) {$p_3$};
+\node[font=\scriptsize,text=cP,anchor=west] at (axis cs:-3.988,-4.208) {$p_5$};
+\end{axis}
+\end{tikzpicture}
+\caption{$F_0,\dots,F_5$ (light to dark blue) and $e^x$ (black). Even $n$: a valley above the diagonal $y = x$ (for $F_2$ at
+$(-1,\tfrac12)$), no real fixed point. Odd $n\ge3$: increasing, crossing the diagonal once, at $p_n$ (purple dots).}\label{fig:family}
+\end{figure}
+
+\noindent The two tables give the numbers behind Theorem~\ref{thm:shape} (checked for odd $n\le21$: one real fixed
+point, by computing all roots; for even $n\le40$: a positive valley above the diagonal).
+\begin{center}
+\begin{minipage}[t]{0.42\linewidth}\centering\textbf{even $n$}\begin{center}{\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrr}\toprule $n$ & $c_n$ (valley) & $m_n = F_n(c_n) = c_n^n/n!$\\\midrule
+$2$ & $-1.000\,000$ & $0.500\,000$\\
+$4$ & $-1.596\,072$ & $0.270\,395$\\
+$6$ & $-2.180\,607$ & $0.149\,325$\\
+$8$ & $-2.759\,003$ & $0.083\,272$\\
+$10$ & $-3.333\,551$ & $0.046\,699$\\
+$12$ & $-3.905\,452$ & $0.026\,286$\\
+\bottomrule\end{tabular}}\end{center}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\linewidth}\centering\textbf{odd $n$}\begin{center}{\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrr}\toprule $n$ & $p_n$ (fixed point) & $d_n$ & $\lambda_n = F_n^{\prime}(p_n)$\\\midrule
+$3$ & $-3.492\,033$ & $-2.000\,000$ & $3.605\,115$\\
+$5$ & $-4.108\,119$ & $-2.785\,294$ & $5.642\,535$\\
+$7$ & $-4.848\,645$ & $-3.553\,441$ & $7.651\,418$\\
+$9$ & $-5.614\,297$ & $-4.313\,627$ & $9.657\,689$\\
+$11$ & $-6.386\,151$ & $-5.069\,518$ & $11.663\,784$\\
+$13$ & $-7.158\,815$ & $-5.822\,779$ & $13.669\,520$\\
+\bottomrule\end{tabular}}\end{center}
+\end{minipage}
+\end{center}
+
+\begin{remark}
+For even $n$ the real dynamics lives on $[c_n,\infty)$: $F_n$ maps it increasingly onto $[m_n,\infty)$ and every orbit
+climbs to $+\infty$. That is exactly the situation of $e^x$ on $\R$ (with $c=-\infty$, $m = 0$). For odd $n$ the real line has
+an end the exponential does not have: the repelling point $p_n$, which runs to $-\infty$ as $n$ grows (Section~\ref{sec:odd}).
+\end{remark}
+\section{\texorpdfstring{Fixed points: from $\pm i\sqrt2$ to $L$}{Fixed points: from ±i√2 to L}}\label{sec:fixed}
+
+The exponential has no real fixed point, but infinitely many complex ones, $L_k = -W_k(-1)$; the principal one is
+$L = L_0 = 0.318\,131\,505\,2+1.337\,235\,701\,4\,i$. Its multiplier is $e^L = L$. The polynomial $F_n$ has $n$
+fixed points. Here is where they are.
+
+\begin{proposition}\label{prop:fixed}
+\begin{enumerate}[label=(\alph*)]
+\item \PROVED The fixed points of $F_2$ are $\pm i\sqrt2$, with multipliers $1\pm i\sqrt2$ (modulus $\sqrt3$).
+\item \CLASSICAL For every $k$, $F_n$ has a fixed point $L_{n,k}\to L_k$, and its multiplier tends to $L_k$. (Hurwitz's
+theorem: $F_n(z) - z \to e^z - z$ uniformly on compact sets.)
+\item \HEUR With the tail $R_n(z) = \sum_{j>n} z^j/j!$,
+\[
+  L_{n,k} - L_k \approx \frac{R_n(L_k)}{L_k - 1} \approx \frac{L_k^{\,n+1}}{(n+1)!\,(L_k-1)} .
+\]
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof of (a) and derivation of (c)]
+(a) $F_2(x) = x$ means $1 + x^2/2 = 0$, and $F_2'(x) = 1 + x$. (c) $F_n = e^z - R_n$. Put $q = L_k + \varepsilon$ in
+$F_n(q) = q$ and keep first order: $L_k + L_k\varepsilon - R_n(L_k) = L_k + \varepsilon$, so $\varepsilon(L_k - 1) = R_n(L_k)$.
+The table checks this against the true fixed point (the two columns agree to the digits shown from $n = 5$ on).
+\end{proof}
+\begin{center}{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabular}{rcccc}\toprule $n$ & $L_n$ & $|L_n - L|$ & $\bigl|R_n(L)/(L-1)\bigr|$ & multiplier $\lambda_n = L_n - L_n^n/n!$\\\midrule
+$2$ & $0.000\,000\,000\,0+1.414\,213\,562\,4\,i$ & $3.3\cdot10^{-1}$ & $3.0\cdot10^{-1}$ & $1.000\,000+1.414\,214\,i$\\
+$3$ & $0.246\,016\,650\,6+1.287\,506\,303\,1\,i$ & $8.8\cdot10^{-2}$ & $1.0\cdot10^{-1}$ & $0.447\,443+1.604\,254\,i$\\
+$4$ & $0.321\,577\,938\,3+1.311\,443\,227\,7\,i$ & $2.6\cdot10^{-2}$ & $2.8\cdot10^{-2}$ & $0.242\,347+1.425\,063\,i$\\
+$5$ & $0.324\,531\,496\,4+1.336\,391\,015\,4\,i$ & $6.5\cdot10^{-3}$ & $6.4\cdot10^{-3}$ & $0.286\,458+1.321\,200\,i$\\
+$6$ & $0.318\,584\,455\,9+1.338\,421\,231\,2\,i$ & $1.3\cdot10^{-3}$ & $1.3\cdot10^{-3}$ & $0.320\,166+1.329\,135\,i$\\
+$8$ & $0.318\,106\,404\,7+1.337\,214\,346\,2\,i$ & $3.3\cdot10^{-5}$ & $3.3\cdot10^{-5}$ & $0.318\,199+1.337\,516\,i$\\
+$10$ & $0.318\,132\,056\,6+1.337\,235\,821\,6\,i$ & $5.6\cdot10^{-7}$ & $5.6\cdot10^{-7}$ & $0.318\,127+1.337\,231\,i$\\
+$12$ & $0.318\,131\,498\,6+1.337\,235\,703\,2\,i$ & $6.8\cdot10^{-9}$ & $6.8\cdot10^{-9}$ & $0.318\,132+1.337\,236\,i$\\
+$16$ & $0.318\,131\,505\,2+1.337\,235\,701\,4\,i$ & $4.2\cdot10^{-13}$ & $4.2\cdot10^{-13}$ & $0.318\,132+1.337\,236\,i$\\
+$20$ & $0.318\,131\,505\,2+1.337\,235\,701\,4\,i$ & $1.1\cdot10^{-17}$ & $1.1\cdot10^{-17}$ & $0.318\,132+1.337\,236\,i$\\
+$24$ & $0.318\,131\,505\,2+1.337\,235\,701\,4\,i$ & $1.2\cdot10^{-22}$ & $1.2\cdot10^{-22}$ & $0.318\,132+1.337\,236\,i$\\
+$30$ & $0.318\,131\,505\,2+1.337\,235\,701\,4\,i$ & $1.6\cdot10^{-30}$ & $1.6\cdot10^{-30}$ & $0.318\,132+1.337\,236\,i$\\
+$40$ & $0.318\,131\,505\,2+1.337\,235\,701\,4\,i$ & $9.3\cdot10^{-45}$ & $9.3\cdot10^{-45}$ & $0.318\,132+1.337\,236\,i$\\
+\bottomrule\end{tabular}}\end{center}
+
+So $F_2$'s pair $\pm i\sqrt2$ already sits near $L,\bar L$, and from then on the error falls like $1/(n+1)!$.
+
+\begin{observation}[where all $n$ fixed points go]\label{obs:three}\HEUR
+Write a fixed point as $q = nw$. On the scale $e^{n(\cdot)}$, the three parts of $F_n(nw) - nw$ have sizes
+$|e^{nw}| = e^{n\operatorname{Re} w}$, $\bigl|\tfrac{(nw)^{n+1}}{(n+1)!}\bigr| \approx e^{n\log|ew|}$ (the first missing term) and
+$|nw| = e^{o(n)}$. A zero needs the two largest to balance. That gives three curves, meeting at $\pm i/e$:
+\begin{enumerate}[label=(\roman*)]
+\item $\operatorname{Re} w = \log|ew| \ge 0$: the right half of \emph{Szeg\H{o}'s curve} $|we^{1-w}| = 1$, where the zeros of
+$F_n(nw)$ lie (Szeg\H{o}, 1924);
+\item $\log|ew| = 0 \ge \operatorname{Re} w$: the left half of the circle $|w| = 1/e$;
+\item $\operatorname{Re} w = 0 \ge \log|ew|$: the segment $|{\operatorname{Im} w}|\le 1/e$. Here $e^{nw} = nw$, so these are the
+fixed points $L_k$ of $e^x$ themselves, about $n/(\pi e)$ of them.
+\end{enumerate}
+\end{observation}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.2cm},width=0.47\linewidth,height=0.47\linewidth,
+  axis equal image,xmin=-0.55,xmax=1.15,ymin=-0.95,ymax=0.95,tick label style={font=\scriptsize},
+  xlabel={$\operatorname{Re} w$},ylabel={$\operatorname{Im} w$},label style={font=\scriptsize},title style={font=\small}]
+\nextgroupplot[title={$n = 40$}]
+\addplot[quiet!70,thin] coordinates {(0.0000,-0.3679) (0.0097,-0.3713) (0.0196,-0.3747) (0.0297,-0.3778) (0.0400,-0.3808) (0.0505,-0.3836) (0.0612,-0.3863) (0.0720,-0.3887) (0.0831,-0.3910) (0.0944,-0.3931) (0.1058,-0.3950) (0.1175,-0.3967) (0.1294,-0.3982) (0.1415,-0.3995) (0.1537,-0.4005) (0.1662,-0.4013) (0.1790,-0.4019) (0.1919,-0.4023) (0.2050,-0.4024) (0.2184,-0.4022) (0.2320,-0.4018) (0.2458,-0.4011) (0.2598,-0.4001) (0.2741,-0.3988) (0.2886,-0.3972) (0.3033,-0.3953) (0.3183,-0.3930) (0.3335,-0.3905) (0.3490,-0.3875) (0.3647,-0.3843) (0.3806,-0.3806) (0.3968,-0.3766) (0.4133,-0.3721) (0.4301,-0.3673) (0.4471,-0.3620) (0.4643,-0.3563) (0.4819,-0.3501) (0.4997,-0.3434) (0.5178,-0.3363) (0.5362,-0.3286) (0.5549,-0.3204) (0.5739,-0.3116) (0.5932,-0.3023) (0.6128,-0.2923) (0.6328,-0.2817) (0.6530,-0.2705) (0.6736,-0.2586) (0.6945,-0.2459) (0.7157,-0.2326) (0.7373,-0.2184) (0.7593,-0.2034) (0.7816,-0.1876) (0.8043,-0.1709) (0.8273,-0.1533) (0.8507,-0.1347) (0.8746,-0.1151) (0.8988,-0.0945) (0.9235,-0.0727) (0.9485,-0.0497) (0.9740,-0.0255) (1.0000,-0.0000) (0.9740,0.0255) (0.9485,0.0497) (0.9235,0.0727) (0.8988,0.0945) (0.8746,0.1151) (0.8507,0.1347) (0.8273,0.1533) (0.8043,0.1709) (0.7816,0.1876) (0.7593,0.2034) (0.7373,0.2184) (0.7157,0.2326) (0.6945,0.2459) (0.6736,0.2586) (0.6530,0.2705) (0.6328,0.2817) (0.6128,0.2923) (0.5932,0.3023) (0.5739,0.3116) (0.5549,0.3204) (0.5362,0.3286) (0.5178,0.3363) (0.4997,0.3434) (0.4819,0.3501) (0.4643,0.3563) (0.4471,0.3620) (0.4301,0.3673) (0.4133,0.3721) (0.3968,0.3766) (0.3806,0.3806) (0.3647,0.3843) (0.3490,0.3875) (0.3335,0.3905) (0.3183,0.3930) (0.3033,0.3953) (0.2886,0.3972) (0.2741,0.3988) (0.2598,0.4001) (0.2458,0.4011) (0.2320,0.4018) (0.2184,0.4022) (0.2050,0.4024) (0.1919,0.4023) (0.1790,0.4019) (0.1662,0.4013) (0.1537,0.4005) (0.1415,0.3995) (0.1294,0.3982) (0.1175,0.3967) (0.1058,0.3950) (0.0944,0.3931) (0.0831,0.3910) (0.0720,0.3887) (0.0612,0.3863) (0.0505,0.3836) (0.0400,0.3808) (0.0297,0.3778) (0.0196,0.3747) (0.0097,0.3713) (0.0000,0.3679)};
+\addplot[quiet!70,thin] coordinates {(0.0000,0.3679) (-0.0193,0.3674) (-0.0385,0.3659) (-0.0575,0.3634) (-0.0765,0.3598) (-0.0952,0.3553) (-0.1137,0.3499) (-0.1318,0.3434) (-0.1496,0.3361) (-0.1670,0.3278) (-0.1839,0.3186) (-0.2004,0.3085) (-0.2162,0.2976) (-0.2315,0.2859) (-0.2462,0.2734) (-0.2601,0.2601) (-0.2734,0.2462) (-0.2859,0.2315) (-0.2976,0.2162) (-0.3085,0.2004) (-0.3186,0.1839) (-0.3278,0.1670) (-0.3361,0.1496) (-0.3434,0.1318) (-0.3499,0.1137) (-0.3553,0.0952) (-0.3598,0.0765) (-0.3634,0.0575) (-0.3659,0.0385) (-0.3674,0.0193) (-0.3679,0.0000) (-0.3674,-0.0193) (-0.3659,-0.0385) (-0.3634,-0.0575) (-0.3598,-0.0765) (-0.3553,-0.0952) (-0.3499,-0.1137) (-0.3434,-0.1318) (-0.3361,-0.1496) (-0.3278,-0.1670) (-0.3186,-0.1839) (-0.3085,-0.2004) (-0.2976,-0.2162) (-0.2859,-0.2315) (-0.2734,-0.2462) (-0.2601,-0.2601) (-0.2462,-0.2734) (-0.2315,-0.2859) (-0.2162,-0.2976) (-0.2004,-0.3085) (-0.1839,-0.3186) (-0.1670,-0.3278) (-0.1496,-0.3361) (-0.1318,-0.3434) (-0.1137,-0.3499) (-0.0952,-0.3553) (-0.0765,-0.3598) (-0.0575,-0.3634) (-0.0385,-0.3659) (-0.0193,-0.3674) (-0.0000,-0.3679)};
+\addplot[quiet!70,thin] coordinates {(0,-0.3679) (0,0.3679)};
+\addplot[only marks,mark=*,mark size=1.1pt,cB] coordinates {(-0.4350,-0.0345) (-0.4350,0.0345) (-0.4241,-0.1026) (-0.4241,0.1026) (-0.4025,0.1681) (-0.4025,-0.1681) (-0.3708,-0.2293) (-0.3708,0.2293) (-0.3299,0.2847) (-0.3299,-0.2847) (-0.2808,-0.3329) (-0.2808,0.3329) (0.6804,-0.3595) (0.6804,0.3595) (-0.2247,0.3726) (-0.2247,-0.3726) (-0.1631,0.4029) (-0.1631,-0.4029) (0.4971,0.4164) (0.4971,-0.4164) (-0.0976,0.4231) (-0.0976,-0.4231) (-0.0299,-0.4328) (-0.0299,0.4328) (0.0382,-0.4339) (0.0382,0.4339) (0.1059,0.4370) (0.1059,-0.4370) (0.3674,-0.4406) (0.3674,0.4406) (0.1789,-0.4451) (0.1789,0.4451) (0.2645,0.4481) (0.2645,-0.4481)};
+\addplot[only marks,mark=square*,mark size=1.3pt,cK] coordinates {(0.0080,-0.0334) (0.0080,0.0334) (0.0516,0.1897) (0.0516,-0.1897) (0.0663,0.3487) (0.0663,-0.3487)};
+\nextgroupplot[title={$n = 160$}]
+\addplot[quiet!70,thin] coordinates {(0.0000,-0.3679) (0.0097,-0.3713) (0.0196,-0.3747) (0.0297,-0.3778) (0.0400,-0.3808) (0.0505,-0.3836) (0.0612,-0.3863) (0.0720,-0.3887) (0.0831,-0.3910) (0.0944,-0.3931) (0.1058,-0.3950) (0.1175,-0.3967) (0.1294,-0.3982) (0.1415,-0.3995) (0.1537,-0.4005) (0.1662,-0.4013) (0.1790,-0.4019) (0.1919,-0.4023) (0.2050,-0.4024) (0.2184,-0.4022) (0.2320,-0.4018) (0.2458,-0.4011) (0.2598,-0.4001) (0.2741,-0.3988) (0.2886,-0.3972) (0.3033,-0.3953) (0.3183,-0.3930) (0.3335,-0.3905) (0.3490,-0.3875) (0.3647,-0.3843) (0.3806,-0.3806) (0.3968,-0.3766) (0.4133,-0.3721) (0.4301,-0.3673) (0.4471,-0.3620) (0.4643,-0.3563) (0.4819,-0.3501) (0.4997,-0.3434) (0.5178,-0.3363) (0.5362,-0.3286) (0.5549,-0.3204) (0.5739,-0.3116) (0.5932,-0.3023) (0.6128,-0.2923) (0.6328,-0.2817) (0.6530,-0.2705) (0.6736,-0.2586) (0.6945,-0.2459) (0.7157,-0.2326) (0.7373,-0.2184) (0.7593,-0.2034) (0.7816,-0.1876) (0.8043,-0.1709) (0.8273,-0.1533) (0.8507,-0.1347) (0.8746,-0.1151) (0.8988,-0.0945) (0.9235,-0.0727) (0.9485,-0.0497) (0.9740,-0.0255) (1.0000,-0.0000) (0.9740,0.0255) (0.9485,0.0497) (0.9235,0.0727) (0.8988,0.0945) (0.8746,0.1151) (0.8507,0.1347) (0.8273,0.1533) (0.8043,0.1709) (0.7816,0.1876) (0.7593,0.2034) (0.7373,0.2184) (0.7157,0.2326) (0.6945,0.2459) (0.6736,0.2586) (0.6530,0.2705) (0.6328,0.2817) (0.6128,0.2923) (0.5932,0.3023) (0.5739,0.3116) (0.5549,0.3204) (0.5362,0.3286) (0.5178,0.3363) (0.4997,0.3434) (0.4819,0.3501) (0.4643,0.3563) (0.4471,0.3620) (0.4301,0.3673) (0.4133,0.3721) (0.3968,0.3766) (0.3806,0.3806) (0.3647,0.3843) (0.3490,0.3875) (0.3335,0.3905) (0.3183,0.3930) (0.3033,0.3953) (0.2886,0.3972) (0.2741,0.3988) (0.2598,0.4001) (0.2458,0.4011) (0.2320,0.4018) (0.2184,0.4022) (0.2050,0.4024) (0.1919,0.4023) (0.1790,0.4019) (0.1662,0.4013) (0.1537,0.4005) (0.1415,0.3995) (0.1294,0.3982) (0.1175,0.3967) (0.1058,0.3950) (0.0944,0.3931) (0.0831,0.3910) (0.0720,0.3887) (0.0612,0.3863) (0.0505,0.3836) (0.0400,0.3808) (0.0297,0.3778) (0.0196,0.3747) (0.0097,0.3713) (0.0000,0.3679)};
+\addplot[quiet!70,thin] coordinates {(0.0000,0.3679) (-0.0193,0.3674) (-0.0385,0.3659) (-0.0575,0.3634) (-0.0765,0.3598) (-0.0952,0.3553) (-0.1137,0.3499) (-0.1318,0.3434) (-0.1496,0.3361) (-0.1670,0.3278) (-0.1839,0.3186) (-0.2004,0.3085) (-0.2162,0.2976) (-0.2315,0.2859) (-0.2462,0.2734) (-0.2601,0.2601) (-0.2734,0.2462) (-0.2859,0.2315) (-0.2976,0.2162) (-0.3085,0.2004) (-0.3186,0.1839) (-0.3278,0.1670) (-0.3361,0.1496) (-0.3434,0.1318) (-0.3499,0.1137) (-0.3553,0.0952) (-0.3598,0.0765) (-0.3634,0.0575) (-0.3659,0.0385) (-0.3674,0.0193) (-0.3679,0.0000) (-0.3674,-0.0193) (-0.3659,-0.0385) (-0.3634,-0.0575) (-0.3598,-0.0765) (-0.3553,-0.0952) (-0.3499,-0.1137) (-0.3434,-0.1318) (-0.3361,-0.1496) (-0.3278,-0.1670) (-0.3186,-0.1839) (-0.3085,-0.2004) (-0.2976,-0.2162) (-0.2859,-0.2315) (-0.2734,-0.2462) (-0.2601,-0.2601) (-0.2462,-0.2734) (-0.2315,-0.2859) (-0.2162,-0.2976) (-0.2004,-0.3085) (-0.1839,-0.3186) (-0.1670,-0.3278) (-0.1496,-0.3361) (-0.1318,-0.3434) (-0.1137,-0.3499) (-0.0952,-0.3553) (-0.0765,-0.3598) (-0.0575,-0.3634) (-0.0385,-0.3659) (-0.0193,-0.3674) (-0.0000,-0.3679)};
+\addplot[quiet!70,thin] coordinates {(0,-0.3679) (0,0.3679)};
+\addplot[only marks,mark=*,mark size=1.1pt,cB] coordinates {(-0.3888,-0.0076) (-0.3888,0.0076) (-0.3882,-0.0229) (-0.3882,0.0229) (-0.3870,0.0382) (-0.3870,-0.0382) (-0.3852,-0.0534) (-0.3852,0.0534) (-0.3828,-0.0685) (-0.3828,0.0685) (-0.3798,-0.0835) (-0.3798,0.0835) (-0.3762,0.0983) (-0.3762,-0.0983) (-0.3720,0.1131) (-0.3720,-0.1131) (-0.3673,-0.1276) (-0.3673,0.1276) (-0.3620,-0.1419) (-0.3620,0.1419) (-0.3561,0.1561) (-0.3561,-0.1561) (-0.3497,0.1699) (-0.3497,-0.1699) (-0.3427,0.1836) (-0.3427,-0.1836) (-0.3352,0.1969) (-0.3352,-0.1969) (0.8441,0.2007) (0.8441,-0.2007) (-0.3272,-0.2099) (-0.3272,0.2099) (-0.3187,0.2226) (-0.3187,-0.2226) (-0.3097,-0.2350) (-0.3097,0.2350) (-0.3002,0.2469) (-0.3002,-0.2469) (0.7514,-0.2533) (0.7514,0.2533) (-0.2902,0.2586) (-0.2902,-0.2586) (-0.2798,-0.2698) (-0.2798,0.2698) (-0.2690,-0.2805) (-0.2690,0.2805) (0.6837,0.2889) (0.6837,-0.2889) (-0.2578,0.2909) (-0.2578,-0.2909) (-0.2461,-0.3008) (-0.2461,0.3008) (-0.2341,-0.3102) (-0.2341,0.3102) (0.6282,-0.3155) (0.6282,0.3155) (-0.2217,0.3192) (-0.2217,-0.3192) (-0.2090,0.3276) (-0.2090,-0.3276) (-0.1959,0.3356) (-0.1959,-0.3356) (0.5802,-0.3363) (0.5802,0.3363) (-0.1826,-0.3430) (-0.1826,0.3430) (-0.1689,0.3499) (-0.1689,-0.3499) (0.5376,-0.3530) (0.5376,0.3530) (-0.1550,0.3562) (-0.1550,-0.3562) (-0.1409,0.3620) (-0.1409,-0.3620) (0.4989,-0.3666) (0.4989,0.3666) (-0.1266,0.3673) (-0.1266,-0.3673) (-0.1120,0.3719) (-0.1120,-0.3719) (-0.0973,0.3760) (-0.0973,-0.3760) (0.4634,0.3778) (0.4634,-0.3778) (-0.0824,-0.3795) (-0.0824,0.3795) (-0.0675,-0.3824) (-0.0675,0.3824) (-0.0524,0.3848) (-0.0524,-0.3848) (-0.0372,0.3865) (-0.0372,-0.3865) (0.4305,-0.3869) (0.4305,0.3869) (-0.0220,-0.3876) (-0.0220,0.3876) (-0.0067,0.3882) (-0.0067,-0.3882) (0.0084,-0.3882) (0.0084,0.3882) (0.0229,-0.3884) (0.0229,0.3884) (0.0365,-0.3907) (0.0365,0.3907) (0.3997,0.3944) (0.3997,-0.3944) (0.0506,-0.3945) (0.0506,0.3945) (0.0654,0.3983) (0.0654,-0.3983) (0.3708,-0.4004) (0.3708,0.4004) (0.0808,0.4018) (0.0808,-0.4018) (0.0967,-0.4049) (0.0967,0.4049) (0.3435,-0.4053) (0.3435,0.4053) (0.1131,-0.4078) (0.1131,0.4078) (0.3176,-0.4090) (0.3176,0.4090) (0.1302,-0.4102) (0.1302,0.4102) (0.2930,0.4118) (0.2930,-0.4118) (0.1478,0.4122) (0.1478,-0.4122) (0.1662,-0.4138) (0.1662,0.4138) (0.2695,-0.4138) (0.2695,0.4138) (0.1852,-0.4149) (0.1852,0.4149) (0.2471,0.4151) (0.2471,-0.4151) (0.2050,-0.4156) (0.2050,0.4156) (0.2256,0.4156) (0.2256,-0.4156)};
+\addplot[only marks,mark=square*,mark size=1.3pt,cK] coordinates {(0.0020,-0.0084) (0.0020,0.0084) (0.0129,-0.0474) (0.0129,0.0474) (0.0166,-0.0872) (0.0166,0.0872) (0.0189,0.1267) (0.0189,-0.1267) (0.0205,0.1661) (0.0205,-0.1661) (0.0219,-0.2055) (0.0219,0.2055) (0.0230,-0.2449) (0.0230,0.2449) (0.0239,0.2842) (0.0239,-0.2842) (0.0247,0.3235) (0.0247,-0.3235) (0.0254,-0.3628) (0.0254,0.3628)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{All $n$ fixed points of $F_n$, divided by $n$ ($w = q/n$). Squares: within $10^{-2}$ of a fixed point $L_k$ of $e^x$.
+Dots: the rest. Grey: the three limit curves of Observation~\ref{obs:three}, namely Szeg\H{o}'s arc $|we^{1-w}| = 1$ for
+$\operatorname{Re} w\ge0$, the circle arc $|w| = 1/e$ for $\operatorname{Re} w\le0$, and the segment from $-i/e$ to $i/e$.}\label{fig:fixed}
+\end{figure}
+\begin{center}{\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrrr}\toprule $n$ & near some $L_k$ & $n/(\pi e)$ & largest gap & mean gap\\\midrule
+$20$ & $2$ & $2.3$ & $0.292$ & $0.194$\\
+$40$ & $6$ & $4.7$ & $0.171$ & $0.120$\\
+$80$ & $10$ & $9.4$ & $0.098$ & $0.069$\\
+$160$ & $20$ & $18.7$ & $0.055$ & $0.039$\\
+\bottomrule\end{tabular}}\end{center}
+
+\noindent The ``gap'' is the distance of $w$ from balance (the difference of the two largest exponents). It shrinks
+roughly like $(\log n)/n$, so the convergence is slow but steady. The fixed points of $e^x$ that $F_n$ already knows lie on the
+imaginary segment, and the segment grows with $n$: $F_{160}$ has 20 of them to within $10^{-3}$.
+\needspace{14\baselineskip}\section{The first three members, exactly}\label{sec:small}
+
+\subsection{\texorpdfstring{$F_0 = 1$}{F0 = 1}: no smooth way in}
+\begin{proposition}\PROVED\label{prop:F0}
+The only real-analytic $g$ with $g(g(x)) = 1$ for all $x$ is $g = 1$. There is no real-analytic flow $(g_t)$ with $g_0 = \mathrm{id}$
+and $g_1 = F_0$. There is a continuous one:
+\[
+  g_t(x) = 1 + \operatorname{artanh}\bigl(\operatorname{sgn}(u)\max(|u| - t,\,0)\bigr), \qquad u = \tanh(x - 1).
+\]
+\end{proposition}
+\begin{proof}
+If $g$ is analytic and not constant, its image contains an interval on which $g = 1$, so $g\equiv1$, a contradiction. Hence
+$g = $ const $= c$ with $c = g(c) = 1$. For a flow, $g_{1/2}$ is analytic with $g_{1/2}\circ g_{1/2} = F_0$, so $g_{1/2} = 1$;
+then $g_{1/4} = 1$, and so on, so $g_{2^{-k}} = 1$ for all $k$, which contradicts $g_t\to\mathrm{id}$. The formula: in the
+coordinate $u\in(-1,1)$ the flow moves $u$ toward $0$ at unit speed and stops there, so $g_s\circ g_t = g_{s+t}$, and at
+$t = 1$ every $u$ has reached $0$, that is, $x = 1$.
+\end{proof}
+
+\subsection{\texorpdfstring{$F_1 = x+1$}{F1 = x+1}: the model}
+Here $g(x) = x + \tfrac12$ and the flow is $x + t$; the Abel function is $\alpha(x) = x$. It is not the only half-iterate. Any
+$g$ with $g\circ g = F_1$ commutes with $F_1$ (as $g\circ F_1 = g\circ g\circ g = F_1\circ g$), so $g(x) - x$ has period $1$.
+For instance, $\alpha(x) = x + \varepsilon\sin 2\pi x$ with small $\varepsilon$ gives a different analytic one,
+$\alpha^{-1}(\alpha(x) + \tfrac12)$. \PROVED \emph{$x + \tfrac12$ is the only half-iterate with $g(x) - x$ convergent as $x\to\infty$},
+since a periodic function with a limit is constant. This freedom, ``one periodic function'', is the series' torsor
+(\emph{Abel}, Thm~3.1), and the whole selection problem lives in it.
+
+Heuristically, as $n$ goes from $1$ to $2$ the fixed point of $x+1$, which sits at infinity (parabolic), splits. A pair $\pm i\sqrt2$
+comes in from infinity, and infinity itself becomes superattracting. These are the two kinds of end that compete from
+now on.
+
+\subsection{\texorpdfstring{$F_2$}{F2}: a quadratic in disguise}
+\begin{proposition}\PROVED\label{prop:F2}
+\begin{enumerate}[label=(\alph*)]
+\item $F_2(2z - 1) = 2Q(z) - 1$ with $Q(z) = z^2 + \tfrac34$. Since $\tfrac34 > \tfrac14$, the parameter lies outside the
+Mandelbrot set; the Julia set is a Cantor set and every real orbit escapes~\lab{classical}.
+\item The branch $g(w) = -1 + \sqrt{2w - 1}$ (principal root) satisfies $F_2\circ g = \mathrm{id}$, maps the upper half-plane
+$\Hh$ into itself, and agrees with the real inverse on $(\tfrac12,\infty)$.
+\item $g$ fixes $i\sqrt2$ with $|g'(i\sqrt2)| = 1/\sqrt3 < 1$. So $i\sqrt2$ is the Denjoy--Wolff point of $g$: every backward
+orbit $g^{k}(w)$, $w\in\Hh$, converges to it.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $F_2(2z-1) = \tfrac{(2z)^2 + 1}{2} = 2z^2 + \tfrac12$. (b) For $w\in\Hh$, $2w - 1\in\Hh$, and the principal root of a point of
+$\Hh$ lies in the open first quadrant, so $g(w)$ has positive imaginary part; $F_2(g(w)) = \tfrac{(2w-1) + 1}{2} = w$.
+(c) $g'(w) = 1/F_2'(g(w)) = 1/(1 + g(w))$, and $1 + i\sqrt2$ has modulus $\sqrt3$. A holomorphic self-map of $\Hh$ with an
+attracting fixed point has it as Denjoy--Wolff point.
+\end{proof}
+So $F_2$ (on $[-1,\infty)$) has exactly the structure the series' selection theorem is built on (the class
+$\mathcal K_{DW}$ of \texttt{selection-dw.pdf}): an inverse branch $\Hh\to\Hh$ with an interior Denjoy--Wolff point. Strictly, $F_2$ is not in that
+class, since it is not monotone on all of $\R$; on $[-1,\infty)$ it behaves as if it were. The rule then says: take the Abel
+chart whose end is $i\sqrt2$. Computed in Section~\ref{sec:kneser}, it gives
+\begin{align*}
+  h_2 = F_2^{\circ1/2}(0) &= 0.496\,455\,757\,555 && \text{(complex end, Kneser-type)},\\
+  h_2 &= 0.496\,456\,078\,561 && \text{(end at $\infty$, B\"ottcher, Section~\ref{sec:bottcher})}.
+\end{align*}
+The two answers differ by $3.2\cdot10^{-7}$: small, but far above the numerical error
+(below $10^{-13}$). Already at $n = 2$, the end you choose matters.
+\section{\texorpdfstring{Odd $n$}{Odd n}: the real end decides smoothness}\label{sec:odd}
+
+For odd $n\ge3$, $F_n$ is an analytic increasing bijection of $\R$ with one repelling fixed point $p_n$
+(Theorem~\ref{thm:shape}). Its \emph{Koenigs function} is
+\[
+  \sigma(x) = \lim_{k\to\infty} \lambda_n^{\,k}\,\bigl(F_n^{-k}(x) - p_n\bigr), \qquad \sigma(F_n(x)) = \lambda_n\,\sigma(x),\quad \sigma(p_n) = 0,\ \sigma'(p_n) = 1 .
+\]
+It is real-analytic and increasing on all of $\R$ (every backward orbit converges to $p_n$), and it maps $\R$ onto $\R$. Its
+inverse extends to an entire function $\Psi$ with $\Psi(\lambda_n w) = F_n(\Psi(w))$ (Poincar\'e).
+
+\begin{theorem}[odd $n$]\label{thm:odd}\PROVED
+Let $n\ge3$ be odd. The $C^1$ functions $g\colon\R\to\R$ with $g\circ g = F_n$ are exactly
+\[
+  g_+ = \sigma^{-1}\bigl(\sqrt{\lambda_n}\,\sigma\bigr) \quad(\text{increasing}) \qquad\text{and}\qquad g_- = \sigma^{-1}\bigl(-\sqrt{\lambda_n}\,\sigma\bigr) \quad(\text{decreasing}),
+\]
+and both are real-analytic. $F_n$ lies in exactly one $C^1$ flow, $F_n^{\circ t} = \sigma^{-1}(\lambda_n^{\,t}\sigma)$. More
+generally, the $C^1$ roots of order $N$ are $\sigma^{-1}(\omega\sigma)$ with $\omega$ real and $\omega^N = \lambda_n$.
+\end{theorem}
+\begin{proof}
+Let $g$ be $C^1$ with $g\circ g = F = F_n$. Then $g\circ F = F\circ g$, so $F(g(p)) = g(F(p)) = g(p)$: the point $g(p)$ is fixed by
+$F$, hence $g(p) = p$, and $g'(p)^2 = \lambda$, so $g'(p) = \pm\sqrt\lambda$. Put $\eta = \sigma\circ g\circ\sigma^{-1}$, a $C^1$
+map of $\R$ with $\eta(0) = 0$ and $\eta'(0) = g'(p)$. It satisfies $\eta(\lambda u) = \sigma g F\sigma^{-1}(u) = \sigma F g\sigma^{-1}(u) =
+\lambda\eta(u)$, hence $\eta(u) = \lambda^k\eta(\lambda^{-k}u)$ for all $k$. As $k\to\infty$, $\lambda^{-k}u\to0$ and
+$\eta(\lambda^{-k}u) = \eta'(0)\lambda^{-k}u + o(\lambda^{-k})$, so $\eta(u) = \eta'(0)\,u$. That is, $g = \sigma^{-1}(\pm\sqrt\lambda\,\sigma)$.
+Conversely both maps square to $\sigma^{-1}(\lambda\sigma) = F$. The order-$N$ statement is the same computation: a $C^1$ root $g$ of order $N$ commutes with $F$, fixes $p$, and has
+$\eta'(0)^N = \lambda$. For a flow $(F^{\circ t})$ with every $F^{\circ t}$ of class $C^1$ and $t\mapsto F^{\circ t}(x)$ continuous, each
+$F^{\circ t}$ is increasing (a homeomorphism joined to the identity), so $F^{\circ 1/N} = \sigma^{-1}(\lambda^{1/N}\sigma)$, hence
+$F^{\circ m/N} = \sigma^{-1}(\lambda^{m/N}\sigma)$, and continuity in $t$ gives $F^{\circ t} = \sigma^{-1}(\lambda^{t}\sigma)$.
+\end{proof}
+This is the mechanism the series calls \emph{monodromy at a real fixed point} (\texttt{plan/SELECTION.md}, P2): the
+periodic freedom $\theta$ of Section~\ref{sec:small} becomes $\chi^{2\pi i k/\log\lambda}$ near $p_n$, which is not even $C^1$ unless $k = 0$.
+Unlike for $e^x$, here real smoothness alone selects.
+
+\subsection{\texorpdfstring{$F_3$}{F3} in closed form}
+In the coordinate $y = x + 1$ of the companion paper, $6\,(F_3(x) - x) = y^3 - 3y + 8$. Cardano's formula, with
+$(4+\sqrt{15})(4-\sqrt{15}) = 1$, gives
+\[
+  p_3 = -1 - \Bigl(u + \frac1u\Bigr), \quad u = \sqrt[3]{4 + \sqrt{15}}, \qquad
+  \lambda_3 = \frac{u^2 + u^{-2} + 3}{2} = 3.605\,114\,987\,074\,651,
+\]
+$p_3 = -3.492\,033\,301\,171\,817$. The smooth half-iterate starts, with $s = x - p_3$,
+\[
+  g_+(x) = p_3 + a\,s + b\,s^2 + c\,s^3 + \cdots,\qquad a = \sqrt{\lambda_3},\quad b = \frac{1 + p_3}{2a(1+a)},\quad c = \frac{\tfrac16 - 2ab^2}{a(1 + a^2)},
+\]
+$a = 1.898\,714\,035\,097$, $b = -0.226\,390\,871\,803\,3$,
+$c = -0.003\,197\,953\,745\,511$. These come from matching $g(g(x))$ with
+$F_3(p_3 + s) = p_3 + \lambda_3 s + \tfrac{1+p_3}{2}s^2 + \tfrac16 s^3$, and the program checks the match to third order.
+Far from $p_3$ the series is replaced by $g_+ = \Psi(\sqrt{\lambda_3}\,\Psi^{-1})$; at $x = 0$ it gives
+$h_3 = 0.474\,955\,954\,4$.
+
+\subsection{\texorpdfstring{All odd $n$}{All odd n}}
+\begin{center}{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrrrrr}\toprule $n$ & $p_n$ & $|p_n|/n$ & $\lambda_n$ & $\lambda_n - n$ & $h_n$, real end & $h_n$, complex end\\\midrule
+$3$ & $-3.492\,033$ & $1.164\,0$ & $3.605\,115$ & $0.605\,1$ & $0.474\,955\,95$ & $0.498\,277\,081\,7$\\
+$5$ & $-4.108\,119$ & $0.821\,6$ & $5.642\,535$ & $0.642\,5$ & $0.413\,167\,68$ & $0.498\,569\,393\,0$\\
+$7$ & $-4.848\,645$ & $0.692\,7$ & $7.651\,418$ & $0.651\,4$ & $0.366\,307\,36$ & $0.498\,563\,225\,3$\\
+$9$ & $-5.614\,297$ & $0.623\,8$ & $9.657\,689$ & $0.657\,7$ & $0.331\,865\,26$ & $0.498\,563\,288\,2$\\
+$11$ & $-6.386\,151$ & $0.580\,6$ & $11.663\,784$ & $0.663\,8$ & $0.305\,394\,22$ & $0.498\,563\,287\,9$\\
+$13$ & $-7.158\,815$ & $0.550\,7$ & $13.669\,520$ & $0.669\,5$ & $0.284\,334\,96$ & \\
+$15$ & $-7.930\,498$ & $0.528\,7$ & $15.674\,661$ & $0.674\,7$ & $0.267\,192\,24$ & \\
+$17$ & $-8.700\,603$ & $0.511\,8$ & $17.679\,145$ & $0.679\,1$ & $0.253\,018\,23$ & \\
+$19$ & $-9.468\,982$ & $0.498\,4$ & $19.683\,011$ & $0.683\,0$ & $0.241\,169\,50$ & \\
+$21$ & $-10.235\,661$ & $0.487\,4$ & $21.686\,342$ & $0.686\,3$ & $0.231\,186\,18$ & \\
+$23$ & $-11.000\,734$ & $0.478\,3$ & $23.689\,222$ & $0.689\,2$ & $0.222\,726\,98$ & \\
+$29$ & $-13.287\,483$ & $0.458\,2$ & $29.695\,868$ & $0.695\,9$ & $0.204\,160\,04$ & \\
+$35$ & $-15.563\,801$ & $0.444\,7$ & $35.700\,541$ & $0.700\,5$ & $0.192\,666\,52$ & \\
+$41$ & $-17.832\,006$ & $0.434\,9$ & $41.704\,018$ & $0.704\,0$ & $0.185\,795\,39$ & \\
+$47$ & $-20.093\,783$ & $0.427\,5$ & $47.706\,717$ & $0.706\,7$ & $0.182\,131\,88$ & \\
+$53$ & $-22.350\,357$ & $0.421\,7$ & $53.708\,879$ & $0.708\,9$ & $0.180\,804\,62$ & \\
+$59$ & $-24.602\,639$ & $0.417\,0$ & $59.710\,655$ & $0.710\,7$ & $0.181\,248\,64$ & \\
+$69$ & $-28.348\,718$ & $0.410\,9$ & $69.713\,008$ & $0.713\,0$ & $0.184\,939\,38$ & \\
+$79$ & $-32.087\,081$ & $0.406\,2$ & $79.714\,833$ & $0.714\,8$ & $0.191\,386\,98$ & \\
+$89$ & $-35.819\,336$ & $0.402\,5$ & $89.716\,294$ & $0.716\,3$ & $0.199\,901\,27$ & \\
+$99$ & $-39.546\,634$ & $0.399\,5$ & $99.717\,493$ & $0.717\,5$ & $0.210\,033\,13$ & \\
+$119$ & $-46.989\,567$ & $0.394\,9$ & $119.719\,349$ & $0.719\,3$ & $0.233\,976\,51$ & \\
+\bottomrule\end{tabular}}\end{center}
+
+\noindent Two things stand out.
+
+\begin{observation}[the real end runs away]\label{obs:pn}\HEUR
+$|p_n| \approx \bigl((n+1)!\,(1+\beta_n)\bigr)^{1/n}$ with $\beta_n = |p_n|/n\to 1/e$ (to $0.2\%$ from $n = 21$ on), and
+\[
+  \lambda_n - n \;\longrightarrow\; \frac{e}{e+1} = 0.731\,058\,578\,6 .
+\]
+\end{observation}
+\noindent\emph{Derivation.} At $x = p$, $e^p$ is negligible, so $F_n(p) = p$ reads $-R_n(p) = p$ with
+$R_n(p) = \frac{p^{n+1}}{(n+1)!}S$ and $S = \sum_{j\ge0}\frac{p^j}{(n+2)\cdots(n+1+j)}$. For $p = -\beta n$ this gives
+$S = \frac1{1+\beta} + \frac{\delta}{n} + \dots$ with $\delta = -\sum_j(-\beta)^j\frac{j(j+3)}2$. Then (\ref{eq:mult}) gives
+$\lambda = p + (n+1)/S = n + (1+\beta) - (1+\beta)^2\delta + O(1/n)$, and summing the series turns this into
+$1/(1+\beta)$, which is $e/(e+1)$ at $\beta = 1/e$. The table approaches this limit slowly, because
+$\beta_n - 1/e$ falls only like $(\log n)/n$; the values $n + 1/(1+\beta_n)$ match $\lambda_n$ to $O(1/n)$.
+
+\begin{observation}[the smooth answer does not go to $e^x$]\label{obs:hp}\NUM
+The $C^1$ half-iterate at $0$ falls from $h_3 = 0.475\,0$ to a minimum of about
+$0.181$ near $n = 55$ and then climbs slowly ($0.234$ at $n = 119$).
+It stays far from $h_\infty = 0.498\,6$. Meanwhile the complex end (last column, Section~\ref{sec:kneser}) gives
+$0.498\,6$ from $n = 5$ on.
+\end{observation}
+So for odd $n$ there are two good answers, and they disagree. The \emph{real end} gives the only $C^1$ flow on $\R$. The
+\emph{complex end} gives a flow that is real-analytic on $(p_n,\infty)$ but, by Theorem~\ref{thm:odd}, cannot be $C^1$ at $p_n$:
+its derivative oscillates there. Only the second one follows $e^x$.
+\section{The complex end: Kneser-type half-iterates}\label{sec:kneser}
+
+\subsection{The construction}
+Kneser's tetration is the superfunction $S$ of $e^x$ ($S(z+1) = e^{S(z)}$) that is real on $\R$ and tends to the fixed
+point $L$ as $\operatorname{Im} z\to+\infty$; these properties determine it up to a shift (Paulsen--Cowgill). The same
+recipe makes sense for every $F_n$, with $L$ replaced by its fixed point $L_n$:
+\[
+  S_n(z+1) = F_n(S_n(z)),\qquad S_n \text{ real on } \R,\qquad S_n(z)\to L_n \ (\operatorname{Im} z\to+\infty),\qquad S_n(0) = 1 .
+\]
+Then $S_n(-1) = 0$, and the half-iterate is $g_n = S_n\bigl(S_n^{-1} + \tfrac12\bigr)$, so $h_n = S_n(-\tfrac12)$. The flow is
+$F_n^{\circ t}(0) = S_n(t - 1)$.
+
+\emph{How it is computed}~\lab{\color{warm}numerical}. This is the Cauchy-integral scheme of the series' \emph{Half-exp} code
+(\texttt{halfexp/code/kneser\_value\_at\_zero.py}), which reproduces Kneser's $h_\infty$ from scratch, with $e^x$ replaced by
+$F_n$ and $\operatorname{Log}$ by the inverse branch of $F_n$ ($-1+\sqrt{2w-1}$ for $n = 2$; otherwise the preimage nearest
+$\operatorname{Log} w$). The unknowns are $S_n$ on the line $\operatorname{Re} z = 0$; the residual includes the functional
+equation \emph{off} the data lines, which is what pins the true solution. Each value was computed with four
+discretisations (``spread''). The solution is checked to be real on $\R$, to satisfy the functional equation at interior
+points to $10^{-13}$, and to approach $L_n$ high up.
+
+\subsection{The result}
+\begin{center}{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrrrr}\toprule $n$ & $h_n = F_n^{\circ1/2}(0)$ & spread & $h_n - h_\infty$ & $10^3(n+1)!\,(h_n - h_\infty)$ & $F_n^{\circ3/2}(0)$\\\midrule
+$2$ & $0.496\,455\,757\,555$ & $1.0\cdot10^{-14}$ & $-2.1\cdot10^{-3}$ & $-12.65$ & $1.619\,689\,917\,2$\\
+$3$ & $0.498\,277\,081\,708$ & $1.0\cdot10^{-14}$ & $-2.9\cdot10^{-4}$ & $-6.87$ & $1.643\,035\,816\,6$\\
+$4$ & $0.498\,580\,298\,465$ & $1.0\cdot10^{-14}$ & $1.7\cdot10^{-5}$ & $2.04$ & $1.646\,102\,544\,8$\\
+$5$ & $0.498\,569\,392\,979$ & $1.0\cdot10^{-14}$ & $6.1\cdot10^{-6}$ & $4.40$ & $1.646\,341\,333\,8$\\
+$6$ & $0.498\,563\,477\,263$ & $1.0\cdot10^{-14}$ & $1.9\cdot10^{-7}$ & $0.95$ & $1.646\,352\,926\,1$\\
+$7$ & $0.498\,563\,225\,274$ & $1.0\cdot10^{-14}$ & $-6.3\cdot10^{-8}$ & $-2.53$ & $1.646\,354\,030\,4$\\
+$8$ & $0.498\,563\,281\,999$ & $1.0\cdot10^{-14}$ & $-5.9\cdot10^{-9}$ & $-2.16$ & $1.646\,354\,218\,5$\\
+$9$ & $0.498\,563\,288\,193$ & $1.0\cdot10^{-14}$ & $2.5\cdot10^{-10}$ & $0.91$ & $1.646\,354\,233\,9$\\
+$10$ & $0.498\,563\,288\,005$ & $1.0\cdot10^{-14}$ & $6.3\cdot10^{-11}$ & $2.53$ & $1.646\,354\,233\,8$\\
+$11$ & $0.498\,563\,287\,942$ & $1.0\cdot10^{-14}$ & $1.3\cdot10^{-12}$ & $0.63$ & $1.646\,354\,233\,8$\\
+$12$ & $0.498\,563\,287\,941$ & $1.0\cdot10^{-14}$ & $<5\cdot10^{-13}$ & -- & $1.646\,354\,233\,8$\\
+$14$ & $0.498\,563\,287\,941$ & -- & $<5\cdot10^{-13}$ & -- & $1.646\,354\,233\,8$\\
+$16$ & $0.498\,563\,287\,941$ & -- & $<5\cdot10^{-13}$ & -- & $1.646\,354\,233\,8$\\
+$20$ & $0.498\,563\,287\,941$ & -- & $<5\cdot10^{-13}$ & -- & $1.646\,354\,233\,8$\\
+\bottomrule\end{tabular}}\end{center}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\linewidth,height=6cm,xmin=1.5,xmax=12.5,ymin=-13.5,ymax=-1.5,xlabel={$n$},
+  ylabel={$\log_{10}|h_n - h_\infty|$},tick label style={font=\scriptsize},label style={font=\small},grid=major,grid style={quiet!12},
+  legend style={font=\scriptsize,draw=none,fill=none,at={(0.97,0.97)},anchor=north east},legend cell align=left]
+\addplot[cK,thick,mark=*,mark size=1.6pt] coordinates {(2,-2.6762) (3,-3.5433) (4,-4.7693) (5,-5.2143) (6,-6.7228) (7,-7.2030) (8,-8.2261) (9,-9.5996) (10,-10.1979) (11,-11.8815)};\addlegendentry{complex end (Kneser-type)}
+\addplot[quiet,dashed] coordinates {(2,-3.7782) (3,-4.3802) (4,-5.0792) (5,-5.8573) (6,-6.7024) (7,-7.6055) (8,-8.5598) (9,-9.5598) (10,-10.6012) (11,-11.6803) (12,-12.7943)};\addlegendentry{$10^{-3}/(n+1)!$}
+\addplot[quiet!50,thin,domain=1.5:12.5,forget plot] {-12.3};
+\node[font=\scriptsize,text=quiet,anchor=south west] at (axis cs:1.6,-12.3) {solver accuracy};
+\end{axis}
+\end{tikzpicture}
+\caption{The complex-end half-iterate of $F_n$ converges to Kneser's at the factorial rate of the Taylor remainder.}\label{fig:conv}
+\end{figure}
+
+\begin{observation}\label{obs:kneser}\NUM
+For every $n\ge2$, odd or even, the complex-end superfunction exists, and
+\[
+  h_n \to h_\infty = 0.498\,563\,287\,9,\qquad (n+1)!\,|h_n - h_\infty| \in \bigl[0.6,\ 12.6\bigr]\cdot10^{-3}
+  \quad(2\le n\le11).
+\]
+Here $h_n - h_\infty$ is measured against the solver's own $h_{20}$ (for $F_{20}$ the Taylor remainder is below $10^{-19}$), which
+agrees with the \emph{Half-exp} value of $h_\infty$ to $8.2\cdot10^{-13}$. From $n = 12$ on, $h_n = h_{20}$ to the solver's
+accuracy, $5\cdot10^{-13}$.
+\end{observation}
+The whole curve $t\mapsto F_n^{\circ t}(0)$ converges, not just its midpoint. From $F_1$ to $e^x$ it hardly moves, but it is
+not the straight line:
+\begin{center}{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrrrrr}\toprule $t$ & $F_1^{\circ t}(0)$ & $F_{2}^{\circ t}(0)$ & $F_{3}^{\circ t}(0)$ & $F_{4}^{\circ t}(0)$ & $F_{6}^{\circ t}(0)$ & $F_{12}^{\circ t}(0)$\\\midrule
+$0.0$ & $0.0$ & $0.000\,000\,00$ & $0.000\,000\,00$ & $0.000\,000\,00$ & $0.000\,000\,00$ & $0.000\,000\,00$\\
+$0.1$ & $0.1$ & $0.105\,509\,20$ & $0.106\,305\,38$ & $0.106\,277\,70$ & $0.106\,260\,20$ & $0.106\,260\,40$\\
+$0.2$ & $0.2$ & $0.206\,285\,60$ & $0.207\,861\,01$ & $0.207\,888\,59$ & $0.207\,858\,20$ & $0.207\,858\,47$\\
+$0.3$ & $0.3$ & $0.304\,166\,89$ & $0.306\,202\,05$ & $0.306\,329\,70$ & $0.306\,295\,33$ & $0.306\,295\,53$\\
+$0.4$ & $0.4$ & $0.400\,524\,32$ & $0.402\,628\,12$ & $0.402\,858\,57$ & $0.402\,829\,57$ & $0.402\,829\,59$\\
+$0.5$ & $0.5$ & $0.496\,455\,76$ & $0.498\,277\,08$ & $0.498\,580\,30$ & $0.498\,563\,48$ & $0.498\,563\,29$\\
+$0.6$ & $0.6$ & $0.592\,895\,71$ & $0.594\,184\,03$ & $0.594\,510\,04$ & $0.594\,508\,03$ & $0.594\,507\,66$\\
+$0.7$ & $0.7$ & $0.690\,683\,78$ & $0.691\,329\,24$ & $0.691\,621\,50$ & $0.691\,632\,15$ & $0.691\,631\,70$\\
+$0.8$ & $0.8$ & $0.790\,610\,94$ & $0.790\,678\,71$ & $0.790\,887\,81$ & $0.790\,904\,57$ & $0.790\,904\,16$\\
+$0.9$ & $0.9$ & $0.893\,453\,46$ & $0.893\,220\,52$ & $0.893\,319\,07$ & $0.893\,332\,41$ & $0.893\,332\,17$\\
+$1.0$ & $1.0$ & $1.000\,000\,00$ & $1.000\,000\,00$ & $1.000\,000\,00$ & $1.000\,000\,00$ & $1.000\,000\,00$\\
+\bottomrule\end{tabular}}\end{center}
+
+\subsection{Why the complex end is the natural one: the inverse branch}
+The series' selection theorem (\texttt{selection-dw.pdf}, Thm~A) says: if a map has a holomorphic inverse branch
+$g\colon\Hh\to\Hh$ that agrees with the real inverse, then every good Abel chart ends at the Denjoy--Wolff point of $g$. For
+$F_2$ this branch exists and its Denjoy--Wolff point is $i\sqrt2$ (Proposition~\ref{prop:F2}). For larger $n$ we tested it.
+
+By Riemann--Hurwitz, such a branch exists exactly when the component $B_0$ of $\{\operatorname{Im}F_n > 0\}$ lying just above the
+real axis contains no critical point of $F_n$. Labelling the components of $\{\operatorname{Im}F_n>0\}$ on a grid gives the following.
+\begin{center}{\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrr}\toprule $n$ & critical points in $\Hh$ & of them in $B_0$ & largest $|$critical value$|$ in $B_0$\\\midrule
+$2$ & $0$ & $0$ & --\\
+$3$ & $1$ & $1$ & $4.7\cdot10^{-1}$\\
+$4$ & $1$ & $1$ & $5.9\cdot10^{-1}$\\
+$5$ & $2$ & $2$ & $8.5\cdot10^{-1}$\\
+$6$ & $2$ & $2$ & $1.3$\\
+$8$ & $3$ & $2$ & $3.7\cdot10^{-1}$\\
+$10$ & $4$ & $2$ & $1.5\cdot10^{-1}$\\
+$12$ & $5$ & $2$ & $6.8\cdot10^{-2}$\\
+$16$ & $7$ & $2$ & $1.7\cdot10^{-2}$\\
+$20$ & $9$ & $2$ & $4.7\cdot10^{-3}$\\
+$30$ & $14$ & $2$ & $2.3\cdot10^{-4}$\\
+$40$ & $19$ & $2$ & $1.3\cdot10^{-5}$\\
+\bottomrule\end{tabular}}\end{center}
+
+\begin{observation}\label{obs:branch}\NUM
+Only $F_2$ has a global branch $\Hh\to\Hh$. For $n\ge3$, $B_0$ contains one or two critical points, the ones next to the left
+end of the real dynamics. Their critical values $c^n/n!$, by (\ref{eq:critval}), shrink with $n$: from about $1$ for $n\le6$ to
+$1.3\cdot10^{-5}$ at $n = 40$.
+\end{observation}
+So the obstruction is local and disappears in the limit: the two critical values merge into $0$, the value $e^x$ omits,
+which is exactly where $\operatorname{Log}$, the branch for $e^x$, has its one singularity. The Kneser-type computation uses the branch
+only along the curve $S_n(i\R_{>0})$, and it converges for every $n$ tested, which fits an obstruction confined near $0$.
+For odd $n$ the branch that agrees with the real inverse on all of $\R$ has a second defect: near the real axis it fixes
+$p_n$ with $g'(p_n) = 1/\lambda_n < 1$, so backward orbits close to $\R$ are drawn to the \emph{real} end, as to a boundary
+Denjoy--Wolff point. The branch nearest $\operatorname{Log}$ is the one that leads to $L_n$; it differs from the real inverse on the
+negative axis $w<0$, where $\operatorname{Log}$ has no real value either.
+\section{The end at infinity: B\"ottcher}\label{sec:bottcher}
+
+For $n\ge2$, infinity is a superattracting fixed point of $F_n$ of local degree $n$. Make $F_n$ monic, $P(y) = aF_n(y/a)$
+with $a = (1/n!)^{1/(n-1)}$. B\"ottcher's function $\varphi(P(y)) = \varphi(y)^n$ then gives a real Abel function on the whole
+real dynamics,
+\[
+  \alpha(x) = \log_n\log\varphi(ax) = \lim_{k\to\infty}\Bigl(\log_n\log\bigl(aF_n^{\circ k}(x)\bigr) - k\Bigr),\qquad \alpha(F_n(x)) = \alpha(x) + 1,
+\]
+and with it a closed-form flow, $F_n^{\circ t} = \frac1a\varphi^{-1}\bigl(\varphi(a\,\cdot)^{n^t}\bigr)$. The half-iterate raises
+$\varphi$ to the power $\sqrt n$. The limit converges doubly exponentially, so the values are easy to get to 25 digits.
+
+\emph{The question.} In 2011, H.~Trappmann (\emph{bo198214}) proposed exactly this on the Tetration Forum: approximate
+$e^x$ by $\sum_{k\le n}x^k/k!$, iterate those at infinity by B\"ottcher, and let $n\to\infty$ (``Fractional iteration of
+$x^2+1$ at infinity and fractional iteration of exp'', 8 June 2011). Whether the limit is Kneser's was left open (``needs to
+be investigated'', ``possible to terribly fail''). The answer below is no.
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.92\linewidth,height=8.6cm,xmin=0.9,xmax=1300,ymin=0.15,ymax=0.7,xlabel={$n$ (log scale)},
+  ylabel={$h_n = F_n^{\circ 1/2}(0)$},tick label style={font=\scriptsize},label style={font=\small},grid=major,grid style={quiet!12},
+  legend style={font=\scriptsize,draw=quiet!40,fill=white,at={(0.02,0.97)},anchor=north west},legend cell align=left,legend columns=2]
+\addplot[black,dashed,domain=0.9:1300] {0.4985632879};\addlegendentry{$h_\infty$ (Kneser, $e^x$)}
+\addplot[cK,thick,mark=*,mark size=1.5pt] coordinates {(1,0.5) (2,0.496456) (3,0.498277) (4,0.498580) (5,0.498569) (6,0.498563) (7,0.498563) (8,0.498563) (9,0.498563) (10,0.498563) (11,0.498563) (12,0.498563) (14,0.498563) (16,0.498563) (20,0.498563)};\addlegendentry{complex end $L_n$ (Kneser-type)}
+\addplot[cB,thick,mark=square*,mark size=1.1pt,mark repeat=1] coordinates {(1,0.5) (2,0.496456) (3,0.498305) (4,0.498645) (5,0.498824) (6,0.499461) (7,0.500795) (8,0.502746) (9,0.504892) (10,0.506724) (11,0.507857) (12,0.508102) (13,0.507433) (14,0.505928) (15,0.503719) (16,0.500954) (17,0.497776) (18,0.494320) (19,0.490705) (20,0.487035) (21,0.483397) (22,0.479859) (23,0.476474) (24,0.473274) (25,0.470280) (26,0.467499) (27,0.464929) (28,0.462563) (29,0.460391) (30,0.458399) (31,0.456574) (32,0.454904) (33,0.453376) (34,0.451979) (35,0.450703) (36,0.449538) (37,0.448476) (38,0.447509) (39,0.446629) (40,0.445831) (41,0.445109) (42,0.444457) (43,0.443870) (44,0.443343) (45,0.442874) (46,0.442456) (47,0.442088) (48,0.441766) (49,0.441487) (50,0.441248) (51,0.441046) (52,0.440879) (53,0.440746) (54,0.440643) (55,0.440570) (56,0.440523) (57,0.440502) (58,0.440505) (59,0.440531) (60,0.440577) (61,0.440644) (62,0.440730) (63,0.440833) (64,0.440952) (65,0.441088) (66,0.441238) (67,0.441401) (68,0.441578) (69,0.441768) (70,0.441968) (71,0.442180) (72,0.442402) (73,0.442634) (74,0.442875) (75,0.443124) (76,0.443382) (77,0.443647) (78,0.443919) (79,0.444198) (80,0.444483) (81,0.444775) (82,0.445072) (83,0.445374) (84,0.445681) (85,0.445993) (86,0.446309) (87,0.446629) (88,0.446953) (89,0.447281) (90,0.447611) (100,0.451058) (120,0.458267) (140,0.465332) (160,0.471898) (200,0.483049) (250,0.493893) (300,0.502485) (400,0.515577) (600,0.533128) (800,0.544983) (1000,0.553857)};\addlegendentry{end at $\infty$ (B\"ottcher)}
+\addplot[cP,thick,densely dotted,mark=triangle*,mark size=1.6pt] coordinates {(3,0.474956) (5,0.413168) (7,0.366307) (9,0.331865) (11,0.305394) (13,0.284335) (15,0.267192) (17,0.253018) (19,0.241169) (21,0.231186) (23,0.222727) (25,0.215531) (27,0.209396) (29,0.204160) (31,0.199694) (33,0.195891) (35,0.192667) (37,0.189947) (39,0.187674) (41,0.185795) (43,0.184269) (45,0.183058) (47,0.182132) (49,0.181463) (51,0.181027) (53,0.180805) (55,0.180778) (57,0.180930) (59,0.181249) (69,0.184939) (79,0.191387) (89,0.199901) (99,0.210033) (119,0.233977)};\addlegendentry{real end $p_n$ (odd $n$, the $C^1$ one)}
+\node[font=\scriptsize,text=cP,anchor=north] at (axis cs:30,0.19) {real end};
+\node[font=\scriptsize,text=cB,anchor=south] at (axis cs:600,0.545) {B\"ottcher};
+\node[font=\scriptsize,text=cK,anchor=south] at (axis cs:8,0.505) {complex end};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{The half-iterate at $0$ chosen by each of the three ends. Only the complex end converges to $h_\infty$. All three
+start at $h_1 = \tfrac12$ (the translation).}\label{fig:main}
+\end{figure}
+\begin{center}{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabular}{rrrrr}\toprule $n$ & $h_n$ (B\"ottcher) & $h_n - h_\infty$ & $|h_n^{\rm B} - h_n^{\rm K}|$ & $e^{-\pi^2/\ln n}$\\\midrule
+$2$ & $0.496\,456\,079$ & $-0.002\,11$ & $3.2\cdot10^{-7}$ & $6.5\cdot10^{-7}$\\
+$3$ & $0.498\,304\,904$ & $-0.000\,26$ & $2.8\cdot10^{-5}$ & $1.3\cdot10^{-4}$\\
+$4$ & $0.498\,644\,700$ & $0.000\,08$ & $6.4\cdot10^{-5}$ & $8.1\cdot10^{-4}$\\
+$5$ & $0.498\,824\,447$ & $0.000\,26$ & $2.6\cdot10^{-4}$ & $2.2\cdot10^{-3}$\\
+$6$ & $0.499\,460\,748$ & $0.000\,90$ & $9.0\cdot10^{-4}$ & $4.1\cdot10^{-3}$\\
+$8$ & $0.502\,745\,811$ & $0.004\,18$ & $4.2\cdot10^{-3}$ & $8.7\cdot10^{-3}$\\
+$10$ & $0.506\,723\,841$ & $0.008\,16$ & $8.2\cdot10^{-3}$ & $1.4\cdot10^{-2}$\\
+$12$ & $0.508\,102\,038$ & $0.009\,54$ & $9.5\cdot10^{-3}$ & $1.9\cdot10^{-2}$\\
+$16$ & $0.500\,953\,709$ & $0.002\,39$ & $2.4\cdot10^{-3}$ & $2.8\cdot10^{-2}$\\
+$20$ & $0.487\,034\,743$ & $-0.011\,53$ & $1.2\cdot10^{-2}$ & $3.7\cdot10^{-2}$\\
+$30$ & $0.458\,398\,684$ & $-0.040\,16$ &  & $5.5\cdot10^{-2}$\\
+$40$ & $0.445\,831\,440$ & $-0.052\,73$ &  & $6.9\cdot10^{-2}$\\
+$57$ & $0.440\,502\,094$ & $-0.058\,06$ &  & $8.7\cdot10^{-2}$\\
+$70$ & $0.441\,968\,445$ & $-0.056\,59$ &  & $9.8\cdot10^{-2}$\\
+$90$ & $0.447\,611\,443$ & $-0.050\,95$ &  & $1.1\cdot10^{-1}$\\
+$100$ & $0.451\,058\,464$ & $-0.047\,50$ &  & $1.2\cdot10^{-1}$\\
+$140$ & $0.465\,331\,856$ & $-0.033\,23$ &  & $1.4\cdot10^{-1}$\\
+$200$ & $0.483\,048\,583$ & $-0.015\,51$ &  & $1.6\cdot10^{-1}$\\
+$300$ & $0.502\,484\,732$ & $0.003\,92$ &  & $1.8\cdot10^{-1}$\\
+$400$ & $0.515\,577\,486$ & $0.017\,01$ &  & $1.9\cdot10^{-1}$\\
+$600$ & $0.533\,127\,723$ & $0.034\,56$ &  & $2.1\cdot10^{-1}$\\
+$800$ & $0.544\,982\,800$ & $0.046\,42$ &  & $2.3\cdot10^{-1}$\\
+$1000$ & $0.553\,857\,480$ & $0.055\,29$ &  & $2.4\cdot10^{-1}$\\
+\bottomrule\end{tabular}}\end{center}
+
+\begin{observation}\label{obs:bottcher}\NUM
+The B\"ottcher half-iterate does not converge to $h_\infty$ for $n\le1000$. Its distance from $h_\infty$ oscillates with a
+growing swing: $+0.009\,5$ near $n = 12$, then $-0.058$ at $n = 57$, then $+0.055$ at
+$n = 1000$, still rising.
+\end{observation}
+\noindent\emph{Why}~\lab{\color{warm}heuristic + numerical}. The B\"ottcher superfunction $S^{\rm B}(z) = \frac1a\varphi^{-1}(\exp(C n^z))$ is periodic in the
+imaginary direction with period $2\pi i/\ln n$, and (far to the right) holomorphic only in the strip $|\operatorname{Im} z| < \pi/(2\ln n)$,
+where $\operatorname{Re}(Cn^z) > 0$. The two
+Abel functions differ by a 1-periodic $\theta$, and the strip bounds its Fourier coefficients by about $e^{-2\pi\cdot\pi/(2\ln n)} =
+e^{-\pi^2/\ln n}$. That predicts $6.5\cdot10^{-7}$ at $n = 2$ (observed $3.2\cdot10^{-7}$) and a size that \emph{grows}
+towards $1$ as $n\to\infty$, which is what the table shows. The end at infinity of a polynomial is a different kind of end
+from the essential singularity of $e^x$; making it ``look more like $e^x$'' by raising $n$ makes the strip thinner, not wider.
+\section{Verdict, and what it means for the series}\label{sec:verdict}
+
+\begin{center}\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{p{2.6cm}p{3.4cm}p{3.3cm}p{5.2cm}}\toprule
+end & data it uses & which $n$ & as $n\to\infty$\\\midrule
+complex $L_n$ & $\Hh$ and the inverse branch & all $n\ge2$ & $L_n\to L$; $h_n\to h_\infty$ at rate $1/(n+1)!$\\
+real $p_n$ & real line, $C^1$ & odd $n\ge3$ (the only $C^1$ choice) & $p_n\approx -n/e\to-\infty$; $h_n$ falls to $\approx0.181$, then rises slowly; not $h_\infty$\\
+infinity & B\"ottcher, superattracting & all $n\ge2$ & strip $\to0$; $h_n$ oscillates, not $h_\infty$\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{keybox}[title={The result in one sentence}]
+Kneser's half-exponential is the limit of the half-iterates of the Taylor polynomials $F_n$ that end at the complex fixed
+point, and \emph{only} of those. The other two natural choices, the unique smooth one (for odd $n$) and B\"ottcher's, both
+fail to converge, each for a reason that can be seen: its end runs to $-\infty$, or changes type.
+\end{keybox}
+
+\noindent This is independent evidence for clause (S3) of the series' Selection Theorem (\texttt{plan/REGISTER.md}, END): the
+canonical end is the Denjoy--Wolff point of the inverse branch. That rule was chosen by looking at $e^x$ alone. The family
+$F_n$ tests it from outside, since each $F_n$ offers three ends to choose from. The rule is the one choice that is
+continuous at $n = \infty$. In the language of \texttt{plan/SELECTION.md}, the family shows all three mechanisms side by side: ends
+($L_n$), monodromy ($p_n$), and an end the exponential does not have (B\"ottcher).
+
+\subsection*{Open problems}
+\begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=*]
+\item \emph{Existence.} Prove that the complex-end superfunction $S_n$ exists for every $n\ge2$ (numerical here). Even for
+$n = 2$, where the branch structure is exactly that of the class $\mathcal K_{DW}$, this is the class problem (E), open outside
+the exponential family.
+\item \emph{Convergence.} Prove $h_n\to h_\infty$, ideally with the rate $|h_n - h_\infty| = O(1/(n+1)!)$.
+\item \emph{Non-convergence.} Prove that the B\"ottcher half-iterates do not converge, for example via the strip width $\pi/(2\ln n)$.
+\item \emph{The real end.} Does $h_n^{\rm real}$ converge, and to what? It turns around near $n = 55$.
+\item \emph{Constants.} Prove $\lambda_n - n\to e/(e+1)$, and the three-curve law (Observation~\ref{obs:three}) for the fixed points.
+\end{enumerate}
+
+\subsection*{Novelty (series grading rule: \emph{new} only if no prior found)}
+\begin{itemize}[leftmargin=*]
+\item Theorem~\ref{thm:shape}: positivity of even partial sums is classical; the fixed-point count and $\lambda_n > 1$ are elementary,
+and no source was searched for them. Theorem~\ref{thm:odd}: the method is classical (Koenigs, Kuczma's $C^1$ uniqueness).
+\item Proposition~\ref{prop:fixed}(b) is Hurwitz. Szeg\H{o}'s curve for the zeros is classical (Szeg\H{o} 1924; Varga--Carpenter);
+the three-curve law for the \emph{fixed} points: no prior found.
+\item The Kneser-type half-iterates of $F_n$ and their convergence; the B\"ottcher non-convergence (Trappmann's 2011 question,
+left open there); $\lambda_n - n\to e/(e+1)$: no prior found in a search on 7 November 2026 (Tetration Forum, arXiv, Szeg\H{o}-curve
+literature). Recent related work: Nesargi--Roudenko, arXiv:2509.24049 (real-axis series for the half-exponential, not truncations).
+\end{itemize}
+\appendix
+\section{How everything was computed}\label{app:how}
+Two programs in \texttt{\textasciitilde/papers/fn/gen}. \texttt{compute.py} runs every numerical task once (in parallel) and stores
+the results in \texttt{data/cache.json}. \texttt{paper.py} reads the cache, recomputes the exact facts with \texttt{sympy}, checks
+every claim, and writes this file. \texttt{./build.sh} rebuilds the PDF.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Real end} (\texttt{fnlib.half\_real\_end}). $p_n$ and $d_n$ by bisection; Koenigs function by backward iteration to
+$|z - p_n| < 10^{-\mathrm{dps}/3}$ with a second-order local correction; half-iterate by bisection on $\alpha = \log_\lambda\sigma$.
+Precision $40 + n/2$ digits, repeated at $50 + n/2$ digits, and the two must agree to $10^{-14}$. (At $30$ digits the value for
+$n = 119$ came out wrong by $0.06$: the alternating terms of $F_n$ near $p_n$ cancel about $|p_n|/\ln 10$ digits.)
+\item \textbf{B\"ottcher} (\texttt{fnlib.half\_boettcher}). Forward orbit until $F_n^{\circ k}(x) > 10^{200}$, then one more step;
+the two estimates must agree to $10^{-25}$. All terms are positive on $[0,1]$, so there is no cancellation. 30 digits.
+\item \textbf{Complex end} (\texttt{fnlib.kneser\_type}). Double precision, Gauss--Newton on the Cauchy-integral residual,
+$|R|<10^{-12}$; four discretisations $(Y_0,M,$ panel width, Gauss order$)$ must agree to $2\cdot10^{-11}$.
+\item \textbf{Fixed points}: \texttt{mpmath.polyroots} at 60 digits (scaled picture), Newton from $L$ (table).
+\item \textbf{Inverse branch}: connected components of $\{\operatorname{Im} F_n>0\}$ on a grid of step $0.04$ over
+$[-1.4n-6,\,1.4n+6]\times(0,\,1.4n+6]$ (\texttt{scipy.ndimage.label}).
+\end{itemize}
+Checks performed by \texttt{paper.py} on this build: 281, all passed.
+\section{Data}\label{app:data}
+\subsection*{B\"ottcher half-iterates at 0, all computed $n$}
+{\footnotesize\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{rrr@{\hspace{1.4cm}}rrr}
+\toprule
+$n$ & $h_n$ (B\"ottcher) & $h_n - h_\infty$ & $n$ & $h_n$ & $h_n - h_\infty$\\\midrule
+\endfirsthead
+\multicolumn{6}{l}{\footnotesize\itshape continued}\\\toprule
+$n$ & $h_n$ (B\"ottcher) & $h_n - h_\infty$ & $n$ & $h_n$ & $h_n - h_\infty$\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$2$ & $0.496\,456\,078\,560\,953$ & $-0.002\,107$ & $52$ & $0.440\,879\,449\,820\,309$ & $-0.057\,684$\\
+$3$ & $0.498\,304\,904\,227\,438$ & $-0.000\,258$ & $53$ & $0.440\,745\,905\,960\,769$ & $-0.057\,817$\\
+$4$ & $0.498\,644\,700\,385\,794$ & $0.000\,081$ & $54$ & $0.440\,643\,245\,994\,425$ & $-0.057\,920$\\
+$5$ & $0.498\,824\,446\,710\,384$ & $0.000\,261$ & $55$ & $0.440\,569\,557\,358\,702$ & $-0.057\,994$\\
+$6$ & $0.499\,460\,748\,397\,426$ & $0.000\,897$ & $56$ & $0.440\,523\,059\,582\,312$ & $-0.058\,040$\\
+$7$ & $0.500\,795\,270\,296\,953$ & $0.002\,232$ & $57$ & $0.440\,502\,093\,578\,998$ & $-0.058\,061$\\
+$8$ & $0.502\,745\,810\,707\,922$ & $0.004\,183$ & $58$ & $0.440\,505\,111\,946\,862$ & $-0.058\,058$\\
+$9$ & $0.504\,892\,028\,463\,186$ & $0.006\,329$ & $59$ & $0.440\,530\,670\,165\,543$ & $-0.058\,033$\\
+$10$ & $0.506\,723\,841\,239\,022$ & $0.008\,161$ & $60$ & $0.440\,577\,418\,596\,434$ & $-0.057\,986$\\
+$11$ & $0.507\,857\,257\,343\,722$ & $0.009\,294$ & $61$ & $0.440\,644\,095\,202\,423$ & $-0.057\,919$\\
+$12$ & $0.508\,102\,038\,104\,964$ & $0.009\,539$ & $62$ & $0.440\,729\,518\,913\,357$ & $-0.057\,834$\\
+$13$ & $0.507\,432\,513\,547\,271$ & $0.008\,869$ & $63$ & $0.440\,832\,583\,571\,949$ & $-0.057\,731$\\
+$14$ & $0.505\,927\,976\,304\,866$ & $0.007\,365$ & $64$ & $0.440\,952\,252\,402\,259$ & $-0.057\,611$\\
+$15$ & $0.503\,719\,314\,283\,728$ & $0.005\,156$ & $65$ & $0.441\,087\,552\,949\,349$ & $-0.057\,476$\\
+$16$ & $0.500\,953\,709\,088\,81$ & $0.002\,390$ & $66$ & $0.441\,237\,572\,444\,397$ & $-0.057\,326$\\
+$17$ & $0.497\,775\,851\,266\,268$ & $-0.000\,787$ & $67$ & $0.441\,401\,453\,554\,515$ & $-0.057\,162$\\
+$18$ & $0.494\,319\,607\,164\,094$ & $-0.004\,244$ & $68$ & $0.441\,578\,390\,480\,927$ & $-0.056\,985$\\
+$19$ & $0.490\,704\,639\,577\,557$ & $-0.007\,859$ & $69$ & $0.441\,767\,625\,372\,978$ & $-0.056\,796$\\
+$20$ & $0.487\,034\,743\,157\,345$ & $-0.011\,529$ & $70$ & $0.441\,968\,445\,028\,898$ & $-0.056\,595$\\
+$21$ & $0.483\,396\,657\,986\,996$ & $-0.015\,167$ & $71$ & $0.442\,180\,177\,857\,189$ & $-0.056\,383$\\
+$22$ & $0.479\,859\,290\,659\,825$ & $-0.018\,704$ & $72$ & $0.442\,402\,191\,075\,24$ & $-0.056\,161$\\
+$23$ & $0.476\,473\,692\,868\,218$ & $-0.022\,090$ & $73$ & $0.442\,633\,888\,124\,069$ & $-0.055\,929$\\
+$24$ & $0.473\,274\,083\,539\,674$ & $-0.025\,289$ & $74$ & $0.442\,874\,706\,280\,244$ & $-0.055\,689$\\
+$25$ & $0.470\,279\,910\,667\,613$ & $-0.028\,283$ & $75$ & $0.443\,124\,114\,447\,855$ & $-0.055\,439$\\
+$26$ & $0.467\,498\,651\,900\,395$ & $-0.031\,065$ & $76$ & $0.443\,381\,611\,115\,114$ & $-0.055\,182$\\
+$27$ & $0.464\,928\,892\,231\,619$ & $-0.033\,634$ & $77$ & $0.443\,646\,722\,461\,612$ & $-0.054\,917$\\
+$28$ & $0.462\,563\,232\,214\,91$ & $-0.036\,000$ & $78$ & $0.443\,919\,000\,603\,605$ & $-0.054\,644$\\
+$29$ & $0.460\,390\,720\,576\,367$ & $-0.038\,173$ & $79$ & $0.444\,198\,021\,965\,881$ & $-0.054\,365$\\
+$30$ & $0.458\,398\,683\,840\,118$ & $-0.040\,165$ & $80$ & $0.444\,483\,385\,769\,828$ & $-0.054\,080$\\
+$31$ & $0.456\,573\,972\,203\,478$ & $-0.041\,989$ & $81$ & $0.444\,774\,712\,628\,264$ & $-0.053\,789$\\
+$32$ & $0.454\,903\,725\,338\,223$ & $-0.043\,660$ & $82$ & $0.445\,071\,643\,238\,47$ & $-0.053\,492$\\
+$33$ & $0.453\,375\,788\,397\,216$ & $-0.045\,187$ & $83$ & $0.445\,373\,837\,165\,611$ & $-0.053\,189$\\
+$34$ & $0.451\,978\,897\,711\,744$ & $-0.046\,584$ & $84$ & $0.445\,680\,971\,709\,436$ & $-0.052\,882$\\
+$35$ & $0.450\,702\,728\,540\,646$ & $-0.047\,861$ & $85$ & $0.445\,992\,740\,847\,79$ & $-0.052\,571$\\
+$36$ & $0.449\,537\,868\,200\,602$ & $-0.049\,025$ & $86$ & $0.446\,308\,854\,250\,993$ & $-0.052\,254$\\
+$37$ & $0.448\,475\,754\,002\,218$ & $-0.050\,088$ & $87$ & $0.446\,629\,036\,361\,703$ & $-0.051\,934$\\
+$38$ & $0.447\,508\,598\,481\,851$ & $-0.051\,055$ & $88$ & $0.446\,953\,025\,535\,298$ & $-0.051\,610$\\
+$39$ & $0.446\,629\,313\,645\,886$ & $-0.051\,934$ & $89$ & $0.447\,280\,573\,236\,257$ & $-0.051\,283$\\
+$40$ & $0.445\,831\,439\,666\,028$ & $-0.052\,732$ & $90$ & $0.447\,611\,443\,286\,391$ & $-0.050\,952$\\
+$41$ & $0.445\,109\,080\,086\,521$ & $-0.053\,454$ & $100$ & $0.451\,058\,463\,919\,578$ & $-0.047\,505$\\
+$42$ & $0.444\,456\,843\,932\,48$ & $-0.054\,106$ & $120$ & $0.458\,267\,229\,268\,345$ & $-0.040\,296$\\
+$43$ & $0.443\,869\,794\,364\,709$ & $-0.054\,693$ & $140$ & $0.465\,331\,856\,214\,559$ & $-0.033\,231$\\
+$44$ & $0.443\,343\,403\,251\,51$ & $-0.055\,220$ & $160$ & $0.471\,897\,775\,999\,693$ & $-0.026\,666$\\
+$45$ & $0.442\,873\,510\,972\,146$ & $-0.055\,690$ & $200$ & $0.483\,048\,583\,380\,927$ & $-0.015\,515$\\
+$46$ & $0.442\,456\,290\,802\,776$ & $-0.056\,107$ & $250$ & $0.493\,892\,726\,274\,708$ & $-0.004\,671$\\
+$47$ & $0.442\,088\,217\,303\,742$ & $-0.056\,475$ & $300$ & $0.502\,484\,731\,969\,094$ & $0.003\,921$\\
+$48$ & $0.441\,766\,038\,200\,623$ & $-0.056\,797$ & $400$ & $0.515\,577\,486\,216\,879$ & $0.017\,014$\\
+$49$ & $0.441\,486\,749\,320\,053$ & $-0.057\,077$ & $600$ & $0.533\,127\,722\,875\,504$ & $0.034\,564$\\
+$50$ & $0.441\,247\,572\,201\,9$ & $-0.057\,316$ & $800$ & $0.544\,982\,800\,297\,905$ & $0.046\,420$\\
+$51$ & $0.441\,045\,934\,061\,517$ & $-0.057\,517$ & $1000$ & $0.553\,857\,479\,935\,872$ & $0.055\,294$\\
+\end{longtable}}
+
+\subsection*{The real end, odd $n$}
+{\footnotesize\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{rrrrr}
+\toprule
+$n$ & $p_n$ & $d_n$ & $\lambda_n$ & $h_n$ (real end)\\\midrule
+\endfirsthead
+\multicolumn{5}{l}{\footnotesize\itshape continued}\\\toprule
+$n$ & $p_n$ & $d_n$ & $\lambda_n$ & $h_n$ (real end)\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$3$ & $-3.492\,033\,301\,171\,817$ & $-2.0$ & $3.605\,114\,987\,074\,651$ & $0.474\,955\,954\,432\,92$\\
+$5$ & $-4.108\,118\,862\,224\,015$ & $-2.785\,293\,563\,41$ & $5.642\,535\,405\,127\,965$ & $0.413\,167\,679\,728\,99$\\
+$7$ & $-4.848\,645\,021\,186\,829$ & $-3.553\,441\,258\,46$ & $7.651\,417\,685\,427\,863$ & $0.366\,307\,359\,364\,36$\\
+$9$ & $-5.614\,297\,138\,495\,886$ & $-4.313\,627\,227\,77$ & $9.657\,688\,742\,163\,787$ & $0.331\,865\,259\,870\,28$\\
+$11$ & $-6.386\,151\,475\,966\,978$ & $-5.069\,518\,410\,99$ & $11.663\,783\,969\,265\,2$ & $0.305\,394\,219\,478\,83$\\
+$13$ & $-7.158\,815\,081\,716\,051$ & $-5.822\,779\,068\,19$ & $13.669\,520\,215\,035\,72$ & $0.284\,334\,958\,313\,2$\\
+$15$ & $-7.930\,497\,565\,055\,152$ & $-6.574\,235\,067\,68$ & $15.674\,661\,463\,549\,67$ & $0.267\,192\,240\,386\,88$\\
+$17$ & $-8.700\,603\,191\,579\,792$ & $-7.324\,333\,562\,79$ & $17.679\,144\,832\,059\,67$ & $0.253\,018\,234\,470\,89$\\
+$19$ & $-9.468\,982\,409\,382\,012$ & $-8.073\,341\,004\,55$ & $19.683\,011\,477\,511\,97$ & $0.241\,169\,496\,405\,2$\\
+$21$ & $-10.235\,661\,310\,396\,56$ & $-8.821\,432\,632\,62$ & $21.686\,341\,795\,654\,27$ & $0.231\,186\,180\,828\,64$\\
+$23$ & $-11.000\,733\,901\,006\,08$ & $-9.568\,734\,332\,65$ & $23.689\,221\,512\,449\,15$ & $0.222\,726\,980\,225\,32$\\
+$25$ & $-11.764\,316\,598\,482\,09$ & $-10.315\,342\,925\,9$ & $25.691\,727\,848\,872\,93$ & $0.215\,531\,349\,124\,36$\\
+$27$ & $-12.526\,528\,530\,542\,96$ & $-11.061\,336\,478\,9$ & $27.693\,925\,625\,047\,05$ & $0.209\,396\,090\,807\,3$\\
+$29$ & $-13.287\,483\,161\,049\,02$ & $-11.806\,779\,891\,7$ & $29.695\,867\,557\,896\,85$ & $0.204\,160\,038\,442\,02$\\
+$31$ & $-14.047\,285\,068\,158\,03$ & $-12.551\,728\,180\,6$ & $31.697\,595\,986\,686\,81$ & $0.199\,693\,588\,064\,47$\\
+$33$ & $-14.806\,029\,098\,869\,43$ & $-13.296\,228\,584\,1$ & $33.699\,144\,838\,072\,69$ & $0.195\,891\,298\,552\,95$\\
+$35$ & $-15.563\,800\,602\,878\,68$ & $-14.040\,322\,027\,9$ & $35.700\,541\,389\,102\,21$ & $0.192\,666\,517\,782\,55$\\
+$37$ & $-16.320\,676\,124\,786\,21$ & $-14.784\,044\,210\,4$ & $37.701\,807\,711\,176\,72$ & $0.189\,947\,396\,028\,44$\\
+$39$ & $-17.076\,724\,254\,786\,8$ & $-15.527\,426\,445\,7$ & $39.702\,961\,804\,730\,68$ & $0.187\,673\,876\,756\,75$\\
+$41$ & $-17.832\,006\,494\,779\,62$ & $-16.270\,496\,337\,3$ & $41.704\,018\,474\,463\,72$ & $0.185\,795\,392\,093\,63$\\
+$43$ & $-18.586\,578\,074\,806\,91$ & $-17.013\,278\,326\,2$ & $43.704\,990\,000\,104\,31$ & $0.184\,269\,076\,008\,2$\\
+$45$ & $-19.340\,488\,693\,734\,66$ & $-17.755\,794\,143\,8$ & $45.705\,886\,650\,689\,92$ & $0.183\,058\,363\,862\,69$\\
+$47$ & $-20.093\,783\,177\,417\,18$ & $-18.498\,063\,188$ & $47.706\,717\,080\,607\,38$ & $0.182\,131\,884\,185\,25$\\
+$49$ & $-20.846\,502\,056\,841\,81$ & $-19.240\,102\,838$ & $49.707\,488\,636\,608\,25$ & $0.181\,462\,574\,045\,68$\\
+$51$ & $-21.598\,682\,072\,819\,08$ & $-19.981\,928\,719\,7$ & $51.708\,207\,597\,673\,34$ & $0.181\,026\,967\,301\,38$\\
+$53$ & $-22.350\,356\,615\,205\,97$ & $-20.723\,554\,929\,3$ & $53.708\,879\,363\,972\,17$ & $0.180\,804\,617\,738\,16$\\
+$55$ & $-23.101\,556\,104\,753\,46$ & $-21.464\,994\,224$ & $55.709\,508\,606\,969\,54$ & $0.180\,777\,628\,368\,11$\\
+$57$ & $-23.852\,308\,325\,154\,79$ & $-22.206\,258\,183\,7$ & $57.710\,099\,389\,647\,1$ & $0.180\,930\,264\,922\,57$\\
+$59$ & $-24.602\,638\,712\,105\,47$ & $-22.947\,357\,35$ & $59.710\,655\,263\,550\,01$ & $0.181\,248\,636\,606\,24$\\
+$69$ & $-28.348\,718\,274\,380\,14$ & $-26.650\,691\,294\,7$ & $69.713\,008\,350\,069\,11$ & $0.184\,939\,378\,088\,02$\\
+$79$ & $-32.087\,081\,316\,182\,75$ & $-30.351\,059\,333\,2$ & $79.714\,833\,169\,747\,21$ & $0.191\,386\,984\,304\,46$\\
+$89$ & $-35.819\,336\,037\,410\,03$ & $-34.049\,105\,188\,6$ & $89.716\,294\,068\,119\,95$ & $0.199\,901\,271\,605\,67$\\
+$99$ & $-39.546\,633\,984\,924\,99$ & $-37.745\,283\,247\,4$ & $99.717\,492\,813\,671\,07$ & $0.210\,033\,133\,921\,04$\\
+$119$ & $-46.989\,566\,726\,797\,68$ & $-45.133\,284\,745\,2$ & $119.719\,349\,129\,470\,5$ & $0.233\,976\,507\,319\,01$\\
+\end{longtable}}
+\end{document}

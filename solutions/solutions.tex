@@ -1,0 +1,126 @@
+% ============================================================================
+%  solutions.tex --- The Solutions of Abel's Equation: one solution and the periodic functions give all of them.
+%  A short, narrow paper (20 November 2026), refined from selection/newIdea.md. Build: ../build.sh solutions
+%  The general statements live in Abel (thm:classify, prop:analytic, prop:range) and in abelsets (section 5).
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Sol}{\mathcal S}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+
+\title{\bfseries The Solutions of Abel's Equation}
+\author{Dashmir Mejdi}
+\date{20 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Abel's equation $A(g(x)) = A(x) + 1$ has many solutions. From one solution $A$ and a $1$-periodic function $p_i$ we
+build $s_i = A + p_i(A)$, and $s_i$ is again a solution. Under a simple condition on $A$ this gives every solution, each
+exactly once. So the solutions form a family $s_1, s_2, s_3, \dots$, one for each periodic function, and uniqueness means
+choosing one member of that family.
+\end{abstract}
+
+% =====================================================================================
+\section{The equation and its solutions}
+
+Let $g \colon X \to X$ be a map of a set $X$ into itself. A \emph{solution} of Abel's equation is a function
+$s \colon X \to \R$ with
+\begin{equation}\label{eq:abel}
+  s(g(x)) = s(x) + 1 \qquad (x \in X).
+\end{equation}
+It counts the steps of $g$: one step of $g$ adds $1$. We fix one solution and call it $A$, so $A(g(x)) = A(x) + 1$.
+
+A function $p \colon \R \to \R$ is \emph{$1$-periodic} if
+\begin{equation}\label{eq:periodic}
+  p(t + 1) = p(t) \qquad (t \in \R).
+\end{equation}
+Constants, $\sin 2\pi t$ and $\cos 2\pi n t$ are examples. We write the set of all of them as
+$\PP = \{\, p_i \mid i \in I \,\}$, and the set of all solutions of~\eqref{eq:abel} as $\Sol$.
+
+For each $p_i \in \PP$ put
+\begin{equation}\label{eq:si}
+  s_i(x) = A(x) + p_i\bigl(A(x)\bigr).
+\end{equation}
+Then $s_i$ is a solution. Using first~\eqref{eq:abel} for $A$ and then~\eqref{eq:periodic} for $p_i$,
+\[
+  s_i(g(x)) = A(g(x)) + p_i\bigl(A(g(x))\bigr) = A(x) + 1 + p_i\bigl(A(x) + 1\bigr) = A(x) + 1 + p_i\bigl(A(x)\bigr) = s_i(x) + 1 .
+\]
+So~\eqref{eq:si} defines a map
+\[
+  F \colon \PP \to \Sol, \qquad F(p_i) = s_i .
+\]
+For example, $p_i = 0$ gives $s_i = A$, and the constant $p_i = c$ gives $s_i = A + c$.
+
+% =====================================================================================
+\section{All solutions}
+
+\begin{theorem}\label{thm:all}
+Suppose $A$ is one-to-one and every real number is a value of $A$ up to an integer:
+\begin{equation}\label{eq:cover}
+  A(X) + \Z = \R .
+\end{equation}
+Then $F$ is a bijection. Different $p_i$ give different $s_i$, and every solution is one of the $s_i$:
+\[
+  \Sol = \{\, s_i \mid i \in I \,\}.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Different $p_i$ give different $s_i$.} Subtracting two copies of~\eqref{eq:si},
+\[
+  s_i(x) - s_j(x) = p_i\bigl(A(x)\bigr) - p_j\bigl(A(x)\bigr).
+\]
+If $s_i = s_j$, then $p_i = p_j$ at every value of $A$. Both have period $1$, so $p_i = p_j$ on $A(X) + \Z = \R$.
+
+\emph{Every solution is an $s_i$.} Let $s$ be a solution. Since $A$ is one-to-one, we may define $p$ on the values of $A$ by
+\[
+  p\bigl(A(x)\bigr) = s(x) - A(x).
+\]
+Then $s = A + p(A)$, and $p$ has period $1$. Indeed, using~\eqref{eq:abel} for $A$ and for $s$,
+\[
+  p\bigl(A(x) + 1\bigr) = p\bigl(A(g(x))\bigr) = s(g(x)) - A(g(x)) = \bigl(s(x) + 1\bigr) - \bigl(A(x) + 1\bigr) = p\bigl(A(x)\bigr).
+\]
+Repeating this gives $p(t + n) = p(t)$ whenever $t$ and $t + n$ are both values of $A$. So $p(t + n) = p(t)$ extends $p$ to
+a $1$-periodic function on all of $\R$, by~\eqref{eq:cover}. This is the required $p_i$.
+\end{proof}
+
+The two conditions are needed, and they are mild.
+\begin{itemize}[nosep]
+\item $A$ need not take every real value. Kneser's solution for $e^x$ takes exactly the values $(-2, \infty)$, and these
+  satisfy~\eqref{eq:cover}.
+\item $A$ must be one-to-one. For $g(x) = x + 1$, $A(x) = x - \tfrac1\pi\sin 2\pi x$ is a solution with $A(0) = A(x_1) = 0$
+  for some $x_1 \in (\tfrac14, \tfrac12)$. The solution $s(x) = x$ would need both $p(0) = s(0) = 0$ and
+  $p(0) = s(x_1) = x_1$, so it is not of the form~\eqref{eq:si}.
+\end{itemize}
+If $A$ is increasing, $s_i = A + p_i(A)$ is increasing when $1 + p_i' > 0$.
+
+% =====================================================================================
+\section{Uniqueness}
+
+Every $s_i$ satisfies Abel's equation equally well, so the equation alone cannot prefer $s_1$ to $s_2$, $s_3$, or any
+other $s_i$. Uniqueness means adding a condition $C$ that exactly one member of the family satisfies,
+\[
+  \exists!\, i \in I : \ s_i \text{ satisfies } C ,
+\]
+and since $F$ is a bijection this is the same as choosing exactly one periodic function $p_i$. A normalisation
+$s(x_0) = 0$ is not enough: it fixes one value of $p_i$ and leaves every non-constant $p_i$. For $g(x) = 2x$ on
+$(0, \infty)$, with $A = \log_2 x$, we have $2^{s_i(x)} = x \cdot 2^{p_i(\log_2 x)}$. Set to $0$ at $x = 0$, this has a
+positive derivative there only if $p_i$ is constant, and then $s_i(1) = 0$ makes $p_i = 0$. So these two conditions leave
+only $s = \log_2 x$. Finding such a condition for $e^x$ is the selection problem.
+
+\end{document}
