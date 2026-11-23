@@ -676,3 +676,132 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
     - So three different arcs give one chart, Kneser's, as Cor 9.4 predicts.
 - **Supersedes** the §9 sketch ("`gΓ` radially inside `Γ`, `x* > 1`, asymptotics for `ln b → 2·10¹¹`"): `x* > 0` suffices, and no
   asymptotics are needed.
+
+## 11. The segment is separated for `e^z + εe^{2z}`; Lemma G for the class (2026-11-22, added)
+
+The §10 remark "the class" asked whether the segment is a *separated* fundamental arc for the test map
+`f_ε(z) = e^z + εe^{2z}`, `ε ≥ 0`. It is, for every `ε`, and the reason is a version of Lemma G that needs only the sign of `Im f′`.
+Numerics: `plan/sep_arc_check.py` (results in its header).
+
+**Notation.** `f ∈ 𝒦_DW` with (D4), inverse branch `g : ℍ → ℍ`, Denjoy–Wolff point `q`, `x* > a` real, `x* ∉ P`, `Γ = [x*, q]`,
+`d = q − x*`, `w_t = x* + td`, `l = x* + ℝd`, `H₀` the side of `l` containing the real points `< x*`, `J = [g x*, x*] ∪ Γ ∪ gΓ`, `C = int J`,
+`y = Im Log f′(q)`.
+
+**Lemma G′ (class version; HAND, unread).** Assume
+- (P1) `Im f′(w) > 0` for `w ∈ Γ ∖ {x*}`;
+- (P2) `Im f′(g(w)) > 0` for `w ∈ Γ ∖ {x*}`;
+- (P3) `Im f(w) > 0` for `w ∈ Γ ∖ {x*}`;
+- (P4) `Γ ∖ {x*} ⊂ B₀`.
+
+Then `Γ` is a fundamental arc, `C ⊂ H₀`, `f` is injective on `C̄`, `f(C̄) ∩ C̄ = Γ`, and `y ∈ (0, π)`.
+
+*Proof.*
+1. **`gΓ` inside.** `G(t) = (g(w_t) − x*)/d` has `G′(t) = g′(w_t) = 1/f′(g w_t)`, so `Im G′ < 0` by (P2), and `G(1) = 1`.
+   Hence `Im G > 0` on `[0, 1)`: `gΓ ∖ {q} ⊂ H₀`.
+2. **`fΓ` beyond.** `F(t) = (f(w_t) − x*)/d` has `F′(t) = f′(w_t)`, so `Im F′ > 0` by (P1), and `F(1) = 1`. Hence `Im F < 0` on `[0, 1)`:
+   `fΓ ∖ {q}` lies strictly beyond `l`. `F` is injective, as `Im F` is strictly monotone.
+3. **`J` and `f(J)` are Jordan curves.** `gΓ ∖ {g x*} ⊂ ℍ` (`g : ℍ → ℍ`), so `gΓ` meets `[g x*, x*]` only at `g x*`, and `Γ ⊂ l` only at `q`
+   (step 1). `f(J) = [x*, f x*] ∪ fΓ ∪ Γ`: `fΓ ∖ {f x*} ⊂ ℍ` by (P3), so it misses the real segment, and it meets `l ⊃ Γ` only at `q` (step 2).
+   `f` is injective on each piece (on `gΓ` since `f ∘ g = id`), so `f|J` is a homeomorphism onto `f(J)`.
+4. **Injectivity and separation.** By Darboux–Picard, `f` is injective on `C̄` and `f(C) = int f(J)`. `J ⊂ H̄₀` and `f(J) ⊂ ℂ ∖ H₀`, both
+   closed half-planes, so `C ⊂ H₀` and `f(C) ⊂ ℂ ∖ H̄₀`. And `J ∩ l = f(J) ∩ l = Γ`, so `f(C̄) ∩ C̄ = Γ`.
+5. **Fundamental arc.** `Γ ∩ gΓ = {q}` by step 1, with (P4). Transversality at `x*`: `Im d > 0`.
+6. **`y`.** `q ∈ Γ ∖ {x*}`, so (P1) gives `Im f′(q) > 0`, i.e. `y = arg f′(q) ∈ (0, π)`. ∎
+
+So, under (P1)–(P4), `Γ` satisfies both conditions of §10 ("The class"): (i) `f(C) ∩ C = ∅`, and (ii) `y < π`.
+
+**The bˣ case.** `f′(w_t) = λ e^{λ Re w_t} e^{i t y}`, so (P1) is `sin(ty) > 0`. Step 2 therefore replaces the polar-convexity argument of
+Lemma G step 4 (Thm 9.3) by one line. (P2) is the computation in Lemma G step 1. (P3) is (P1) without the `λ`.
+
+**Theorem 11.1 (`f_ε`: the segment is separated; HAND, unread).** Let `ε ≥ 0` and `f = f_ε`. Then `0 < Im q < π/2`. If `Re q ≥ 0`, take any
+`x* > 0`; if `Re q < 0`, take `x* = |Re q|`. In either case `x* ∉ P` is also needed (a countable exclusion: perturb `x*` slightly, see the
+remark). Then (P1)–(P4) hold, so `Γ = [x*, q]` is a separated fundamental arc.
+
+*Proof.* Here `u(w) = e^{g(w)} = 2w/(1 + s)` with `s = √(1 + 4εw)`, so `w = u + εu²`, `B₀ = {0 < Im z < π, Re e^z > −1/(2ε)}`, and `a = 0`.
+
+1. **`0 < Im q < π/2`.** Write `θ = Im q ∈ (0, π)` (`q = Log u(q)`, `u(q) ∈ ℍ`), `r = |e^q|`, so `ln r = Re q`. From `q = u + εu²`:
+   - `θ = r sin θ (1 + 2εr cos θ)`;
+   - `Re q = r cos θ (1 + 2εr cos θ) − εr²`.
+   
+   Suppose `θ ≥ π/2`, so `cos θ ≤ 0`. The first equation gives `1 + 2εr cos θ > 0`. That factor is `≤ 1`, so `θ ≤ r sin θ`, i.e. `r ≥ θ / sin θ > 1`
+   and `Re q > 0`. The second equation gives `Re q ≤ −εr² ≤ 0`. This is a contradiction.
+2. **(P1), (P3), (P4).** On `Γ`, `b = Im w_t = t Im q ∈ (0, π/2)`. So `Im f′ = e^a sin b + 2εe^{2a} sin 2b > 0` and
+   `Im f = e^a sin b + εe^{2a} sin 2b > 0`. Also `arg e^{w_t} = b < π/2`, so `Re e^{w_t} > 0` and `w_t ∈ B₀`.
+3. **(P2) ⟺ `Re s > 1/2`.** `f′(g w) = u + 2εu² = 2w − u`. With `w = (s² − 1)/(4ε)` and `u = (s − 1)/(2ε)`,
+   `Im(2w − u) = (Im s/2ε)(2 Re s − 1)`, and `Im s > 0` for `w ∈ ℍ`. Writing `ζ = 1 + 4εw`, the set `Re √ζ > 1/2` is the region right of
+   the parabola `Re ζ = 1/4 − (Im ζ)²`. So (P2) on `Γ` is
+   `E(t) := 3/4 + 4ε(x* − tA + 4εB²t²) > 0`, with `A = x* − Re q` and `B = Im q`.
+   - If `Re q ≥ 0`: `x* − tA = (1−t)x* + t Re q ≥ 0`, so `E ≥ 3/4`.
+   - If `Re q < 0`, put `ρ = |Re q|` and `x* = ρ`. Then `x* − tA + 4εB²t² = ρ(1 − 2t) + 4εB²t²`, which is `≥ 0` on `ℝ` iff `ρ ≤ 4εB²`.
+     Now `ln r = Re q < 0` gives `r < 1`, and
+     `ρ = −r cos θ − εr² cos 2θ < −εr² cos 2θ`, since `cos θ > 0` by step 1.
+     So `cos 2θ < 0`, i.e. `θ > π/4`, and `ρ < εr² < ε < 4εθ²` (as `4θ² > π²/4 > 1`). Hence `E ≥ 3/4`.
+4. **`y ∈ (0, π)`.** `Im f′(q) = e^{Re q} sin θ + 2εe^{2Re q} sin 2θ > 0` by step 1. ∎
+
+*Remark (the choice of `x*`).* The proof needs some `x*`, not all. Numerically the segment is separated for every `x*` tried, including
+`x* = 10⁻⁹|q|` at `ε = 10⁴`, where (P2) fails pointwise near `t = 2.5·10⁻⁵` but `Im G > 0` still holds (the integrated form). The admissible set
+`{x* : E > 0 on [0,1]}` is open and contains `|Re q|`, so `x* ∉ P` is arranged by moving `x*` slightly. (P1), (P3) and (P4) hold for every
+`x* > 0`.
+
+**What it gives (HAND, unread; conditional on the class version of Thm 10.1).**
+- The proof of Thm 10.1 uses three `bˣ`-specific facts:
+  - injectivity of `f` on a strip: replaced by Darboux–Picard (step 4 of Lemma G′);
+  - Thm 9.3: replaced by step 2 of Lemma G′;
+  - `f(V) ⊂ B₀` near `Γ`: from (P4).
+- The rest of the proof is class-level: Thm 9.1 Steps 4 and 7, `thm:exponent-forced`, and the band analysis at `q` with `y < π`.
+- So `A_Γ` is a good ⋄-chart of `f_ε` whenever `ℓ_ℝ` lies in the disc. With `thm:uniqueness-kdw`, `∃!𝔄⋄[f_ε]`.
+- This is the first existence proof outside exponential type; LEDGER §119 had it only NUM, for `ε ≤ 2`.
+
+**The disc.** `ℓ_ℝ(f_ε) = Log f′(q_ε)`, by winding of `log χ` along `ℝ` (NUM: clean unwrap for `ε ≤ 10⁴`, coarse up to `10¹¹`). Then
+`|ℓ − πi|` falls from `1.832` (`ε = 0`) to `1.267` (`ε ≈ 2.5`), and rises after that (unimodal on a `10^{k/10}` grid). The disc fails
+exactly beyond
+`ε⋄ = 9.9775754508·10¹⁰` (`q = −11.44024 + 1.50538i`, `y = 3.0108`). This is the analogue of `b⋄`. So, for `ε ∈ [0, ε⋄]`, `∃!𝔄⋄[f_ε]`, by hand,
+modulo the readings. For `ε > ε⋄` there is no good ⋄-chart under Def (I), since the end is forced (A), just as for `b > b⋄`.
+
+**Numerics** (`plan/sep_arc_check.py`, 30 digits, 50 values of `ε ∈ {0} ∪ [10⁻⁶, 10¹⁰]`, `x*/|q| ∈ {0.05, 0.3, 1, 2, 10}`):
+- `min Im G/(1−t) = 0.0069`, `min −Im F/(1−t) = 0.726`, `Γ ⊂ B₀` to `4·10⁻³¹`;
+- a direct grid test on `C` (1.1–2.1·10⁵ points per case, 10 values of `ε` up to `10⁸`) finds no point with `f(z) ∈ C`, and no point of `C` off `B₀`;
+- the opening of `C` at `q` equals `y` to `10⁻³`, i.e. `C` is the short sector.
+
+**Owed.**
+- A reading of Lemma G′, Thm 11.1, and the class version of Thm 10.1 (the three substitutions above).
+- `ℓ_ℝ = Log f′(q)` for `f_ε` by proof. Likely route: the glued chart's band at `q` has opening `y`, so its exponent has `Im ℓ = y`, and
+  `thm:exponent-forced` identifies it with `ℓ_ℝ`.
+- Monotonicity of `|ℓ − πi|` past its minimum, so that the disc range is exactly `[0, ε⋄]`.
+- **The conjecture on 𝒦_DW.** (P1)–(P3) are open conditions on the segment. The conjecture now asks for which `f ∈ 𝒦_DW` some `x*` gives
+  `Im f′ > 0` on `Γ ∪ gΓ` and `Im f > 0` on `Γ`. The sum of exponentials `Σ_{k ≤ K} c_k e^{kz}` with `c_k ≥ 0` is the next family:
+  - (P1) and (P3) hold termwise whenever `Im q < π/K` (`K` the top degree), since then every `sin(kb) > 0`;
+  - for `K = 2` this is step 1 of Thm 11.1. For `K ≥ 3` it needs `Im q < π/3 ≈ 1.047`, while `Im q ≈ 1.2–1.5` for `f_ε`. So the termwise
+    argument can break there, and the sign of `Im f′` must come from the sum. That is the real test of the conjecture.
+
+## 12. The glued chart off the window, numerically (2026-11-22, added)
+
+`plan/glued_chart_bases.py` generalises `glued_chart_compare.py` to `f = e^{λz}`. It computes the glued chart at bases where the tile
+(machine) route fails, and tests arc independence (Cor 9.4). The arcs are the segment `[x*, L]` for several values of `x*`, and the tile arc `|z| = |L|`,
+whose `g`-image is the chord `Re z = Re L` (that is, Kneser's tile `H` taken as one more glued fundamental domain). The method is the strip coordinate with
+Koenigs asymptotics `τ/ℓ` and `−τ/ℓ̄`, `ℓ = Log(λL)`.
+
+| `b` | `n` | `y` | `φ_b(0)` | spread over arcs |
+|---|---|---|---|---|
+| 1.4447 | 283 | 0.011 | 0.62207084 | 3·10⁻⁸ (only arcs near `\|L\|` converge) |
+| 1.446 | 42 | 0.040 | 0.621782472400 | 2·10⁻¹² |
+| 1.45 | 20 | 0.141 | 0.620900626084 | 3·10⁻¹² |
+| 1.5 | 5 | 0.439 | 0.6105216246997 | 4·10⁻¹³ |
+| 1.7 | 2 | 0.839 | 0.5779085217744 | 1.3·10⁻¹¹ |
+| 1.88 | 2 | 1.008 | 0.5564330571141 | 1.2·10⁻¹² |
+| 1.89 | 1 | 1.016 | 0.5553914410396 | 3.8·10⁻¹³ |
+| `e` | 1 | 1.337 | 0.4985632879411 | 1.5·10⁻¹² (= TK) |
+| 4.78 | 1 | 1.569 | 0.4419779840690 | 7·10⁻¹¹ |
+| 4.85 | 0 | 1.573 | 0.4408152114272 | 8·10⁻¹¹ |
+| 10 | 0 | 1.728 | 0.3939269895501 | 6·10⁻¹⁰ |
+| 30 | 0 | 1.862 | 0.34707790896 | 7·10⁻⁹ |
+| 100 | 0 | 1.952 | 0.31230110971 | 2·10⁻⁸ |
+
+**Reading.**
+- Both uncertified window ends, `1.89 ∈ (1.88394, 1.9)` and `4.78 ∈ (4.75, e^{π/2})`, agree to 10⁻¹². So do bases on both sides of the transitions `β₁` and `β₀`, at entry indices 0, 2, 5, 20 and 42.
+- In every case the chart is real on the window (to 2·10⁻¹⁴) and increasing.
+- The spread follows the worst gluing residual. Wide segments at large `b` have tall `τ`-images, and the fit there is limited by mode growth.
+- **The parabolic edge is resolved by the proof, not by these numerics.** At `b = 1.4447` (`n = 283`, `y = 0.011`) only the narrow domains converge: the corner band is 0.011 high, and Fourier modes on a box of width 30 do not resolve it. Parabolic (Écalle) coordinates would be needed. This is the numerical shadow of Lemma P; the Thm 10.1 proof is uniform in `λ`.
+- **The tile works off the window.** For `b > e^{π/2}` the tile converges best, even though 0, the singular point of `g`, lies in its window there (`n = 0`). So the tile is a valid fundamental domain off the window. What stops the machine route is its proof technique, which locates the puncture on the seam, not the geometry.
+
+**Status.** NUM, not certified. Arc independence is a consistency check (Cor 9.4). Off `b = e` there is no independent reference; the Cauchy (TK) scheme at a few bases would provide one.

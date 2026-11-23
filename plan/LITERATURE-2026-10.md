@@ -629,3 +629,24 @@ opened: confirm venue and statements before citing.
 - Tetration Forum since 10-20: tid 1830 (online calculator), tid 1831 (computability of arrow notation). Nothing for the register.
 - `tetration-graph`: no commits since 2026-10-25 (16e3a33); the C1 convexity-certificate watch is unchanged.
 - Empty: anything on Kneser's construction, ⋄-type selection, Kneser for all b > η, off-window bases, pentation, half-exp convexity.
+
+## 14. Pass 2026-11-23: the matrix ("intuitive") slog — what is proved
+
+Question: is it known that the Walker–Robbins matrix slog converges, and that its limit is Kneser's? (`MATRIX-SLOG.md`)
+
+**Sources read:**
+- **Trappmann, "The Intuitive Logarithm", arXiv:1008.1409** (2010, v2 2011; preprint).
+  - Defines the intuitive Abel function by truncated `N×N` systems at a non-fixed point.
+  - Proves convergence only for `f(x) = bx`, `0 < b < 1`: there is a closed form via row operations, since the truncated system becomes triangular because `Poly_N` is invariant under affine maps. The limit is `log_b` (the regular Abel function).
+  - States: "for `f(x) = eˣ`" convergence "seems out of reach" with these techniques. Numerically the coefficients do not converge uniformly but have a pointwise limit.
+  - Open questions listed: for which `f` the intuitive Abel series exists, and its relation to regular iteration.
+  - (One step in his uniform bound, `|R_j^(n)| = |R_n^(j)|`, is asserted, not checked; not verified here.)
+- **Nesargi–Roudenko, arXiv:2509.24049** (2025). A different local Taylor system at `z = 1` with a `(log b)^{-k}` diagonal. No convergence theorem, no rate, no quantitative Kneser comparison.
+- **Tetration Forum** (search snippets only; threads tid=358, 1203, 1292 not read in full):
+  - "Kneser's solution would be equivalent to the intuitive slog, as there is a uniqueness condition": informal.
+  - A 2009-era plan to prove that a matrix slog converges to Kneser's: no completed proof found.
+  - A different slog matching Kneser to about 27 digits.
+
+**Grade:** convergence for `exp` is **open in the literature read**. So the record's Thm A (selection by coefficient growth, `c < κ = 3.447`), Thm B (bound (B) ⇒ convergence), the one-mode error law `c_N ~ C N^{1−β̄}`, and the Möbius universality (`rate = π/θ − 1`) are graded **NEW (provisional)**. Regrade after reading forum threads 358, 1203 and 1292 in full.
+
+**Note on Trappmann's case.** For `bx`, the modes `x^{2πim/ln b}` have purely imaginary exponents. Their coefficient growth matches `log`'s (`k^{−1}`), so Thm A's growth selection does not apply there, yet the method still converges to `log_b`. So in that case the method's selection goes beyond coefficient growth; for `exp` and the Möbius rotation it is the growth gap `κ > 0`.

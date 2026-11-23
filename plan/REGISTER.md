@@ -1019,3 +1019,83 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     - E1 is the Separated Fundamental Arc Conjecture.
     - V1 includes the reading of gate §§9–10 (book §10.5).
   - **Selection report:** rebuilt with the new map (14 pp).
+- 2026-11-22 (13) — **The segment is separated for `f_ε = e^z + εe^{2z}`, every `ε ≥ 0`** (gate §11; `plan/sep_arc_check.py`).
+  - **Lemma G′ (class; HAND, unread):** `Im f′ > 0` on `Γ ∖ {x*}` and on `gΓ`, `Im f > 0` on `Γ`, and `Γ ⊂ B₀` imply that `Γ = [x*, q]` is a separated fundamental arc
+    (`f(C̄) ∩ C̄ = Γ`, `f` injective on `C̄` by Darboux–Picard), and that `y ∈ (0, π)`. For `bˣ` its step 2 replaces Thm 9.3 in Lemma G by one line.
+  - **Thm 11.1 (HAND, unread):** `0 < Im q_ε < π/2` for all `ε`. The hypotheses hold for any `x* > 0` if `Re q ≥ 0`, and for `x* = |Re q|` if `Re q < 0`.
+  - **NUM:** 50 values of `ε ∈ [0, 10¹⁰]`, 5 values of `x*`, all pass. A grid test on `C` finds 0 hits; the opening at `q` is `y`. (P2) can fail pointwise at tiny `x*`, but separation still holds there.
+  - **Disc:** `ℓ_ℝ = Log f′(q)` (NUM winding). `|ℓ − πi| ≤ π` iff `ε ≤ ε⋄ = 9.9775754508·10¹⁰` (unimodal, NUM).
+  - **Consequence (conditional on the class version of Thm 10.1, three substitutions listed in §11):** `∃!𝔄⋄[f_ε]` on `[0, ε⋄]` by hand. This is the first existence proof outside exponential type; LEDGER §119 had it only NUM, for `ε ≤ 2`.
+  - **Owed:** readings; `ℓ_ℝ = Log f′(q)` by proof; monotonicity of the disc distance; `Σ c_k e^{kz}` with `K ≥ 3` as the next test, where the termwise sign argument needs `Im q < π/K`.
+  - Book, report and maps not updated.
+- 2026-11-22 (14) — **The glued chart off the window, numerically** (gate §12; `plan/glued_chart_bases.py`). Segments `[x*, L]` for several `x*`, plus Kneser's tile taken as a glued arc, give one chart at every base tested.
+  - **Bases:** 1.446, 1.45, 1.5, 1.7, 1.88, 1.89, `e`, 4.78, 4.85, 10, 30, 100 (entry indices 42, 20, 5, 2, 2, 1, 1, 1, 0, 0, 0, 0).
+  - **Agreement:** `φ_b(0)` agrees to 10⁻¹³–10⁻¹¹ for `b ≤ 4.78`, and to 10⁻¹⁰–10⁻⁸ for `b ≥ 4.85`; the spread follows the gluing residual. At `b = e` it equals TK.
+  - **Both uncertified window ends** (1.89 and 4.78) agree to 10⁻¹².
+  - **Not resolved:** `b = 1.4447` (`y = 0.011`), only to 3·10⁻⁸ with narrow domains. The numerics need parabolic coordinates there.
+  - **The tile is valid off the window** (`n = 0`, where 0 is in its window): the machine route's obstruction is technique, not geometry.
+  - NUM, not certified. Owed: an independent Cauchy/TK reference at a few off-window bases.
+- 2026-11-22 (15) — **Kneser's φ: explicit convergent representations** (`plan/KNESER-SERIES.md`, `plan/kneser_series.py`).
+  - **Proved (given Ch. 6):** `h∘φ = R∘h`, where `R` is the half-turn of the quotient domain `V` about 0; Kneser's flow is the lift of `Aut(V, 0)`. So a closed form for `φ` is the Riemann-map problem for `V`.
+  - **NUM:** Taylor series from the glued chart. `tet` at 0 has radius 2 (`log(w+2)`; subtracting it gives radius 3). `slog` and `φ` at 0 have radius `|L|`; `φ` is `C⁵`, not `C⁶`, at `L` (exponent `1 + 2πi/L`). 30 terms of `φ` give 1.5·10⁻¹² on `[0, 1]`.
+  - **Walker–Robbins matrix slog** approaches the glued chart like `N⁻³` (7.6·10⁻¹⁰ at `N = 300`). Literature check owed.
+- 2026-11-22 (16) — **Matrix slog → Kneser: reduced to one a priori bound** (`plan/MATRIX-SLOG.md`, `plan/matrix_slog.py`).
+  - **Thm A (HAND, unread):** a real Abel solution at 0 with coefficients `O(k^c|L|^{−k})`, `c < κ = 2π Im L/|L|² − 1 = 3.447`, is Kneser's. The proof is a transition `Q` (TKGlue; second function needs only holomorphy and the Abel relation), sector estimates at `L`, and Fourier.
+  - **Thm B (HAND):** the bound (B) `sup_N max_k |s_k^{(N)}|k^{−c}|L|^k < ∞` implies `a_N → a` on `|x| < |L|`.
+  - **NUM:** (B) holds with `c = 0` (sup 1.259 at `k = 1`, `N ≤ 360`). The error is one mode, `Re(c_N(e^{2πia} − 1))`, with `c_N ≈ (−0.1368 + 0.0352i)N^{1−β̄}`: exponent −3.4466 vs −κ = −3.4470.
+  - **Open:** a proof of (B). Literature check owed.
+- 2026-11-23 (17) — **Matrix slog: Möbius model and the sharp missing lemma** (`plan/MATRIX-SLOG.md` §2026-11-23, `plan/matrix_mobius.py`).
+  - **The model** `(x+t)/(1−tx)`, `A = arctan/θ`, reproduces the law `rate = π/θ − 1` (4.007, 5.009, 6.53 for κ = 4, 5, 6.5), the one-mode error (residual 10⁻¹⁶), and (B) with `c = 0` (sup `= 1/θ`).
+  - **Ruled out:** no closed form for `N ≤ 4`; weighted singular values spread geometrically, so operator-norm stability fails.
+  - **The sharp lemma:** for exp, `max_{|x|=|L|}|a_N| = (log N)/|L| + o(1)`, attained at `L` and `L̄`. Conjecture (B\*), `|a_N| ≤ C(1 + log 1/(1 − |x|/|L|))` uniformly in `N`, implies (B) and hence convergence.
+  - **Next:** (B\*) for Möbius, via the maximum principle on `Re w > 0`.
+- 2026-11-23 (18) — **Matrix slog: literature and dead ends** (`MATRIX-SLOG.md` cont., `LITERATURE-2026-10.md` §14).
+  - **Literature:** the only proof is Trappmann's (arXiv:1008.1409; `bx`, `0 < b < 1`, triangularisation via affine invariance of `Poly_N`); exp is called "out of reach" there; Kneser equivalence exists only as forum claims. Thms A and B, the error law and Möbius universality are graded NEW (provisional; forum threads 358, 1203 and 1292 still to read).
+  - **Dead end:** the orbit-averaging identity (`d_N` explodes off the disc).
+  - **Möbius critical-circle law:** `max_{|x|=1}|a_N| = log N/(2θ) + O(1)`.
+  - **What remains for (B\*):** Riemann–Hilbert or saddle-point asymptotics for the two-point Hermite–Padé system.
+- 2026-11-23 (19) — **(B\*) attack plan** (`MATRIX-SLOG.md` cont. 2).
+  - **E1:** no spectral gap in any matched analytic norm (Möbius), so all stability/Galerkin routes are dead.
+  - **E2:** no exact Trappmann binomial structure at `L`.
+  - **New exact reformulation:** a Padé-type problem with fixed poles at `1..N`: `Σ s_k/(z−k) = 1/z + Σ m! s_m z^{−m−1} + O(z^{−N−1})`.
+  - **Plan:** L1 Padé/Rice asymptotics for exp (main); L2 Riemann–Hilbert for Möbius (fallback); L3 bordering bound; L0 forum threads.
+- 2026-11-23 (20) — **Bordering identity, exact** (`MATRIX-SLOG.md` "Bordering"; `plan/matrix_bordering.py`).
+  - **Identity:** `a_{N+1} = a_N − λ_N W_N`, where `W_N` is the monic degree-`(N+1)` approximate invariant (`ΔW_N = σ_N x^N + …`), `λ_N = ρ_N/σ_N = −s_{N+1}^{(N+1)}`, and `σ_N = det M_{N+1}/det M_N`.
+  - **Proof:** uniqueness; Schur complement for `σ_N`.
+  - **Telescoping:** `slog + 1 = x − Σ_{n≥2} λ_n W_n` whenever the series converges in the `|L|^k`-weight.
+  - **NUM:** identity exact to working precision; weighted increments `~N^{−5}`; `W_N` on `[0, 1]` is a trigonometric polynomial in `2πa` to 10⁻⁶ (1 mode) or 10⁻¹¹ (2 modes). So the increments are near-invariants, which explains the one-mode law.
+  - **L3 target:** bounds on `λ_N` and on the normalised `W_N`.
+- 2026-11-23 (21) — **No recurrence or GF for `W_N` (exact evidence).**
+  - `D_N = det[kⁿ − n![k=n]]` has large prime factors, so no product formula.
+  - No `xᵃθᵇW_{N−j}` recurrence (rank tests over ℚ).
+  - No holonomic recurrence for `D_N` or `σ_N` up to order 4, degree 5 (nullity 0).
+  - Structural reason: the biorthogonality pairing `⟨φ,q⟩ = (φ(θ)q)(1) − (φ(∂)q)(0)` has no displacement structure: `⟨φ,θq⟩ = ⟨sφ,q⟩ − (φ(∂)[(x−1)q′])(0)`.
+  - (T) needs asymptotics of `σ_N`, `ρ_N` and the shape of `W_N`.
+- 2026-11-23 (22) — **`W_N` shape convergence** (`MATRIX-SLOG.md`; `plan/matrix_wshape.py`).
+  - **Shape (NUM):** `W_N/C_N → c̃₀ + Re(e^{iφ}e^{2πia})` on compacts of `|x| < |L|` (relative errors at r = 0.6, 0.9, 1.1, 1.25 fall in `N`; 1.7·10⁻¹³ on `[0,1]` at `N = 240`; second mode `~N^{−3.4}`).
+  - **Amplitude:** `c_{N+1} − c_N = −λ_N C_N`; increments `~N^{−4.447}`, alternating with parity (the earlier `N^{−6}` was aliasing).
+  - **(T) = (S) + (Am):** `‖W_N‖_w ≤ CN^p|C_N|` with `p ≈ 1.6`, and `|λ_N C_N| ≤ CN^{−q}` with `q ≈ 4.447`; margin `q − p − 1 ≈ 1.85`.
+- 2026-11-23 (23) — **Shape rigidity proved modulo tightness** (`MATRIX-SLOG.md` "Shape rigidity").
+  - **Lemma D (rigorous, given Ch. 6):** Kneser's chart extends holomorphically to `|x| < |L|` (`α∘exp − 1` covers the slit); slog's Taylor radius is `|L|`.
+  - **R1/R2 (rigorous):** limits of normalised near-invariants are invariants. Growth `c < 2κ+1` forces them into `V₁ = {Re(γ(e^{2πia} − 1))}`; `c < κ` forces 0.
+  - **Thm S:** (BW_c) `sup ‖W_N‖_c/|C_N| < ∞` for some `c < 2κ+1` ⇒ `W_N = Re(C_N(e^{2πia} − 1)) + o(|C_N|)` on compacts. Failure of (BW) means high-frequency mass escape.
+  - **Thm R:** (BW_{c′}) + `Σ|c_{N+1} − c_N|N^{c′−κ+ε} < ∞` ⇒ (B) ⇒ convergence. `C(q) = 2∫₀¹ q(a⁻¹(u))e^{−2πiu}du` makes `c_{N+1} − c_N = −λ_N C_N` exact.
+  - **NUM:** (BW_c) for `c ∈ [κ, 7]` with constant ≤ 7.8, attained at `k ≤ 2`; the amplitude margin is about 3.4.
+- 2026-11-23 (24) — **(BW) in the Möbius model.**
+  - No explicit coefficient profile: the ratio to the mode is ≈ 1 for `k/N < 0.35`, then a growing middle bulge (≈ 12 at `k/N ≈ 0.8`, `N = 240`), then ≈ 0 at the top.
+  - `sup_k |w_k|k^{−c}/|C_N|`: `c = κ` grows like `0.9 ln N` (the coefficient form of the critical-circle `log N`); `c ∈ [κ+1, 2κ+1)` is bounded (≈ 2–3, attained at `k = 1`).
+  - **Assessment:** (BW) needs a local parametrix at the fixed points (the bulge at `k ≈ 0.8N` is the cut-off boundary layer). Everything else in the reduction chain is proved by hand.
+- 2026-11-23 (25) — **Universality for `e^x + εe^{2x}`, and the draft paper.**
+  - `ε = 0.05, 0.1, 0.2`: κ_ε = 3.204, 3.002, 2.706 against measured rates 3.23, 2.94–3.18, 2.67–2.78; one mode to ≤ 1.4·10⁻⁶; (BW) bounded with the max at `k ≤ 2` (`plan/matrix_feps.py`).
+  - Draft `papers/intuitive/intuitive.tex` (6 pp, in `build.sh`). Proofs unread; novelty provisional (forum threads unread).
+- 2026-11-23 (26) — **Exp (BW) to `N = 400`:** bounded (1.3–6.5, `k ≤ 2`) for `c ∈ [κ, 2κ]`; the high-frequency part at `c = κ` decreases (0.46 → 0.28). Paper draft updated (6 pp).
+- 2026-11-23 (27) — **Outside reading of the draft checked** (`MATRIX-SLOG.md` "Outside reading"; `plan/matrix_layer.py`).
+  - Radial form (RG) ⇔ (BW) up to one exponent; adopted as the target.
+  - NUM: (RG) holds with `σ = κ+1`; the supremum is 3.67 → 5.23 for N = 60 → 320, increasing to the outer limit.
+  - The sharp-truncation boundary layer `Φ_β` at scale `1/N` is **FALSE**: `|W_N(L)| ≈ 1.13|C_N|N^κ`, one power below. The
+    coefficients follow the mode plateau up to a soft cutoff `K_N = o(N)` (`K_N/N` = 0.75, 0.52, 0.43) and are suppressed beyond.
+  - PROVED:
+    - the contour identity: `C_N = 2i∫_0^∞ ΔW_N(tet(−is))e^{−2πs}ds`, and `W_N` on the strip equals the cot-kernel transform of
+      its defect on `tet(iℝ)`;
+    - `M_N` nonsingular for all `N ≤ 200` (exact `fmpz` determinants).
+  - Draft now 7 pp.
