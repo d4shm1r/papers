@@ -491,3 +491,79 @@ So `W_N` on the fundamental region `tet(strip)` (a spiral band into `L` and `L̄
 
 **Status of the route.** Target = (RG) with `σ < 2κ+1` (numerically `σ = κ+1` works). The sharp-truncation parametrix is
 ruled out. The open question is the mechanism of the soft cutoff `K_N = o(N)`.
+
+## The layer law (2026-11-23; `matrix_layer.py scaling|collapse`)
+
+**Scale.** The layer at `L` sits where the one-mode error stops being small. With `c_N ≈ c_∞N^{1−β̄}` and the mode
+`e^{−2πia} ≈ A(z−L)^{−β}`, the condition `c̄_N ξ^{−β} ≍ 1` gives the complex scale
+
+    ξ_N = N^{1/β − 1},     |ξ_N| = N^{−(1 − Im L/2π)} = N^{−0.7872}.
+
+**Fixed-point value (NUM, 3 digits).** `a_N(L) = (1/(2πi) − 1/L)·log N + const`.
+- Measured slopes: −0.1643+0.5362i, −0.1680+0.5507i, −0.1683+0.5498i; predicted −0.1684+0.5486i.
+- So `a_N(L) ≈ a(L + ξ_N)`: at the fixed point, the matrix slog equals Kneser's slog at the layer point.
+
+**Exact (bordering):** `W_N(L)/C_N = (a_{N+1}(L) − a_N(L))/(c_{N+1} − c_N)`. Hence
+`|W_N(L)| ≈ 1.126·|C_N|N^κ`; measured 1.175, 1.148, 1.136, 1.129.
+
+**Telescoping (exact, any polynomial q):** `q(z) = q(L) + Σ_{j≥1} (Δq)(log^{∘j} z)` on the basin of L under the principal log.
+- For `a_N` the summand is `Δa_N = 1 + R_N`. It is ≈ 1 off the layer and switches to 0 at L (`Δa_N(L) = 0`).
+- That switch is what regularises the log singularity.
+
+**Collapse.** Put `z = L − Lηξ_N`.
+- The switch `S_N(η) = Δa_N(z)` converges to 4 digits by N = 200:
+  - `S(0) = 0`, `S(½) = .5220+.0916i`, `S(1) = .7907+.0823i`, `S(2) = .9687+.0279i`, `S(4) = .9998+.0009i`;
+  - `−log|1−S| ≈ 1.6η`, slightly superlinear.
+- `G_N(η) = W_N(z)/(C̄_N N^{β−1})` converges more slowly (`G(0)`: .190+1.160i → .274+1.098i, N = 50 → 300).
+  - It decays like the outer mode `η^{−(κ+1)}` for η ≫ 1.
+  - It is capped for η ≲ 1.
+
+**Consequences.**
+1. (RG) with `σ = κ+1` is the statement "outer mode for `|z−L| ≫ |ξ_N|`, cap `≍ |C_N|N^κ` inside". The two regimes match at
+   `|ξ_N|`. Inside the layer (δ ≤ |ξ_N|) the cap `|C|N^κ` lies below `|C|δ^{−κ−1} ≥ |C|N^{0.787(κ+1)} = |C|N^{3.50}`, so (RG)
+   holds there with room.
+2. The soft cutoff is `K_N ≍ 1/|ξ_N| = N^{0.787}`.
+3. The whole layer is governed by one universal function, the switch `S(η)`. A proof of (RG) can therefore be organised as:
+   - (O) the one-mode error law, uniform down to `|z−L| ≥ M|ξ_N|`;
+   - (I) an inner bound `|S_N| ≤ B` on `|η| ≤ M`, which by telescoping caps `a_N` and, via bordering, `W_N`.
+4. Open: identify `S(η)`, the scaling limit of the defect `1 + R_N` at `L`. It should be the solution of a parameter-free inner
+   problem. It is the natural candidate for the "local parametrix" the paper asks for.
+
+### The switch as a Laplace transform; the coefficient profile (2026-11-24; `matrix_layer.py coeff|big`)
+
+**Laplace form.** In `z = L(1−ηξ_N)`, `(1−ηξ_N)^k ≈ e^{−kξ_Nη}`, so the inner limit is a Laplace transform of the scaled coefficients:
+
+    a_N(z) ≈ Σ_k s_k L^k e^{−(kξ_N)η}.
+
+- Write `s_k = 2Re(P_k L^{−k})` with `P_k` the slowly varying L-part, fitted locally, and put `h_N(k) = −L k P_k`.
+- For Kneser's `a`, `h ≡ 1` up to `O(k^{−Re β})` (the log). The error mode adds `∝ c̄_N (kξ_N)^β`, which is O(1) at `k ~ |ξ_N|^{-1}`.
+- So `S(η) = A(Lη) − A(η)`, with `A` the Laplace transform of the limiting profile `h(τ)`, `τ = k|ξ_N|` (rotated by `arg ξ_N`).
+
+**NUM, `h_N(τ)` (N = 100, 200, 400):**
+
+| τ | 0.25 | 0.5 | 1 | 1.5 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| 100 | .756+.185i | .954 | .865−.093i | .381−.447i | −.180+.257i | – |
+| 200 | .970+.021i | .990 | .859−.065i | .362−.354i | −.135+.087i | – |
+| 400 | .990+.006i | .991 | .848−.042i | .345−.277i | −.100+.015i | .0002 |
+
+- It collapses in τ: the profile is 1 up to τ ≈ 1, falls through 0 near τ ≈ 1.6–2 with slight ringing, and is ≈ 0 by τ = 3.
+- That is a compactly supported profile, so `1 − S` decays exponentially at a rate of about the edge: measured `−log|1−S| ≈ 1.6η`.
+- The cutoff is a FIXED τ (≈ 1.6), so `K_N ≈ 1.6/|ξ_N| = 1.6·N^{0.787}`. The earlier "K_N/N = 0.75, 0.52, 0.43" is
+  `1.6/(N|ξ_N|)` (N|ξ_N| = 2.67, 3.09, 3.58).
+
+**N = 600** (`big`):
+- `h(1) = .843−.028i`, `h(1.25) = .642−.122i`, `h(1.5) = .341−.234i`, `h(1.75) = .025−.207i`, `h(2) = −.077`, `h(2.5) = −.003`,
+  `h(3) = −8e−5`, `h(3.5) = 4e−7`.
+- So the edge is SMOOTH: midpoint `τ_c ≈ 1.37`, width ≈ 0.4, Gaussian-like tail (log|h| falls by 3.7, then 5.3, per half step).
+- It converges slowly in N (τ = 1.5: .381, .362, .345, .341).
+- `S_600 = S_300` to 5 digits (the Laplace transform smooths the profile).
+- Slope of `a_N(L)` from 400 to 600: −.1686+.5494i (prediction −.1684+.5486i).
+
+**Why `K_N ≪ N` (structural).** Row n of the system weights `s_k` by `k^n/n!`, which is negligible for `k ≈ K_N` once `n ≫ eK_N`. So:
+- rows `n ≲ eK_N` determine the main coefficients (the profile `h`);
+- rows `eK_N ≲ n < N` determine only a tail, `k ≳ n/e`, which is far below `|L|^{−k}/k`.
+
+The system splits into a main block of size `≍ K_N` and a far block. Caution: the main block is NOT a matrix slog of size `≍K_N` (that one
+would have its own layer at `K_N^{0.787}`). The feedback of the far rows through the tail is what fixes `τ_c`, and it is what an
+inner-step proof must capture.

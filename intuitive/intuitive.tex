@@ -353,8 +353,46 @@ $|[x^k]W_N|k^{-\kappa}|L|^k/|C_N|$ follow the plateau $\approx1.25$ of the limit
 $K_N/N=0.75,0.52,0.43$ for $N=100,200,400$) and then fall far below it; the top coefficient is $\approx e^{-0.14N}$ below the plateau.
 So coefficient mass does not escape towards the critical circle; it is suppressed there, and (BW) holds with $c=\kappa$, $B\approx8$
 for $N\le400$. In the M\"obius model the analogous ratio is $\approx1$ for $k/N\lesssim0.35$ and has an oscillating bulge around
-$k\approx0.8N$ (growing like $0.9\ln N$ in the weight $c=\kappa$, harmless for $c>\kappa$). The missing step is the mechanism of the
-soft cutoff, presumably through the defect on $X(i\mathbb R)$ near the fixed points (Proposition~\ref{prop:contour}).
+$k\approx0.8N$ (growing like $0.9\ln N$ in the weight $c=\kappa$, harmless for $c>\kappa$).
+
+\paragraph{The layer law.} The layer sits where the one-mode error stops being small: with $c_N\approx c_\infty N^{1-\bar\beta}$
+and $e^{-2\pi ia}\approx A(z-L)^{-\beta}$, the condition $\overline{c_N}\,\xi^{-\beta}\asymp1$ gives the complex scale
+\[
+  \xi_N=N^{1/\beta-1},\qquad|\xi_N|=N^{-(1-\Im L/2\pi)}=N^{-0.787\ldots}.
+\]
+\NUM Three predictions follow, and all three hold:
+\begin{enumerate}
+\item $a_N(L)=\bigl(\tfrac1{2\pi i}-\tfrac1L\bigr)\log N+O(1)$, i.e.\ $a_N(L)\approx a(L+\xi_N)$. The measured slopes are
+  $-0.1643+0.5362i$, $-0.1680+0.5507i$, $-0.1683+0.5498i$ ($N=50\to400$), against $-0.1684+0.5486i$.
+\item By bordering, exactly, $W_N(L)/C_N=(a_{N+1}(L)-a_N(L))/(c_{N+1}-c_N)$. Hence $|W_N(L)|/(|C_N|N^\kappa)\to
+  |\tfrac1{2\pi i}-\tfrac1L|/(|c_\infty||1-\bar\beta|)=1.126$; the measured values are $1.175$, $1.148$, $1.136$, $1.129$.
+\item In $z=L-L\eta\xi_N$ the profiles collapse:
+  \begin{itemize}
+  \item the switch $S_N(\eta)=(\Delta a_N)(z)$ converges to four digits by $N=200$ ($S(0)=0$, $S(1)=0.7907+0.0823i$,
+    $S(4)=0.9998+0.0009i$);
+  \item $W_N(z)/(\overline{C_N}N^{\beta-1})$ converges more slowly: it follows the outer mode $\eta^{-\kappa-1}$ for $\eta\gg1$
+    and is capped for $\eta\lesssim1$.
+  \end{itemize}
+\end{enumerate}
+In particular, the cutoff is $K_N\asymp|\xi_N|^{-1}$. Since $(1-\eta\xi_N)^k\approx e^{-k\xi_N\eta}$, the inner limit is the
+Laplace transform of the scaled coefficient profile. Write $s_k=2\Re(P_kL^{-k})$ with $P_k$ slowly varying; then
+$h_N(k)=-LkP_k$, as a function of $\tau=k|\xi_N|$, is $1$ (the logarithm) up to $\tau\approx1$ and has a smooth edge at
+$\tau\approx1.37$ of width about $0.4$, with a Gaussian-like tail. At $N=600$: $h(1)=0.843-0.028i$, $h(1.5)=0.341-0.234i$,
+$h(2)=-0.077$, $h(3)=-8\cdot10^{-5}$.
+
+Since $\Delta q(L)=0$ for every polynomial, telescoping along the principal-logarithm orbit gives, exactly,
+\[
+  q(z)=q(L)+\sum_{j\ge1}(\Delta q)(\log^{\circ j}z)
+\]
+on the basin of $L$. For $q=a_N$ the summand is the switch: it is $\approx1$ outside the layer and vanishes at $L$, and this is
+what regularises the logarithmic singularity. A proof of the radial bound can therefore be organised in three steps:
+\begin{itemize}
+\item an outer step: the one-mode law, uniformly for $|z-L|\ge M|\xi_N|$;
+\item an inner step: $|S_N|\le B$ for $|\eta|\le M$, which caps $a_N$ and, by bordering, $W_N$ at $\asymp|C_N|N^\kappa$;
+\item a matching step at $|\xi_N|$.
+\end{itemize}
+Inside the layer the cap is below $|C_N||z-L|^{-\kappa-1}$, so the radial bound has room there. The missing step is to identify
+the scaling limit $S(\eta)$ of the defect $1+R_N$ at $L$; it is the local parametrix.
 
 \begin{thebibliography}{9}\small
 \bibitem{arb} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans.\ Comput.\ 66 (2017).

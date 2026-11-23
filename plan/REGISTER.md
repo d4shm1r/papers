@@ -1099,3 +1099,18 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
       its defect on `tet(iℝ)`;
     - `M_N` nonsingular for all `N ≤ 200` (exact `fmpz` determinants).
   - Draft now 7 pp.
+- 2026-11-23 (28) — **The layer law** (`MATRIX-SLOG.md` "The layer law"; `matrix_layer.py scaling|collapse`).
+  - The layer at `L` has the complex scale `ξ_N = N^{1/β−1}`, `|ξ_N| = N^{−0.787}`: the one-mode error is O(1) there.
+  - NUM:
+    - `a_N(L) = (1/(2πi) − 1/L) log N + O(1)` (slope to 3 digits);
+    - `|W_N(L)| ≈ 1.126|C_N|N^κ`, via the exact identity `W_N(L)/C_N = Δ_N a(L)/Δ_N c`;
+    - the switch `Δa_N(L − Lηξ_N)` collapses to a universal `S(η)` (4 digits by N = 200).
+  - PROVED: `q(z) = q(L) + Σ_j Δq(log^j z)` for every polynomial q.
+  - Proof plan for (RG): outer one-mode law + inner cap via `S` + matching. Open: identify `S(η)`, the local parametrix.
+  - Draft 8 pp.
+- 2026-11-24 (29) — **The switch as a Laplace transform** (`MATRIX-SLOG.md`; `matrix_layer.py coeff|big`).
+  - The inner limit is the Laplace transform of the scaled coefficient profile `h(τ)`, `τ = k|ξ_N|`.
+  - NUM (N ≤ 600): `h = 1` up to τ ≈ 1, then a smooth edge (midpoint 1.37, width 0.4, Gaussian-like tail).
+  - So `K_N ≈ 1.4/|ξ_N|`, and `S` is converged to 5 digits.
+  - Two-scale structure: rows `n ≳ eK_N` see only a tiny tail.
+  - Open: the equation for `h` (inner problem).
