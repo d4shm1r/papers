@@ -35,6 +35,9 @@ RESULT (2026-11-23).  NUM.
                h(3) = -8e-5, h(3.5) = 4e-7;  midpoint tau_c ~ 1.37, width ~ 0.4; slow convergence in N (tau = 1.5: .381, .362, .345, .341).
     S_600 = S_300 to 5 digits (S(1) = .79066+.08284i);  a_N(L) slope 400 -> 600: -.1686+.5494i (prediction -.1684+.5486i).
     Coefficients cached in ~/.cache/matrix_slog_N600.pkl.
+  wkb (2026-11-24, NUM): -log h / (k xi_N)^beta = b + b^2 beta^2/(2(L-1)) (k/N)^{beta-1} + ...,  b = -0.00859 + 0.12212i (N = 600);
+    i.e. s_k ~ 2 Re[-e^{-kL} e^{-N phi(k/N)}/(L k)] with phi solving the Legendre eikonal psi(x psi') = psi + x psi'(log psi' - 1),
+    psi = L x + phi.  The second-order law tracks Im b_eff to <= 3% up to x = 0.85.
 """
 import mpmath as mp
 from matrix_bordering import border
@@ -219,6 +222,26 @@ def big(N=600, w=6):
         out.append(mp.nstr(-LM * k * localP(s, k, w), 4))
     print('   h_N(tau), tau =', taus, ':', '  '.join(out), flush=True)
 
+
+def wkb(N=600):
+    """WKB form of the coefficient profile (MATRIX-SLOG "The equation for h").  From the cached a_N (run `big` first):
+    -log h_N(k) / (k xi_N)^beta  (log unwrapped along k) should equal  b + b^2 beta^2/(2(L-1)) (k/N)^{beta-1} + ...  (Legendre eikonal)."""
+    import os, pickle
+    s = [mp.mpf(x) for x in pickle.load(open(os.path.expanduser(f'~/.cache/matrix_slog_N{N}.pkl'), 'rb'))]
+    xi = mp.mpf(N) ** (1 / beta - 1); prev = None; rows = {}
+    for k in range(8, N - 7):
+        h = -LM * k * localP(s, k, 6); lg = mp.log(h)
+        if prev is not None:
+            while lg.imag - prev > mp.pi: lg -= 2j * mp.pi
+            while lg.imag - prev < -mp.pi: lg += 2j * mp.pi
+        prev = lg.imag; rows[k] = -lg / (k * xi) ** beta
+    kb = N // 4
+    beff = lambda b, x: b + b ** 2 * beta ** 2 / (2 * (LM - 1)) * x ** (beta - 1)
+    b = mp.findroot(lambda bb: beff(bb, mp.mpf(kb) / N) - rows[kb], rows[kb])
+    print(f'N={N}: b (fitted at k = N/4 with the 2nd-order law) = {mp.nstr(b, 6)}')
+    for k in range(N // 10, N, N // 12):
+        print(f'  k={k:3d} x={k / N:.3f}  measured {mp.nstr(rows[k], 5):>26}   2nd order {mp.nstr(beff(b, mp.mpf(k) / N), 5):>26}')
+
 if __name__ == '__main__':
     import sys
-    {'profile': profile, 'scaling': scaling, 'collapse': collapse, 'coeff': coeff_profile, 'big': big}.get((sys.argv[1:] or ['main'])[0], main)()
+    {'profile': profile, 'scaling': scaling, 'collapse': collapse, 'coeff': coeff_profile, 'big': big, 'wkb': wkb}.get((sys.argv[1:] or ['main'])[0], main)()

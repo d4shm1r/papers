@@ -590,3 +590,55 @@ have integer-frequency columns: `f_ε^k = Σ_j C(k,j)ε^j e^{(k+j)x}`. So the ex
 and the inner problem should live at `z ~ k ~ |ξ_N|^{−1}`, inside it.
 - Next: derive the equation for `h` from this form at that scale.
 - A useful control: the Möbius class (rational columns), where the coefficient picture is different (bulge at k ≈ 0.8N).
+
+## The equation for h: WKB form and a Legendre eikonal (2026-11-24; `matrix_layer.py wkb`)
+
+**Empirical form (NUM, N = 600).** Unwrapping `log h` along k shows that `−log h_N(k)/(kξ_N)^β` is constant over the window
+τ ∈ [0.6, 2], at `≈ −0.0086 + 0.1221i`, while `log h` runs from −0.02 to −2.6−3.2i. Since `ξ_N^β = N^{1−β}`, this is a WKB form:
+
+    s_k ≈ 2 Re[ −(e^{−kL}/(Lk)) · exp(−N φ(k/N)) ],      φ(x) = b x^β + …,     b_exp = −0.0086 + 0.1221i.
+
+- The pure stretched exponential grows along the ray beyond the physical range (k > N), so it describes the window, not the
+  whole profile.
+- Check: the switch predicted from it, `S(η) = −(1/L)∫_0^{2.3} e^{−bt^β}(e^{−tLη} − e^{−tη})dt/t` (along the ray arg ξ_N),
+  matches the measured S to about 1e-3:
+  - S(½): .5214+.0910i vs .5221+.0920i;
+  - S(1): .7896+.0823i vs .7907+.0828i;
+  - S(1+i): 1.1382+.3265i vs 1.1419+.3267i.
+
+**Derivation (formal).**
+1. Put the ansatz into row n (`Σ_k s_k k^n/n! = s_n`, n ≥ 1). The L- and L̄-parts decouple.
+2. With `k = Nx`, `n = Ny`, `n log k − log n! = N[y log(x/y) + y] + O(log N)`. A saddle point in x gives the **eikonal**
+
+       max_x [ y log(x/y) + y − xL − φ(x) ] = −yL − φ(y).
+
+3. Equivalently, with `ψ(x) = Lx + φ(x)` and the saddle relation `y = xψ'(x)`,
+
+       ψ(xψ'(x)) = ψ(x) + xψ'(x)(log ψ'(x) − 1),
+
+   or, with `g(X) = ψ(e^X)`: `g*(y) + g(log y) = y log y − y` (`*` the Legendre transform).
+4. **φ ≡ 0 solves it exactly**, because `log L = L`. That is the infinite system, whose solution is Kneser's slog.
+5. **Linearisation** (envelope theorem): `φ(Lx) = φ(x)`. So `φ = Σ_m b_m x^{mβ}`, since `L^β = 1`. This single relation yields:
+   - the resonant exponent β;
+   - the layer scale (`Nφ ≍ 1` ⇔ `k ≍ N^{1−1/β}`, i.e. `ξ_N = N^{1/β−1}`);
+   - the error law `c_N ∝ b̄N^{1−β̄}`.
+6. **Second order:** `φ = b x^β + (b²β²/(2(L−1))) x^{2β−1} + …`. Parameter-free given b, this predicts the drift of the
+   effective b across the window. Imaginary part, measured vs predicted: .1285 vs .1300 (x = .5), .1556 vs .1603 (.75),
+   .1801 vs .1777 (.83). The real parts are off by ≤ .012 (third order and the 1/N prefactor).
+
+**What fixes b.**
+- The eikonal leaves the periodic data `b_m` free. At first order they are the outer harmonic amplitudes, `b_m ∝ c_N^{(m)}ξ_N^{−mβ}`.
+- The rows reach the coefficients through the saddle `x = y/L`, so the saddles only probe `x ≤ 1/|L| ≈ 0.73`.
+- The coefficients in `(1/|L|, 1]`, and with them b, are set by the endpoint terms at `k = N` (the truncation).
+- So b, equivalently `c_∞`, is a boundary-layer constant at the top. It is map-dependent:
+  `b ≈ .122i` (exp), `.144i`, `.162i`, `.19i` (ε = .05, .1, .2), with small negative real parts.
+- So the CLASS shares the form `exp(−b t^β)`, not a single function. That corrects the "same h" reading of entry (30): the
+  near-coincidence in τ comes from larger b pairing with smaller β.
+
+**For the proof.**
+- The inner step is now concrete. Construct the WKB approximant `ŝ_k = 2Re[−e^{−kL}e^{−Nφ(k/N)}/(Lk)]`, with φ the solution of
+  the eikonal (plus a top boundary layer). Show that its residual in the system is small. Then a stability estimate for the
+  correction is needed.
+- (BW) becomes a statement about the rate function: `Re φ(x) ≥ −O(1/N)` on (0, 1]. The data hold it (|h| ≤ 1, decay beyond the
+  edge).
+- Stability remains the hard part (no spectral gap). The perturbation is now relative to an explicit approximant, not to zero.

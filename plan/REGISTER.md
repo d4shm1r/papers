@@ -1120,3 +1120,12 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     the finite-N drift).
   - `S` shifts slightly with the multiplier. So the inner problem is local to the exponential-type class.
   - Next: the equation for `h` from the Laplace/Padé form at `k ~ |ξ_N|^{−1}`.
+- 2026-11-24 (31) — **The equation for h** (`MATRIX-SLOG.md` "The equation for h"; `matrix_layer.py wkb`).
+  - WKB form `s_k ≈ 2Re[−e^{−kL}e^{−Nφ(k/N)}/(Lk)]` with `φ = b x^β + (b²β²/(2(L−1)))x^{2β−1} + …`, `b_exp = −.0086+.1221i`.
+  - φ solves the Legendre eikonal `ψ(xψ') = ψ + xψ'(log ψ' − 1)`, `ψ = Lx + φ`.
+  - Its linearisation `φ(Lx) = φ(x)` gives β, ξ_N and the error-law exponent at once. The second order predicts the measured drift
+    of b. The switch computed from h matches S to 1e-3.
+  - b is a top-boundary constant and map-dependent (.122i, .144i, .162i, .19i). This corrects (30): the class shares the FORM
+    `exp(−bt^β)`, not one function.
+  - (BW) ⇔ `Re φ ≥ −O(1/N)`.
+  - Open: b from the top boundary layer; stability around the WKB approximant.

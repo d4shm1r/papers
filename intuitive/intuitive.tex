@@ -379,9 +379,36 @@ Laplace transform of the scaled coefficient profile. Write $s_k=2\Re(P_kL^{-k})$
 $h_N(k)=-LkP_k$, as a function of $\tau=k|\xi_N|$, is $1$ (the logarithm) up to $\tau\approx1$ and has a smooth edge at
 $\tau\approx1.37$ of width about $0.4$, with a Gaussian-like tail. At $N=600$: $h(1)=0.843-0.028i$, $h(1.5)=0.341-0.234i$,
 $h(2)=-0.077$, $h(3)=-8\cdot10^{-5}$. For $e^x+\varepsilon e^{2x}$ ($\varepsilon=0.05,0.1,0.2$, with $q,\ell$ in place of $L$) the
-slope of $a_N(q)$ is $\tfrac1{2\pi i}-\tfrac1\ell$ to two or three digits. The profile $h(\tau)$ is, to within the finite-$N$
-drift, the same function as for $\exp$: its edge is near $1.37$ and its zero near $1.75$ in all four cases. The inner problem
-therefore appears to be common to the exponential-type class.
+slope of $a_N(q)$ is $\tfrac1{2\pi i}-\tfrac1\ell$ to two or three digits. Its profile $h$ has the same form as for $\exp$ (below), with the map's own $\beta$
+and a map-dependent amplitude.
+
+\begin{remark}[WKB form and the eikonal]
+\NUM On the window $\tau\in[0.6,2]$, $-\log h_N(k)/(k\xi_N)^\beta$ is constant to a few per cent. Since $\xi_N^\beta=N^{1-\beta}$,
+this says
+\[
+  s_k\approx2\Re\Bigl[-\frac{e^{-kL}}{Lk}\,e^{-N\varphi(k/N)}\Bigr],\qquad \varphi(x)=bx^\beta+\frac{b^2\beta^2}{2(L-1)}x^{2\beta-1}+\dots,
+\]
+with $b=-0.0086+0.1221i$ for $\exp$; for $e^x+\varepsilon e^{2x}$, $b\approx0.144i,0.162i,0.19i$. The switch computed from this
+profile, $S(\eta)=-\frac1L\int e^{-bt^\beta}(e^{-tL\eta}-e^{-t\eta})\,\frac{dt}t$ over the window, agrees with the measured one to
+about $10^{-3}$.
+
+\emph{Formally:} put the ansatz into row $n$ of \eqref{eq:system} with $k=Nx$, $n=Ny$, and evaluate the sum over $k$ by its
+saddle point. This gives
+\[
+  \max_x\bigl[y\log(x/y)+y-xL-\varphi(x)\bigr]=-yL-\varphi(y),\qquad\text{i.e.}\quad \psi(x\psi'(x))=\psi(x)+x\psi'(x)(\log\psi'(x)-1),
+\]
+with $\psi(x)=Lx+\varphi(x)$.
+\begin{itemize}
+\item $\varphi\equiv0$ is a solution, because $\log L=L$.
+\item The linearisation $\varphi(Lx)=\varphi(x)$ forces $\varphi=\sum b_mx^{m\beta}$. This yields the exponent $\beta$, the
+  layer scale $\xi_N$ and the error-law exponent $c_N\propto N^{1-\bar\beta}$ together.
+\item The second-order term above is then forced. It reproduces the drift of the effective $b$ across the window: in the
+  imaginary part, to within $3\%$ up to $x=0.85$.
+\end{itemize}
+The amplitude $b$ is not fixed by the eikonal. The saddles only reach $x\le1/|L|$, and $b$ is a boundary constant of the
+truncation at $k=N$. In this language the open bound becomes the condition $\Re\varphi\ge-O(1/N)$ on $(0,1]$, and a proof
+would perturb around this explicit approximant.
+\end{remark}
 
 Since $\Delta q(L)=0$ for every polynomial, telescoping along the principal-logarithm orbit gives, exactly,
 \[
