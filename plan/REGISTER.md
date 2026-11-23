@@ -1129,3 +1129,12 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     `exp(−bt^β)`, not one function.
   - (BW) ⇔ `Re φ ≥ −O(1/N)`.
   - Open: b from the top boundary layer; stability around the WKB approximant.
+- 2026-11-24 (32) — **b and the bounds** (`MATRIX-SLOG.md` "b: value, meaning…").
+  - NUM: `b_∞ ≈ 0.1208i` (`Re b ~ −0.195/√N → 0`).
+  - b IS the error-law constant: `c̄_∞ = 2bΓ(β)/(L A_L)`, with `A_L = −1.104−11.786i`, predicts −.1354+.0410i vs measured
+    −.1368+.0352i.
+  - b is fixed by a top boundary problem: an equilibrium/Chebyshev problem for the top coefficients (formulated, not solved).
+  - Formal WKB prediction: `Re φ < 0` on `x ∈ (0.0026, 0.051)`, so `|h_k|` reaches `e^{1.9·10⁻⁸N}`.
+    - (B)/(BW)/(RG) are predicted false for `N ≳ 5·10⁷`.
+    - Convergence holds on `|x| < |L|e^{−4.8·10⁻⁷}`, with predicted divergence on the thin annulus outside it.
+  - The reduction is restated as Theorem B′, with (B_δ) + (B_pt) and the same proof. That pair is the proof target now.

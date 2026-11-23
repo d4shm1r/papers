@@ -410,6 +410,28 @@ truncation at $k=N$. In this language the open bound becomes the condition $\Re\
 would perturb around this explicit approximant.
 \end{remark}
 
+\begin{remark}[the amplitude, and a caveat for the uniform bounds]
+\NUM The amplitude converges to $b_\infty\approx0.1208\,i$ ($\Re b\approx-0.195/\sqrt N$). To first order the WKB form is the
+error law: with $A_L=\lim_{z\to L}(1-z/L)^\beta e^{-2\pi ia(z)}=-1.104-11.786i$ one has $\overline{c_\infty}=2b\Gamma(\beta)/(LA_L)$.
+This predicts $c_\infty=-0.1354+0.0410i$, against the measured $-0.1368+0.0352i$. The amplitude is fixed by the truncation: the
+top coefficients must cancel the end terms $s_Nk^n/n!$, which is an equilibrium problem we have not solved.
+
+\emph{Formally}, the first-order term has $\Re\varphi(x)=|b|x^{\kappa+1}\cos(\arg b+\Im\beta\log x)$. This changes sign as
+$\log x$ varies, so no $b\neq0$ keeps $\Re\varphi\ge0$ on $(0,1]$. For $b\approx0.12i$ one gets $\Re\varphi<0$ on
+$x\in(0.0026,0.051)$, where $|e^{-N\varphi}|$ reaches $e^{1.9\cdot10^{-8}N}$.
+\begin{itemize}
+\item This is invisible at accessible $N$, but it predicts that the uniform bounds (B), (BW) and the radial bound fail once
+  $N\gtrsim5\cdot10^7$.
+\item Convergence on $|x|<|L|e^{-\delta_0}$, $\delta_0\approx4.8\cdot10^{-7}$, is unaffected.
+\item The proof of Theorem~\ref{thm:B} goes through unchanged under the two weaker hypotheses below; they give convergence on
+  $|x|<|L|e^{-\delta}$, and they are the realistic target:
+  \begin{itemize}
+  \item[(B$_\delta$)] $|s_k^{(N)}|\le C_\delta k^c|L|^{-k}e^{\delta k}$ with $\delta<\log|L|$; this dominates the rows;
+  \item[(B$_{\mathrm{pt}}$)] $\limsup_N|s_k^{(N)}|k^{-c}|L|^k\le C$ for each $k$; this feeds Theorem~\ref{thm:A}.
+  \end{itemize}
+\end{itemize}
+\end{remark}
+
 Since $\Delta q(L)=0$ for every polynomial, telescoping along the principal-logarithm orbit gives, exactly,
 \[
   q(z)=q(L)+\sum_{j\ge1}(\Delta q)(\log^{\circ j}z)

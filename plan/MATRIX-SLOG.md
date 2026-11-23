@@ -642,3 +642,50 @@ and the inner problem should live at `z ~ k ~ |ξ_N|^{−1}`, inside it.
 - (BW) becomes a statement about the rate function: `Re φ(x) ≥ −O(1/N)` on (0, 1]. The data hold it (|h| ≤ 1, decay beyond the
   edge).
 - Stability remains the hard part (no spectral gap). The perturbation is now relative to an explicit approximant, not to zero.
+
+## b: value, meaning, and what the WKB form says about (B) (2026-11-24; `matrix_layer.py bconv`)
+
+**Value (NUM).** `b_N` (second-order law at x = 0.3) for N = 100 … 600:
+- Re b: −.0124, −.0140, −.0141, −.0113, −.0096, −.0081, with `Re b·√N ≈ −0.195` constant;
+- Im b: .1295, .1254, .1227, .1225, .1223, .1220;
+- so **`b_∞ ≈ 0.1208i`**: `Re b → 0`, and the limiting amplitude appears to be purely imaginary.
+
+The constant of `a_N(L)` is `a_N(L) − (1/(2πi) − 1/L)log N → 0.4240+1.0441i`.
+
+**Meaning.** First order of the WKB form = the error law.
+- Matching the L-singular parts gives `c̄_∞ = 2bΓ(β)/(L·A_L)`, where `A_L = lim_{z→L}(1−z/L)^β e^{−2πia(z)} = −1.104−11.786i`
+  (from the series of `e^{−2πia}`, Richardson at k ≤ 60).
+- That predicts `c_∞ = −0.1354+0.0410i`; measured `−0.1368+0.0352i`.
+- So **determining b is determining the error-law constant `c_∞`**. Both are fixed by the top boundary.
+
+**What fixes b (formulated, not solved).**
+- For row `n = yN`, the summand `s_k k^n/n!` is largest at the end `k = N`, by a factor `≈ e^{N(1 − …)}` relative to `s_n`.
+- So the top coefficients must cancel these end terms. Their generating function `Q(q) = Σ_j s_{N−j} q^j` must be exponentially
+  small on the arc `q = e^{−y}`, `y ∈ (y_0, 1)`.
+- That is a weighted Chebyshev / equilibrium problem for a polynomial of degree ≈ N, small on an interval. Its solution sets
+  `Re φ` near x = 1 (measured: the top coefficient ≈ `e^{−0.14N}` below the plateau) and, by matching into the eikonal, b.
+- This is the potential-theoretic (Riemann–Hilbert) core of the problem. A closed form for |b| ≈ 0.1208 has not been identified.
+
+**Consequence for the bounds (formal WKB prediction).**
+- At first order `Re φ(x) = |b| x^{κ+1} cos(arg b + Im β·log x)`. That changes sign whenever `log x` moves by `π/Im β = 2.97`, so no
+  `b ≠ 0` keeps `Re φ ≥ 0` on (0, 1].
+- With `b ≈ 0.12i`, `Re φ < 0` on `x ∈ (0.0026, 0.051)`. The linear regime is exact there (`|φ| ≤ 10⁻⁶`).
+- So `|h_k| = e^{−NRe φ}` reaches `exp(1.9·10⁻⁸·N)` at `k ≈ 0.04N`.
+  - Invisible for N ≤ 10⁶: it is about 10⁻⁵ at N = 600, below the fit noise.
+  - It grows without bound as N → ∞.
+- Hence the uniform bounds **(B), (BW), (RG) are predicted false for N ≳ 5·10⁷**.
+- In `k`: `|h_k| ≤ e^{δ₀k}` with `δ₀ = max|b|x^{κ}|sin| ≈ 4.8·10⁻⁷`, attained at x ≈ 0.039.
+- Two further consequences:
+  - Convergence on `|x| < |L|e^{−δ₀}` is unaffected.
+  - On the annulus `|L|e^{−δ₀} < |x| < |L|` (relative width 5·10⁻⁷), `a_N` is predicted to diverge at rate `e^{O(10⁻⁸)N}`.
+- Deeper negative windows (`x ≈ 0.04·e^{−5.94j}`) give even smaller rates.
+
+**Restated reduction (Theorem B′, same proof).** Suppose:
+- (B_δ): `|s_k^{(N)}| ≤ C_δ k^c|L|^{−k}e^{δk}` for some `δ < log|L|`, which dominates the rows;
+- (B_pt): `limsup_N |s_k^{(N)}| k^{−c}|L|^k ≤ C` for each k, uniformly in k, which is what the selection by Theorem A needs.
+
+Then `a_N → a` locally uniformly on `|x| < |L|e^{−δ}`.
+
+The proof: a diagonal subsequence; the limit bound from (B_pt), then Theorem A; row-wise domination by
+`C_δk^{c+n}(e^δ/|L|)^k/n!`. The WKB picture is consistent with (B_δ) for every `δ ≥ δ₀`, and with (B_pt), since
+`h_k → 1` for fixed k. Theorems S and R should be restated the same way. The target for a proof is (B_δ) + (B_pt), not (B).

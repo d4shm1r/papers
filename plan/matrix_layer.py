@@ -38,6 +38,10 @@ RESULT (2026-11-23).  NUM.
   wkb (2026-11-24, NUM): -log h / (k xi_N)^beta = b + b^2 beta^2/(2(L-1)) (k/N)^{beta-1} + ...,  b = -0.00859 + 0.12212i (N = 600);
     i.e. s_k ~ 2 Re[-e^{-kL} e^{-N phi(k/N)}/(L k)] with phi solving the Legendre eikonal psi(x psi') = psi + x psi'(log psi' - 1),
     psi = L x + phi.  The second-order law tracks Im b_eff to <= 3% up to x = 0.85.
+  bconv (2026-11-24, NUM): b_N at x = 0.3: N = 100..600: Re -.0124, -.0140, -.0141, -.0113, -.0096, -.0081 (Re b sqrt N ~ -0.195);
+    Im .1295, .1254, .1227, .1225, .1223, .1220  ->  b_inf ~ 0.1208 i (Re b -> 0).  a_N(L) - (1/(2 pi i) - 1/L) log N -> 0.4240+1.0441i.
+    Consistency with the error law: c_inf = conj(2 b Gamma(beta)/(L A_L)), A_L = lim (1-z/L)^beta e^{-2 pi i a} = -1.104-11.786i
+    (Richardson, k <= 60) gives -0.1354+0.0410i vs measured -0.1368+0.0352i.  So b IS the error-law constant.
 """
 import mpmath as mp
 from matrix_bordering import border
@@ -242,6 +246,42 @@ def wkb(N=600):
     for k in range(N // 10, N, N // 12):
         print(f'  k={k:3d} x={k / N:.3f}  measured {mp.nstr(rows[k], 5):>26}   2nd order {mp.nstr(beff(b, mp.mpf(k) / N), 5):>26}')
 
+
+def slog_coeffs(N):
+    """Matrix-slog coefficients s_0..s_N (mp), cached in ~/.cache/matrix_slog_N{N}.pkl."""
+    import os, pickle
+    from matrix_bordering import system
+    from flint import arb_mat, ctx
+    cache = os.path.expanduser(f'~/.cache/matrix_slog_N{N}.pkl')
+    if os.path.exists(cache):
+        return [mp.mpf(x) for x in pickle.load(open(cache, 'rb'))]
+    ctx.prec = 3 * N + 300
+    M = system(N); b = arb_mat(N, 1); b[0, 0] = 1; v = M.solve(b)
+    s = [mp.mpf(0)] + [mp.mpf(v[k, 0].mid().str(110, radius=False)) for k in range(N)]
+    os.makedirs(os.path.dirname(cache), exist_ok=True); pickle.dump([str(x) for x in s], open(cache, 'wb'))
+    return s
+
+
+def bconv(Ns=(100, 150, 200, 300, 400, 600), xs=(0.2, 0.25, 0.3)):
+    """b_N from -log h / (k xi_N)^beta with the 2nd-order law, at fixed x = k/N; and the a_N(L) constant."""
+    beff = lambda b, x: b + b ** 2 * beta ** 2 / (2 * (LM - 1)) * x ** (beta - 1)
+    for N in Ns:
+        s = slog_coeffs(N); xi = mp.mpf(N) ** (1 / beta - 1)
+        out = []
+        for x in xs:
+            k = int(round(x * N)); h = -LM * k * localP(s, k, 6)
+            # log branch: continue from k = N/10 upward
+            lg = mp.log(-LM * (N // 10) * localP(s, N // 10, 6))
+            for kk in range(N // 10 + 1, k + 1):
+                l2 = mp.log(-LM * kk * localP(s, kk, 6))
+                while l2.imag - lg.imag > mp.pi: l2 -= 2j * mp.pi
+                while l2.imag - lg.imag < -mp.pi: l2 += 2j * mp.pi
+                lg = l2
+            r = -lg / (k * xi) ** beta
+            out.append(mp.findroot(lambda bb: beff(bb, mp.mpf(k) / N) - r, r))
+        Ca = peval(s, LM) - (1 / (2j * mp.pi) - 1 / LM) * mp.log(N)
+        print(f'N={N:3d}  b at x = {xs}: ' + '  '.join(mp.nstr(v, 6) for v in out) + f'   a_N(L) - slope log N = {mp.nstr(Ca, 7)}', flush=True)
+
 if __name__ == '__main__':
     import sys
-    {'profile': profile, 'scaling': scaling, 'collapse': collapse, 'coeff': coeff_profile, 'big': big, 'wkb': wkb}.get((sys.argv[1:] or ['main'])[0], main)()
+    {'profile': profile, 'scaling': scaling, 'collapse': collapse, 'coeff': coeff_profile, 'big': big, 'wkb': wkb, 'bconv': bconv}.get((sys.argv[1:] or ['main'])[0], main)()
