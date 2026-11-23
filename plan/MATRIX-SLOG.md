@@ -567,3 +567,26 @@ ruled out. The open question is the mechanism of the soft cutoff `K_N = o(N)`.
 The system splits into a main block of size `≍ K_N` and a far block. Caution: the main block is NOT a matrix slog of size `≍K_N` (that one
 would have its own layer at `K_N^{0.787}`). The feedback of the far rows through the tail is what fixes `τ_c`, and it is what an
 inner-step proof must capture.
+
+### Universality of the layer (2026-11-24; `matrix_layer_feps.py`)
+
+For `f_ε = eˣ + εe^{2x}` (ε = .05, .1, .2; κ = 3.20, 3.00, 2.71), N = 100, 200, 400:
+
+1. **Layer law: universal.** The slope of `a_N(q)` in log N is `1/(2πi) − 1/ℓ` to 2–3 digits.
+   - ε = .05: −.1457+.5071i vs −.1452+.5099i;
+   - ε = .1: −.1344+.4751i vs −.1338+.4777i;
+   - ε = .2: −.1279+.4296i vs −.1261+.4307i.
+2. **The profile `h(τ)` is (nearly) the same function for all four maps** in `τ = k|ξ_N|`. The edge midpoint is ≈ 1.37 and the
+   zero crossing ≈ 1.75 in every case. The differences (≤ .05, e.g. h(1) = .848, .835, .826, .794) are of the order of the
+   finite-N drift.
+3. **The switch `S` is not the universal object.** `S(η) = A(λη) − A(η)` contains the multiplier `λ = e^ℓ`, so it shifts with
+   the map (Im S(1) = .082, .095, .105, .117). The universal object is `h`, or equivalently the inner function `A`.
+
+**Decision.** The inner problem is local and shared by the exponential-type class, so the model route is open. All of these maps
+have integer-frequency columns: `f_ε^k = Σ_j C(k,j)ε^j e^{(k+j)x}`. So the exact Laplace/Padé form generalises:
+
+    Σ_k s_k Σ_j C(k,j)ε^j/(z−k−j) − Σ_m m! s_m z^{−m−1} = 1/z + O(z^{−N−1}),
+
+and the inner problem should live at `z ~ k ~ |ξ_N|^{−1}`, inside it.
+- Next: derive the equation for `h` from this form at that scale.
+- A useful control: the Möbius class (rational columns), where the coefficient picture is different (bulge at k ≈ 0.8N).

@@ -1114,3 +1114,9 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   - So `K_N ≈ 1.4/|ξ_N|`, and `S` is converged to 5 digits.
   - Two-scale structure: rows `n ≳ eK_N` see only a tiny tail.
   - Open: the equation for `h` (inner problem).
+- 2026-11-24 (30) — **The layer is universal** (`matrix_layer_feps.py`).
+  - For `eˣ + εe^{2x}` (ε = .05, .1, .2), the slope of `a_N(q)` = `1/(2πi) − 1/ℓ` to 2–3 digits.
+  - The coefficient profile `h(τ)` is the same function as for exp (edge ≈ 1.37, zero ≈ 1.75; differences ≤ .05, the size of
+    the finite-N drift).
+  - `S` shifts slightly with the multiplier. So the inner problem is local to the exponential-type class.
+  - Next: the equation for `h` from the Laplace/Padé form at `k ~ |ξ_N|^{−1}`.
