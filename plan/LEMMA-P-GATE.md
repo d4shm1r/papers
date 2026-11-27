@@ -729,6 +729,47 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
     `0 ∉ h(D)`, and `D ∩ B(L, ρ)` preconnected. For the square roots, either show that `C` is convex (`X(h)` is a convex
     function of the height) and glue `C` to `f(V'')`, or use the overlap lemma.
 
+**Lean, 2026-11-27: item (a), the deck relation, at every base** (`~/ocac_base/OcacBase/Glue/Deck.lean`; no `sorry`).
+
+- **The statement.** `deck_base`: for every `λ > 1/e` and `x* > 0` there are `S`, `κ` and `ℓ ≠ 0` with `e^ℓ = λL` such that
+  the forward-ray branch `û = (Log(−sl z) + Φ + Log d)/ℓ` and `h = exp(2πi û)` satisfy:
+  - `û(fζ) = û(ζ) + 1` and `h(fζ) = h(ζ)` for all `ζ ∈ F = C ∪ Γ°`, so on all of `F`, not only on `C`;
+  - `h` is injective on `F`;
+  - `h` is holomorphic at every point of `F` and of `f(F)`;
+  - `h` never vanishes.
+- **The proof.** `Log(−s) = Log s − iπ` for `Im s > 0` or `s < 0` (`log_neg_of_upper`), and `Log(−s) = Log s + iπ` for `Im s < 0`.
+  So `ℓû = lχ − iπ` on `F` and `ℓû = lχ + iπ` beyond `l`, which contains `f(F)` (`σ_f_neg_of_mem_F`). The forward jump is then
+  `Kf + 2πi = ℓ`. On `F`, `h = e^{2π²/ℓ}·exp(2πi lχ/ℓ)`, so injectivity is the injectivity in `fibre_core`.
+- **Consequences for (c).** `0 ∉ h(D)` holds for every `D`, with `v₀ = 0`. The deck relation and `ContinuousOn f E` hold for every
+  `E ⊆ F`, so `E` can be chosen for the other hypotheses (preconnected, `L ∈ closure E`, `f → L` within `E`).
+- **Still owed.** (b) the fibres; (c) openness of `D`, square roots on `D`, local injectivity on `f(V)`, the limit `h → 0` at `L`,
+  the cusp covering `hcusp`, and preconnectedness of `D ∩ B(L, ρ)`.
+
+**Lean, 2026-11-27 (later): the exponent is principal** (`~/ocac_base/OcacBase/Glue/Exponent.lean`; no `sorry`).
+
+- **The statement.** If the raw jump is constantly `ℓ` on `O`, then `ℓ = Log(−iλL) + iπ/2` (`jump_eq_of_O`). Hence
+  `0 < Im ℓ < π` (`im_jump_mem`), and with `e^ℓ = λL`, `ℓ = Log(λL)` and `Im ℓ = λ Im L` (`jump_eq_log`). Packaged as
+  `fibre_core_base_principal`; `deck_base` now carries `ℓ = Log(λL)` and `0 < Im ℓ < π`.
+- **The proof.** Read `Kf` at `L` along the ray `ζ_r = L − i r d`, which lies in `O` for small `r > 0`: it is beyond `l` and
+  inside `B₀`. Since `sl ζ_r = −ir` and `sl(fζ_r) = r·(−i·slope f L ζ_r)`, we get
+  `Kf ζ_r = Log(−i·slope) + iπ/2 + Φ(fζ_r) − Φ(ζ_r) → Log(−iλL) + iπ/2`, using `f′(L) = λL`. Finally
+  `Re(−iλL) = λ Im L > 0`, so `|arg(−iλL)| < π/2`.
+- **Consequence.** This is the identity `ℓ = ℓ_ℝ` at the level of the branch. With `Im ℓ > 0`, `|h| = exp(−2π Im û)` and
+  `Im(log|χ|/ℓ) = −log|χ|·Im ℓ/|ℓ|² → +∞` at `L`, so `h → 0` at `L` is now a limit computation.
+
+**Lean, 2026-11-27 (later still): `h → 0` at `L`, the descent hypothesis `hlim`** (`~/ocac_base/OcacBase/Glue/Cusp.lean`; no `sorry`).
+
+- **The statement.** `tendsto_hq_L`: if `Im ℓ > 0`, then `h → 0` on the whole punctured neighbourhood of `L`. `tendsto_hq_L_within`
+  gives the same limit within any `D ∌ L`. `deck_cusp_base` adds this, at every base, to the package of `deck_base`.
+- **The proof.** Write `w = lχf`. Then `|h| = exp(−2π Im û)` and `Im û = (Im w·Re ℓ − Re w·Im ℓ)/|ℓ|²`. Near `L`:
+  - `|Im w| ≤ 2π + |Im Φ(L)| + 1`, since `arg ∈ (−π, π]` and `Φ` is continuous at `L`;
+  - `Re w = log|sl| + Re Φ + log|d| → −∞`.
+
+  With `Im ℓ > 0`, `Im û → +∞`. No geometry of `D` is used.
+- **The descent hypotheses now done in Lean:** `hgh` (the deck relation), `hgc`, `hv₀`, `hlim`, and holomorphy of `h` on
+  `F ∪ f(F)`. **Still owed:** (b) the fibres `hfib`; `D` open, `HasHolomorphicSqrt D`, local injectivity `hloc` on `f(V)`;
+  `E` preconnected with `L ∈ closure E` and `hgcl`; `hDc`; `hcusp`.
+
 ## 11. The segment is separated for `e^z + εe^{2z}`; Lemma G for the class (2026-11-22, added)
 
 The §10 remark "the class" asked whether the segment is a *separated* fundamental arc for the test map

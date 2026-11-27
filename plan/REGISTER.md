@@ -1214,3 +1214,21 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     - (b) the fibres on `D`;
     - (c) the remaining descent hypotheses: square roots on `D`, the cusp at `L`, `0 ∉ h(D)`.
   - Then come the uniformisation (Step 7) and Thm 10.1.
+- 2026-11-27 (42) — **The deck relation `h∘f = h` in Lean, at every base** (`~/ocac_base/OcacBase/Glue/Deck.lean`; record
+  `plan/LEMMA-P-GATE.md` §10, note 2026-11-27). Item (a) of the `SqrtDescent` hypotheses.
+  - `deck_base`: for `λ > 1/e`, `x* > 0`, the forward-ray branch `û = (Log(−sl) + Φ + Log d)/ℓ` has `û∘f = û + 1` on all of
+    `F = C ∪ Γ°`. So `h = exp(2πi û)` has `h∘f = h` on `F`, is injective on `F`, is holomorphic on `F ∪ f(F)`, and never vanishes.
+  - The proof is the identity `Log(−s) = Log s ∓ iπ` on the two sides of `l`, plus `Kf = ℓ − 2πi` (`fibre_core`).
+  - As by-products, `0 ∉ h(D)` is free, and the deck relation holds for any `E ⊆ F`.
+  - Owed: (b) the fibres; (c) `D` open, square roots on `D`, `h → 0` at `L` (needs `Im ℓ > 0`), `hcusp`, `D ∩ B(L,ρ)` preconnected.
+- 2026-11-27 (43) — **The exponent is principal: `ℓ = Log(λL)`, `Im ℓ = λ Im L ∈ (0, π)`, in Lean at every base**
+  (`~/ocac_base/OcacBase/Glue/Exponent.lean`; record `plan/LEMMA-P-GATE.md` §10, note 2026-11-27 later).
+  - The jump constant on `O` is read at `L` along `ζ_r = L − i r d`, giving `ℓ = Log(−iλL) + iπ/2` (`jump_eq_of_O`).
+  - So `fibre_core_base_principal` and `deck_base` now carry `ℓ = Log(λL)`. This closes the earlier caveat that the Lean fibre core
+    "needs neither `ℓ = ℓ_ℝ` nor the disc": `ℓ` is now identified.
+  - Next: `h → 0` at `L` (`hlim`), then the fibres (b).
+- 2026-11-27 (44) — **`h → 0` at `L` in Lean, at every base** (`~/ocac_base/OcacBase/Glue/Cusp.lean`; record `plan/LEMMA-P-GATE.md` §10).
+  - `tendsto_hq_L`: `h → 0` on the punctured neighbourhood of `L`. The reason is that `Im û → +∞`: `Re lχf → −∞`, `Im lχf` stays
+    bounded, and `Im ℓ > 0`.
+  - `deck_cusp_base` packages this with `deck_base`. Of the descent hypotheses, `hgh`, `hgc`, `hv₀` and `hlim` are now done.
+  - Owed: `hfib` (b); `D` open with square roots; `hloc` on `f(V)`; `E`, `hgcl`, `hDc`; `hcusp`.
