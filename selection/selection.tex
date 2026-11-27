@@ -471,7 +471,10 @@ Beyond the family, for $\Kcl_{\mathrm{DW}}$, existence is the problem (E$'$). It
 iteration gives Abel residual $<3\cdot10^{-11}$, and $\psi$ is injective down to height $0.05$ \sNum. The proof of Theorem~\ref{thm:exist-glue}
 uses only a fundamental arc $\Gamma$ whose region satisfies $f(C)\cap C=\varnothing$, and an end rotation $\Im\ell<\pi$. So (E$'$) on
 $\Kcl_{\mathrm{DW}}$ reduces to the \emph{Separated Fundamental Arc Conjecture}: every member has such an arc. For $e^z+\varepsilon e^{2z}$ the
-segment $[x^*,q]$ is the candidate. It is a fundamental arc numerically; its separation has not been checked yet.
+segment $[x^*,q]$ is such an arc for every $\varepsilon\ge0$. The proof (22 Nov, by hand, unread; \texttt{plan/LEMMA-P-GATE.md} \S11) is a class version of
+Lemma~G that uses only the sign of $\Im f'$ on $[x^*,q]$ and on $g([x^*,q])$. So $\exists!\,\mathfrak A_\diamond[e^z+\varepsilon e^{2z}]$ for
+$\varepsilon\in[0,\varepsilon_\diamond]$, $\varepsilon_\diamond=9.9775754508\cdot10^{10}$, modulo the readings. Beyond $\varepsilon_\diamond$ the end leaves the disc, as for
+$b>b_\diamond$.
 
 % ============================================================================
 \section{The Selection Theorem}\label{sec:theorem}
@@ -537,7 +540,7 @@ teal certified, blue hand (machine-read), pale blue hand (unread), orange partia
 5 & D-END-2 (rank 5 in S4), D-END-3 (keep the disc?) & \sDec & \textbf{decided 3 Nov}: rank 5 is a remark; the disc stays \\
 6 & (S3) as one axiomatic ``only rule'' theorem & writing & \textbf{done 2 Nov}: book \code{thm:only-rule}; every end rule is $\diamond$, so naturality is a consequence \\
 7 & U-abs in Lean (gluing graph, band lemma) & Lean & optional for the end; a read hand proof counts \\
-8 & (E$'$) on $\Kcl_{\mathrm{DW}}$ & mathematics & reduced to the Separated Fundamental Arc Conjecture ($f(C)\cap C=\varnothing$, $\Im\ell<\pi$; $f^2(C)$ is not needed). True for $b^x$ (Lemma~G); next test $e^z+\varepsilon e^{2z}$ \\
+8 & (E$'$) on $\Kcl_{\mathrm{DW}}$ & mathematics & reduced to the Separated Fundamental Arc Conjecture ($f(C)\cap C=\varnothing$, $\Im\ell<\pi$; $f^2(C)$ is not needed). True for $b^x$ (Lemma~G) and for $e^z+\varepsilon e^{2z}$, $\varepsilon\le\varepsilon_\diamond$ (Lemma~G$'$, 22 Nov, by hand) \\
 8$'$ & (U) on $\Kcl_{\mathrm{DW}}$: the Fundamental Arc Conjecture & mathematics & open; true for $b^x$ (Thm~\ref{thm:farc}), numerically for $e^z+\varepsilon e^{2z}$ \\
 8$''$ & Lemma~P from the gate & reference & the input (G) for complex rotation number: a Shishikura/Lavaurs reference; P-eff or G-cert \\
 9 & R8: which real end is canonical below $e^{1/e}$ & mathematics & sequel \\

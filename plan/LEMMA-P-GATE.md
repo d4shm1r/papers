@@ -677,6 +677,58 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
 - **Supersedes** the §9 sketch ("`gΓ` radially inside `Γ`, `x* > 1`, asymptotics for `ln b → 2·10¹¹`"): `x* > 0` suffices, and no
   asymptotics are needed.
 
+**Lean, 2026-11-25: Lemma G and Theorem 9.3 machine-checked at every base** (`~/ocac_base/OcacBase/Glue/`: `FixedPoint`,
+`LemmaG`, `LemmaGBase`, `Slices`; no `sorry`, standard axioms only).
+
+- **The statement.** `lemmaG_base`: for every `λ > 1/e` and `x* > 0` there is a fixed point `L` with `0 < λ Im L < π` such that:
+  - `C` is nonempty;
+  - `C ⊂ H₀` and `f(C) ∩ H̄₀ = ∅`, so `f(C) ∩ C = ∅`;
+  - `fΓ ∩ Γ = {L}`;
+  - `C ⊂ {0 ≤ λ Im z ≤ π}`, and `f` is injective on that strip.
+- **The fixed point.** `exists_fixedPoint_base` is restated word for word from `ocac_2` `KoenigsBase` §3, whose module imports
+  certificate-dependent files.
+- **The proof is shorter than the hand proof above.** Put `σ z = Im((z − x*) conj d)`, so that `H₀ = {σ > 0}`.
+  - *The region.* `C` is defined by its horizontal slices: the open interval from `g(w_t)` to the line `l`, for
+    `t ∈ (0,1)` (`mem_C_iff`). `t ↦ Im g(w_t)` has derivative `x* Im L/(λ|w_t|²) > 0` (`Slices`), so `gΓ` is a graph over
+    the height and `C = int J`. No Jordan curve theorem is used, and no convex hull.
+  - *`f(C)` beyond `l`* (replaces steps 3–4). `f` maps the horizontal line through `g(u)`, `u ∈ Γ`, onto the ray through
+    `u`. A point `r > 0` to the right goes to `ρu` with `ρ = e^{λr} > 1`, and `σ(ρu) = x* Im L (1 − ρ) < 0`.
+  - *Theorem 9.3.* `fΓ ∖ {L}` lies beyond `l` by the same identity: every height of `Γ` is a height of `gΓ` (IVT), and
+    `gΓ ⊂ H₀` (step 1). The convexity of `log R_Γ` is not needed.
+- **What stays by hand.** Thm 9.1 Steps 3–8 and Thm 10.1, i.e. the gluing and uniformisation. Next in Lean: the fibre
+  hypothesis of `SqrtDescent` from Lemma G, with `D = C ∪ Γ ∪` collar.
+
+**Lean, 2026-11-25 (later): the fibre core, Thm 9.1 Steps 1–6, at every base.** Modules in `~/ocac_base/OcacBase/Glue/`:
+`Telescope`, `Koenigs`, `Region`, `Jump`. No `sorry`, standard axioms only.
+
+- **The statement.** `fibre_core_base`: for every `λ > 1/e` and `x* > 0` there are:
+  - the Koenigs function `χ` of `g` on `ℍ`;
+  - a holomorphic `Φ` with `e^Φ = dslope χ L`;
+  - `ℓ ≠ 0` with `e^ℓ = λL`.
+
+  Put `lχ = Log((z − L)/d) + Φ + Log d` and `Kf(ζ) = lχ(fζ) − lχ(ζ)`. Then:
+  - `Kf = ℓ − 2πi` on `F = C ∪ Γ°`;
+  - `Kf = ℓ` on `O = B₀ ∖ (F ∪ {L})`;
+  - `exp(2πi lχ/ℓ)` is injective on `F`.
+- **How the proof is organised.**
+  - *The branch.* `Im((z − L)/d) = σ(z)/|d|²`, so `Log((z − L)/d)` is cut exactly along `Γ`. No simple-connectivity argument
+    is needed. `Φ` comes from `exists_holomorphicLog` on the convex `ℍ`.
+  - *The Koenigs function.* `χ(z) = χ_N(λz)`, with `χ_N` from the normal-form port, which needs no window and no certificate.
+  - *Constancy.* `Kf` is continuous within `F` and within `O`, and both are preconnected (`Region`).
+    - At `gΓ°`, continuity holds because points of `O` nearby lie left of `gΓ`, which is the polar identity.
+    - `O` is preconnected because each point joins the top band by a horizontal and a vertical segment, going left past
+      `Re = M₀` or right past `l`.
+  - *The jump.* The two constants differ by `2πi`, read at `w(1/2)` from both sides with Mathlib's one-sided limits of `Log`.
+  - *Injectivity.* `Telescope.injOn_exp` is the abstract counting argument. It takes the jump `−2πi/ℓ` on `F` and `0` off `F`,
+    and needs neither `ℓ = ℓ_ℝ` nor the disc.
+- **Still owed for the descent (`SqrtDescent.hasHolomorphicSqrt_of_descent`), on `D = F ∪ f(V)`, `E = V ⊂ C`:**
+  - (a) *The holomorphic `h` on `D`.* Use the forward-ray branch `û = (Log((L − z)/d) + Φ + Log d)/ℓ`. It equals `u − iπ/ℓ`
+    on `F` and `u + iπ/ℓ` on `f(C)`. So `û∘f − û − 1 = J + 2πi/ℓ = 0` on `C`: the deck relation `h∘f = h`.
+  - (b) *The fibres on `D`.* Reduce `f(V)` to `V` by one deck step, then use `fibre_core`.
+  - (c) *The other hypotheses.* Openness of `D`, square roots on `D`, local injectivity, the cusp at `L` (`hcusp`, `hlim`),
+    `0 ∉ h(D)`, and `D ∩ B(L, ρ)` preconnected. For the square roots, either show that `C` is convex (`X(h)` is a convex
+    function of the height) and glue `C` to `f(V'')`, or use the overlap lemma.
+
 ## 11. The segment is separated for `e^z + εe^{2z}`; Lemma G for the class (2026-11-22, added)
 
 The §10 remark "the class" asked whether the segment is a *separated* fundamental arc for the test map

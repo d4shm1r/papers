@@ -45,7 +45,7 @@ target is `𝒦_DW`, `~/book/lab/selection-dw.pdf`).
 | clause | status 2026-10-21 | feeds (register / record) | owed |
 |---|---|---|---|
 | **S1** | exp and affine conjugates: **LEAN** (`kneser_diamond_data`, `exists_unique_diamondChart_affine_exp`). `bˣ`: **LEAN + Arb on `[1.9, 4.75]`** (2026-11-07 for `[2.3, 4.5]`, 2026-11-19 for `[4.5, 4.75]` and `[2.21, 2.3]`, 2026-11-20 for `[1.9, 2.21]`; instance on `[1.9, 4.75]` by `OcacBase.Bridge.kneserInput_base_19`; `~/ocac_base` 06cf31f: X8aChart/X8aDiamond proved for every `KneserInput`, collar band + Q1 certified by `collar_cert.py`); open elsewhere, split 2026-11-19 into S1-port (Lean, entry n ≠ 1), S1-cert on compacts, Lemma T (transition bases `β_n`, where the margins vanish), Lemma P (parabolic edge, research), Lemma H (`[e^{π/2}, b⋄]`), `~/book/record/KNESER-INPUT.md` §"S1 off [2.3, 4.5]". **False for all `b > η`** (2026-10-26): for `ln b > exp(π + exp π)` no fixed point carries an admissible exponent, **LEAN** `not_admissibleEndExponent_cpow` (`OCAC/LargeBaseNoDisc.lean`); at the forced end already for `ln b > 1.99551·10¹¹` (NUM) | **B5** (X8a port done in `ocac_base`; X3–X7, X9); H (closed) | (i) S1-port for n ≠ 1; (ii) the window's thin ends `(1.88394, 1.9)` and `(4.75, e^{π/2})` (Lemma T at β₁, β₀; no finite run reaches them); (iii) Lemmas T, H, P (P is the research piece); until P, D-END-1 (a) = S1 on the certified compacts |
-| **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND at every `b > e^{1/e}`** (2026-11-21, `plan/LEMMA-P-GATE.md` Cor 9.4): the segment `[x*, L]` is a fundamental arc (Thm 9.3), and a fundamental arc gives S2 (Thm 9.1), with no existence, column or disc needed. Earlier: given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. `𝒦_DW`: ⇐ the Fundamental Arc Conjecture (open; the segment works numerically for `e^z + εe^{2z}`). Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading of LEMMA-P-GATE §9 and `thm:uniqueness-kdw`; the Fundamental Arc Conjecture on `𝒦_DW`; Lean `U_abs` optional for the end |
+| **S2** | exp: **HAND**, now written in the book (`~/book/monograph/chapters/selection-theorem.tex`, Thm `thm:uniqueness-exp`; source `band-lemma.pdf` Thm 9.3). `bˣ`: **HAND at every `b > e^{1/e}`** (2026-11-21, `plan/LEMMA-P-GATE.md` Cor 9.4): the segment `[x*, L]` is a fundamental arc (Thm 9.3, **LEAN 2026-11-25**, `OcacBase.Glue`), and a fundamental arc gives S2 (Thm 9.1), with no existence, column or disc needed. Earlier: given one chart with injective ψ (Thm 11.3), so X8aDiamond ⇒ ∃! on `[2.3, 4.5]`. `𝒦_DW`: ⇐ the Fundamental Arc Conjecture (open; the segment works numerically for `e^z + εe^{2z}`). Lean `U_abs` stated only. The route through (P∞) is **withdrawn** (LEDGER §118: (P∞) false for exp) | B5; LEDGER §95–105, §117–118 | independent reading of LEMMA-P-GATE §9 and `thm:uniqueness-kdw`; the Fundamental Arc Conjecture on `𝒦_DW`; Lean `U_abs` optional for the end |
 | **S3** | end forced on `𝒦_DW` ⊃ `𝒦_b`: **HAND** (`selection-dw.pdf` Thm 2.3); accessible pair for exp: **LEAN** (`goodDiamond_exp_end_im_le_pi`), for `bˣ` HAND (`second-pair.pdf`); affine naturality: **LEAN** (`diamond_affine_conj`). The axiomatic "only rule" statement is not yet written | R2 (e) criterion choice, `SELECTION.md` §§2–3 | write the characterisation as one theorem in *Framework* §`sec:diamond`, assembling the above; independent reading |
 | **S4** | (f) **NEW 2026-10-26**: the base axis ends, **LEAN** (threshold at the forced end NUM); same mechanism as (c)/(d) (`Re τ < 1`). (a) **THM** *Abel* Thm 3.3; (b) **THM** *Abel* Cor 6.3; (c) **THM** no chart on `(t*, 5.026) ∪ (8.315, ∞)` (*Framework* `prop:flowreach`), `t* = 4.44695` NUM; (d) **NUM only** (`|c₁| = 9.44·10⁻⁶`); a proof needs `pent_K` to exist | T (gaps only, not the second window); R2 (a), (c) for (d) | **decision D-END-2** below |
 
@@ -1138,3 +1138,79 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     - (B)/(BW)/(RG) are predicted false for `N ≳ 5·10⁷`.
     - Convergence holds on `|x| < |L|e^{−4.8·10⁻⁷}`, with predicted divergence on the thin annulus outside it.
   - The reduction is restated as Theorem B′, with (B_δ) + (B_pt) and the same proof. That pair is the proof target now.
+- 2026-11-24 (33) — **The top boundary, partly solved** (`MATRIX-SLOG.md` "The top boundary"; `plan/matrix_top.py`).
+  - Solved: b scales out of the eikonal, `ψ = x(L + G(bx^{β−1}))` with a UNIVERSAL G.
+    - Series to m = 50; singularity at `w* ≈ 0.032i`.
+    - Matches the data to 1e-3 for x ≲ 0.45.
+  - Refuted: "b = the singularity of G".
+  - NUM:
+    - Poisson top layer `s_{N−j} ≈ s_N(−νN)^j/j!`, `ν → ≈0.52`;
+    - `|s_N| ≈ |L|^{−N}e^{−0.2266N}/N`;
+    - the rows cancel ~290 digits between `(0.73N, 0.9N]` and `(0.9N, N]`.
+  - So b is fixed by a collective equilibrium problem on `(1/|L|, 1]`. Formulated, not solved.
+- 2026-11-24 (34) — **Lemma T by a slanted chord** (`~/book/record/KNESER-INPUT.md` 2026-11-24; `plan/lemma_t_slant.py`; NUM).
+  - Lemma G makes the lens move free: `Γ = [x*, L]` is a fundamental arc for every `x* > 0`.
+  - Frame with foot `x*` and puncture the first orbit point beyond it: nothing degenerates at `β_n`. k = 1 passes from ≈ 1.81 to b⋄
+    (β₀ margin 0.47; λ up to 1.99551·10¹¹, margins ≥ 0.30). k = 2 straddles β₁ at margin 0.48, k = 3 straddles β₂ at 0.47.
+    Calibrated: the vertical chord reproduces the certified 0.1547 at 1.9.
+  - So Lemma T (machine route) becomes finite S1-cert runs with slanted frames. Owed: slanted corner lemma, Q1 for the slanted
+    frame, a 2D test, and the Lean chord generalisation. Off the critical path (S1 holds by hand, Lemma G).
+- 2026-11-24 (35) — **The slanted frame passes the three checks** (`KNESER-INPUT.md` 2026-11-24 later; `plan/lemma_t_checks.py`,
+  `plan/lemma_t_deep.py`; NUM).
+  - Calibrated against the vertical chord at 1.9: Q1 radius 2.77e-4 (record 2.8e-4), margin 0.1587 (certified 0.1547).
+  - Corner: the tile stays in the rotated cone, cost 0.015 rad.
+  - 2D band: the interior stays inside the boundary range. Margins 0.11–0.13 (k = 1) and 0.48 (k = 2) at β₁, 0.73 at β₀.
+  - Q1: not-above holds. Two Lean changes: `etaB` in distance form (the radius form fails at 1.86), and "above the line" for Re L < 0.
+  - Band at the true Q1 radius `≈ e^{−λ}/2λ²` holds to b⋄ (u-margin ≥ 0.37).
+  - Next for the machine route: Lean chord-as-data plus `collar_cert.py` parametrised, then runs on (4.75, e^{π/2}] and [1.85, 1.9].
+- 2026-11-24 (36) — **Lean: the slanted frame's certificate layer** (`~/ocac_base/OcacBase/Port/Slant/`, 4 modules, compile;
+  record `KNESER-INPUT.md` 2026-11-24 night).
+  - The chord is data only in the certificate layer. `NoZeroReturn` is transferred to the vertical tile (`noZeroReturn_of_slant'`,
+    one-step relation `oneStepA` proved), so the ocac_2 pipeline is reused unchanged.
+  - `diamondExistsN_of_slant_certificate`: band on the excised slanted tile, plus Q1 with `etaB` in distance form, gives ⋄.
+  - Owed: the slanted Frame (band from collar), `collar_cert.py` parametrised, the runs.
+- 2026-11-24 (37) — **The slanted frame in Lean; correction on β₀** (`KNESER-INPUT.md` 2026-11-24 late).
+  - `Slant/Frame.lean` (band on the line-cut half-disk from a collar certificate) and `Slant/Corner.lean` (corner lemma), then
+    **`diamondExistsN_of_slant_collar`**: slanted collar plus Q1 gives ⋄. No chord, room measured from the foot.
+  - NUM margins at β₁: 0.113 (x* = 0.95).
+  - Correction: the β₀ end needs a right tilt, hence `diskLog` past ‖L‖; the left-tilt machinery covers the β₁ end only.
+  - Owed for β₁: `collar_cert.py` for `CollarArgS`, (S) on (β₁, 1.9) in Lean plus an instance below 1.9, the run.
+- 2026-11-25 (38) — **The slanted certificate across β₁: CERTIFIED on [1.8839, 1.9]** (`~/ocac_base/numerics/slant_cert.py`,
+  `numerics/slant_logs/`; record `KNESER-INPUT.md` 2026-11-25).
+  - 644 cells, gap-free, minimum margin 0.1088, on the cell containing β₁ = 1.8839388747.
+  - Band region cut at Re z ≤ X = 1.85: at β₁ the arc foot is q₁ = f(1), where χ is singular. The tile lies in Re z < X
+    (`slantTile_re_lt`), which also gives Q1's distance condition.
+  - Lean `diamondExistsN_of_slant_collar` revised for the cut.
+  - Left for S1 by machine on (β₁, 1.9): (S) and a `KneserInput` instance below b = 1.9. Either down to an explicit b₁ (gap about
+    10⁻⁶), or monotone in b.
+- 2026-11-25 (39) — **S1 for bˣ by Lean + Arb on [1.88394, 4.75]** (`Slant/Low.lean` (S) for λ ≥ 0.6333653;
+  `Bridge.kneserInput_base_b1`; slanted run on [1.8839, 1.9]).
+  - The machine window now reaches within 1.1·10⁻⁶ of β₁.
+  - Still open on the window: (β₁, 1.88394) (a monotone (S)) and (4.75, e^{π/2}) (right tilt).
+- 2026-11-25 (40) — **Lemma G and Theorem 9.3 in Lean, at every base** (`~/ocac_base/OcacBase/Glue/`: `FixedPoint`, `LemmaG`, `LemmaGBase`,
+  `Slices`; uncommitted; record `plan/LEMMA-P-GATE.md` §10, note 2026-11-25).
+  - `lemmaG_base`: for every `λ = ln b > 1/e` and `x* > 0`:
+    - `C` is nonempty, `C ⊂ H₀`, and `f(C) ∩ H̄₀ = ∅`, so `f(C) ∩ C = ∅`;
+    - `fΓ ∩ Γ = {L}`;
+    - `C` lies in the strip `0 ≤ λ Im z ≤ π`, and `f` is injective there.
+  - `gΓ` is a graph over the height (`Slices`), so `C = int J`.
+  - Audit: 715 theorems pinned on the three standard axioms (47 new). `scripts/gen_audit.py` now also collects `Glue/`.
+  - The proof needs no Jordan curve theorem and no convex hull. `C` is defined by its slices, and `f(C)` lies beyond the line by
+    `σ(ρu) = x* Im L (1 − ρ)`, `ρ > 1`.
+  - Verification levels: S2's Thm 9.3 (thm:farc part 2) and S1's Lemma G (thm:exist-glue part 1) move from HAND to LEAN.
+  - Still by hand: the gluing (Thm 9.1 Steps 3–8, Thm 10.1), which carries S1 and S2 off [1.88394, 4.75].
+  - Next: the fibre hypothesis of `SqrtDescent` from Lemma G.
+- 2026-11-25 (41) — **The fibre core of Thm 9.1 (Steps 1–6) in Lean, at every base** (`~/ocac_base/OcacBase/Glue/`: `Telescope`, `Koenigs`,
+  `Region`, `Jump`; uncommitted; record `plan/LEMMA-P-GATE.md` §10, note "later").
+  - `fibre_core_base`: for every `λ > 1/e` and `x* > 0` there are a Koenigs function `χ` of `g` on `ℍ` and `ℓ ≠ 0` with `e^ℓ = λL`.
+    For the branch `lχ = Log((z − L)/d) + Φ + Log d`, cut along `Γ`:
+    - the raw jump `lχ∘f − lχ` is `ℓ − 2πi` on `F = C ∪ Γ°` and `ℓ` on `O`;
+    - `exp(2πi lχ/ℓ)` is injective on `F`.
+  - This is the injectivity of the glued map (`ψ_Γ` injective mod ℤ). The proof needs neither `ℓ = ℓ_ℝ` nor the disc.
+  - Topology without the Jordan curve theorem: `F` and `O` are shown preconnected by explicit paths.
+  - Audit: 795 theorems pinned on the three standard axioms (80 new).
+  - Owed for `SqrtDescent`:
+    - (a) the forward-ray branch `û` on `D = F ∪ f(V)` and the deck relation `h∘f = h`;
+    - (b) the fibres on `D`;
+    - (c) the remaining descent hypotheses: square roots on `D`, the cusp at `L`, `0 ∉ h(D)`.
+  - Then come the uniformisation (Step 7) and Thm 10.1.

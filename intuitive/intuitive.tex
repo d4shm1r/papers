@@ -413,8 +413,11 @@ would perturb around this explicit approximant.
 \begin{remark}[the amplitude, and a caveat for the uniform bounds]
 \NUM The amplitude converges to $b_\infty\approx0.1208\,i$ ($\Re b\approx-0.195/\sqrt N$). To first order the WKB form is the
 error law: with $A_L=\lim_{z\to L}(1-z/L)^\beta e^{-2\pi ia(z)}=-1.104-11.786i$ one has $\overline{c_\infty}=2b\Gamma(\beta)/(LA_L)$.
-This predicts $c_\infty=-0.1354+0.0410i$, against the measured $-0.1368+0.0352i$. The amplitude is fixed by the truncation: the
-top coefficients must cancel the end terms $s_Nk^n/n!$, which is an equilibrium problem we have not solved.
+This predicts $c_\infty=-0.1354+0.0410i$, against the measured $-0.1368+0.0352i$. The amplitude is fixed by the truncation. Writing $\psi=x(L+G(w))$ with $w=bx^{\beta-1}$ removes $b$ from the eikonal and leaves
+one universal series $G=w-(0.0308+6.960i)w^2-(85.08-0.70i)w^3+\dots$, which has radius $\approx0.032$. Its singularity is not at
+$b$. Near $k=N$ the coefficients form a real alternating layer $s_{N-j}\approx s_N(-\nu N)^j/j!$ with $\nu\approx0.52$ and
+$|s_N|\approx|L|^{-N}e^{-0.2266N}/N$. The rows show cancellations of about $290$ digits between $k\in(0.73N,0.9N]$ and
+$(0.9N,N]$. So $b$ is fixed by a collective equilibrium problem on $(1/|L|,1]$, which we have not solved.
 
 \emph{Formally}, the first-order term has $\Re\varphi(x)=|b|x^{\kappa+1}\cos(\arg b+\Im\beta\log x)$. This changes sign as
 $\log x$ varies, so no $b\neq0$ keeps $\Re\varphi\ge0$ on $(0,1]$. For $b\approx0.12i$ one gets $\Re\varphi<0$ on

@@ -689,3 +689,41 @@ Then `a_N → a` locally uniformly on `|x| < |L|e^{−δ}`.
 The proof: a diagonal subsequence; the limit bound from (B_pt), then Theorem A; row-wise domination by
 `C_δk^{c+n}(e^δ/|L|)^k/n!`. The WKB picture is consistent with (B_δ) for every `δ ≥ δ₀`, and with (B_pt), since
 `h_k → 1` for fixed k. Theorems S and R should be restated the same way. The target for a proof is (B_δ) + (B_pt), not (B).
+
+## The top boundary (2026-11-24; `matrix_top.py`): partly solved
+
+**1. The bulk is universal; b scales out (solved, formal + NUM).**
+- With `ψ = x(L + G(w))`, `w = b x^{β−1}`, the eikonal becomes an equation in w alone:
+
+      V·(L + G(wV^{β−1})) = L + G(w) + V(log V − 1),     V = L + G + (β−1)wG',     G = w + g₂w² + …
+
+- The linear coefficient at order m is `L^{1−m} − 1 ≠ 0`, so G is unique: `g₂ = −0.0308−6.960i`, `g₃ = −85.08+0.70i`, …
+  (computed to m = 50).
+- G has radius `|w*| ≈ 0.0324` (Domb–Sykes), with the singularity on the ray +i.
+- With the measured b, `b_eff(x) = bG(w)/w` matches the data to ~10⁻³ for x ≲ 0.45, with no further parameter.
+- So the whole bulk profile is **one universal function G and one number b**.
+
+**2. b is NOT the singularity of G.** `w* ≈ 0.032i` while `b ≈ 0.121i`, although both lie on the ray +i. The real path
+`w(x) = b x^{β−1}` spirals past `w*` (at x ≈ 0.68, 0.4 rad off its ray) and ends at `w = b`. (That conjecture is refuted.)
+
+**3. Top layer (NUM).**
+- Near k = N the coefficients are real and alternating, with **`s_{N−j} ≈ s_N(−λ)^j/j!`**, `λ = νN`.
+  - `ν` = .621, .550, .535, .526 at N = 200 … 600, decreasing, limit ≈ 0.51–0.52.
+  - The top coefficient has `|s_N| ≈ |L|^{−N}e^{−0.2266N}/N`, stable to 3 digits from N = 200 on.
+- The two complex branches (phase `±Im L` per step) give way to one real branch (phase π). A turning point lies near x ≈ 0.9.
+
+**4. The top is a collective cancellation, not a local layer (NUM).**
+- In row `n ≥ N/2` the partial sums over `k ∈ (0.73N, 0.9N]` and `(0.9N, N]` are each ≈ 10¹⁴⁸ (N = 600). They cancel to
+  `|s_n| ≈ 10⁻⁴⁵ … 10⁻¹⁴²`, about 290 digits.
+- The Poisson layer alone would leave `e^{0.26N}`.
+- So the coefficients on the saddle-free region `x ∈ (1/|L|, 1]` must make the moments `Σ_k s_k (k/N)^n`, `n ∈ [y_a N, N)`,
+  cancel collectively. That is a weighted Chebyshev / equilibrium problem on that interval, and its solution fixes `ν`, `|s_N|`,
+  and through the matching at `x = 1/|L|`, b.
+
+**Status.**
+- Solved: the bulk (G universal; one free constant b).
+- Measured: the top (Poisson layer, `ν ≈ 0.52`, `|s_N|` rate 0.2266).
+- Formulated, not solved: the equilibrium problem fixing b. Its natural tool is the g-function of a Riemann–Hilbert analysis
+  for the moment problem with nodes `k/N` on `(1/|L|, 1]`.
+- The coefficients cached at 110 digits cannot resolve the row cancellations (≈ 290 digits needed). A numerical study of the
+  top needs `str(400)`-digit caches.
