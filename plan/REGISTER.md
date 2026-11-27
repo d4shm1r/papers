@@ -1232,3 +1232,10 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     bounded, and `Im ℓ > 0`.
   - `deck_cusp_base` packages this with `deck_base`. Of the descent hypotheses, `hgh`, `hgc`, `hv₀` and `hlim` are now done.
   - Owed: `hfib` (b); `D` open with square roots; `hloc` on `f(V)`; `E`, `hgcl`, `hDc`; `hcusp`.
+- 2026-11-28 (45) — **`D`, `E` and `hfib` in Lean, at every base** (`~/ocac_base/OcacBase/Glue/Descent.lean`; record
+  `plan/LEMMA-P-GATE.md` §10).
+  - `E = C`, `D = C ∪ Γ° ∪ f(C)`. The thin `V` is not needed for the descent, because `h(D) = h(F)`.
+  - The key lemma is `C = {σ > 0, 0 < Im < Im L, σ∘f < 0}`, which makes `C`, `f(C)` and `D` open.
+  - `hfib`: one deck step back from `f(C)`, then injectivity on `F`.
+  - `descent_core_base` holds all the descent hypotheses but four.
+  - Owed: `hsqD` (square roots on `D`), `hloc`, `hDc`, `hcusp`.

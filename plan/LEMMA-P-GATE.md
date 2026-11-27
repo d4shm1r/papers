@@ -770,6 +770,25 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
   `F ∪ f(F)`. **Still owed:** (b) the fibres `hfib`; `D` open, `HasHolomorphicSqrt D`, local injectivity `hloc` on `f(V)`;
   `E` preconnected with `L ∈ closure E` and `hgcl`; `hDc`; `hcusp`.
 
+**Lean, 2026-11-28: `D`, `E` and the fibre hypothesis, at every base** (`~/ocac_base/OcacBase/Glue/Descent.lean`; no `sorry`).
+
+- **The choice.** `E = C` and `D = F ∪ f(C) = C ∪ Γ° ∪ f(C)`, with deck step `f`, `c = L`, `v₀ = 0`.
+  - Since `h(fv) = h(v)`, `h(D) = h(F)` for any `V ⊆ C` used in place of `C`.
+  - So the thin collar `V` of Thm 10.1 is not needed for the descent, and `V = C` is the simplest choice.
+- **The open description of `C`** (`mem_C_iff_open`): `C = {σ > 0, 0 < Im z < Im L, σ(fz) < 0}`. By the polar identity, a point
+  level with `gΓ` lies right of it iff `f` puts it beyond `l`. Hence `C` is open, `f(C) = slitPlane ∩ g⁻¹(C)` is open, and `D` is
+  open. At `p ∈ Γ°`, a nearby point lies in `C`, `Γ°` or `f(C)` according to the sign of `σ`.
+- **`hfib`** (`KData.fib`): every `z ∈ D` is one deck step from a point of `F` with the same `h`-value. `h` is injective on `F`, so
+  `h z = h z'` forces `z ~ z'`.
+- **Also proved:** `hcE` (`L ∈ closure C`, via `Γ°`), `hgcl`, `L ∉ D`, holomorphy of `h` on `D`.
+- **Packaged:** `descent_core_base` holds every hypothesis of `hasHolomorphicSqrt_of_descent` except four.
+- **Still owed:**
+  - `hsqD`, square roots on `D`. `D` is two triangles glued along `Γ°`. Either an overlap lemma for `C ∪ (collar of Γ°)` and
+    `f(C)`, or star-shapedness.
+  - `hloc`. On `C` and on `f(C)` it follows from injectivity. At `p ∈ Γ°`, use that `p ≠ g p`.
+  - `hDc`: `D ∩ B(L, ρ)` preconnected for every `ρ`.
+  - `hcusp`: every point near `0` is `h` of a point of `D` near `L`.
+
 ## 11. The segment is separated for `e^z + εe^{2z}`; Lemma G for the class (2026-11-22, added)
 
 The §10 remark "the class" asked whether the segment is a *separated* fundamental arc for the test map
