@@ -1239,3 +1239,6 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   - `hfib`: one deck step back from `f(C)`, then injectivity on `F`.
   - `descent_core_base` holds all the descent hypotheses but four.
   - Owed: `hsqD` (square roots on `D`), `hloc`, `hDc`, `hcusp`.
+- 2026-11-28 (46) — **`hloc` in Lean** (`Glue/Descent.lean`, `KData.loc`).
+  - Equal `h`-values on `D` mean the points are equal or `g`-related. `D` has no `g`-fixed point, so a small ball misses `g` of itself.
+  - Descent owes `hsqD`, `hDc`, `hcusp`.

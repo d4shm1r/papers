@@ -785,7 +785,9 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
 - **Still owed:**
   - `hsqD`, square roots on `D`. `D` is two triangles glued along `Γ°`. Either an overlap lemma for `C ∪ (collar of Γ°)` and
     `f(C)`, or star-shapedness.
-  - `hloc`. On `C` and on `f(C)` it follows from injectivity. At `p ∈ Γ°`, use that `p ≠ g p`.
+  - ~~`hloc`~~ **done 2026-11-28** (`KData.loc`). Equal `h`-values on `D` mean `z = z'`, `z = g z'` or `z' = g z` (`eq_or_eq_g`).
+    No point of `D` is `g`-fixed (`g_ne_self`), so by continuity of `g` a small ball in `D` misses `g` of itself
+    (`exists_ball_sep`). `descent_core_base` now includes `hloc`.
   - `hDc`: `D ∩ B(L, ρ)` preconnected for every `ρ`.
   - `hcusp`: every point near `0` is `h` of a point of `D` near `L`.
 
