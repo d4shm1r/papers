@@ -827,6 +827,58 @@ no `sorry`).
   The ball is convex, so the broken segments stay in `B(L, ρ)`.
 - **Packaged.** `descent_base_loc` holds every hypothesis of the local descent except `hsqD`. **Only `hsqD` (square roots on `D`)
   is left.**
+
+**Lean, 2026-11-28 (last): `hsqD`, and the descent closed at every base** (`~/ocac_base/OcacBase/Glue/StarConvex.lean`; no `sorry`).
+
+- **Numerics first** (`plan/descent_star_check.py`, `plan/descent_convex_check.py`). For `λ ∈ [1/e + 10⁻³, 10⁵]` and
+  `x*/|L| ∈ [0.05, 10]`, `C` and `f(C)` are each convex, and `D` is star-convex about every point of `Γ°`. Controls: centres
+  outside `D` fail, and centres inside `C` near `gΓ` fail at large `λ`.
+- **`C` is convex** (`convex_Ct`). With `u = λ Re z`, `v = λ Im z`, `α = arg d`, the identity
+  `σ(fz) = x* Im L − e^u |d| sin(α − v)` holds (`σ_f_formula`). On the heights of `C`, `α − v ∈ [0, π]`, because `α > y`. So the
+  condition `σ(fz) < 0` is a superlevel set of `e^u·(concave)`, and it is convex by the concavity of `sin` and the convexity of
+  `exp`.
+- **`f(C)` is convex** (`convex_Tt`). In polar form `ζ = e^{u+iv}`, `f(C)` is the intersection of:
+  - `{σ < 0}`;
+  - the sector `0 < v < y`, with `y < π`;
+  - the inside of the log spiral `u < λx* + v(Re L − x*)/Im L`.
+
+  The spiral region is convex. Each of its points lies strictly inside the tangent half-plane in every direction within `π`. This
+  is `e^X(b sin θ − cos θ) + 1 > 0` for `X < bθ`, `|θ| < π` (`spiral_key`), from
+  `ψ(θ) = e^{bθ}(b sin θ − cos θ) + 1 ≥ 0`, `ψ′ = e^{bθ}(1 + b²) sin θ` (`spiral_psi_nonneg`).
+- **`D` is star-convex about `w(1/2)`** (`starConvex_D`). Points of `Γ°` satisfy both pieces' inequalities: `fΓ` is beyond `l`,
+  and `gΓ ⊂ H₀`. Then `OCAC.hasHolomorphicSqrt_of_starConvex` gives `hsqD`.
+- **`hasHolomorphicSqrt_quotient_base`:** for every `λ > 1/e` and `x* > 0`, `h(D) ∪ {0}` has holomorphic square roots. Its axioms
+  are `propext`, `Classical.choice`, `Quot.sound`. **Thm 9.1's descent is machine-checked at every base.**
+- **Next: Step 7.** Riemann-map `V = h(D) ∪ {0}` (done below).
+
+**Lean, 2026-11-28: Step 7, the quotient uniformised by the punctured disc** (`~/ocac_base/OcacBase/Glue/RiemannMap.lean`; no `sorry`).
+
+- **`V ≠ ℂ`** (`KData.V_ne_univ`). This is the soft argument of ocac_2 `Q2FromFibres`; no bound on `|h|` is used. Take a real
+  `x₀ ∈ (0, 1) ∩ (g x*, x*)`, which needs `x* < e^λ`.
+  - *The continuation.* Since `g x₀ < 0`, `g∘g` continues across `x₀` as `G₂ = (Log(−g z) + iπ)/λ` (`g_g_eq_G2`). So
+    `χ = (λL)²·χ∘G₂` continues `χ`, and the continuation is nonzero because `Im G₂ x₀ = π/λ > Im L`.
+  - *The limit.* On a half-disc at `x₀`, `Φ` equals a holomorphic log of the continued `χ/(z − L)`, up to a constant. So
+    `h → c ≠ 0` as `z → x₀` from `ℍ` (`exists_boundary_limit`).
+  - *`c ∉ V`.* If `c = h(p)`, then `h` is open at `p`, so `h(z) = h(q)` for `z ∈ C` near `x₀` and `q` near `p`. By `eq_or_eq_g`,
+    `q ∈ {z, g z, f z}`, and all three have small `Im`.
+- **`V` is open and preconnected** (ocac_2 cusp lemmas, `D` star-convex) and has square roots (the descent). So ocac_2's
+  `riemannMapNormalized_of_hasHolomorphicSqrt` gives `φ : V → 𝔻`, biholomorphic with `φ(0) = 0`.
+- **`riemannMap_quotient_base`.** For every `λ > 1/e` and `0 < x* < e^λ`, `Ψ = φ∘h` satisfies:
+  - `Ψ` is holomorphic on `D`;
+  - `Ψ∘f = Ψ` on `C`;
+  - `Ψ` is injective on `F`;
+  - `Ψ(D) = 𝔻∖{0}`;
+  - `Ψ → 0` at `L`.
+
+  So the glued annulus `S = F/∼` is conformally `𝔻∖{0}`, with the `L`-end as the puncture. This is the Lean form of Steps 4 and 7.
+- **The restriction `x* < e^λ`** (that is, `g x* < 1`) only serves to place `x₀` with `g x₀ < 0`. For S1 we choose `x*`. Any `x*`
+  would work with more iterates of `g` before the orbit turns negative.
+- **What Thm 10.1 still needs.** Define the chart from `Ψ`:
+  - `A = log Ψ/(2πi)` on `D`, with `A∘f = A + 1` (the winding of `Ψ` along one deck step);
+  - realness: `|Ψ| → 1` on the real fundamental interval, which is the boundary correspondence at the real end;
+  - the ⋄-goodness conditions (T1)–(T3) on `U`.
+
+  The realness is the next real analytic input.
 - **Mathlib note.** In this build (ocac_2 toolchain v4.29), `ContinuousSMul ℝ ℂ` and `IsBoundedSMul ℝ ℂ` do not synthesize, even
   with `import Mathlib`, although `NormedSpace ℝ ℂ` does. So `Convex.isPreconnected` is unusable on `ℂ`. Segments are handled as
   images of `[0, 1]` (`isPreconnected_segment_C`).

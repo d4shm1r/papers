@@ -1256,3 +1256,19 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     distance bounds.
   - `descent_base_loc` holds every hypothesis of the local descent except `hsqD`.
   - Mathlib caveat: `ContinuousSMul ℝ ℂ` fails to synthesize in this build.
+- 2026-11-28 (49) — **`hsqD` in Lean; the descent of Thm 9.1 is closed at every base** (`~/ocac_base/OcacBase/Glue/StarConvex.lean`;
+  record `plan/LEMMA-P-GATE.md` §10; numerics `plan/descent_star_check.py`, `plan/descent_convex_check.py`).
+  - `C` is convex, by the concavity of `sin` and the convexity of `exp`.
+  - `f(C)` is convex: a sector intersected with the inside of a log spiral, by the tangent half-plane inequality `spiral_key`.
+  - So `D` is star-convex about `w(1/2)`, and holomorphic square roots exist on `D`.
+  - **`hasHolomorphicSqrt_quotient_base`** (standard axioms): `h(D) ∪ {0}` has holomorphic square roots, for every `λ > 1/e` and
+    `x* > 0`.
+  - Next: Step 7, the Riemann map of `V = h(D) ∪ {0}` (open, preconnected, `≠ ℂ`); then the puncture at `L`; then Thm 10.1.
+- 2026-11-28 (50) — **Step 7 in Lean: the quotient is the punctured disc** (`~/ocac_base/OcacBase/Glue/RiemannMap.lean`; record
+  `plan/LEMMA-P-GATE.md` §10).
+  - `V ≠ ℂ` by ocac_2's soft argument: `h` has a nonzero limit at a real `x₀ ∈ (0,1)`, via the second branch `G₂` of `g∘g`; and
+    the deck class of a point near the real axis stays near the real axis.
+  - `riemannMap_quotient_base`, for `λ > 1/e` and `0 < x* < e^λ`: `Ψ = φ∘h` is holomorphic on `D`, `f`-invariant, injective on
+    `F`, onto `𝔻∖{0}`, and `→ 0` at `L`.
+  - Next (Thm 10.1): the Abel chart `A = log Ψ/2πi`, its realness on the real fundamental interval (boundary correspondence), and
+    (T1)–(T3).
