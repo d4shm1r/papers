@@ -1272,3 +1272,16 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     `F`, onto `𝔻∖{0}`, and `→ 0` at `L`.
   - Next (Thm 10.1): the Abel chart `A = log Ψ/2πi`, its realness on the real fundamental interval (boundary correspondence), and
     (T1)–(T3).
+- 2026-11-28 (51) — **Thm 10.1 scoped; the normalised chart in Lean** (`~/ocac_base/OcacBase/Glue/NormChart.lean`; record
+  `plan/LEMMA-P-GATE.md` §10).
+  - `normChart_base`: `A = û + G(h)/2πi` is holomorphic on `D`, satisfies `A∘f = A + 1` on `F`, is injective mod `ℤ`, has
+    `Im A > 0`, covers the upper half-plane, and has `A − û` bounded near `L` (T3) and `Im A → ∞` at `L`.
+  - Owed: (b) `|Ψ| → 1` on the real interval, by compactness and `eq_or_eq_g`, on paper.
+- 2026-11-28 (52) — **Thm 10.1 part (b) in Lean** (`Glue/NormChart.lean`: `tendsto_norm_one_of_fibres`; `normChart_base` extended).
+  - On the real fundamental interval, including the puncture-class point `0`, `Im A → 0` from `ℍ`, and nearby points of `ℍ` lie
+    in `C`.
+  - The proof uses compactness and the fibre fact `Ψ⁻¹Ψ(z) ⊆ {z, f z}` for `z ∈ C`; no boundary continuation of `h`.
+  - Left for Thm 10.1: (c) harmonic reflection (the Mathlib gap), then (d) the assembly.
+  - The real gap is (c), **harmonic reflection**: Mathlib lacks the Dirichlet problem on a disc, and ocac_2's `ReflectionGluing`
+    assumes continuity.
+  - Then (d): the region `U`, `Criterion1`, `OrbitClosed`, `EndProper`, and the TK-model comparison.

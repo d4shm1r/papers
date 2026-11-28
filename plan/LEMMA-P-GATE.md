@@ -879,6 +879,56 @@ no `sorry`).
   - the ⋄-goodness conditions (T1)–(T3) on `U`.
 
   The realness is the next real analytic input.
+
+**Lean, 2026-11-28: Thm 10.1 scoped; part (a), the normalised chart, done** (`~/ocac_base/OcacBase/Glue/NormChart.lean`; no `sorry`).
+
+- **The target.** ocac_2 `GoodDiamond F q ψ D U d α` requires:
+  - `U` open, preconnected, conjugation-closed and meeting `ℝ`;
+  - `α` a `DiamondChart`: `Criterion1` (D1–D4) on `U`, **real on `U ∩ ℝ`**, and `α − ψ` bounded near `q` on `D` (T3);
+  - `OrbitClosed` and `EndProper`.
+
+  `Criterion1` needs `α` holomorphic on an open `U` containing real points. So the chart must be **continued across the real
+  fundamental interval** `(g x*, x*)`.
+- **(a) Done: `normChart_base`.** For `λ > 1/e` and `0 < x* < e^λ`, let `A = û + G(h)/2πi`, where `e^G = dslope φ 0` is taken
+  through the Riemann map (ocac_2 `exists_log_of_riemannMap`). Then:
+  - `A` is holomorphic on `D`;
+  - `A∘f = A + 1` on `F`, with no winding integer;
+  - `A` is injective mod `ℤ` on `F`;
+  - `Im A > 0` on `D`;
+  - `A(F) + ℤ` is the whole upper half-plane;
+  - `A − û` is bounded near `L`;
+  - `Im A → +∞` at `L`.
+- **(b) DONE in Lean, 2026-11-28** (`tendsto_norm_one_of_fibres`; `normChart_base` now concludes it). At every `x` of the real
+  interval `(g x*, x*)`, including the puncture-class point `0`, points of `ℍ` near `x` lie in `C`, and **`Im A → 0` as `z → x`
+  from `ℍ`**. No boundary continuation of `h` is used.
+  - The abstract lemma: let `Ψ = φ∘h` map `D` onto `𝔻∖{0}` and be open at every point of `D`, and let its small values be
+    attained only near `L` (`hcusp` through `φ⁻¹`). Then `|Ψ| → 1`.
+  - Its key input is the fibre fact: for `z ∈ C`, the fibre of `Ψ` lies in `{z, f z}`, since `h` is injective on `F` and a point
+    `f c ∈ f(C)` has `h(f c) = h(c)`. So `g z` never enters, and `x = 0` needs no special case.
+  - The compactness step: cover the annulus `{δ ≤ |w| ≤ r}` by finitely many `Ψ(B(pᵢ, Im pᵢ/2))`. Then `Im z, Im f z → 0` keep the
+    fibre point out of every `B(pᵢ, ·)`.
+  - The earlier sketch below is superseded:
+  - Cover `φ⁻¹({r₀ ≤ |w| ≤ r})` by finitely many `h(B_v)`, where the balls `B_v ⊂ D` are centred in `F`, have `Im > m`, and lie
+    below `Im L + δ`.
+  - Small values of `|Ψ|` are attained only near `L` (`hcusp`).
+  - For `z → x` from `ℍ`, all of `z`, `f z` and `g z` avoid the `B_v`: `Im z, Im f z → 0`; `Im g z → π/λ > Im L` if `x < 0`;
+    `|g z| → ∞` if `x = 0`; `Im g z → 0` if `x > 0`.
+- **(c) The real gap: harmonic reflection.** If `F` is holomorphic on an upper half-disc at a real point and `Im F → 0` on the
+  diameter, then `F` continues across, with `F(z̄) = conj F(z)`.
+  - Mathlib (in this build) has harmonic functions, their mean value property, and the Poisson formula for harmonic functions.
+    It does **not** have the Dirichlet problem on a disc: that the Poisson integral of continuous boundary data is harmonic and
+    attains its boundary values.
+  - ocac_2's `ReflectionGluing` assumes continuity across the arc, so it does not apply here.
+  - The plan: the Poisson integral as the real part of a Cauchy-type integral, which is holomorphic (Mathlib power series);
+    boundary convergence by an approximate-identity argument; then the odd-extension uniqueness via the maximum principle (Re of
+    a holomorphic function on the half-disc). This is self-contained and could be upstreamed to Mathlib.
+- **(d) Assembly.**
+  - Continue `A` by reflection to a conjugation-closed `U = C ∪ Γ° ∪ f(V) ∪ (g x*, x* + ε) ∪ conj`, as in hand Thm 10.1.
+  - Check `Criterion1` there (`covers` from (a), injectivity from (a) plus the hand (T1) case split, already in §10), then
+    `OrbitClosed` and `EndProper`.
+  - The model: `û` against the TK `ψ = log χ_N/log L_N` under `z ↦ λz` (the branch differs by a constant).
+  - The `D` of `GoodDiamond` must be our sector at `L`, not ocac_2's `KneserHalfDisk`. Comparing with the window results
+    (`DiamondExistsN`) then needs `diamond_unique` across the two models.
 - **Mathlib note.** In this build (ocac_2 toolchain v4.29), `ContinuousSMul ℝ ℂ` and `IsBoundedSMul ℝ ℂ` do not synthesize, even
   with `import Mathlib`, although `NormedSpace ℝ ℂ` does. So `Convex.isPreconnected` is unusable on `ℂ`. Segments are handled as
   images of `[0, 1]` (`isPreconnected_segment_C`).
