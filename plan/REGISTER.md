@@ -1242,3 +1242,17 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
 - 2026-11-28 (46) — **`hloc` in Lean** (`Glue/Descent.lean`, `KData.loc`).
   - Equal `h`-values on `D` mean the points are equal or `g`-related. `D` has no `g`-fixed point, so a small ball misses `g` of itself.
   - Descent owes `hsqD`, `hDc`, `hcusp`.
+- 2026-11-28 (47) — **`hcusp` in Lean, at every base** (`~/ocac_base/OcacBase/Glue/CuspCover.lean`; record `plan/LEMMA-P-GATE.md` §10).
+  - The sector `|arg(−sl z)| ≤ ¾ λ Im L` near `L` lies in `D`. The proof uses first-order expansions of `f` and `g` at `L`, with
+    uniform margins from compactness; it needs `arg d > arg L`.
+  - Sheet choice: `exp(2πi W/ℓ) = ζ` with `W` in a band of height `Im ℓ`, and `Re W → −∞` as `ζ → 0`.
+  - `χ` is a local homeomorphism at `L`, so `−e^W = χ z` for some `z` near `L`. The `Im` bounds force the branch `j = 0`.
+  - `descent_base` holds every descent hypothesis except `hsqD` and `hDc`.
+- 2026-11-28 (48) — **`hDc` in local form, in Lean, at every base** (`~/ocac_base/OcacBase/Glue/SqrtDescentLoc.lean`, `Glue/LocalConn.lean`;
+  record `plan/LEMMA-P-GATE.md` §10).
+  - The descent uses `hDc` only at one small radius. `hasHolomorphicSqrt_of_descent_loc` is ocac_2's proof with local
+    preconnectedness at `L`; ocac_2 is unchanged.
+  - `locConn_D`: points of `D` near `L` join `Γ°` by a horizontal segment (from `C`) or a radial one (from `f(C)`), with exact
+    distance bounds.
+  - `descent_base_loc` holds every hypothesis of the local descent except `hsqD`.
+  - Mathlib caveat: `ContinuousSMul ℝ ℂ` fails to synthesize in this build.

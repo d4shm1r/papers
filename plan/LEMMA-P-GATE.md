@@ -789,7 +789,47 @@ one-sided neighbourhood of `gΓ ∪ {g x*}`. With Cor 9.4, `𝔄⋄[bˣ]` exists
     No point of `D` is `g`-fixed (`g_ne_self`), so by continuity of `g` a small ball in `D` misses `g` of itself
     (`exists_ball_sep`). `descent_core_base` now includes `hloc`.
   - `hDc`: `D ∩ B(L, ρ)` preconnected for every `ρ`.
-  - `hcusp`: every point near `0` is `h` of a point of `D` near `L`.
+  - ~~`hcusp`~~ **done 2026-11-28** (`Glue/CuspCover.lean`, `KData.cusp`; packaged in `descent_base`). See the note below.
+
+**Lean, 2026-11-28 (later): `hcusp`, the cusp covers a punctured disc** (`~/ocac_base/OcacBase/Glue/CuspCover.lean`; no `sorry`).
+The route is that of `OCAC.KneserCuspCover`, with the half-disk replaced by a sector.
+
+- **The sector lies in `D`** (`sector_subset_D`). In `s = (z − L)/d`, `Γ` is the negative real axis. Near `L`, every point with
+  `|arg(−s)| ≤ ¾ y` lies in `D`, where `y = λ Im L = Im ℓ`:
+  - `arg(−s) = 0`: on `Γ°`;
+  - `arg(−s) < 0`: in `C`, using `f z − L ≈ λL(z − L)`;
+  - `arg(−s) > 0`: in `f(C)`, using `g z − L ≈ (z − L)/λL`.
+
+  The four sign conditions have uniform margins on the closed arcs of directions (`exists_margin`, by compactness), and these
+  absorb the first-order errors. The margins need `arg d > y` (`arg_d_gt`), which follows from `Im(d/λL) = λx*·Im L/|λL|² > 0`.
+- **The sheet** (`exists_sheet`). For `ζ ≠ 0` there is `W` with `exp(2πi W/ℓ) = ζ` and `|Im W − θc| ≤ y/2`, and the exact
+  identity `y·Re W = Im W·Re ℓ + |ℓ|² log|ζ|/2π` holds. So `Re W → −∞` as `ζ → 0`.
+- **Inverting `χ`.** Since `χ′(L) = λ ≠ 0`, `χ` maps `𝓝 L` onto `𝓝 0`. So `−e^W = χ z` for some `z` near `L`. Then
+  `exp(lχf z) = −χ z = e^W` (`exp_lχf`), hence `lχf z = W + 2πij`. The bounds `|arg| ≤ π`, `|Im Φ z − Im Φ L| < y/4` and the
+  band force `j = 0`. Then `|arg(−sl z)| ≤ ¾ y`, so `z ∈ D`, and `h z = ζ`.
+- **The descent now owes exactly two hypotheses:** `hsqD` (square roots on `D`) and `hDc` (`D ∩ B(L, ρ)` preconnected for every
+  `ρ`).
+
+**Lean, 2026-11-28 (later still): `hDc`, in local form** (`~/ocac_base/OcacBase/Glue/SqrtDescentLoc.lean`, `Glue/LocalConn.lean`;
+no `sorry`).
+
+- **`hDc` as stated is global, and the proof only needs it locally.** ocac_2's descent asks `D ∩ B(L, ρ)` to be preconnected for
+  *every* `ρ`. Its proof uses this once, in `exists_tendsto_sqrt`, at one small radius, to fix the sign of the root near `L`. For
+  intermediate `ρ` the claim would need the global shape of `gΓ` and `fΓ` relative to `L`, which is not proved and not needed.
+- **The local descent.** `SqrtDescentLoc.hasHolomorphicSqrt_of_descent_loc` is ocac_2's proof with one change: for every `ρ` there
+  are `ρ′ > 0` and a preconnected `U` with `D ∩ B(L, ρ′) ⊆ U ⊆ D ∩ B(L, ρ)`. The global form implies this, with `U = D ∩ B(L, ρ)`.
+  ocac_2 is not modified.
+- **`locConn_D`.** Every `z ∈ D` near `L` is joined inside `D` to a point `p ∈ Γ°`, and then along `Γ` to a fixed `x₀ ∈ Γ°`:
+  - `z ∈ C`: by the horizontal segment in its slice, ending at `p = w(Im z/Im L)`. Here `|p − L| ≤ (|d|/Im L)|z − L|`.
+  - `z = f(c) ∈ f(C)`: by the radial segment `[w_t, z]`, which is the `f`-image of `c`'s slice. Here `z = R·w_t` with `R > 1`, and
+    `Im((z − L)·conj w_t) = (t − 1)x*·Im L` is exact, so `|w_t − L| ≤ ((x* + |d|)|d|/(x* Im L))|z − L|`.
+
+  The ball is convex, so the broken segments stay in `B(L, ρ)`.
+- **Packaged.** `descent_base_loc` holds every hypothesis of the local descent except `hsqD`. **Only `hsqD` (square roots on `D`)
+  is left.**
+- **Mathlib note.** In this build (ocac_2 toolchain v4.29), `ContinuousSMul ℝ ℂ` and `IsBoundedSMul ℝ ℂ` do not synthesize, even
+  with `import Mathlib`, although `NormedSpace ℝ ℂ` does. So `Convex.isPreconnected` is unusable on `ℂ`. Segments are handled as
+  images of `[0, 1]` (`isPreconnected_segment_C`).
 
 ## 11. The segment is separated for `e^z + εe^{2z}`; Lemma G for the class (2026-11-22, added)
 
