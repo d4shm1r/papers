@@ -919,6 +919,30 @@ no `sorry`).
     It does **not** have the Dirichlet problem on a disc: that the Poisson integral of continuous boundary data is harmonic and
     attains its boundary values.
   - ocac_2's `ReflectionGluing` assumes continuity across the arc, so it does not apply here.
+  - *Refined 2026-11-28.* ocac_2 **proves** `ReflectionGluing` (`SchwarzReflection.lean`, `reflectionGluing`), in its continuous
+    form. So (c) is exactly: from `Im A → 0` on the interval, get that `A` extends continuously, real on it. That step is harmonic
+    reflection of `v = Im A`. Its Lean pieces:
+    - (D) the Dirichlet problem on a disc. **Done 2026-11-28** (`~/ocac_base/OcacBase/Harmonic/Dirichlet.lean`,
+      `exists_dirichlet`; standard axioms). For `φ` continuous on the circle, `u = P φ` inside and `u = φ` on the circle is
+      harmonic inside and continuous on the closed disc.
+      - *Harmonic:* by partial fractions `(z−c)⁻¹·herglotz = 2(z−w)⁻¹ − (z−c)⁻¹`, so `P φ = Re(2C(w) − C(c))` with `C` the Cauchy
+        integral of `φ`, analytic by `hasFPowerSeriesOn_cauchy_integral`.
+      - *Kernel average 1:* `C ≡ 1` for `φ = 1`.
+      - *Boundary values* (`tendsto_poissonIntegral`): approximate identity, with `K ≤ 4(R² − |w−c|²)/δ²` away from `ζ₀`;
+    - (M) the weak maximum principle for harmonic functions, from Mathlib's mean value property. **Done 2026-11-28**
+      (`~/ocac_base/OcacBase/Harmonic/MaxPrinciple.lean`, `le_of_forall_mem_frontier_le`; also the minimum principle and
+      `eqOn_closure_of_eqOn_frontier`; standard axioms). The statement: `U` bounded and open, `u` harmonic on `U` and continuous
+      on `closure U`, no connectedness assumed. The set where the maximum is attained is open (mean value property, plus a
+      positive integral of `m − u` on a circle). A nonempty bounded open subset of `ℂ` is not closed, so the maximum is also
+      attained on `frontier U`;
+    - (S) the symmetry `P_ṽ(z̄) = −P_ṽ(z)` for odd `ṽ`. **Done 2026-11-28** (`~/ocac_base/OcacBase/Harmonic/Symmetry.lean`;
+      standard axioms). `poissonIntegral_conj`: for a real centre, `conj(circleMap θ) = circleMap(−θ)` and `K(w̄, ζ̄) = K(w, ζ)`,
+      then `θ ↦ −θ` and the period shift. `exists_dirichlet_odd`: the Dirichlet solution of odd data is odd on the closed disc and
+      vanishes at its real points;
+    - (R) the local assembly: `ṽ = P` on a disc centred on the axis, so `ṽ = Im K` with `K` holomorphic
+      (`exists_analyticOnNhd_ball_re_eq`), and `A − K` is a real constant (`is_constant_or_isOpen`).
+
+    Estimated 800–1300 lines, Kneser-free and upstreamable.
   - The plan: the Poisson integral as the real part of a Cauchy-type integral, which is holomorphic (Mathlib power series);
     boundary convergence by an approximate-identity argument; then the odd-extension uniqueness via the maximum principle (Re of
     a holomorphic function on the half-disc). This is self-contained and could be upstreamed to Mathlib.

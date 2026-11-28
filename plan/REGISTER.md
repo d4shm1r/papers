@@ -1282,6 +1282,20 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
     in `C`.
   - The proof uses compactness and the fibre fact `Ψ⁻¹Ψ(z) ⊆ {z, f z}` for `z ∈ C`; no boundary continuation of `h`.
   - Left for Thm 10.1: (c) harmonic reflection (the Mathlib gap), then (d) the assembly.
+- 2026-11-28 (53) — **Thm 10.1 (c), piece M: the weak maximum principle in Lean** (`~/ocac_base/OcacBase/Harmonic/MaxPrinciple.lean`;
+  Kneser-free, Mathlib-only).
+  - `le_of_forall_mem_frontier_le`, `ge_of_forall_mem_frontier_ge`, `eqOn_closure_of_eqOn_frontier`: on a bounded open `U`, for
+    `u` harmonic on `U` and continuous on `closure U`, with no connectedness assumed.
+  - Remaining for (c): D (Dirichlet problem on a disc), S (odd symmetry), R (assembly).
+- 2026-11-28 (54) — **Thm 10.1 (c), piece D: the Dirichlet problem on a disc in Lean** (`~/ocac_base/OcacBase/Harmonic/Dirichlet.lean`;
+  Kneser-free, Mathlib-only).
+  - `exists_dirichlet`: the Poisson integral of continuous boundary data is harmonic inside and attains the data continuously.
+  - Harmonicity: `P = Re(2C − C(c))`, with `C` the Cauchy integral. Boundary values: approximate identity.
+  - Remaining for (c): S (odd symmetry) and R (assembly).
+- 2026-11-28 (55) — **Thm 10.1 (c), piece S: odd symmetry in Lean** (`~/ocac_base/OcacBase/Harmonic/Symmetry.lean`).
+  - For a disc centred on `ℝ`, odd data has an odd Poisson integral (`poissonIntegral_conj`), and the odd Dirichlet solution
+    vanishes on the real diameter (`exists_dirichlet_odd`).
+  - Remaining for (c): R (assembly).
   - The real gap is (c), **harmonic reflection**: Mathlib lacks the Dirichlet problem on a disc, and ocac_2's `ReflectionGluing`
     assumes continuity.
   - Then (d): the region `U`, `Criterion1`, `OrbitClosed`, `EndProper`, and the TK-model comparison.
