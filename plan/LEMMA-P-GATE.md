@@ -939,14 +939,61 @@ no `sorry`).
       standard axioms). `poissonIntegral_conj`: for a real centre, `conj(circleMap θ) = circleMap(−θ)` and `K(w̄, ζ̄) = K(w, ζ)`,
       then `θ ↦ −θ` and the period shift. `exists_dirichlet_odd`: the Dirichlet solution of odd data is odd on the closed disc and
       vanishes at its real points;
-    - (R) the local assembly: `ṽ = P` on a disc centred on the axis, so `ṽ = Im K` with `K` holomorphic
-      (`exists_analyticOnNhd_ball_re_eq`), and `A − K` is a real constant (`is_constant_or_isOpen`).
+    - (R) the local assembly. **Done 2026-11-28** (`~/ocac_base/OcacBase/Harmonic/Reflection.lean`, `exists_reflection`;
+      standard axioms). This is the Schwarz reflection principle from the imaginary part alone. Let `F` be holomorphic on
+      `B(x₀, r) ∩ ℍ` with `x₀` real, and `Im F → 0` at the real points. Then on `B(x₀, r/2)` there is `G` holomorphic, equal to
+      `F` above the axis, real on the axis, with `G(z̄) = conj G(z)`. The steps:
+      - the odd extension `oddIm F` is continuous;
+      - it equals the odd Dirichlet solution: on the upper half by M, on the lower half by oddness;
+      - so it is harmonic, and equal to `Im K` with `K` holomorphic;
+      - `F − K` is a real constant above the axis;
+      - the symmetry comes from `G − conj∘G∘conj`, a real constant that is `0` at `x₀`.
+
+    **Part (c) closed 2026-11-28** (`~/ocac_base/OcacBase/Glue/Reflect.lean`, `normChart_reflect_base`). At every `x₀` of the
+    real interval `(g x*, x*)` there is a disc whose upper half lies in `C`, and a holomorphic continuation `G` of `A` across the
+    axis, real there and conjugation-symmetric. What Thm 10.1 still needs is (d), the assembly of `GoodDiamond`.
+
+    **Plan for (d), 2026-11-28: a region that needs no asymptotics at `L`.**
+    - *The region.* `U⁺ = C ∪ gΓ° ∪ (g(C) ∩ H₀)`, with `α = A∘f − 1`; on `C` this is `A`. `U = U⁺ ∪ J ∪ conj U⁺`, with
+      `J = (g x* − δ, x*)`.
+    - *Abel.* All of `U⁺` lies in `H₀ = {σ > 0}`, while `f(C)` and `f(Γ°)` lie in `{σ ≤ 0}`. So the only Abel step inside `U⁺` is
+      `g(C) ∩ H₀ → C`, and it holds by construction. The thin collar and the `f²(V)` analysis near `L` of the hand Thm 10.1 are
+      not needed.
+    - *Injectivity.* `A` is injective on `D` (injective mod `ℤ` on `F`, and `A∘f = A + 1`), so `α` is injective on `U⁺`.
+      Injectivity on `J` comes from the open mapping theorem plus injectivity above.
+    - *Covers.* `α(C ∪ gΓ°) + ℤ = A(F) + ℤ = ℍ`. On `ℝ`, `α([g x*, x*)) = [A(x*) − 1, A(x*))`.
+    - *Orbit-closed.* `α` is injective mod `ℤ` on `F' = C ∪ gΓ° ∪ [g x*, x*) ∪ conj`, and the rest of `U` maps into `F'` by `f`
+      with `α = α∘f − 1`.
+    - *End-proper.* Small `|Ψ|` occurs only near `L` (cusp plus fibres).
+    - *(T3).* Against `ψ = û∘f − 1`, a branch of `log χ/ℓ` up to a constant.
+    - *Needed first, (d0).* `Im A → 0` also on `[x*, f x*)`, in particular at the corner `x*`, because `α(g x*) = A(x*) − 1`.
+      For real `x ∈ (max(0, g x*), f x*)`, the upper half-plane near `x` lies in `D`, and the fibre of `Ψ` lies in
+      `{z, f z, g z}`. All three tend to `ℝ` because `x > 0`, so the compactness argument of (b) applies.
+    - *Then (d1).* Reflection on all of `(g x*, f x*)`.
 
     Estimated 800–1300 lines, Kneser-free and upstreamable.
+
+    **Part (d) closed 2026-11-29: Thm 10.1 in Lean** (`~/ocac_base/OcacBase/Glue/Chart.lean`, `Chart2.lean`, `Chart3.lean`, about
+    1200 lines; standard axioms). `goodDiamond_base`: for `λ > 1/e`, `0 < x* < e^λ`,
+    `GoodDiamond (z ↦ e^{λz}) L (û_ℓ ∘ f) U⁺ U d α` with `ℓ = Log(λL)`. Changes from the plan above:
+    - *The region.* `U⁺ = connectedComponentIn W c₀`, with `W = {z ∈ B₀ : σ z > 0, f z ∈ D}` (open) and `c₀ ∈ C`. It contains
+      `C ∪ gΓ°`, which is preconnected. Then `U = U⁺ ∪ J ∪ conj U⁺` with `J = (g x* − ε₁, x*)`. `ε₁` is chosen (`Eps`) with `2ε₁ < x* − g x*`, the upper half of
+      `B(g x*, 2ε₁)` inside `U⁺`, and `e^{λx} > g x*` for `|x − g x*| < 2ε₁`, so that `f(J) ⊆ (g x*, f x*)`.
+    - *The chart.* `α = A∘f − 1` on `U⁺`, `conj∘α∘conj` below, `Â(e^{λx}) − 1` on `J`, with `Â` the boundary limit of `A` on
+      `(g x*, f x*)`. Near each point of `J`, `α` agrees with `G∘f − 1`, `G` the (d1) reflection, so `α` is holomorphic on `U`.
+      The base point is `d = g x*` and `α − α(g x*)` is the chart.
+    - *One transfer lemma* (`Eps.transfer`). If `α v = α u + n` for `u, v ∈ J`, open mapping of the local continuations gives
+      `z, z' ∈ U⁺`, arbitrarily close to `u, v`, with `α z' = α z + n`. With `αp_shift` (from injectivity of `A` on `D`) this gives
+      injectivity on `U`, `OrbitClosed` (`n ∈ {0, 1}`, and `n = 1 ⇒ f u = v` by a limit), and kills mixed cases by the sign of `Im α`.
+    - *Covers.* `A(F) + ℤ = ℍ` with `F = C ∪ Γ°`; a point `z₀ ∈ Γ°` is reached through `g z₀ ∈ gΓ° ⊆ U⁺`. On `ℝ`, by the
+      intermediate value theorem on `J` (`covers_real`).
+    - *End-proper and (T3).* From `Im A → ∞` at `L` and (T3) for `A − û` on `D`, through `f(U⁺) ⊆ D` and continuity of `f` and `g` at `L`.
+    - **Owed.** `ψ = û∘f` and `D = U⁺` are this proof's model at `L`, not ocac_2's TK model (`KneserHalfDisk`). Matching the
+      window results (`DiamondExistsN`) needs `diamond_unique` across the two models.
   - The plan: the Poisson integral as the real part of a Cauchy-type integral, which is holomorphic (Mathlib power series);
     boundary convergence by an approximate-identity argument; then the odd-extension uniqueness via the maximum principle (Re of
     a holomorphic function on the half-disc). This is self-contained and could be upstreamed to Mathlib.
-- **(d) Assembly.**
+- **(d) Assembly.** (Superseded by the 2026-11-29 entry above; kept for the record.)
   - Continue `A` by reflection to a conjugation-closed `U = C ∪ Γ° ∪ f(V) ∪ (g x*, x* + ε) ∪ conj`, as in hand Thm 10.1.
   - Check `Criterion1` there (`covers` from (a), injectivity from (a) plus the hand (T1) case split, already in §10), then
     `OrbitClosed` and `EndProper`.

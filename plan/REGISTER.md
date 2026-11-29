@@ -1296,6 +1296,21 @@ attainable set, W1, existence (E′) on `𝒦_DW` beyond the exponential family 
   - For a disc centred on `ℝ`, odd data has an odd Poisson integral (`poissonIntegral_conj`), and the odd Dirichlet solution
     vanishes on the real diameter (`exists_dirichlet_odd`).
   - Remaining for (c): R (assembly).
-  - The real gap is (c), **harmonic reflection**: Mathlib lacks the Dirichlet problem on a disc, and ocac_2's `ReflectionGluing`
-    assumes continuity.
-  - Then (d): the region `U`, `Criterion1`, `OrbitClosed`, `EndProper`, and the TK-model comparison.
+- 2026-11-28 (56) — **Thm 10.1 part (c) closed in Lean: the chart continues across the real interval** (`~/ocac_base/OcacBase/Harmonic/Reflection.lean`,
+  `Glue/Reflect.lean`).
+  - `exists_reflection` is Schwarz reflection from `Im F → 0` alone; it uses M, D and S, and no continuity across the axis.
+  - `normChart_reflect_base`: at every point of `(g x*, x*)`, `A` continues holomorphically across `ℝ`, real there, with
+    `G(z̄) = conj G(z)`.
+  - Left for Thm 10.1: (d) the region `U`, `Criterion1`, `OrbitClosed`, `EndProper`, and the (T3) model comparison.
+- 2026-11-29 (57) — **Thm 10.1 in Lean: `bˣ` has a good ⋄-chart at every base `b > η`** (`~/ocac_base/OcacBase/Glue/Chart.lean`,
+  `Chart2.lean`, `Chart3.lean`; `NormChart.lean` extended by (d0); record `plan/LEMMA-P-GATE.md` §10).
+  - `goodDiamond_base`: for `λ > 1/e` and `0 < x* < e^λ`, there are `S` (with `S.lam = λ`, `S.xs = x*`), `κ`, `ℓ = Log(λL)`, `U`, `d`, `α` with
+    `GoodDiamond (z ↦ e^{λz}) L (û_ℓ ∘ f) U⁺ U d α`. Standard axioms only.
+  - (d0): `Im A → 0` on `(max(0, g x*), f x*)`, the corner `x*` included, by the fibre argument of (b) with the three-point fibre `{z, f z, g z}`.
+  - (d1): reflection of `A` across all of `(g x*, f x*)`.
+  - The region: `U⁺` is the component of `{z ∈ B₀ : σ z > 0, f z ∈ D}` containing `C ∪ gΓ°`; `α = A∘f − 1` there, reflected by conjugation,
+    and the boundary limit `Â(e^{λx}) − 1` on `J = (g x* − ε₁, x*)`. Normalised by `α(g x*) = 0`.
+  - Injectivity, orbit-closedness and `n = 1 ⇒ f u = v` on the axis come from one transfer lemma: open mapping moves an equation
+    `α v = α u + n` from `J` into `U⁺`, where `A` is injective on `D`. No collar and no asymptotics at `L` beyond (T3) and `Im A → ∞`.
+  - The model `ψ = û∘f` on `U⁺` is a branch of `log χ/ℓ`. **Owed:** comparison with ocac_2's TK model (`KneserHalfDisk`,
+    `DiamondExistsN`) by `diamond_unique` across the two models; a human reading of the hand Thm 10.1 remains owed as before.
