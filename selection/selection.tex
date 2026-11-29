@@ -59,7 +59,7 @@
 \title{\bfseries The Selection Theory of Fractional Iteration\\[3pt]
 \large from the first question to the Selection Theorem --- a complete progress report}
 \author{Dashmir Mejdi}
-\date{2 November 2026; updated 28 November 2026}
+\date{2 November 2026; updated 29 November 2026}
 
 \begin{document}
 \maketitle
@@ -72,23 +72,23 @@ For $\Exp=\exp$ (and its real affine conjugates) all three clauses of the theore
 \item existence and the forced end are machine-checked in Lean;
 \item absolute uniqueness is a hand proof that has survived three machine readings.
 \end{itemize}
-For $b^x$ the end is machine-checked. Since 21--22 November the other two clauses have hand proofs at \emph{every} base
-$b\in(e^{1/e},b_\diamond]$, and nobody has read them yet:
+For $b^x$, at \emph{every} base $b\in(e^{1/e},b_\diamond]$, the end and existence are machine-checked (existence since 29 November), and
+uniqueness is a hand proof that nobody has read yet:
 \begin{itemize}[nosep]
-\item uniqueness from one fundamental arc, the segment $[x^*,L_b]$;
-\item existence by gluing the region that this segment cuts off. The step that makes the gluing consistent is \emph{Lemma~G}: the line through
-$x^*$ and $L_b$ separates that region from its image, a one-line monotonicity.
+\item uniqueness from one fundamental arc, the segment $[x^*,L_b]$ (21 Nov, by hand);
+\item existence by gluing the region that this segment cuts off (22 Nov by hand, 29 Nov in Lean). The step that makes the gluing consistent
+is \emph{Lemma~G}: the line through $x^*$ and $L_b$ separates that region from its image, a one-line monotonicity.
 \end{itemize}
 At $b=e$ the glued chart agrees numerically with Kneser's to $4\cdot10^{-13}$, for three different arcs. Independently, existence is
 machine-checked for every $b\in[1.88394,4.75]$ (7--25 Nov). There the construction is ported to Lean, and its one remaining hypothesis (a
 band for $\arg\chi$ on a collar, with an explicit puncture radius) is certified in interval arithmetic. The six pieces stated on 19 Nov, which
 extend that machine route off the window, are no longer needed for the theorem.
 
-\emph{Since 25 November the gluing itself is being machine-checked, at every base.} Lemma~G and the fact that the segment $[x^*,L_b]$ is a
-fundamental arc are in Lean. So is the uniformisation of the glued fundamental domain through the Riemann map: the glued annulus is the
-punctured disc, its end at $L_b$ is the puncture, and the normalised chart solves the Abel equation, is injective, satisfies (T3), and has
-imaginary part tending to $0$ on the real fundamental interval. What remains for a machine-checked S1 at every base is one classical
-theorem that Mathlib lacks (harmonic reflection) and the assembly of the region (Section~\ref{sec:glue-lean}). Every claim carries its
+\emph{From 25 to 29 November the gluing was machine-checked, at every base} (Section~\ref{sec:glue-lean}). Lemma~G and the fact that the
+segment $[x^*,L_b]$ is a fundamental arc come first. Then the uniformisation of the glued fundamental domain through the Riemann map: the glued
+annulus is the punctured disc, and its end at $L_b$ is the puncture. Then harmonic reflection, a classical theorem that Mathlib lacks and that
+is now proved from the Dirichlet problem on a disc. Last, the assembly of the region. The result, \code{goodDiamond\_base}, says that for every
+$\lambda=\ln b>1/e$ the glued chart is a good $\diamond$-chart of $b^x$ with end $L_b$ (standard axioms only). Every claim carries its
 verification level. The last section says plainly how close the theory is to closed.
 \end{abstract}
 
@@ -244,6 +244,8 @@ date & step & level\\ \midrule\endhead
 27 Nov & The deck relation $h\circ f=h$ on $C\cup\Gamma^\circ$, for $h=e^{2\pi i\hat u}$ with $\hat u$ the forward-ray branch (\code{deck\_base}). The exponent is principal, $\ell=\mathrm{Log}(\lambda L)$, $\Im\ell=\lambda\Im L$ (\code{jump\_eq\_log}). $h\to0$ at $L$ (\code{tendsto\_hq\_L}). & \sLean \\
 28 Nov & \textbf{The descent of square roots, every hypothesis, at every base.} With $D=C\cup\Gamma^\circ\cup f(C)$ and $E=C$: openness, fibres, local injectivity, the cusp (a sector at $L$ lies in $D$), local connectedness at $L$, and square roots on $D$. $D$ is star-convex because $C$ is convex (concavity of $\sin$) and $f(C)$ is convex (a sector inside a logarithmic spiral). So $h(D)\cup\{0\}$ has holomorphic square roots (\code{hasHolomorphicSqrt\_quotient\_base}). & \sLean \\
 28 Nov & \textbf{Step~7: the glued annulus is the punctured disc}, for $0<x^*<e^\lambda$. $V=h(D)\cup\{0\}\ne\C$ by a boundary limit at a real $x_0\in(0,1)$ and the fibre structure; then the Riemann map $\varphi:V\to\mathbb D$ gives $\Psi=\varphi\circ h$ (\code{riemannMap\_quotient\_base}). The normalised chart $A=\hat u+G(h)/2\pi i$: Abel, injective modulo $\Z$, covering the upper half-plane, (T3) against $\hat u$, $\Im A\to+\infty$ at $L$, and $\Im A\to0$ on the whole real fundamental interval, including the puncture-class point (\code{normChart\_base}). & \sLean \\
+28--29 Nov & \textbf{Harmonic reflection in Lean} (\code{OcacBase/Harmonic/}, Mathlib only): the weak maximum principle, the Dirichlet problem on a disc (the Poisson integral as the real part of a Cauchy integral), odd symmetry, and Schwarz reflection from $\Im F\to0$ alone, with no continuity across the axis (\code{exists\_reflection}). Applied to $A$: it continues across $(gx^*,fx^*)$, real there (\code{normChart\_reflect\_base}). & \sLean \\
+29 Nov & \textbf{S1 for $b^x$ at every base, in Lean} (Theorem~\ref{thm:exist-glue}(2); \code{goodDiamond\_base}). The region is the component of $\{z\in B_0:\sigma(z)>0,\ f(z)\in D\}$ through $C\cup g\Gamma^\circ$, with its mirror image and a real interval; the chart is $A\circ f-1$. One open-mapping lemma transfers equations $\Ach(v)=\Ach(u)+n$ from the axis into the upper region, where $A$ is injective. No collar and no second image $f^2(V)$. & \sLean \\
 \bottomrule
 \end{longtable}
 
@@ -329,8 +331,8 @@ $f(C)\cap\overline{H_0}=\varnothing$. In particular $f(C)\cap C=\varnothing$.
 \item The chart obtained by gluing $g(\Gamma)$ to $\Gamma$ by $f$ and uniformising is a good $\diamond$-chart of $b^x$ with end $L_b$. Its region
 is $C\cup\Gamma\cup f(V)$, symmetrised, where $V\subset C$ is a thin collar of $g(\Gamma)$.
 \end{enumerate}
-Part~1: \sLean\ at every base (\code{lemmaG\_base}). Part~2 rests on the gluing steps of Theorem~\ref{thm:farc}: \sHand; in Lean up to the
-uniformisation and the normalised chart, with harmonic reflection and the assembly of the region still owed (Section~\ref{sec:glue-lean}).
+Part~1: \sLean\ at every base (\code{lemmaG\_base}). Part~2: \sLean\ at every base $b>e^{1/e}$ (\code{goodDiamond\_base}, 29 Nov), on a
+different region from the one stated here (Section~\ref{sec:glue-lean}); the hand proof below is \sHand.
 \end{theorem}
 \emph{Proof of Lemma~G.} Put $w_t=x^*+t(L_b-x^*)$ and $G(t)=(g(w_t)-x^*)/(L_b-x^*)$. Then $G'(t)=1/(\lambda w_t)$, so $\Im G$ decreases strictly on
 $[0,1]$ to $\Im G(1)=0$, because $g(L_b)=L_b$. Hence $g(\Gamma)\setminus\{L_b\}$ lies in $H_0$. The real points below $x^*$ lie in $H_0$ too, so
@@ -360,10 +362,24 @@ $\varphi(0)=0.4985632879413$ is within $4\cdot10^{-13}$ of TK's value, and $\mat
 record. $A(x)-A(0)$ on $[-3,12]$ agrees with the independent Lean-window chart to $2\cdot10^{-11}$. \sNum
 \end{itemize}
 
-\subsection{The gluing in Lean (25--28 Nov)}\label{sec:glue-lean}
+\subsection{The gluing in Lean (25--29 Nov)}\label{sec:glue-lean}
 
-Theorem~\ref{thm:exist-glue} is being ported to Lean as it stands, at every base $\lambda=\ln b>1/e$, in \code{\textasciitilde/ocac\_base}
-\code{OcacBase/Glue/} (standard axioms only, 934 audited theorems on 28 Nov). The hand proof's two topological steps, the Jordan curve
+Theorem~\ref{thm:exist-glue} is ported to Lean at every base $\lambda=\ln b>1/e$, in \code{\textasciitilde/ocac\_base}
+\code{OcacBase/Glue/} and \code{OcacBase/Harmonic/} (standard axioms only; the audit of 29 Nov prints 1063 theorems, all standard).
+The final statement:
+
+\begin{theorem}[Thm~\ref{thm:exist-glue}(2) in Lean; \code{goodDiamond\_base}, 29 Nov]\label{thm:glue-lean}
+Let $\lambda>1/e$ and $0<x^*<e^\lambda$. With $f(z)=e^{\lambda z}$, $L$ its principal fixed point, $\ell=\mathrm{Log}(\lambda L)$ and $\hat u$ the
+forward-ray branch of $\log\chi/\ell$, there are a region $U$, a base point $d$ and a chart $\Ach$ with
+$\code{GoodDiamond}\ f\ L\ (\hat u\circ f)\ U^+\ U\ d\ \Ach$: $U$ open, connected, conjugation-closed and meeting $\R$; $\Ach$ holomorphic,
+injective, Abel, covering, real on $U\cap\R$, $\Ach(d)=0$, with $\Ach-\hat u\circ f$ bounded near $L$ on $U^+=U\cap\Hh$; $U$ orbit-closed and $\Ach$
+end-proper. \sLean
+\end{theorem}
+\noindent \code{GoodDiamond} carries no disc condition. The disc $|\ell-\pi i|\le\pi$ of Definition~\ref{def:diamond}(I) is a condition on the
+input, and it is what bounds $\Kcl_b$ at $b_\diamond$. So the theorem gives (S1) on all of $\Kcl_b$, and beyond $b_\diamond$ a good chart
+whose exponent lies outside the disc.
+
+On the way, the hand proof's two topological steps, the Jordan curve
 theorem and the uniformisation of the glued surface, are replaced by explicit constructions:
 \begin{itemize}[nosep]
 \item $C$ is defined by its horizontal slices, and in fact $C=\{\sigma>0,\ 0<\Im z<\Im L,\ \sigma\circ f<0\}$, where $\sigma$ is the side function of the
@@ -384,13 +400,15 @@ square roots on $D$: $C$ and $f(C)$ convex, $D$ star-convex & \sLean\ 28 Nov & \
 Step~7: $V\ne\C$; $\Psi=\varphi\circ h:D\to\mathbb D\setminus\{0\}$, $f$-invariant, injective on $C\cup\Gamma^\circ$, $\Psi\to0$ at $L$ & \sLean\ 28 Nov ($x^*<e^\lambda$) & \code{V\_ne\_univ}, \code{riemannMap\_quotient\_base} \\
 normalised chart $A$: Abel, injective mod $\Z$, covers, (T3), $\Im A\to\infty$ at $L$ & \sLean\ 28 Nov & \code{normChart\_base} \\
 $\Im A\to0$ on the real fundamental interval, including the puncture-class point & \sLean\ 28 Nov & \code{tendsto\_norm\_one\_of\_fibres} \\
-continuation of $A$ across the real interval, real there & \sThm & not in Lean: needs harmonic reflection, a Mathlib gap \\
-the region $U$; \code{Criterion1}, \code{OrbitClosed}, \code{EndProper} & \sHand & not in Lean yet; the (T1) case split of Thm~\ref{thm:exist-glue} \\
+harmonic reflection: maximum principle, Dirichlet problem on a disc, odd symmetry, Schwarz reflection from $\Im F\to0$ & \sLean\ 28 Nov & \code{le\_of\_forall\_mem\_frontier\_le}, \code{exists\_dirichlet}, \code{exists\_dirichlet\_odd}, \code{exists\_reflection} \\
+$\Im A\to0$ on $(\max(0,gx^*),fx^*)$, the corner $x^*$ included & \sLean\ 29 Nov & \code{normChart\_base} \\
+continuation of $A$ across $(gx^*,fx^*)$, real there & \sLean\ 29 Nov & \code{normChart\_reflect\_base} \\
+the region $U$; \code{Criterion1}, \code{OrbitClosed}, \code{EndProper}, (T3) & \sLean\ 29 Nov & \code{goodDiamond\_base} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Five points of the port differ from the hand proof:
+Six points of the port differ from the hand proof:
 \begin{itemize}[nosep]
 \item \emph{The collar is not needed for the descent.} Since $h\circ f=h$, $h(D)$ is the same for every $V\subset C$ used in place of $C$. So the
 descent takes $V=C$, and the thin collar of Theorem~\ref{thm:exist-glue} matters only for (T1) of the final chart.
@@ -404,18 +422,32 @@ uses this at one small radius. The port proves the local statement and uses a co
 through the other logarithm branch. If that limit were a value of $h$ on $D$, then points near $x_0$ would be deck-equivalent to points far
 from $\R$. This needs $x^*<e^\lambda$, which costs nothing for S1.
 \item \emph{The real boundary.} For $z\in C$ the fibre of $\Psi$ lies in $\{z,f(z)\}$. A compactness argument then gives $|\Psi|\to1$ at every point
-of $(gx^*,x^*)$, including the puncture-class point, where $h$ itself has no limit.
+of $(gx^*,x^*)$, including the puncture-class point, where $h$ itself has no limit. The same argument with the fibre $\{z,f(z),g(z)\}$ gives it
+on $(\max(0,gx^*),fx^*)$, so at the corner $x^*$ too.
+\item \emph{A region with no collar.} The hand proof's region $C\cup\Gamma\cup f(V)$ needs a thin collar $V$ and the second image $f^2(V)$ near
+$L$. The port takes instead $U^+$, the component of $\{z\in B_0:\sigma(z)>0,\ f(z)\in D\}$ through $C\cup g\Gamma^\circ$, with $\Ach=A\circ f-1$
+there. Then $U=U^+\cup J\cup\overline{U^+}$ with $J=(gx^*-\varepsilon_1,x^*)$, $\Ach$ continued to $J$ by its boundary values and below by
+conjugation. Injectivity, orbit-closedness and the step $f(u)=v$ on $J$ all come from one transfer lemma: by the open mapping theorem an
+equation $\Ach(v)=\Ach(u)+n$ between points of $J$ moves to nearby points of $U^+$, where $A$ is injective on $D$. Near $L$ only (T3) and
+$\Im A\to\infty$ are used.
 \end{itemize}
 
-\emph{What is missing.} Harmonic reflection: if $A$ is holomorphic on an upper half-disc at a real point and $\Im A\to0$ on the diameter, then
-$A$ continues across it. Mathlib has harmonic functions, their mean value property and the Poisson formula, but not the Dirichlet problem on a
-disc, and \code{ocac\_2}'s reflection lemma assumes continuity across the arc. After that comes the assembly of the region $U$ and the
-\code{GoodDiamond} conditions. The model in (T3) is then $\hat u$ on a sector at $L$, not \code{ocac\_2}'s half-disk.
+\emph{Harmonic reflection.} This was the one classical theorem missing from Mathlib: if $A$ is holomorphic on an upper half-disc at a real point
+and $\Im A\to0$ on the diameter, then $A$ continues across it. Mathlib has harmonic functions, their mean value property and the Poisson formula,
+but not the Dirichlet problem on a disc, and \code{ocac\_2}'s reflection lemma assumes continuity across the arc. The port proves the Dirichlet
+problem (the Poisson integral as the real part of a Cauchy integral, with boundary values by an approximate identity), then odd symmetry, then
+reflection by comparing the odd extension of $\Im A$ with the odd Dirichlet solution through the maximum principle. It uses only Mathlib and
+could be upstreamed.
+
+\emph{What is still owed.} The model in (T3) is $\hat u\circ f$ on $U^+$, a branch of $\log\chi/\ell$ on a region at $L$, not \code{ocac\_2}'s
+Kneser half-disk. To identify the glued chart with the window chart of Theorem~\ref{thm:exist-base} in Lean, \code{diamond\_unique} must be
+applied across the two models. Numerically they agree (the 22 Nov comparison at $b=e$).
 
 \begin{theorem}[existence for $b^x$ on an interval, machine-checked; 7 Nov, widened 19--25 Nov]\label{thm:exist-base}
 For every $b\in[1.88394,4.75]$, $b^x$ has a good $\diamond$-chart. \sLean\ \sCert
 \end{theorem}
-\noindent This is a second proof on $[1.88394,4.75]$, and the only completely machine-checked one. On $[1.9,4.75]$ it has three parts;
+\noindent This is a second proof on $[1.88394,4.75]$, machine-checked independently of Theorem~\ref{thm:glue-lean}, with (T3) against
+Kneser's model. On $[1.9,4.75]$ it has three parts;
 $[1.88394,1.9]$ uses the slanted frame (25 Nov, timeline). First, $b^x$ is an input of the interface for every such $b$ (\code{kneserInput\_base\_19}). Put
 $\lambda=\ln b$ and write the normal-form fixed point as $L=x+iy$, $r=|L|$. Then (L) follows from $\lambda<\pi/2$. For (S), the fixed point gives
 $x=r\cos y$, $y=r\sin y$ and $r=\lambda e^x$. Suppose $x\ge\lambda\ge0.6405$. If $y^2\le1.04$, then $r\ge\lambda e^\lambda\ge1.2152$
@@ -495,8 +527,8 @@ $I_n=(\beta_n,\beta_{n-1})$, and the window is $I_1$. \sNum
 \subsection{The machine route off the certified range: six pieces (19 Nov)}\label{sec:split}
 
 \emph{Status since 22 Nov.} Theorem~\ref{thm:exist-glue} gives S1 at every base by hand, so the pieces below are no longer needed for the
-theorem. They remain the route to a \emph{machine-checked} S1 off $[1.88394,4.75]$. A Lean port of Lemma~G and the gluing is a shorter one, and is in progress (Section~\ref{sec:glue-lean}):
-Lemma~G is elementary, and the gluing needs a uniformisation theorem, not certificates.
+theorem. They remain the route to a \emph{machine-checked} S1 off $[1.88394,4.75]$. Since 29 Nov they are superseded there too: the Lean port of Lemma~G and the gluing gives a machine-checked S1 at every base
+(Theorem~\ref{thm:glue-lean}), with a uniformisation theorem in place of certificates.
 
 Each certificate run covers finitely many $b$-cells. Its side conditions on the puncture radius, $\delta\le(P_n-\Re L)/(2P_n)$ and
 $\delta\le(|L|-P_n)/(4P_n)$, vanish at every $\beta_n$. So S1 on $(e^{1/e},b_\diamond]$, and even on the open window, needs statements that no
@@ -560,7 +592,7 @@ disc. So $(\alpha)$ and $(\beta)$ select the same chart. \sLean
 
 \begin{theorem}[general form on $\Kcl_{\mathrm{DW}}$; book \code{thm:selection-general}]
 (A) holds for every member \sLean. (U) holds given one chart with injective $\psi$ \sRead, or given one fundamental arc \sHand. (E) holds for $\Exp$ \sLean, for
-$b^x$ at every base \sHand\ (on $[1.88394,4.75]$ \sLean\ \sCert), and given one separated fundamental arc with $\Im\ell<\pi$ \sHand. It is open for
+$b^x$ at every base \sLean\ (Theorem~\ref{thm:glue-lean}; on $[1.88394,4.75]$ also \sLean\ \sCert), and given one separated fundamental arc with $\Im\ell<\pi$ \sHand. It is open for
 every other member \sOpen.
 \end{theorem}
 
@@ -569,10 +601,10 @@ On $\Kcl_b=\{b^x:e^{1/e}<b\le b_\diamond\}$ with its real affine conjugates:
 \begin{itemize}[nosep]
 \item (S3) \sLean;
 \item (S2) at every base by Theorem~\ref{thm:farc} \sHand. The arc and the injectivity of the glued map are \sLean;
-\item (S1) at every base by Theorem~\ref{thm:exist-glue} \sHand, and for $b\in[1.88394,4.75]$ also \sLean\ \sCert\ (Theorem~\ref{thm:exist-base}).
-Off that interval, the gluing is in Lean up to the normalised chart (Section~\ref{sec:glue-lean}).
+\item (S1) at every base by Theorem~\ref{thm:exist-glue}: \sLean\ since 29 Nov (Theorem~\ref{thm:glue-lean}); for $b\in[1.88394,4.75]$ also by the
+independent route of Theorem~\ref{thm:exist-base} \sLean\ \sCert.
 \end{itemize}
-So the Selection Theorem holds on all of $\Kcl_b$, by hand.
+So the Selection Theorem holds on all of $\Kcl_b$: (S1) and (S3) by machine, (S2) by hand.
 \end{theorem}
 
 \textbf{(S4) Sharpness.} Outside the class, canonicity fails, and each failure is a theorem or a number:
@@ -606,13 +638,14 @@ teal certified, blue hand (machine-read), pale blue hand (unread), orange partia
 \toprule
 & item & kind & cost and obstacle \\ \midrule
 1 & \textbf{F4}: a person reads U-abs, accessibility (\code{second-pair} \S5), \code{selection-dw} \S2, \code{exponent-forced} & reading & cheap, but needs a human; blocks ``established'' for S2 and the hand half of S3 \\
-1$'$ & a person reads \code{LEMMA-P-GATE} \S\S9--10 (Theorems~\ref{thm:farc}, \ref{thm:exist-glue}) & reading & about six pages; they now carry both S1 and S2 for $b^x$ off $[1.88394,4.75]$; the Lean port (item~4) shortens it \\
+1$'$ & a person reads \code{LEMMA-P-GATE} \S9 (Theorem~\ref{thm:farc}) & reading & about three pages; it carries S2 for $b^x$. \S10 (S1) is now in Lean (item~4), so it no longer needs a reader \\
 2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$, then $[1.88394,4.75]$ & Lean + Arb & \textbf{done 7--25 Nov} (Thm~\ref{thm:exist-base}); gives S2 there too via Thm~\ref{thm:ukdw} \\
 3 & S1 on $[1.9,2.3)$ and $(4.5,4.75]$ & Arb + Lean & \textbf{done 19--20 Nov}: engine change and a sharper (S) (Rem.~\ref{rem:left-edge}) \\
 3$'$ & S1 near the window's ends, $(1.88394,1.9)\cup(4.75,e^{\pi/2})$ & mathematics & \textbf{by hand 22 Nov} (Thm~\ref{thm:exist-glue}); machine route: Lemma~T at $\beta_1$ and $\beta_0$ (Section~\ref{sec:split}) \\
-4 & S1 on $(e^{1/e},1.88394]$ and $[e^{\pi/2},b_\diamond]$ & mathematics; Lean optional & \textbf{by hand 22 Nov} (Thm~\ref{thm:exist-glue}). Machine-checking it: the Lean port of Lemma~G and the gluing, \textbf{in progress 25--28 Nov} (Section~\ref{sec:glue-lean}): done up to the normalised chart and $\Im A\to0$ on the real interval \\
-4$'$ & harmonic reflection (Dirichlet problem on a disc) & Lean, classical & the one missing Mathlib theorem for item~4; Poisson integral as the real part of a Cauchy-type integral, boundary convergence, maximum principle \\
-4$''$ & the region $U$ and the \code{GoodDiamond} conditions for the glued chart & Lean & bookkeeping after 4$'$; the (T1) case split is written (Thm~\ref{thm:exist-glue}) \\
+4 & S1 on $(e^{1/e},1.88394]$ and $[e^{\pi/2},b_\diamond]$ & mathematics; Lean & \textbf{by hand 22 Nov}; \textbf{in Lean 29 Nov} at every base (Thm~\ref{thm:glue-lean}, \code{goodDiamond\_base}) \\
+4$'$ & harmonic reflection (Dirichlet problem on a disc) & Lean, classical & \textbf{done 28 Nov} (\code{OcacBase/Harmonic/}, Mathlib only; upstreamable) \\
+4$''$ & the region $U$ and the \code{GoodDiamond} conditions for the glued chart & Lean & \textbf{done 29 Nov}, on a region without the collar (Section~\ref{sec:glue-lean}) \\
+4c & glued chart $=$ window chart: \code{diamond\_\allowbreak unique} across the two (T3) models & Lean & owed; not needed for S1, only to identify the two Lean charts on $[1.88394,4.75]$ \\
 5 & D-END-2 (rank 5 in S4), D-END-3 (keep the disc?) & \sDec & \textbf{decided 3 Nov}: rank 5 is a remark; the disc stays \\
 6 & (S3) as one axiomatic ``only rule'' theorem & writing & \textbf{done 2 Nov}: book \code{thm:only-rule}; every end rule is $\diamond$, so naturality is a consequence \\
 7 & U-abs in Lean (gluing graph, band lemma) & Lean & optional for the end; a read hand proof counts \\
@@ -634,34 +667,31 @@ What it lacks is a human reader (item~1), plus, if wanted, Lean for the band lem
 
 For the family $b^x$ the picture is different, and the gaps are not all of one kind:
 \begin{itemize}[nosep]
-\item \emph{machine-checked}: (S3) at every base; (S1) on $[1.88394,4.75]$, in Lean $+$ Arb (items~2 and~3). At every base: Lemma~G, the
-fundamental arc, and the gluing up to the normalised chart (item~4, 25--28 Nov);
-\item \emph{proved by hand at every base, unread}: (S2) from the fundamental arc $[x^*,L_b]$ (Theorem~\ref{thm:farc}), and since 22 Nov (S1)
-by gluing along the same arc (Theorem~\ref{thm:exist-glue}). The one new estimate is Lemma~G, and it is elementary. The rest is the gluing
-argument that S2 already uses. So the window's ends (item~3$'$) and the parabolic edge (item~4, Lemma~P) are no longer obstacles to the theorem;
+\item \emph{machine-checked}: (S3) at every base; (S1) at every base, by the gluing along $[x^*,L_b]$ (item~4, 25--29 Nov), and on
+$[1.88394,4.75]$ also in Lean $+$ Arb (items~2 and~3). Lemma~G, the fundamental arc and the injectivity of the glued map are in Lean too;
+\item \emph{proved by hand at every base, unread}: (S2) from the fundamental arc $[x^*,L_b]$ (Theorem~\ref{thm:farc}). Its gluing half is now
+in Lean; what is left by hand is the counting argument against an arbitrary good chart. So the window's ends (item~3$'$) and the parabolic edge (item~4, Lemma~P) are no longer obstacles to the theorem;
 \item \emph{a cross-check}: at $b=e$ the glued chart is Kneser's to 12--13 digits, for three different arcs \sNum. So the construction produces the
 expected chart, not merely some chart.
 \end{itemize}
-``Most of it is Lean-verifiable'' is accurate for (S1) on $[1.88394,4.75]$ (Lean, with an Arb certificate for one explicit hypothesis) and for
-(S3) everywhere. It is not yet accurate for (S2) or for (S1) off $[1.88394,4.75]$. Both are hand proofs, and the same six pages carry them
-(item~1$'$). But the machine part of those six pages is growing: Lemma~G, the arc, the injectivity of the glued map, and the uniformisation
-of the glued annulus are now in Lean at every base. Each piece moved to Lean shortens the human reading.
+``Most of it is Lean-verifiable'' is now accurate for (S1) and (S3) at every base. It is not yet accurate for (S2), which is a hand proof
+(item~1$'$). But only its counting argument is left by hand: Lemma~G, the arc, the injectivity of the glued map, the uniformisation and the
+good chart itself are in Lean at every base.
 
 So the honest verdict:
 \begin{itemize}[nosep]
 \item \textbf{closed for $\exp$}, modulo one human reading;
-\item \textbf{closed for $b\in[1.88394,4.75]$} in (S1) and (S3) by machine, with (S2) by hand;
-\item \textbf{proved by hand in the full range $(e^{1/e},b_\diamond]$}, in all three clauses: (S1) by Theorem~\ref{thm:exist-glue}, (S2) by
-Theorem~\ref{thm:farc}, (S3) in Lean. Nobody has read (S1) or (S2) yet;
+\item \textbf{closed in the full range $(e^{1/e},b_\diamond]$} in (S1) and (S3) by machine (Theorem~\ref{thm:glue-lean}; accessibility), with
+(S2) by hand (Theorem~\ref{thm:farc}), unread;
 \item \textbf{open beyond the family}: (E$'$) and (U) on $\Kcl_{\mathrm{DW}}$, now the two arc conjectures (items~8, 8$'$).
 \end{itemize}
-The shortest path to declaring the programme finished is now items~1 and~1$'$, two human readings. Items~2, 5 and~6 are done, and the entry
-index exists for every base, in Lean. A machine-checked S1 off $[1.88394,4.75]$ (item~4) is now two steps away: harmonic reflection (4$'$) and
-the assembly (4$''$). The arc conjectures on $\Kcl_{\mathrm{DW}}$ (items~8, 8$'$) are the first sequel problems.
+The shortest path to declaring the programme finished is now items~1 and~1$'$, two human readings; item~1$'$ has shrunk to the S2 counting
+argument. Items~2, 4, 5 and~6 are done, and the entry index exists for every base, in Lean. A machine-checked (S2) for $b^x$ would need that
+counting argument in Lean. The arc conjectures on $\Kcl_{\mathrm{DW}}$ (items~8, 8$'$) are the first sequel problems.
 
 \bigskip
 {\footnotesize\sloppy Sources of record: \code{\textasciitilde/book/monograph/chapters/selection-theorem.tex}, \code{transport.tex}, \code{parity.tex}, \code{orbit-space.tex};
-\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, S1--S4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_base} (\code{Port/}, \code{Port/Slant/}, \code{Glue/}, \code{numerics/}; branch \code{entry-n}) and \code{\textasciitilde/ocac\_2}
+\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, S1--S4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_base} (\code{Port/}, \code{Port/Slant/}, \code{Glue/}, \code{Harmonic/}, \code{numerics/}; branch \code{entry-n}) and \code{\textasciitilde/ocac\_2}
 (\code{OCAC/AccessibilityDW*}, \code{AccessibilityBase}, \code{LargeBaseNoDisc}, \code{KneserInput}, \code{ReachBase}, \code{Q1Base}, \code{KoenigsBase}, \code{AxiomAudit}).
 Every hand proof listed here awaits an independent human reading.}
 \end{document}
