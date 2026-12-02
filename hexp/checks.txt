@@ -1,0 +1,58 @@
+{
+ "checks": {
+  "functional_equation_rel_residual_max": 1.5388128086645435e-09,
+  "phi0_minus_kappa0_tex": 4.111261331374294e-11,
+  "a_minus_a_tex": 1.3912093699275374e-11,
+  "phi_a": -9.436895709313875e-15,
+  "jump_at_1": 4.389821839367869e-13,
+  "jump_at_0": 2.666755705149626e-13,
+  "jet_mismatch_at_1": 1.3272341836678692e-08,
+  "jet_mismatch_at_0": 8.154975972285428e-09,
+  "residual_on_-6_3": 3.878361657985368e-12
+ },
+ "shape": {
+  "min_f2": 1.461594212215465e-06,
+  "k_first": 0.9999990081937259,
+  "k_last": 0.0570144193887227,
+  "k_decreasing": true,
+  "S_first": -0.49999999999914657,
+  "S_last": -0.0022686366646694094,
+  "S_max": -0.0022686366646694094,
+  "S_min": -0.49999999999914657,
+  "f2_positive": true
+ },
+ "convexity_reduction": "Left branch: Re tet(w+1) >= 1.484 > 0 on K (56 cells): tet = Log tet(. + 1) there\nStep 1: sup |tet - u0| on R' = [-38/64, 38/64] x [-3/32, 3/32] <= E = 2.195e-6 (worst cell at 0.594 + 0.00391j; 62 upper cells, 5 s)\nStep 2 (192 cells of width 1/128 on s in [-3/2, 0], 27 s):\n  (P) on x in [kappa_0, 1] (64 cells): k in [0.4245, 0.5071],  kappa' - 1 >= 0.1408,  e^x - kappa' >= 0.5006\n  (Q) on x in (a, 1): Q <= 0.5259 < 1\n  kappa_0 = tet(-1/2) in [0.49856 +/- 5.49e-6],  a = log kappa_0 in [-0.69602 +/- 9.15e-6],  kappa_1 = kappa'(0) = tet'(-1/2)/tet'(-1) in [0.8763 +/- 7.84e-5]\nCERTIFIED (conditional on the CE lemma check): kappa'' > 0 on R, by hexp Prop cv-reduction (iii) with u = kappa_0.\n",
+ "phi1_0": 0.8763361322248042,
+ "phi1_a": 0.568917872501017,
+ "kappa0_over_phi1": 0.5689178725010251,
+ "collar": [
+  0.24120941461208062,
+  0.48347931291639806
+ ],
+ "left": [
+  [
+   -1,
+   1.4682585692483396
+  ],
+  [
+   -2,
+   1.631644460670087
+  ],
+  [
+   -5,
+   1.750704276325662
+  ],
+  [
+   -10,
+   1.7576753588886613
+  ],
+  [
+   -20,
+   1.757722945800012
+  ],
+  [
+   -30,
+   1.7577229479605467
+  ]
+ ]
+}

@@ -1,0 +1,620 @@
+% ============================================================================
+%  hexp.tex  —  The half-exponential function: a reference (2026-12-02)
+%  A new standalone document. Built from the frozen paper (../halfexp/halfexp.tex, 2026-10-22), the book chapter
+%  (~/book/monograph/chapters/half-exp.tex) and the record up to 2026-12-02. It does not replace either source.
+%  Numbers: code/hexp_numerics.py writes tables.tex and figures/*.pdf; no value below is typed by hand.
+%  Build:  python3 code/hexp_numerics.py && pdflatex hexp && bibtex hexp && pdflatex hexp && pdflatex hexp
+%  (code/cauchy_check.py, the independent check, writes code/cauchy_check.out, which hexp_numerics.py reads; ~5 min, rerun
+%   only if the method changes.)  Audit of 2026-12-02: AUDIT-2026-12-02.md.
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\usepackage{booktabs}
+\providecommand{\Hh}{\mathbb{H}}
+\providecommand{\code}[1]{\codetext{#1}}
+\definecolor{tagL}{rgb}{0.00,0.45,0.20}\definecolor{tagP}{rgb}{0.05,0.30,0.65}
+\definecolor{tagN}{rgb}{0.70,0.40,0.00}\definecolor{tagO}{rgb}{0.75,0.05,0.10}\definecolor{tagR}{rgb}{0.40,0.40,0.40}
+\newcommand{\tg}[2]{\textsf{\scriptsize\color{#1}[#2]}}
+\newcommand{\vLean}{\tg{tagL}{Lean}}      % machine-checked in Lean 4, sorry-free, standard axioms
+\newcommand{\vProof}{\tg{tagP}{proof}}    % proved on paper (here or in the cited chapter)
+\newcommand{\vNum}{\tg{tagN}{num}}        % numerical, no certified error bound
+\newcommand{\vLit}{\tg{tagR}{lit}}        % from the literature
+\definecolor{tagC}{rgb}{0.45,0.10,0.55}
+\newcommand{\vCert}{\tg{tagC}{cert}}      % certified by interval arithmetic (Arb), conditions stated where used
+\newcommand{\vOpen}{\tg{tagO}{open}}
+\input{tables}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries The half-exponential function\\[3pt]
+       \large\normalfont\itshape definition, properties, computation}
+\author{}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{What this is.} A reference for one function, Kneser's half-exponential $\kappa$, the solution of
+$\kappa\circ\kappa = \exp$ singled out by Kneser's Abel function at the fixed point $L$. It is arranged the way a
+special function is usually presented (definition, graph, special values, functional relations, derivatives,
+shape, asymptotics, series, inverse, complex plane, computation) and analysed as in calculus. It collects the
+results of the series paper \emph{Half-exp} (frozen 22 October 2026) and of the book chapter that replaced it, adds
+what the record has established since, and states the verification level of every claim:
+\vLean\ machine-checked in Lean~4 (sorry-free, standard axioms only), \vProof\ proved on paper, \vCert\ certified by
+interval arithmetic, \vNum\ numerical without a certified error bound, \vLit\ from the literature, \vOpen\ open.
+Terminology follows \texttt{plan/TERMINOLOGY.md}; problem codes (CV, LC, CD) are those of the problem register.}}
+\end{center}
+
+\tableofcontents
+
+% ============================================================================
+\section{Notation and the defining equation}\label{sec:notation}
+
+A \emph{half-iterate} of $\exp$ (an iterative root of order two, or functional square root) is a function $f$ with
+\begin{equation}\label{eq:defining}
+  f(f(x)) = e^{x} \qquad (x \in \R).
+\end{equation}
+For the exponential such a function is also called a \emph{half-exponential function}. The equation has many
+solutions (Section~\ref{sec:others}); this document is about one of them, denoted $\kappa$.
+
+\begin{center}\small
+\begin{tabular}{lp{0.78\textwidth}}
+\toprule
+symbol & meaning \\ \midrule
+$L$ & the fixed point $e^{L} = L$ with $\Im L > 0$ of least modulus, $L \approx \Lre + \Lim\, i$, $\abs{L} = e^{\Re L} \approx \Labs$ \\
+$\Ach$ & an Abel function of $\exp$: $\Ach(e^{x}) = \Ach(x) + 1$ \\
+$\tet$, $\slog$ & Kneser's superexponential (tetration) and its inverse, the superlogarithm \\
+$\kappa$ & Kneser's half-exponential, $\kappa = \tet\circ(\slog + \tfrac12)$ \\
+$\kappa_n$ & its Taylor coefficients at $0$, $\kappa(x) = \sum \kappa_n x^{n}$; so $\kappa_0 = \kappa(0)$ \\
+$a$ & the left endpoint, $a = \log \kappa_0$, with $\kappa(a) = 0$ \\
+$c_n$ & the orbit of $a$: $c_0 = a$, $c_1 = 0$, $c_{n+2} = e^{c_n}$ \\
+$S g$ & the Schwarzian derivative $g'''/g' - \tfrac32 (g''/g')^{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Definition}\label{sec:definition}
+
+By Proposition~\ref{prop:classification} below, every continuous solution of~\eqref{eq:defining} has the form
+$f = \Ach^{-1}\circ(\Ach + \tfrac12)$ for an increasing Abel function $\Ach$ of $\exp$, so choosing a solution is
+choosing an Abel function. Two Abel functions give the same $f$ exactly when they differ by a periodic gauge that
+commutes with $s \mapsto s + \tfrac12$.
+
+\begin{definition}[Kneser's half-exponential]\label{def:kappa}
+Let $\alpha$ be Kneser's holomorphic Abel function at the fixed point $L$~\cite{kneser1950}: injective and
+holomorphic on an open set containing $I = (\tfrac12\Re L, \abs{L})$, real and increasing on $I$, with
+$\alpha(e^{z}) = \alpha(z) + 1$. Let $\Ach$ be the unique Abel function of $\exp$ on $\R$ that agrees with $\alpha$ on
+$I$ (it exists and is real-analytic, Proposition~\ref{prop:window}). Then
+\[
+  \kappa = \Ach^{-1}\circ\bigl(\Ach + \tfrac12\bigr), \qquad
+  \tet = \Ach^{-1}\circ\bigl(\,\cdot\, + \Ach(1)\bigr)\ \text{on } (-2,\infty), \qquad \slog = \tet^{-1}.
+\]
+Adding a constant to $\alpha$ changes none of them.
+\end{definition}
+
+\begin{theorem}[existence and characterisation]\label{thm:main}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\kappa(\kappa(x)) = e^{x}$ for every real $x$, and $\kappa = \tet\circ(\slog + \tfrac12)$. \vLean
+  \item $\kappa$ is real-analytic on $\R$, with $\kappa' > 0$. \vLean
+  \item $\kappa$ is the half-iterate given by the Abel function that is holomorphic at $L$, injective, real on $\R$ and
+        anchored at $L$ in the sense of Trappmann and Kouznetsov~\cite{trappmann2009}; this Abel function is unique
+        up to an additive constant, so $\kappa$ is unique. \vLit\ (the uniqueness), \vLean\ (for $\exp$: the Kneser-type
+        Abel function exists and is unique, \code{exists\_unique\_diamondChart\_affine\_exp}, \code{kneser\_diamond\_data})
+\end{enumerate}
+\end{theorem}
+
+The construction of $\alpha$ and every statement of (i), (ii) are machine-checked in the series' Lean development
+(\code{exists\_kneser\_flow}, \code{exists\_kneser\_halfExp}; book chapter ``Kneser's chart''). What singles $\kappa$
+out is complex-analytic; no real condition does it (Remark~\ref{rem:no-real-selection}).
+
+\begin{remark}[how $\kappa$ moves points]\label{rem:what-it-does}
+$\kappa$ moves every point up, by less than $\exp$, and two of its steps make one step of $\exp$:
+$x \mapsto \kappa(x) \mapsto e^{x} \mapsto e^{\kappa(x)} \mapsto e^{e^{x}} \mapsto \cdots$. In the coordinate $\Ach$,
+$\kappa$ is the translation by $\tfrac12$ and $\exp$ the translation by $1$; so $\kappa(x)$ is the midpoint of $x$ and
+$e^{x}$ \emph{measured in $\Ach$}. It is neither $\sqrt{x e^{x}}$ nor $\tfrac12(x + e^{x})$.
+\end{remark}
+
+% ============================================================================
+\section{Graph, domain and range}\label{sec:graph}
+
+\begin{proposition}[domain, range, endpoint]\label{prop:range}
+$\kappa$ is defined on all of $\R$, strictly increasing, and
+\[
+  x < \kappa(x) < e^{x} \ (x\in\R), \qquad \kappa(\R) = (a, \infty), \qquad \lim_{x\to-\infty}\kappa(x) = a, \qquad
+  \kappa(a) = 0, \qquad \kappa(0) = e^{a},
+\]
+with $a = \log\kappa_0 = \azero\ldots$ and $\kappa_0 = \kappazero\ldots$ \vProof\ (every continuous solution), \vNum\ (the digits)
+\end{proposition}
+
+\begin{proof}
+A continuous injective map of $\R$ is monotone, and a decreasing one has a fixed point, which~\eqref{eq:defining}
+forbids ($\kappa(p) = p$ would give $e^{p} = p$). If $\kappa \le \id$ somewhere then $e^{x} = \kappa(\kappa(x)) \le
+\kappa(x) \le x$, impossible; so $\kappa > \id$ and $e^{x} = \kappa(\kappa(x)) > \kappa(x)$. The image is an open
+interval $(a, \infty)$, and $a = -\infty$ would give $(0,\infty) = \kappa(\kappa(\R)) = \R$. Letting $x \to -\infty$
+in $\kappa(\kappa(x)) = e^{x}$ gives $\kappa(a) = 0$; and $\kappa(0) = \kappa(\kappa(a)) = e^{a}$.
+\end{proof}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.8\textwidth]{figures/graph.pdf}
+\caption{$\kappa$ between $y = x$ and $y = e^{x}$, with the horizontal asymptote $y = a$ and the orbit points
+$(c_n, c_{n+1})$ for $n = 0,\dots,4$ \vNum.}\label{fig:graph}
+\end{figure}
+
+The orbit points cut $\R$ into intervals that $\kappa$ maps onto one another,
+$(-\infty, a) \to (a, 0)$, $[a, 0] \to [0, e^{a}]$, $[0, e^{a}] \to [e^{a}, 1]$, \ldots
+
+% ============================================================================
+\section{Special values}\label{sec:values}
+
+All values along the orbit of $a$ follow from one number, $\kappa_0 = \kappa(0)$, by~\eqref{eq:defining}:
+$\kappa(c_n) = c_{n+1}$. Their derivatives follow from two, $\kappa_0$ and $\kappa'(0) = \kappa_1$
+(Section~\ref{sec:derivatives}).
+
+\begin{center}\small\nodestable\end{center}
+
+\begin{center}\small
+\begin{tabular}{p{0.36\textwidth}lp{0.27\textwidth}}
+\toprule
+quantity & value & status \\ \midrule
+$\kappa(0) = \kappa_0 = \tet(-\tfrac12)$ & \kappazero\ldots & \vNum\ (glued chart and Cauchy scheme agree to $\cauchykappa$) \\
+$a = \log\kappa_0$, the zero of $\kappa$ & \azero\ldots & \vNum \\
+$\kappa(1) = e^{\kappa_0}$ & \eKappa & \vNum \\
+$\kappa'(0) = \kappa_1$ & \phiOne & \vNum \\
+$\kappa'(a) = \kappa_0/\kappa_1$ & \phiOneA & \vProof\ (identity), \vNum\ (value) \\
+$\min_{\R}(\kappa - \id)$, attained where $\kappa' = 1$ & \collarm\ at $x = \collarx$ & \vNum \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Functional relations}\label{sec:relations}
+
+\begin{proposition}\label{prop:relations}
+For the half-exponential $\kappa$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\kappa\circ\kappa = \exp$ and $\kappa\circ\exp = \exp\circ\kappa$;
+  \item $\kappa(\log y) = \log\kappa(y)$ for $y > 0$;
+  \item $\kappa(x) = \exp^{\circ k}\bigl(\kappa(\log^{\circ k} x)\bigr)$ whenever $\log^{\circ k} x$ is defined;
+  \item $\kappa = \tet\circ(\slog + \tfrac12)$ and $\Ach\circ\kappa = \Ach + \tfrac12$;
+  \item the family $\Flow_t = \Ach^{-1}\circ(\Ach + t)$, $t \ge 0$, is an iteration semigroup with $\Flow_{1/2} = \kappa$
+        and $\Flow_1 = \exp$ (Kneser's fractional iterates of $\exp$).
+\end{enumerate}
+\vProof\ (i)--(iii) from~\eqref{eq:defining}; \vLean\ (iv), (v)
+\end{proposition}
+
+\begin{proof}
+(i) $\kappa\circ\exp = \kappa\circ\kappa\circ\kappa = \exp\circ\kappa$. (ii) Apply (i) at $\log y$:
+$\kappa(y) = e^{\kappa(\log y)}$. (iii) Iterate (ii). (iv), (v) are Definition~\ref{def:kappa}.
+\end{proof}
+
+Relation (iii) carries the values of $\kappa$ on one interval to the whole line, and it is how $\kappa$ is computed
+(Section~\ref{sec:computation}).
+
+% ============================================================================
+\section{Continuity and analyticity}\label{sec:analyticity}
+
+\begin{theorem}\label{thm:analytic}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\kappa$ is real-analytic on $\R$. \vLean
+  \item $\kappa$ is holomorphic on the disc $\abs{z} < \abs{L}$, and $L$ is a branch point, so the Taylor series of
+        $\kappa$ at $0$ has radius of convergence exactly $\abs{L} = \Labs\ldots$ \vLean\ (holomorphy), \vProof\ (the branch point)
+  \item $\kappa$ is holomorphic on the half-plane $\Re z > \Re L$. \vLean
+  \item At $L$ the singular part of $\kappa$ behaves like $\chi^{\,1 + 2\pi i/L}$ in the Koenigs coordinate $\chi$; its
+        exponent has real part $5.447$, so $\kappa$ continues to $L$ as a $C^{5}$ function but not $C^{6}$. \vNum
+\end{enumerate}
+\end{theorem}
+
+Parts (i)--(iii) are Theorem~\ref{thm:domain} below; (iv) is the record's series computation
+(\code{plan/kneser\_series.py}) and agrees with the exponents $1 + n\gamma + j$ found independently
+in~\cite{tetrationgraph2026}.
+
+% ============================================================================
+\section{Monotonicity and bounds}\label{sec:bounds}
+
+\begin{theorem}[growth]\label{thm:growth}
+As $x \to +\infty$,
+\[
+  \frac{\kappa(x)}{x^{k}} \to \infty \ (k > 0), \qquad \frac{\log\kappa(x)}{x} \to 0, \qquad x - \kappa^{-1}(x) \to \infty ;
+\]
+$\kappa(x) < e^{x^{\varepsilon}}$ for every $\varepsilon > 0$ and all large $x$; and $x + m \le \kappa(x) \le e^{x} - m$ on $\R$, with $m = \min_{\R}(\kappa - \id) = \collarm\ldots$ \vProof\ (every continuous solution), \vNum\ ($m$)
+\end{theorem}
+
+\begin{proof}
+Put $\delta = \min_{[a, e^{a}]}(\kappa - \id) > 0$. Every $y \ge e^{a}$ is $\exp^{\circ k}(u)$ with $k \ge 1$,
+$u \in [a, e^{a})$, and $\kappa(y) = \exp^{\circ k}(\kappa(u))$ with $\kappa(u) \ge u + \delta$. Since
+$(\exp^{\circ j})'$ is increasing, the mean value theorem gives
+$\kappa(y)/y \ge \exp(\delta\prod_{1\le i<k}\exp^{\circ i}(a)) \to \infty$. With $x = \kappa(y)$ and
+$\kappa^{-1} = \log\circ\kappa$, $\log\kappa(x)/x = y/\kappa(y) \to 0$ and $x - \kappa^{-1}(x) = \kappa(y) - y \to \infty$;
+at $x = e^{t}$, $\kappa(x)/x^{k} = e^{\kappa(t) - kt} \to \infty$ since $\kappa(t)/t \to \infty$. If
+$\kappa(x) \ge e^{x^{\varepsilon}}$ on an unbounded set of $x$, then there $e^{x} = \kappa(\kappa(x)) \ge \kappa(e^{x^{\varepsilon}}) =
+e^{\kappa(x^{\varepsilon})}$, so $\kappa(s) \le s^{1/\varepsilon}$ at $s = x^{\varepsilon}$, on an unbounded set; this contradicts
+$\kappa(s)/s^{k} \to \infty$. The function
+$\kappa - \id$ is positive and tends to $\infty$ at both ends, so its minimum $m$ exists, and
+$e^{x} - \kappa(x) = (\kappa - \id)(\kappa(x)) \ge m$.
+\end{proof}
+
+That a half-exponential grows faster than every polynomial and slower than $e^{x^{\varepsilon}}$ is folklore in
+Hardy fields and complexity theory~\cite{miltersen1999,boshernitzan1986}; Hilberdink~\cite{hilberdink2026} studies
+the growth scale between polynomial and exponential in general.
+
+% ============================================================================
+\section{Derivatives}\label{sec:derivatives}
+
+\begin{proposition}[derivative identities]\label{prop:derivatives}
+For all real $x$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\kappa'(\kappa(x))\,\kappa'(x) = e^{x}$; in particular $\kappa'(0)\,\kappa'(a) = e^{a} = \kappa_0$ and
+        $\kappa'(e^{a})\,\kappa'(0) = 1$;
+  \item $\kappa'(e^{x}) = \kappa'(x)\,e^{\kappa(x) - x}$; in particular $\kappa'(1) = \kappa_1 e^{\kappa_0}$;
+  \item with $k = (\log\kappa')'$ and the Schwarzian $S\kappa$, the propagation laws
+        \[
+          k(x) + \kappa'(x)\,k(\kappa(x)) = 1, \qquad S\kappa(\kappa(x))\,\kappa'(x)^{2} + S\kappa(x) = -\tfrac12 .
+        \]
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+Differentiate~\eqref{eq:defining}, and $\kappa(e^{x}) = e^{\kappa(x)}$; take the logarithmic derivative, and the
+chain rule for the Schwarzian, $S(g\circ h) = (Sg\circ h)\,h'^{2} + Sh$, with $S\exp = -\tfrac12$.
+\end{proof}
+
+No finite number of derivatives determines a half-iterate: each order of the chain rule couples $x$ to $\kappa(x)$ and
+adds one unknown. For $\kappa$ the whole jet at $0$ is fixed by the Taylor series (Section~\ref{sec:series}).
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/derivatives.pdf}
+\caption{Left: $\kappa'$ and $\kappa''$. Right: $(\log\kappa')'$, which decreases from $1$ to $0$, and $S\kappa$, which
+increases from $-\tfrac12$ to $0$ \vNum.}\label{fig:derivatives}
+\end{figure}
+
+% ============================================================================
+\section{Convexity, the Schwarzian, log-concavity}\label{sec:shape}
+
+\begin{proposition}[bands]\label{prop:bands}
+Let $f$ be a $C^{3}$ half-iterate of $\exp$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $f'' > 0$ on $\R$ if and only if $0 < (\log f')' < 1$ on $\R$.
+  \item $Sf < 0$ on $\R$ if and only if $-\tfrac12 < Sf < 0$ on $\R$.
+  \item If $(\log f')'$ is strictly decreasing on $\R$, both hold.
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+By the first propagation law, $f''(f(x))$ has the sign of $1 - k(x)$, so $f'' > 0$ on $(a,\infty) = f(\R)$ iff $k < 1$
+on $\R$; this gives (i). The second law gives (ii) in the same way. For (iii): $k \to 1$ as $x \to -\infty$
+($f' \to 0$ there), so a decreasing $k$ stays below $1$ and, by the first law, above $0$; then $f'' > 0$ and
+$Sf = k' - \tfrac12 k^{2} < 0$.
+\end{proof}
+
+\begin{proposition}[numerical shape of $\kappa$]\label{prop:numerical-shape}
+On $[-14, 60]$ (7401 points): $\kappa'' > 0$ (minimum $\minftwo$, at the left end, where $\kappa''$ decays like
+$e^{x}$); $(\log\kappa')'$ decreases strictly from $\kfirst$ to $\klast$; $S\kappa$ increases from $\Sfirst$ to
+$\Slast$. So the hypothesis of Proposition~\ref{prop:bands}\,(iii) is observed. \vNum
+\end{proposition}
+
+\begin{proposition}[convexity from one interval]\label{prop:cv-reduction}
+Let $f$ be a $C^{2}$ half-iterate of $\exp$, $k = f''/f'$ and $Q = f f''/f'^{2}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $k(x) = 1 - Q(f(x))$ for every real $x$. So $f'' > 0$ on $\R$ if and only if $Q < 1$ on $f(\R) = (a,\infty)$.
+  \item If $0 < k < 1$ and $1 \le f'(x) \le e^{x}$ on $[u, f(u)]$ for some $u$, the same holds on $[u, \infty)$.
+  \item Under the hypothesis of (ii), $f'' > 0$ on $\R$ if and only if $Q < 1$ on $(a, f(u))$.
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+(i) Put $y = f(x)$. Then $e^{x} = f(y)$, so Proposition~\ref{prop:derivatives}\,(i) gives $f'(x) = f(y)/f'(y)$; insert this in
+the first propagation law $k(x) = 1 - f'(x)\,k(y)$. (ii) For $x \in [u, f(u)]$ and $y = f(x)$: $f'(y) = e^{x}/f'(x)$ lies in
+$[1, e^{x}] \subseteq [1, e^{y}]$, and $k(y) = (1 - k(x))/f'(x)$ lies in $(0,1)$, because $0 < 1 - k(x) < 1 \le f'(x)$. So the
+hypothesis passes from $[u, f(u)]$ to $[f(u), f(f(u))]$, and by induction to $[u,\infty)$. (iii) $f$ maps $(-\infty, u)$ onto
+$(a, f(u))$, so by (i) $k > 0$ on $(-\infty, u)$ if and only if $Q < 1$ on $(a, f(u))$; on $[u, \infty)$, $k > 0$ by (ii); and
+$f'' = k f'$.
+\end{proof}
+
+For $\kappa$ take $u = \tfrac12$, $\kappa(\tfrac12) = \cvphiu$. On $[\tfrac12, \kappa(\tfrac12)]$: $k \in [\cvkmin, \cvkmax]$,
+$\kappa' - 1 \ge \cvfone$ and $e^{x} - \kappa' \ge \cvexp$; on $(a, \kappa(\tfrac12))$: $Q \le \cvQmax$, the maximum at the right
+end, where (i) reads $Q(\kappa(\tfrac12)) = 1 - k(\tfrac12)$ \vNum. Both intervals lie in $(-\abs L, \abs L)$, where $\kappa$ is its
+Taylor series.
+
+\begin{theorem}[convexity]\label{thm:convex}
+$0 < (\log\kappa')' < 1$ on $\R$. In particular $\kappa'' > 0$ on $\R$, and $\kappa$ is strictly convex.
+\vCert\ (the certified evaluator's existence lemma has been checked, and repaired, by a second reading; a human reading
+is owed; see the proof)
+\end{theorem}
+
+\begin{proof}
+\emph{Input.} The record's certified evaluator of Kneser's $\tet$ (\texttt{plan/C0-SPEC.md}) consists of an explicit rational
+function $u_0$ (5920 poles, exact dyadic data) and the bound $\tet = u_0\circ(\id + \varphi)$, $\abs{\varphi} \le 1.26\cdot10^{-6}$, on the
+strip $\abs{\Re w} \le \tfrac12$, $\abs{\Im w} \le 4$, together with a certified seam residual $\abs{u_0(z+1) - e^{u_0(z)}} \le
+1.64\cdot10^{-14}$ near $\Re z = -\tfrac12$. It is identified with Kneser's $\tet$ through Criterion~3 of Trappmann and
+Kouznetsov~\cite{trappmann2009}, checked on a certified curve. Its existence lemma (a contraction with explicit constants) was checked by a second reading on
+2 December 2026 (\texttt{plan/C0-SPEC.md} \S18). That reading repaired one step and gave the tighter bound
+$\abs{\varphi}\le 1.74\cdot10^{-7}$; the bound used here is the weaker one. A human reading is still owed.
+
+\emph{Enclosure.} On the rectangle $R' = \{\abs{\Re w} \le \tfrac{19}{32},\ \abs{\Im w} \le \tfrac{3}{32}\}$ the function $\tet - u_0$
+is holomorphic. On $\partial R'$ it is bounded through the core representation for $\abs{\Re w} \le \tfrac12$, and through
+$\tet(w) = \exp\tet(w-1)$ and $\tet(w) = \Log\tet(w+1)$ beyond, with the seam residual. The principal branch is justified by
+$\Re\tet(w+1) \ge \certbranch$ on the left part. By the maximum principle, $\abs{\tet - u_0} \le \certE$ on $R'$. Cauchy
+estimates on discs of radius $\tfrac{3}{32}$ then enclose $\tet$, $\tet'$, $\tet''$ on $[-\tfrac12, \tfrac12]$, and
+$\tet(s) = \log\tet(s+1)$ carries them to $[-\tfrac32, -\tfrac12]$.
+
+\emph{Check.} Put $x = \tet(s)$, so that $\kappa(x) = \tet(s + \tfrac12)$. With $g = \tet''/\tet'$,
+\[
+  \kappa'(x) = \frac{\tet'(s+\frac12)}{\tet'(s)}, \qquad k(x) = \frac{g(s+\frac12) - g(s)}{\tet'(s)}, \qquad
+  Q(x) = \frac{\tet(s+\frac12)\,\bigl(g(s+\frac12) - g(s)\bigr)}{\tet'(s+\frac12)} .
+\]
+Take $u = \kappa_0 = \tet(-\tfrac12)$ in Proposition~\ref{prop:cv-reduction}, so that $\kappa(u) = \tet(0) = 1$ and
+$a = \tet(-\tfrac32)$. Ball arithmetic on 192 cells of $s \in [-\tfrac32, 0]$ gives, on $[\kappa_0, 1]$, $k \in [\certkmin,
+\certkmax]$, $\kappa' - 1 \ge \certfone$ and $e^{x} - \kappa' \ge \certexp$, and on $(a, 1)$, $Q \le \certQ$. So
+Proposition~\ref{prop:cv-reduction}\,(iii) gives $k > 0$ on $\R$. Then $Q = \kappa k/\kappa' > 0$ on $(a, \infty)$, and
+$k = 1 - Q\circ\kappa < 1$ by part (i). Script: \code{\textasciitilde/book/numerics/c0\_extract\_cv.py} (Arb, 30 seconds).
+\end{proof}
+
+The same enclosure gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. These are the
+first certified digits of $\kappa$, under the same proviso.
+
+\begin{remark}[these shape properties do not select]\label{rem:no-real-selection}
+Convexity, the Schwarzian band and log-concavity hold for many half-iterates near $\kappa$: among the solutions
+$\tet\circ(\id + \theta)$ with $\theta$ a trigonometric polynomial of degree at most $8$, the values of $f(0)$
+compatible with them fill $[0.48822, 0.51072]$, $[0.49848, 0.49867]$ and $[0.498528, 0.498599]$, all containing
+$\kappa_0$ \vNum. A smooth half-iterate need not be convex (Section~\ref{sec:others}), and no $C^\infty$ half-iterate has
+all derivatives positive: by Bernstein's theorem $f - a$ would be a Laplace transform, which grows exponentially or is
+constant, against Theorem~\ref{thm:growth}.
+\end{remark}
+
+% ============================================================================
+\section{Limits and asymptotic expansions}\label{sec:asymptotics}
+
+\begin{theorem}[the left end: an exact expansion]\label{thm:left}
+For $x < \Re L$,
+\begin{equation}\label{eq:left-exact}
+  \kappa(x) \;=\; a + \log\Bigl(1 + \sum_{n\ge1}\frac{\kappa_n}{\kappa_0}\,e^{nx}\Bigr), \qquad a = \log\kappa_0 ,
+\end{equation}
+the series converging absolutely. Hence, as $x \to -\infty$,
+\[
+  \kappa(x) = a + \frac{\kappa_1}{\kappa_0}\,e^{x} + \Bigl(\frac{\kappa_2}{\kappa_0} - \frac{\kappa_1^{2}}{2\kappa_0^{2}}\Bigr)e^{2x}
+  + O(e^{3x}), \qquad \kappa'(x) \sim \frac{\kappa_1}{\kappa_0}\,e^{x},
+\]
+with $\kappa_1/\kappa_0 = \ratioone\ldots = 1/\kappa'(a)$ and second coefficient $\leftcoefftwo\ldots$
+\vProof\ (the expansion), \vNum\ (the coefficients)
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:relations}\,(ii) with $y = e^{x}$, $\kappa(x) = \log\kappa(e^{x})$. For $x < \Re L$,
+$0 < e^{x} < e^{\Re L} = \abs{L}$, inside the disc of convergence (Theorem~\ref{thm:analytic}), so
+$\kappa(e^{x}) = \sum\kappa_n e^{nx}$, which is positive since $\kappa > 0$ on $(0,\infty)$; factor out $\kappa_0$.
+The identity $\kappa_1/\kappa_0 = 1/\kappa'(a)$ is Proposition~\ref{prop:derivatives}\,(i).
+\end{proof}
+
+\begin{center}\small\lefttable\end{center}
+
+\emph{The right end.} There is no expansion in elementary functions: by Theorem~\ref{thm:growth}, $\kappa$ grows faster
+than every power and slower than every $e^{x^{\varepsilon}}$. The exact description is through the superfunction,
+$\kappa(x) = \tet(\slog x + \tfrac12)$, with $\slog x = k + \slog(\log^{\circ k} x)$; and by
+Proposition~\ref{prop:relations}\,(iii), $\kappa(x) = \exp^{\circ k}(\kappa(\log^{\circ k}x))$ with $\log^{\circ k}x \in (0,1]$.
+
+% ============================================================================
+\section{Series expansions}\label{sec:series}
+
+\begin{theorem}[Taylor series at $0$]\label{thm:taylor}
+$\kappa(x) = \sum_{n\ge0}\kappa_n x^{n}$ for $\abs{x} < \abs{L}$, and the radius is exactly $\abs{L}$. \vLean\ (holomorphy), \vProof\ (radius)
+\end{theorem}
+
+\begin{center}\small\taylortable\\[2pt]
+{\footnotesize Taylor coefficients of $\kappa$ at $0$ \vNum: from $\tet(\slog + \tfrac12)$ on a circle $\abs{x} = 0.8$,
+32 terms reproduce Kneser's glued chart to $1.5\cdot10^{-12}$ on $[0,1]$. The absolute accuracy is about
+$10^{-13}$ (an independent computation agrees to $\cauchycoef$, Section~\ref{sec:computation}), so for $n \ge 18$ only the
+leading two to five digits are significant.}\end{center}
+
+\emph{Companion series} \vNum. $\tet(w) = \sum t_n w^{n}$ at $0$ with radius $2$ (the logarithmic singularity at $-2$:
+$t_n 2^{n} \to (-1)^{n+1}/n$); $\slog(x) = -1 + \sum s_n x^{n}$ at $0$ with radius $\abs{L}$ (branch points $L$, $\bar L$),
+$s_1 = 0.9159460564995$, $s_2 = 0.2493545986722$, $s_3 = -0.1104647597964$. The Walker--Robbins matrix superlogarithm
+appears to converge to Kneser's at a rate near $N^{-3}$ (not proved).
+
+\emph{Left series.} Equation~\eqref{eq:left-exact} is a convergent expansion in powers of $e^{x}$ on $x < \Re L$.
+
+% ============================================================================
+\section{The inverse function: the half-logarithm}\label{sec:inverse}
+
+\begin{proposition}\label{prop:inverse}
+$\kappa^{-1}\colon(a,\infty)\to\R$ is real-analytic and increasing, and
+\[
+  \kappa^{-1}(y) = \log\kappa(y) \ (y > a), \qquad \kappa^{-1}(y) = \kappa(\log y) \ (y > 0), \qquad
+  \kappa^{-1}\circ\kappa^{-1} = \log \ \text{on } (0,\infty).
+\]
+\vProof
+\end{proposition}
+
+\begin{proof}
+If $y = \kappa(x)$ then $\kappa(y) = e^{x}$, so $x = \log\kappa(y)$. For $y > 0$, $\log\kappa(y) = \kappa(\log y)$ by
+Proposition~\ref{prop:relations}\,(ii). Analyticity: the inverse function theorem, with $\kappa' > 0$.
+\end{proof}
+
+\begin{center}\small\invtable\end{center}
+
+% ============================================================================
+\section{The complex plane}\label{sec:complex}
+
+\begin{proposition}\label{prop:no-entire}
+No entire function $f$ satisfies $f\circ f = \exp$. \vProof\ (classical~\cite{baker1955,thron1956})
+\end{proposition}
+
+\begin{theorem}[no invariant domain]\label{thm:no-invariant}
+No real half-iterate of $\exp$ extends holomorphically to an open connected $\Omega \supseteq \R$ with
+$f(\Omega)\subseteq\Omega$. \vProof
+\end{theorem}
+
+\begin{proof}
+Under invariance, $\exp(\Omega) = f(f(\Omega)) \subseteq \Omega$. The Julia set of $\exp$ is $\C$~\cite{misiurewicz1981},
+so by Montel's theorem the images of $\exp^{\circ n}$ on $\Omega$ omit at most one point $p$, and $\C\setminus\Omega
+\subseteq\{p\}$. Every preimage of $p$ is $p$; but $p \notin \R \subseteq \Omega$, so $p \ne 0$, and $p$ has infinitely many
+preimages. So $\Omega = \C$ and $f$ is
+entire, against Proposition~\ref{prop:no-entire}.
+\end{proof}
+
+\begin{theorem}[the domain]\label{thm:domain}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\kappa$ is holomorphic on $\abs{z} < \abs{L}$. \vLean
+\item On $\Re z < \ln\abs{a}$, $\kappa(z) = \log\kappa(e^{z})$ is holomorphic and $2\pi i$-periodic, and $\kappa(z) \to a$
+      as $\Re z\to-\infty$. \vLean
+\item On $\ln\abs{a} < \Re z < \Re L$, $\kappa$ is holomorphic and $\kappa(z + 2\pi i) = \kappa(z) + 2\pi i$. \vLean
+\item The points $\ln\abs{a} + (2k+1)\pi i$, $k\in\Z$, are logarithmic branch points. \vProof
+\item $L$ and $\bar L$ are branch points. \vProof
+\item $\kappa$ is holomorphic on $\Re z > \Re L$. \vLean\ (\code{exists\_kneser\_halfPlane})
+\end{enumerate}
+Consequently the vertical star of $\kappa$ (the points reached from $\R$ along vertical segments) is
+\[
+  \Omega_v = \C\setminus\bigl(\{\Re L + it : \abs t \ge \Im L\}\cup\{\ln\abs a + it : \abs t \ge \pi\}\bigr).
+\]
+\end{theorem}
+
+The proof is in the book chapter; its inputs (the chart, its sign, the seam, attraction of $\log$-orbits, the complex
+$\tet$) and parts (i)--(iii), (vi) are machine-checked (\code{exists\_kneser\_vertical\_star}). Numerically the
+continuation agrees with the vertical-segment construction to $10^{-16}$, and the only jump around $L$ is at the chord,
+of size $2\pi i/L$ \vNum.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.55\textwidth]{figures/phase.pdf}
+\caption{Phase portrait of $\kappa$ in the disc of convergence (colour = $\arg\kappa$, curves $\abs\kappa = \tfrac14, \tfrac12,
+1, 2, 4$), with the branch points $L$, $\bar L$ on the circle $\abs z = \abs L$ and the zero $a$ \vNum.}\label{fig:phase}
+\end{figure}
+
+\begin{theorem}[the half-turn structure]\label{thm:half-turn}
+Let $\chi$ be the Koenigs function of $\log$ at $L$, $P = \chi^{-1}$ (the Poincaré function: entire,
+$P(L\zeta) = e^{P(\zeta)}$), $D$ the domain of Kneser's Abel function near $L$, $h = \chi^{2\pi i/L}$ the quotient map,
+$V = h(D)\cup\{0\}$ Kneser's quotient domain and $\Phi\colon V\to\mathbb D$ its Riemann map with $\Phi(0) = 0$; normalise
+$\Ach$ so that $e^{2\pi i\Ach} = \Phi\circ h$. Then
+\[
+  h\circ\kappa = R\circ h, \qquad R = \Phi^{-1}\circ(-\Phi),
+\]
+the unique conformal involution of $V$ fixing $0$ (the half-turn of $V$), and
+$\kappa(z) = P\bigl(\exp\bigl(\tfrac{L}{2\pi i}\log R(h(z))\bigr)\bigr)$ with the branch of $\log$ that continues
+$2\pi i(\Ach(z) + \tfrac12)$. More generally $\Flow_t$ lifts the rotation $\Phi^{-1}(e^{2\pi i t}\Phi)$: Kneser's iteration
+semigroup is the lift of the rotation group of $V$ about $0$. \vProof\ (given the construction of Kneser's Abel function)
+\end{theorem}
+
+\begin{proof}
+With $e^{2\pi i\Ach} = \Phi\circ h$, $\Ach(\kappa z) = \Ach(z) + \tfrac12$ gives
+$\Phi(h(\kappa z)) = -\Phi(h(z))$, and similarly for $\Flow_t$.
+\end{proof}
+
+\emph{The regular half-iterates at $L$ are not real.} The two regular half-iterates
+$g_b(z) = \lim_n\exp^{\circ n}(L + b(\log^{\circ n}z - L))$, $b^{2} = L$, exist on $\Hh$, and certified disc
+arithmetic gives $g_{\sqrt L}(\tfrac12 + i0) \in D(0.9930391928 + 0.1311428457\,i, 10^{-9})$ and
+$g_{-\sqrt L}(\tfrac12 + i0)\in D(-3.7248575100 + 9.9834248388\,i, 10^{-9})$; neither is real on $(0,1)$, so $\kappa$
+is not a regular half-iterate at $L$ \vProof\ (certified enclosure).
+
+% ============================================================================
+\section{Other half-exponentials}\label{sec:others}
+
+\begin{proposition}[classification]\label{prop:classification}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item Every solution of~\eqref{eq:defining} is injective and commutes with $\exp$; discontinuous solutions exist.
+\item For every $a < 0$ and every increasing homeomorphism $h\colon[a,0]\to[0,e^{a}]$ (an \emph{initial function} on the
+      fundamental interval) there is exactly one continuous solution equal to $h$ on $[a,0]$, and every continuous
+      solution arises so.
+\item A continuous $f$ solves~\eqref{eq:defining} iff $f = \Ach^{-1}\circ(\Ach + \tfrac12)$ for an increasing Abel function
+      $\Ach$; two give the same $f$ iff they differ by a periodic gauge commuting with $s\mapsto s+\tfrac12$.
+\item The solution of (ii) is $C^{k}$ iff $J^{k}_{0}(h)\circ J^{k}_{a}(h) = J^{k}_{a}(\exp)$ (jets); for $k = 1$:
+      $h'(a)h'(0) = e^{a}$. $C^\infty$ solutions exist for every $a < 0$, and some are not convex.
+\end{enumerate}
+\vProof\ (classical construction from an initial function~\cite{kuczma1968,kcg1990}, written out for $\exp$ in the chapter)
+\end{proposition}
+
+\begin{proposition}[an Abel function is fixed by one window]\label{prop:window}
+If $I = (p,q)$ with $p < 1$ and $e^{p} < q$, and $\alpha\colon I\to\R$ is continuous, increasing and satisfies
+$\alpha(e^{y}) = \alpha(y)+1$ when $y, e^{y}\in I$, then exactly one Abel function of $\exp$ on $\R$ equals $\alpha$ on $I$;
+it is real-analytic with positive derivative when $\alpha$ is. \vProof
+\end{proposition}
+
+\begin{remark}[periodic gauge]\label{rem:gauge}
+If $\theta$ is real-analytic and $1$-periodic with $\abs{\theta'} < 1$, then $\tet\circ(\id+\theta)$ is a real-analytic
+superexponential and gives a real-analytic half-exponential, equal to $\kappa$ only if $\theta$ is $\tfrac12$-periodic.
+So analyticity alone does not select; the selection is complex-analytic (Theorem~\ref{thm:main}\,(iii)).
+\end{remark}
+
+% ============================================================================
+\section{Computation}\label{sec:computation}
+
+\begin{itemize}[nosep]
+\item \emph{On $[0,1]$}: the Taylor series of Theorem~\ref{thm:taylor}, $32$ terms. The stored coefficients come from a
+      discrete Fourier transform on $\abs x = 0.8$; beyond about $40$ terms they are aliasing noise, and $32$ terms
+      minimise the residual of~\eqref{eq:defining}.
+\item \emph{Elsewhere on $\R$}: Proposition~\ref{prop:relations}\,(iii), $\kappa(x) = \exp(\kappa(\log x))$ for $x>1$ and
+      $\kappa(x) = \log\kappa(e^{x})$ for $x<0$; near $-\infty$ the exact expansion~\eqref{eq:left-exact}, which avoids
+      cancellation in $\kappa(x) - a$.
+\item \emph{Derivatives}: carried as truncated Taylor jets through the same relations, so $\kappa',\kappa'',\kappa'''$ are
+      consequences of the series, not finite differences.
+\item \emph{Accuracy} \vNum: $\abs{\kappa(\kappa(x)) - e^{x}}/e^{x} \le 3.9\cdot10^{-12}$ on $[-6,3]$ and $\le \residual$ on
+      $[-12,4]$; the series and the functional-equation formulas agree at $0$ and $1$ to $\jumpval$ in value and
+      $\jetmismatch$ (relative) up to the third derivative.
+\item \emph{Independent check} \vNum: Kouznetsov's Cauchy-integral scheme, solved by Newton's method from the leading
+      asymptotics alone (\code{code/cauchy\_check.py}; nothing in common with the glued chart), gives $\kappa_0$ to
+      $\cauchykappa$, $\kappa_0,\dots,\kappa_{24}$ to $\cauchycoef$ (absolute), and every real value in the tables to the
+      digits shown.
+\item \emph{Other schemes}: Kneser's construction (Riemann map of the quotient domain); the Cauchy-integral scheme in
+      the $z$-plane; the strip coordinate of the Lean chart, which gives $\kappa_0$ to $8\cdot10^{-13}$ without
+      Trappmann--Kouznetsov's method; Paulsen--Cowgill's tables of $\tet$~\cite{paulsencowgill2017}.
+\item \emph{Certification}: the digits above are not certified. The certified evaluator of $\tet$ gives $\kappa_0$, $a$, $\kappa_1$
+      to about five digits and proves convexity (Theorem~\ref{thm:convex}); more digits need a tighter evaluator.
+\end{itemize}
+Script: \code{code/hexp\_numerics.py}; every number in this document is generated by it.
+
+% ============================================================================
+\section{Recent literature (2025--2026)}\label{sec:literature}
+
+\begin{itemize}[nosep]
+\item Finch~\cite{finch2025} studies compositional square roots of $\exp(x)$ and of $1 + x^{2}$; the real square root of
+      $\exp$ treated there is Szekeres's, not Kneser's $\kappa$. In the variable $\slog$ the two differ by a $1$-periodic
+      function whose first Fourier coefficient has modulus $7.95\cdot10^{-4}$ (\texttt{plan/LITERATURE-2026-10.md}). \vLit, \vNum
+\item Hilberdink~\cite{hilberdink2023} proves that no solution of the Abel equation $F(e^{x}) = F(x) + 1$ has $F'$
+      completely monotone on a half-line $(\alpha,\infty)$; so this real condition selects no Abel function of $\exp$,
+      Kneser's included; \cite{hilberdink2026} studies the growth scale between polynomial and exponential. \vLit
+\item Bagayoko~\cite{bagayoko2025} (ordered groups of formal series, a conjugacy problem) and
+      Padgett~\cite{padgett2022} (sublogarithmic--transexponential series) work with formal series on the same growth
+      scale; they are the formal counterpart of the questions here, not results about $\kappa$. \vLit
+\item The tetration-graph project~\cite{tetrationgraph2026} computes the singular exponents of $\kappa$ at $L$
+      ($1 + n\gamma + j$, no logarithms), in agreement with Theorem~\ref{thm:analytic}\,(iv). \vLit
+\item Li~\cite{li2026} separates Kneser-type tetration from regular iteration for $1 < b < e^{1/e}$ (preprint). \vLit
+\item A claim that $\kappa'$ is exponentially convex and that this singles out Kneser's solution (Zenodo record
+      23590891, 2026) bears directly on Theorem~\ref{thm:convex} and Problem~\ref{prob:LC}; only code and logs are public, not the manuscripts,
+      so it cannot yet be checked. \vOpen
+\end{itemize}
+
+% ============================================================================
+\section{Open problems}\label{sec:problems}
+
+Problem CV of the register (is $\kappa'' > 0$ on $\R$?) is answered by Theorem~\ref{thm:convex}, under the condition stated
+there.
+
+
+\begin{problem}[LC, log-concavity]\label{prob:LC}
+Is $\kappa'$ strictly log-concave on $\R$? By Proposition~\ref{prop:bands}\,(iii) this would give $-\tfrac12 < S\kappa < 0$.
+Unlike convexity, it does not reduce to one interval: the propagation law for $k'$ does not preserve a sign. \vOpen
+\end{problem}
+
+\begin{problem}[CD, the domain]\label{prob:CD}
+Determine the radius of convergence $\rho(x)$ of the Taylor series of $\kappa$ at each real $x$
+(Theorem~\ref{thm:taylor} gives $\rho(0) = \abs L$), and the union of the discs $D(x,\rho(x))$. \vOpen
+\end{problem}
+
+\begin{problem}[certified digits]
+Certify $\kappa_0$, $a$ and the first Taylor coefficients to more digits. The certified evaluator gives about five
+(Theorem~\ref{thm:convex}); its error is dominated by the matching at $\Im w = 4$, so a better tail fit or a higher
+interface would give more. \vOpen
+\end{problem}
+
+% ============================================================================
+\appendix
+\section{Table of values}\label{sec:table}
+
+\begin{center}\footnotesize\valuestable\end{center}
+{\footnotesize All entries \vNum, generated by \code{code/hexp\_numerics.py}; $(\log\kappa')' = \kappa''/\kappa'$.}
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

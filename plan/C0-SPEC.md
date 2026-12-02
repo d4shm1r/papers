@@ -524,3 +524,107 @@ From the C0 enclosure (`tet = u₀∘(id + φ̃)`, `|φ̃| ≤ 1.26·10⁻⁶`; 
 This settles R2-AUDIT M1(a), subject to two conditions:
 1. the C0 lemma (§15, pending an independent check);
 2. the identification with Kneser's tet (§16, pending the core curve run).
+
+## 18. Independent check of the existence lemma (§§13–15), 2026-12-02
+
+*Checker: a separate Claude session, which had not seen the lemma before. This is a careful machine-session reading, not
+a human one, so FZ4's "independent reading" should still be done by a person. Verdict: **the lemma's conclusion holds**.
+The proof has one structural gap and three small constant errors. All are repaired below, and the repaired bound is tighter.*
+
+### 18.1 Inputs reproduced
+
+All certified inputs were re-run on 2026-12-02 (`c0_arb_tail.py`, `c0_arb_bounds.py both`, `c0_arb_residual.py 6.0 nbhd`).
+Every number agrees with §§10, 12, 14. Every hand-rounded value in `c0_assemble.py` is on the safe side:
+
+| input | assembly | rerun |
+|---|---|---|
+| `sup|r|`, `sup|D|` | 1.64e-14, 4.02e-12 | 1.626e-14, 4.012e-12 |
+| `inf|u₀′(·+1)|`, `sup|u₀″(·+1)|` (2-D cover) | 1.41e-3, 2.07 | 1.419e-3, 2.064 |
+| `sup|μ_F|`, `sup|μ_F′|` | 9.64e-12, 1.29e-10 | 9.633e-12, 1.284e-10 |
+| `inf|F_t′|`, `sup|F_t″|` | 1.21e-2, 4.20e-2 | 1.219e-2, 4.193e-2 |
+| `|u₀(0)−1|`, `inf|u₀′|` on `|z| ≤ 0.02` | 3.04e-15, 1.08 | 3.03e-15, 1.0804 (§14 says 1.0807; harmless) |
+
+### 18.2 Findings
+
+**G1 (structural; repaired).** Lemmas B and C need the jump data to be holomorphic on a *two-sided* tube around each arc:
+- Lemma B shifts the contour to either side;
+- Lemma C uses Cauchy estimates on full discs about arc points.
+
+§13 ("Defect 1") gets the other side by continuing the one-sided value as `φ − Δ`, with `Δ` the *new* jump. This gives an
+implicit equation. For an input that is not a fixed point, the two one-sided definitions disagree on σ:
+- from A: `Δ*(z + φ_A)`;
+- from B: the root of `Δ = Δ*(z + φ_B − Δ)`.
+
+They agree only if `φ_B − φ_A = Δ`. So the jump data of a general input jumps across σ itself, and `T` is not defined on
+the space with the claimed bounds.
+
+**Repair.** Take the jump density as the unknown, and continue with the *current* jump.
+- Let `X` be the set of triples `j = (j_σ, j_{C+}, j_{C−})`. Each is holomorphic and bounded on the open `a`-tube of its
+  arc, and they are node-compatible at both nodes. `X` is complete in the sup norm.
+- Put `φ = 𝒞_Γ[j] + κ`. By Plemelj and Painlevé, `φ_A` continues across σ as `φ_B ∓ j_σ`, and likewise across `C_{±Y}`.
+  Around a node the continuation is single-valued (compatibility) and bounded, so it is holomorphic at the node.
+  Hence `|φ^cont| ≤ ‖φ‖ + 2‖j‖` on every tube.
+- The new data `J(j)(z) = Δ*(z + φ^cont(z))` (Lemma A's solution map, explicit in `w₀`) are holomorphic on the whole
+  two-sided tube.
+- The map is `j ↦ P J(j)`. Its Lipschitz constant is `‖P‖ Λ (2C + 2)`, since `‖φ₁ − φ₂‖ ≤ 2C‖j₁ − j₂‖` (κ included)
+  plus the continuation term.
+- Every value of the map has norm `≤ ‖P‖ j₀`, so the ball of that radius is invariant.
+- At the fixed point `P` acts trivially (G4), so `‖j*‖ ≤ j₀`, and **`sup|φ*| ≤ 2C j₀ + |w*|`**. §15 had the cruder
+  `(C_T j₀ + |w*|)/(1−q)` with `C_T = 2‖P‖C`; at a fixed point the factor `‖P‖` is not needed.
+
+**G2 (constant; Lemma C, varying parts).** The outer-segment bound `ρ log(2a/ρ) ≤ 2a/e` assumes `z` lies on the segment.
+For `z` off the segment, the integral of `ρ/|t − z|` over `|t − c| ≥ ρ`, `|t − z| ≥ ρ/2` is at most
+`ρ + ρ log(2(a−ρ)/ρ)`. On `ρ ≤ a/2` its maximum is `0.8527a` (at `ρ ≈ 0.46a`), not `0.736a`. So one arc's varying part is
+`≤ 2.658 sup|j|`, not 2.62. Everything else in that estimate checks: the detour `0.75F′ρ`, the crossing `F′ρ`, the
+inner `F′ρ/(2π) ≤ F′ρ/π`, and the cot correction, which is in fact additive and `≤ 0.012F′a`, so the factor 1.1 is ample.
+
+**G3 (constant; Lemma C, constant parts).** The change of `arg sin(π(t − z))` along a near segment can exceed π by up to
+`2·0.0208`, from `arg(sin πw/πw)` with `|w| ≤ 1.5a`. Add 0.05 to the π. The `|log|`-part holds:
+`|sin πw| ≥ sin π|w|` was checked on `a/2 ≤ |w| ≤ 3a/2`.
+
+**G4 (checker's item (a); holds, one step added).** At a fixed point, the seam relation at the node follows from the exact
+interface relations, the cap's functional equation (`Ψ_L(Lv) = exp Ψ_L(v)`, with `Lv` in the disc by (T2) on
+`|Re z| ≤ 0.6`) and the periodicity of `φ_C`. To conclude that the computed seam jump equals `φ_B − φ_A`, one needs
+uniqueness of the root in a disc containing both. Lemma A gives it only in `|Δ| ≤ 2|e|/m ≈ 2·10⁻¹¹`. The larger disc
+`|Δ| < m/M = 6.8·10⁻⁴` (where `u₀(·+1)` is injective) is the right one, and `|φ_B − φ_A| ≤ 2 sup|φ*| ≈ 3.5·10⁻⁷` lies in it.
+So `s = 0` and `P` acts trivially.
+
+**G5 (Lemma B; holds as repaired).** A point `z` at distance `≥ a/2` from the nodes can be within `a/2` of two arcs, for
+example just below a node, near σ and near `C_Y`. Deform each arc's integral separately in its own tube. The arcs do not
+need to avoid each other, because the integrals are separate. That costs at most two crossing terms:
+`C_B = ½κ_{a/2}ℓ + 2 = 45.3`. `c0_assemble.py` computed `C_Γ` with `κ_a` instead of `κ_{a/2}` (22.9), but the result was
+masked by `max(C_Γ, C_node)`.
+
+**Checker's list.**
+- (a) holds, with G4.
+- (b) holds, with G2 and G3.
+- (c) holds: the fixed points of `j ↦ PJ(j)` are exactly the true solutions (G4 both ways).
+- (d) holds: 0 is at distance ½ from σ and 4 from `C_Y`.
+
+Also checked:
+- Lemma A, including the derivative formula;
+- Lemma D, including the limit `F → L` through the caps;
+- conjugation symmetry: `u₀` is exactly symmetric, the nodes' β are mirror images, and `w*` is real;
+- the kernel bound `sup_{dist(w,ℤ)≥s}|cot πw| = max(1/sin πs, coth πs)`, attained at `w = is`;
+- the cover geometry of `cover_2d`, with spacing `≤ √2·δ`.
+
+### 18.3 Re-assembly (`~/book/numerics/c0_assemble_check.py`, Arb)
+
+| quantity | value |
+|---|---|
+| `j₀`, `Λ` | `1.59·10⁻⁹`, `7.40·10⁻⁸` |
+| `C_B`, `C_node`, `‖P‖` | `45.28`, `54.59`, `7.056` |
+| **contraction factor** `q = ‖P‖Λ(2C+2)` | **`5.81·10⁻⁵`** |
+| ball radius, `sup|φ^cont|` on it | `1.12·10⁻⁸`, `1.25·10⁻⁶` |
+| **fixed point** `sup|φ*|` | **`≤ 1.74·10⁻⁷`** |
+
+So the CE function is Kneser's tet with `tet = u₀∘(id + φ)`, `|φ| ≤ 1.74·10⁻⁷` on the core. Every downstream use of
+`RHO_T = 1.26·10⁻⁶` is valid, and conservative:
+- §16, the identification curve;
+- §17, `λ`;
+- the width-4 strip certificate;
+- hexp Thm `convex` (`c0_extract_cv.py`).
+
+None needs re-running.
+
+**Still owed:** a human reading of §15 together with §18. Beyond that, CE rests only on TK Theorems 1 and 5 (literature).
