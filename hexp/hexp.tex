@@ -42,6 +42,8 @@ results of the series paper \emph{Half-exp} (frozen 22 October 2026) and of the 
 what the record has established since, and states the verification level of every claim:
 \vLean\ machine-checked in Lean~4 (sorry-free, standard axioms only), \vProof\ proved on paper, \vCert\ certified by
 interval arithmetic, \vNum\ numerical without a certified error bound, \vLit\ from the literature, \vOpen\ open.
+Convexity and log-concavity of $\kappa'$, open in \emph{Half-exp}, are proved here by certified computation
+(Theorems~\ref{thm:convex} and~\ref{thm:logconcave}).
 Terminology follows \texttt{plan/TERMINOLOGY.md}; problem codes (CV, LC, CD) are those of the problem register.}}
 \end{center}
 
@@ -129,8 +131,9 @@ with $a = \log\kappa_0 = \azero\ldots$ and $\kappa_0 = \kappazero\ldots$ \vProof
 
 \begin{proof}
 A continuous injective map of $\R$ is monotone, and a decreasing one has a fixed point, which~\eqref{eq:defining}
-forbids ($\kappa(p) = p$ would give $e^{p} = p$). If $\kappa \le \id$ somewhere then $e^{x} = \kappa(\kappa(x)) \le
-\kappa(x) \le x$, impossible; so $\kappa > \id$ and $e^{x} = \kappa(\kappa(x)) > \kappa(x)$. The image is an open
+forbids ($\kappa(p) = p$ would give $e^{p} = p$). So $\kappa - \id$ has no zero and keeps one sign. If $\kappa < \id$
+everywhere, then $e^{x} = \kappa(\kappa(x)) < \kappa(x) < x$, which is impossible; so $\kappa > \id$, and
+$e^{x} = \kappa(\kappa(x)) > \kappa(x)$. The image is an open
 interval $(a, \infty)$, and $a = -\infty$ would give $(0,\infty) = \kappa(\kappa(\R)) = \R$. Letting $x \to -\infty$
 in $\kappa(\kappa(x)) = e^{x}$ gives $\kappa(a) = 0$; and $\kappa(0) = \kappa(\kappa(a)) = e^{a}$.
 \end{proof}
@@ -154,17 +157,19 @@ $\kappa(c_n) = c_{n+1}$. Their derivatives follow from two, $\kappa_0$ and $\kap
 \begin{center}\small\nodestable\end{center}
 
 \begin{center}\small
-\begin{tabular}{p{0.36\textwidth}lp{0.27\textwidth}}
+\begin{tabular}{@{}p{0.34\textwidth}lll@{}}
 \toprule
-quantity & value & status \\ \midrule
-$\kappa(0) = \kappa_0 = \tet(-\tfrac12)$ & \kappazero\ldots & \vNum\ (glued chart and Cauchy scheme agree to $\cauchykappa$) \\
-$a = \log\kappa_0$, the zero of $\kappa$ & \azero\ldots & \vNum \\
-$\kappa(1) = e^{\kappa_0}$ & \eKappa & \vNum \\
-$\kappa'(0) = \kappa_1$ & \phiOne & \vNum \\
-$\kappa'(a) = \kappa_0/\kappa_1$ & \phiOneA & \vProof\ (identity), \vNum\ (value) \\
-$\min_{\R}(\kappa - \id)$, attained where $\kappa' = 1$ & \collarm\ at $x = \collarx$ & \vNum \\
+quantity & value \vNum & certified \vCert & \\ \midrule
+$\kappa(0) = \kappa_0 = \tet(-\tfrac12)$ & \kappazero\ldots & $\certkappa$ & $^{1}$ \\
+$a = \log\kappa_0$, the zero of $\kappa$ & \azero\ldots & $\certa$ & \\
+$\kappa(1) = e^{\kappa_0}$ & \eKappa & & \\
+$\kappa'(0) = \kappa_1$ & \phiOne & $\certkone$ & \\
+$\kappa'(a) = \kappa_0/\kappa_1$ & \phiOneA & & $^{2}$ \\
+$\min_{\R}(\kappa - \id)$, attained where $\kappa' = 1$ & \collarm\ at $x = \collarx$ & & \\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[2pt]
+{\footnotesize $^{1}$ glued chart and Cauchy scheme agree to $\cauchykappa$. \quad $^{2}$ the identity is \vProof\
+(Proposition~\ref{prop:derivatives}). \quad Certified enclosures: Theorem~\ref{thm:convex}, with its proviso.}
 \end{center}
 
 % ============================================================================
@@ -292,7 +297,8 @@ $Sf = k' - \tfrac12 k^{2} < 0$.
 \begin{proposition}[numerical shape of $\kappa$]\label{prop:numerical-shape}
 On $[-14, 60]$ (7401 points): $\kappa'' > 0$ (minimum $\minftwo$, at the left end, where $\kappa''$ decays like
 $e^{x}$); $(\log\kappa')'$ decreases strictly from $\kfirst$ to $\klast$; $S\kappa$ increases from $\Sfirst$ to
-$\Slast$. So the hypothesis of Proposition~\ref{prop:bands}\,(iii) is observed. \vNum
+$\Slast$. So the hypothesis of Proposition~\ref{prop:bands}\,(iii) is observed \vNum; it is proved in
+Theorem~\ref{thm:logconcave}.
 \end{proposition}
 
 \begin{proposition}[convexity from one interval]\label{prop:cv-reduction}
@@ -314,10 +320,6 @@ $(a, f(u))$, so by (i) $k > 0$ on $(-\infty, u)$ if and only if $Q < 1$ on $(a, 
 $f'' = k f'$.
 \end{proof}
 
-For $\kappa$ take $u = \tfrac12$, $\kappa(\tfrac12) = \cvphiu$. On $[\tfrac12, \kappa(\tfrac12)]$: $k \in [\cvkmin, \cvkmax]$,
-$\kappa' - 1 \ge \cvfone$ and $e^{x} - \kappa' \ge \cvexp$; on $(a, \kappa(\tfrac12))$: $Q \le \cvQmax$, the maximum at the right
-end, where (i) reads $Q(\kappa(\tfrac12)) = 1 - k(\tfrac12)$ \vNum. Both intervals lie in $(-\abs L, \abs L)$, where $\kappa$ is its
-Taylor series.
 
 \begin{theorem}[convexity]\label{thm:convex}
 $0 < (\log\kappa')' < 1$ on $\R$. In particular $\kappa'' > 0$ on $\R$, and $\kappa$ is strictly convex.
@@ -356,11 +358,69 @@ $k = 1 - Q\circ\kappa < 1$ by part (i). Script: \code{\textasciitilde/book/numer
 The same enclosure gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. These are the
 first certified digits of $\kappa$, under the same proviso.
 
+\begin{proposition}[log-concavity from one interval]\label{prop:lc-reduction}
+Let $f$ be a $C^{3}$ half-iterate of $\exp$ with $0 < k < 1$ on $\R$, where $k = f''/f'$. Put $m = -k'$,
+$R = m/\bigl(k(1-k)\bigr)$, and $B = (f'/f - k)/(1-k)$ on $(a, \infty)$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every real $x$, with $y = f(x)$,
+        \[ R(y) = \frac{k(x)\,\bigl(1 - R(x)\bigr)}{f'(x) - 1 + k(x)}, \qquad f'(x) - 1 + k(x) > 0 . \]
+        Hence $R(x) < 1$ iff $R(y) > 0$, and $R(x) > 0$ iff $R(y) < B(y)$. In particular $f'$ is strictly log-concave on
+        $\R$ if and only if $0 < R < 1$ on $\R$.
+  \item If $f' \ge 1$ on $[u, \infty)$ and $0 < R < 1$ on $[u, f(u)]$, then $0 < R < 1$ on $[u, \infty)$.
+  \item Under the hypotheses of (ii), $f'$ is strictly log-concave on $\R$ if and only if $0 < R < B$ on $(a, f(u))$.
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+(i) Differentiate the first propagation law $k(x) + f'(x)k(y) = 1$:
+$k'(x) + f''(x)k(y) + f'(x)^{2}k'(y) = 0$. Since $f''(x)k(y) = k(x)f'(x)k(y) = k(x)(1 - k(x))$,
+\[ m(y) = \frac{k(x)(1 - k(x)) - m(x)}{f'(x)^{2}} . \]
+Divide by $k(y)\bigl(1 - k(y)\bigr) = (1 - k(x))\bigl(f'(x) - 1 + k(x)\bigr)/f'(x)^{2}$. The last factor equals
+$f'(x)\bigl(1 - k(y)\bigr) > 0$. For the second equivalence write $R(x) = 1 - R(y)\bigl(f'(x) - 1 + k(x)\bigr)/k(x)$, and use
+$f'(x) - 1 + k(x) = f'(x)(1 - k(y))$, $k(x) = 1 - f'(x)k(y)$ and $f'(x) = f(y)/f'(y)$. Then $R(x) > 0$ reads
+$R(y)\bigl(1 - k(y)\bigr) < f'(y)/f(y) - k(y)$. Finally, $R > 0$ on $\R$ gives $R < 1$ on $\R$ by the first equivalence, and
+$m > 0$ is $k' < 0$.
+(ii) For $x \in [u, f(u)]$: $R(y) > 0$ because $R(x) < 1$; and $R(y) < 1$ iff $f'(x) - 1 + k(x)R(x) > 0$, which holds because
+$f'(x) \ge 1$ and $k(x)R(x) > 0$. Induction over $[f^{\circ n}(u), f^{\circ (n+1)}(u)]$.
+(iii) $f$ maps $(-\infty, u)$ onto $(a, f(u))$; apply (i) there and (ii) on $[u, \infty)$.
+\end{proof}
+
+\begin{theorem}[log-concavity]\label{thm:logconcave}
+$\kappa'$ is strictly log-concave on $\R$. More precisely, with $k = (\log\kappa')'$, $0 < -k' < k(1-k)$ on $\R$.
+Consequently $-\tfrac12 < S\kappa < 0$ on $\R$ (Proposition~\ref{prop:bands}\,(iii)). \vCert\ (same proviso as
+Theorem~\ref{thm:convex})
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:convex}, $0 < k < 1$ on $\R$. Its check gave $\kappa' \ge 1$ on $[\kappa_0, 1]$, and hence on
+$[\kappa_0, \infty)$ by Proposition~\ref{prop:cv-reduction}\,(ii). So Proposition~\ref{prop:lc-reduction} applies with
+$u = \kappa_0$, $f(u) = 1$.
+
+The enclosure is that of Theorem~\ref{thm:convex}, carried to third order. It uses the evaluator's bound
+$\abs{\varphi} \le 1.74\cdot10^{-7}$ from the repaired existence lemma (\texttt{plan/C0-SPEC.md} \S18), so
+$\abs{\tet - u_0} \le \lcE$ on $R'$ and $\abs{\tet''' - u_0'''} \le \lcthird$ on $[-\tfrac12, \tfrac12]$. In the variable
+$s$ with $x = \tet(s)$, everything is expressed through $\tet, \dots, \tet'''$ at $s$ and $s + \tfrac12$.
+
+Ball arithmetic on \lccells\ cells of width $1/\lcwidth$ gives:
+\begin{itemize}[nosep]
+  \item on $[\kappa_0, 1]$: $R \in [\lcRilo, \lcRihi]$;
+  \item on $[a, 1]$: $R \ge \lcRlo$ and $\kappa' - \kappa\,(k + m/k) \ge \lcDlo$.
+\end{itemize}
+For $\kappa > 0$ the last inequality is $R < B$. Script: \code{\textasciitilde/book/numerics/c0\_extract\_lc.py}
+(Arb, five minutes).
+\end{proof}
+
+The margins are small only at the two ends of the line, which the reduction never has to examine. Numerically $R \to 1$
+as $x \to -\infty$, and $R \to 0$ as $x \to +\infty$. The first is why log-concavity is so delicate among nearby
+half-iterates (Remark~\ref{rem:no-real-selection}). Proposition~\ref{prop:lc-reduction}\,(i) carries both ends exactly.
+
 \begin{remark}[these shape properties do not select]\label{rem:no-real-selection}
 Convexity, the Schwarzian band and log-concavity hold for many half-iterates near $\kappa$: among the solutions
 $\tet\circ(\id + \theta)$ with $\theta$ a trigonometric polynomial of degree at most $8$, the values of $f(0)$
 compatible with them fill $[0.48822, 0.51072]$, $[0.49848, 0.49867]$ and $[0.498528, 0.498599]$, all containing
-$\kappa_0$ \vNum. A smooth half-iterate need not be convex (Section~\ref{sec:others}), and no $C^\infty$ half-iterate has
+$\kappa_0$ \vNum. So Theorems~\ref{thm:convex} and~\ref{thm:logconcave} are properties of $\kappa$, not a characterisation of
+it. A smooth half-iterate need not be convex (Section~\ref{sec:others}), and no $C^\infty$ half-iterate has
 all derivatives positive: by Bernstein's theorem $f - a$ would be a Laplace transform, which grows exponentially or is
 constant, against Theorem~\ref{thm:growth}.
 \end{remark}
@@ -559,7 +619,8 @@ So analyticity alone does not select; the selection is complex-analytic (Theorem
       the $z$-plane; the strip coordinate of the Lean chart, which gives $\kappa_0$ to $8\cdot10^{-13}$ without
       Trappmann--Kouznetsov's method; Paulsen--Cowgill's tables of $\tet$~\cite{paulsencowgill2017}.
 \item \emph{Certification}: the digits above are not certified. The certified evaluator of $\tet$ gives $\kappa_0$, $a$, $\kappa_1$
-      to about five digits and proves convexity (Theorem~\ref{thm:convex}); more digits need a tighter evaluator.
+      to about five digits and proves convexity and log-concavity (Theorems~\ref{thm:convex}, \ref{thm:logconcave}); more
+      digits need a tighter evaluator.
 \end{itemize}
 Script: \code{code/hexp\_numerics.py}; every number in this document is generated by it.
 
@@ -580,21 +641,21 @@ Script: \code{code/hexp\_numerics.py}; every number in this document is generate
       ($1 + n\gamma + j$, no logarithms), in agreement with Theorem~\ref{thm:analytic}\,(iv). \vLit
 \item Li~\cite{li2026} separates Kneser-type tetration from regular iteration for $1 < b < e^{1/e}$ (preprint). \vLit
 \item A claim that $\kappa'$ is exponentially convex and that this singles out Kneser's solution (Zenodo record
-      23590891, 2026) bears directly on Theorem~\ref{thm:convex} and Problem~\ref{prob:LC}; only code and logs are public, not the manuscripts,
+      23590891, 2026) bears directly on Theorems~\ref{thm:convex} and~\ref{thm:logconcave}; only code and logs are public, not the manuscripts,
       so it cannot yet be checked. \vOpen
 \end{itemize}
 
 % ============================================================================
 \section{Open problems}\label{sec:problems}
 
-Problem CV of the register (is $\kappa'' > 0$ on $\R$?) is answered by Theorem~\ref{thm:convex}, under the condition stated
-there.
+\emph{Answered here.} Problems CV (is $\kappa'' > 0$ on $\R$?) and LC (is $\kappa'$ strictly log-concave?) of the register
+are answered by Theorems~\ref{thm:convex} and~\ref{thm:logconcave}. Both rest on the certified evaluator of $\tet$, whose
+existence lemma still needs a human reading, and on Propositions~\ref{prop:cv-reduction} and~\ref{prop:lc-reduction}.
+Every shape property of Section~\ref{sec:shape} is now proved.
+
+\emph{Open.}
 
 
-\begin{problem}[LC, log-concavity]\label{prob:LC}
-Is $\kappa'$ strictly log-concave on $\R$? By Proposition~\ref{prop:bands}\,(iii) this would give $-\tfrac12 < S\kappa < 0$.
-Unlike convexity, it does not reduce to one interval: the propagation law for $k'$ does not preserve a sign. \vOpen
-\end{problem}
 
 \begin{problem}[CD, the domain]\label{prob:CD}
 Determine the radius of convergence $\rho(x)$ of the Taylor series of $\kappa$ at each real $x$

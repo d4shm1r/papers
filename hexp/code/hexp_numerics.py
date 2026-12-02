@@ -216,6 +216,16 @@ def main():
     T.append(r"\newcommand{\certkappa}{%s}" % ball(r"kappa_0 = tet\(-1/2\)"))
     T.append(r"\newcommand{\certa}{%s}" % ball(r"a = log kappa_0"))
     T.append(r"\newcommand{\certkone}{%s}" % ball(r"tet'\(-1/2\)/tet'\(-1\)"))
+    # the certified log-concavity (~/book/numerics/c0_extract_lc.py, Arb, repaired CE bound; run separately, ~5 min)
+    lc = open(os.path.expanduser("~/book/numerics/c0_extract_lc.out")).read()
+    T.append(r"\newcommand{\lcE}{%s}" % sci_up(float(re.search(r"^E = (\S+)", lc, re.M).group(1))))
+    T.append(r"\newcommand{\lcthird}{%s}" % sci_up(float(re.search(r"6E/DC\^3 = (\S+)", lc).group(1))))
+    mi = re.search(r"\((\d+) cells of width 1/(\d+)\): R in \[(\S+), (\S+)\]", lc)
+    T.append(r"\newcommand{\lccellsP}{%s}" % mi.group(1)); T.append(r"\newcommand{\lcwidth}{%s}" % mi.group(2))
+    T.append(r"\newcommand{\lcRilo}{%s}" % mi.group(3)); T.append(r"\newcommand{\lcRihi}{%s}" % mi.group(4))
+    mii = re.search(r"\((\d+) cells\): R >= (\S+) > 0,  kappa' - kappa \(k \+ m/k\) >= (\S+) > 0", lc)
+    T.append(r"\newcommand{\lccells}{%s}" % mii.group(1))
+    T.append(r"\newcommand{\lcRlo}{%s}" % mii.group(2)); T.append(r"\newcommand{\lcDlo}{%s}" % mii.group(3))
     # values table
     T.append(r"\newcommand{\valuestable}{\begin{tabular}{rrrrrr}\toprule $x$ & $\kappa(x)$ & $\kappa'(x)$ & $\kappa''(x)$ & $(\log\kappa')'(x)$ & $S\kappa(x)$\\ \midrule")
     for s in vals:
