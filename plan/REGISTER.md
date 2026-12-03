@@ -1344,3 +1344,15 @@ attainable set, AH, existence (E′) on `𝒦_DW` beyond the exponential family 
   compact checks (hexp Prop `lc-reduction`). Certified from CE to third order with the repaired bound |φ| ≤ 1.74e-7
   (the record's 1.26e-6 leaves tet‴ too wide; 6E/DC³ = 0.016 vs 0.0023). Margins ≥ 0.30. Consequence: −½ < Sκ < 0 on ℝ.
   Every shape property of hexp §9 is now proved. Owed: readings of Prop `lc-reduction` and of C0-SPEC §§15/18.
+- 2026-12-03 — **CE re-certified at interface H = 2; κ₀…κ₁₂ certified** (`C0-SPEC.md` §§19–20).
+  - Audit of the record's interface H = 4: 97% of the certified matching defect was Taylor-tail overhead at one edge cell
+    near u₀'s poles. The true defect was dominated by a **sign error in the stored tail coefficient a₁**
+    (`c0_tail_p0.json`); it was harmless for correctness, but made the bound about 10³ worse.
+  - Higher-order tail: `tet = exp^k∘Ψ_L(e^{L(z−k)}p(ξ))`, valid down to Im ≈ 0.6.
+  - Certified height scan: H = 2 is best, at `sup|φ| ≤ 1.73e-12` (the record had 1.74e-7). H = 5, 6 give 8.9e-10 and
+    3.8e-9; H = 8 fails (u₀ is coarse above Im 7).
+  - The H = 2 solution is Kneser's tet: transfer into the record's uniqueness region, shift ≤ 9.8e-11.
+  - New independent certifier (Cauchy integral on |z| = 1, slog by Krawczyk, branches by continuation):
+    **κ₀ = 0.498563287941114 ± 1.3e-11**, κ₁…κ₁₂ to ±1.6e-11 (10.7 digits down to 4.2). hexp Thm `taylor-cert`; the
+    hexp special values now carry ten-digit certified enclosures.
+  - Owed: readings of §§19.4 and 20 (new arguments) and of §§15/18.

@@ -628,3 +628,152 @@ So the CE function is Kneser's tet with `tet = u₀∘(id + φ)`, `|φ| ≤ 1.74
 None needs re-running.
 
 **Still owed:** a human reading of §15 together with §18. Beyond that, CE rests only on TK Theorems 1 and 5 (literature).
+
+## 19. The interface: audit, a higher-order tail, a lower interface (2026-12-03)
+
+*Scripts in `~/book/numerics`: `c0_tail_audit.py` (float), `c0_tail_fit.py`, `c0_arb_interface.py`, `c0_ce_height.py`,
+`c0_ce_transfer.py` (Arb).*
+
+### 19.1 Audit of the record's interface H = 4
+
+The record's radius `sup|φ| ≤ 1.74e-7` (§18) is set by the interface jump `j_int = 2 sup|μ_F| / inf|F_t′| = 1.59e-9`, and
+the seam jump is `2.3e-11`. Here `μ_F = u₀ − F_t = Ψ_L′·μ_χ` and `inf|F_t′| = 0.0122`. The certified
+`sup|μ_χ| = 5.54e-12` decomposes as follows (float audit against an independent Cauchy–Newton reference, and certified
+cells):
+
+| component of `μ_χ = χ(u₀) − e^{Lz}p₀` on the band | size |
+|---|---|
+| certification overhead: one cell at `Re z = 0.6`, 0.128 from u₀'s poles at `Re = 0.728`, where the order-20 Taylor model's Cauchy tail is loose | `≈ 5.4e-12` (**97%**) |
+| true defect at the band bottom `Im z = 3.85` | `1.8e-13` |
+| ↳ **`a₁` has the wrong sign** in `c0_tail_p0.json` (stored `−0.15371 + 0.33237i`, true `+0.153704 − 0.332334i`) | `1.6e-13` |
+| ↳ `c` fit error (`3.0e-12`, times `|e^{Lz}|`) | `2.1e-14` |
+| ↳ u₀'s own error (`|u₀ − tet| ≤ 4.1e-15` at Im 4) | `4.4e-15` |
+| ↳ modes `n ≥ 2` | `1e-24` |
+
+Every cell away from `Re z = 0.6` certifies at the float value. The tail is part of the approximant's *definition*, so the
+sign error never made the record wrong; it made the bound about 10³ worse than needed. Beyond the band itself,
+`j_int` multiplies `μ_χ` by `2 sup|Ψ_L′|/inf|F_t′| = 2·1.74/0.0122 ≈ 285`, because at Im 4 tet is already
+exponentially close to L.
+
+### 19.2 The tail to all orders
+
+The tail function is defined by `p(ξ) = χ(tet(z)) e^{−Lz}`, with `ξ = e^{2πiz}`.
+- Because `χ∘exp = L·χ` and `tet(z+1) = exp tet(z)`, `p` is 1-periodic.
+- So `tet(z) = Ψ_L(e^{Lz} p(ξ))`, where `Ψ_L = χ⁻¹` is entire and satisfies `Ψ_L(Lv) = exp Ψ_L(v)`.
+- Hence the cap can be evaluated at *any* height as `F_t(z) = exp^k(Ψ_L(e^{L(z−k)} p₀(ξ)))`, with k chosen per cell so
+  that the argument lies in Ψ_L's certified disc. The old restriction `|e^{Lz}p₀| < ρ = 0.0817`, which forced `H ≳ 3`,
+  disappears.
+
+Fits of `p` from the independent reference agree on `H = 0.6, 1, 1.5, 2, 3` to the fit residual (5e-14). So `p` is
+holomorphic at least on `|ξ| < e^{−1.2π}`. Modes (from H = 0.6):
+`|a_n| = 2.94, 0.366, 0.176, 0.112, 0.081, 0.063, 0.051, …`. They decay slowly, consistent with radius 1 in ξ (the
+real-axis puncture).
+
+The truncation error of `N` modes at height `y` is about `|e^{Lz}| Σ_{n≥N} |a_n| e^{−2πny}`. At `y = 1.915` (the bottom
+of the H = 2 band) six modes give `≈ 4e-19`. The tails used now are least-squares fits to u₀ near `Im z = H`. The
+coefficients are universal, so for `H ≥ 4` the well-conditioned H = 2 fit is reused; fitting at H = 5–6 is
+ill-conditioned.
+
+### 19.3 Height scan, certified
+
+`c0_ce_height.py H` re-certifies every input of the repaired lemma (§18) for interface H. It certifies:
+- the interface band with 40-term Taylor models and a 2-D cover;
+- the seam residual and seam derivatives on `|Im z| ≤ H + 0.1`.
+
+Then it assembles the lemma with `Y = H`.
+
+| H | j_seam | j_int | C(H) | q | **certified sup\|φ\|** |
+|---|---|---|---|---|---|
+| 1.5 | 1.0e-15 | 2.95e-14 | 33.3 | 1.8e-10 | 1.97e-12 |
+| **2.0** | **1.9e-15** | **2.29e-14** | **37.5** | **1.7e-10** | **1.73e-12** |
+| 2.5 | 4.0e-15 | 3.51e-14 | 41.8 | 2.6e-10 | 2.94e-12 |
+| 3.0 | 7.7e-15 | 2.60e-14 | 46.1 | 3.7e-10 | 2.40e-12 |
+| 4.0 | 1.39e-12 | 1.16e-12 | 54.6 | 5.2e-7 | 1.52e-10 |
+| 5.0 | 7.0e-12 | 4.4e-12 | 63.1 | 7.1e-6 | 8.85e-10 |
+| 6.0 | 2.6e-11 | 1.7e-11 | 71.7 | 9.7e-5 | 3.78e-9 |
+| 8.0 | — | — | — | — | **fails**: Lemma A's hypothesis fails at the seam (u₀'s residual near Im 8 is ~1e-10) |
+| record (4, old tail) | 2.3e-11 | 1.59e-9 | 54.6 | 5.8e-5 | 1.74e-7 |
+
+Raising the interface does not help. u₀'s own seam residual grows with height (2.4e-16 on `|Im| ≤ 2.1`, 1.3e-14 on
+`|Im| ≤ 4.1`), `inf|u₀′|` falls like `e^{−Im L·H}`, and the cut gets longer. The best choice is
+**H = 2: `sup|φ| ≤ 1.73·10⁻¹²`, five orders tighter than the record.**
+
+Certified inputs at H = 2:
+- band: `sup|μ| ≤ 2.08e-15`, `sup|μ′| ≤ 1.58e-14`, `inf|F_t′| ≥ 0.1816`, `sup|F_t″| ≤ 0.5321`;
+- seam (`|Im| ≤ 2.1`): `sup|r| ≤ 2.43e-16`, `sup|D| ≤ 2.92e-15`, `inf|u₀′(·+1)| ≥ 0.2537`.
+
+### 19.4 Identification of the H = 2 fixed point (`c0_ce_transfer.py`)
+
+Read the H = 2 fixed point F in the record's configuration (interface 4, old tail):
+- on `|Im| ≤ 2` its shift is the same;
+- on `2 ≤ Im ≤ 4`, Lemma A with `g = u₀` gives a shift `≤ 2(sup|u₀ − F_t| + sup|F_t′|ρ)/inf|u₀′| + ρ`, using
+  `sup|u₀ − F_t| ≤ 1.27e-14` on `[−0.6, 0.6] × [2, 4.1]` and `inf|u₀′| ≥ 0.0130` there;
+- on `Im ≥ 4` both tails have the form `Ψ_L(e^{Lz}p(ξ))`, `|p_new/p_old − 1| ≤ 4.1e-12`, so the shifts differ by
+  `≤ 5.9e-12`.
+
+So F's shift in the old configuration is `≤ 9.8·10⁻¹¹`, and its jumps are exact Lemma-A roots. By the uniqueness of the
+record's contraction (§18; valid for shifts up to 1e-4), **F is the record's fixed point, i.e. Kneser's tet** (§16).
+Hence `tet = u₀∘(id + φ)` on `|Re w| ≤ ½, |Im w| ≤ 2` and `tet = F_t∘(id + φ_c)` above, with `|φ|, |φ_c| ≤ 1.73·10⁻¹²`.
+
+Status: every number is certified. The argument is §15 and §18 (machine-session reading) plus this section's transfer,
+which is new and unread.
+
+## 20. A Cauchy coefficient certifier for κ (2026-12-03)
+
+*Script: `~/book/numerics/c0_kappa_taylor.py` (Arb, 12 min). Output: `c0_kappa_taylor.out`, `.json`. The only input is
+CE at H = 2 (§19). It is independent of the glued chart and of `kneser_series.npz`, which are used only for the final
+comparison.*
+
+1. **Enclosure.** `D = tet − u₀` is holomorphic on `R″ = [−0.58, 0.58] × [−2.3, 2.3]`. Its boundary pieces are bounded as
+   follows:
+   - for `|Im w| ≥ 2`: the cap, `ρ·sup|F_t′| + sup|u₀ − F_t|`;
+   - on the right side, `|Im w| ≤ 2`: `tet(w) = exp tet(w−1)`, with the certified seam residual `2.43e-16`;
+   - on the left side, `|Im w| ≤ 2`: `tet(w) = Log tet(w+1)`. The principal branch is justified on a 2-D cover:
+     `Re tet(w+1) ≥ 0.536` on `[−0.596, −0.5] × [0, 2]`.
+
+   By the maximum principle, **`|tet − u₀| ≤ 2.98e-12` on `R″`**, and `|tet′ − u₀′| ≤ E/dist` inside it.
+2. **Values on `|z| = 1`.** `σ = slog z + k` solves `tet(σ) = exp^k(z)`, with level `k ∈ {0, 1, 2}` chosen so that
+   `Re σ ∈ [−0.46, 0.54]`; it is found by Krawczyk with the enclosure of step 1. Then `exp^k(κ(z)) = tet(σ + ½)` or
+   `exp tet(σ − ½)`, with no branch issue in that direction, and κ follows by k principal logarithms. The branches are
+   certified over 1200 arc cells on `θ ∈ [0, π]`:
+   - **base:** at θ = 0, a conjugation-symmetric point box holds the real root `S(r)`;
+   - **linking:** consecutive cells are linked by point Krawczyk at the shared angle, which also handles level changes
+     `σ ↦ σ ± 1`;
+   - **logarithms:** every Log argument avoids the negative axis on its cell;
+   - **stage balls:** consecutive cells' stage balls overlap and have diameter < π, so a 2πi offset is impossible;
+   - **nodes:** the 129 nodes' root boxes lie in their cells' boxes.
+
+   `κ(z̄) = conj κ(z)` gives the rest of the circle.
+3. **Coefficients.** A 256-point trapezoid rule gives `κ_n = (1/M)Σ κ(z_j) ω^{−jn} − Σ_{m≥1} κ_{n+mM}`. The aliasing
+   term is `≤ sup_{|z|=1.15}|κ| · 1.15^{−n} x/(1−x)`, with `x = 1.15^{−256}`, and `sup_{|z|=1.15}|κ| ≤ 1.874` is
+   certified by a second, branch-tracked pass at radius 1.15. Radius 1.25 failed: one root box there came within 0.005 of
+   the edge of `R″`.
+
+**Result: κ₀, …, κ₁₂ certified, every radius ≤ 1.61e-11.**
+
+| n | κ_n | radius | digits |
+|---|---|---|---|
+| 0 | 0.498563287941114 | 1.25e-11 | 10.6 |
+| 1 | 0.876336132224813 | 1.61e-11 | 10.7 |
+| 2 | 0.247552187310898 | 1.61e-11 | 10.2 |
+| 3 | 0.024571811696903 | 1.60e-11 | 9.2 |
+| 4 | −0.000952136380204 | 1.60e-11 | 7.8 |
+| 5 | 0.000253339819009 | 1.60e-11 | 7.2 |
+| 6 | 7.09275516367e-05 | 1.60e-11 | 6.6 |
+| 7 | −4.81808433402e-05 | 1.60e-11 | 6.5 |
+| 8 | 2.63228465404e-06 | 1.59e-11 | 5.2 |
+| 9 | 5.96598826775e-06 | 1.60e-11 | 5.6 |
+| 10 | −1.30879479720e-06 | 1.60e-11 | 4.9 |
+| 11 | −7.47165552017e-07 | 1.60e-11 | 4.7 |
+| 12 | 2.68510892325e-07 | 1.59e-11 | 4.2 |
+
+Every ball contains the glued-chart value and the independent Cauchy–Newton value (hexp `cauchy_check.out`, which agree
+to 7.8e-14).
+
+**Conditions.**
+- §15 and §18: the existence lemma and its repair, read by a machine session only.
+- §19.4: the transfer to the identified solution (new).
+- This section's branch argument (new).
+- TK Theorems 1 and 5.
+
+hexp: Theorem `taylor-cert`.

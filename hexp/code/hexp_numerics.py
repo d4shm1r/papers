@@ -216,6 +216,27 @@ def main():
     T.append(r"\newcommand{\certkappa}{%s}" % ball(r"kappa_0 = tet\(-1/2\)"))
     T.append(r"\newcommand{\certa}{%s}" % ball(r"a = log kappa_0"))
     T.append(r"\newcommand{\certkone}{%s}" % ball(r"tet'\(-1/2\)/tet'\(-1\)"))
+    # certified Taylor coefficients (~/book/numerics/c0_kappa_taylor.py, Arb, CE at interface H = 2; run separately)
+    tc = json.load(open(os.path.expanduser("~/book/numerics/c0_kappa_taylor.json")))
+    def bstr(mid, rad):                               # mid to the radius' decimal place, radius rounded up
+        dec = max(1, int(math.ceil(-math.log10(rad))) + 1)
+        return r"%s \pm %s" % (f"{mid:.{dec}f}", sci_up(rad + 0.5 * 10 ** (-dec)))   # printed ball contains the certified one
+    num = lambda s_: float(s_.strip("[]").split("+/-")[0])
+    cmid = [num(m) for m, _ in tc["kappa"]]
+    crad = [float(r_.strip("[]").split("+/-")[0]) + float(r_.strip("[]").split("+/-")[1]) for _, r_ in tc["kappa"]]
+    T.append(r"\newcommand{\tcertkappa}{%s}" % bstr(cmid[0], crad[0]))
+    T.append(r"\newcommand{\tcertkone}{%s}" % bstr(cmid[1], crad[1]))
+    T.append(r"\newcommand{\tcerta}{%s}" % bstr(math.log(cmid[0]), 1.001 * crad[0] / cmid[0]))
+    T.append(r"\newcommand{\tcertrad}{%s}" % sci_up(max(crad)))
+    T.append(r"\newcommand{\tcertN}{%d}" % (len(cmid) - 1))
+    T.append(r"\newcommand{\taylorcerttable}{\begin{tabular}{rl@{\qquad}rl}\toprule $n$ & $\kappa_n$ certified & $n$ & $\kappa_n$ certified\\ \midrule")
+    half = (len(cmid) + 1) // 2
+    for i in range(half):
+        cells = [f"{i} & ${bstr(cmid[i], crad[i])}$"]
+        j = i + half
+        cells.append(f"{j} & ${bstr(cmid[j], crad[j])}$" if j < len(cmid) else " & ")
+        T.append(" & ".join(cells) + r"\\")
+    T.append(r"\bottomrule\end{tabular}}")
     # the certified log-concavity (~/book/numerics/c0_extract_lc.py, Arb, repaired CE bound; run separately, ~5 min)
     lc = open(os.path.expanduser("~/book/numerics/c0_extract_lc.out")).read()
     T.append(r"\newcommand{\lcE}{%s}" % sci_up(float(re.search(r"^E = (\S+)", lc, re.M).group(1))))

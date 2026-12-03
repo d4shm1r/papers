@@ -43,7 +43,8 @@ what the record has established since, and states the verification level of ever
 \vLean\ machine-checked in Lean~4 (sorry-free, standard axioms only), \vProof\ proved on paper, \vCert\ certified by
 interval arithmetic, \vNum\ numerical without a certified error bound, \vLit\ from the literature, \vOpen\ open.
 Convexity and log-concavity of $\kappa'$, open in \emph{Half-exp}, are proved here by certified computation
-(Theorems~\ref{thm:convex} and~\ref{thm:logconcave}).
+(Theorems~\ref{thm:convex} and~\ref{thm:logconcave}). The Taylor coefficients $\kappa_0, \dots, \kappa_{\tcertN}$ are
+certified to $\tcertrad$ (Theorem~\ref{thm:taylor-cert}).
 Terminology follows \texttt{plan/TERMINOLOGY.md}; problem codes (CV, LC, CD) are those of the problem register.}}
 \end{center}
 
@@ -160,16 +161,16 @@ $\kappa(c_n) = c_{n+1}$. Their derivatives follow from two, $\kappa_0$ and $\kap
 \begin{tabular}{@{}p{0.34\textwidth}lll@{}}
 \toprule
 quantity & value \vNum & certified \vCert & \\ \midrule
-$\kappa(0) = \kappa_0 = \tet(-\tfrac12)$ & \kappazero\ldots & $\certkappa$ & $^{1}$ \\
-$a = \log\kappa_0$, the zero of $\kappa$ & \azero\ldots & $\certa$ & \\
+$\kappa(0) = \kappa_0 = \tet(-\tfrac12)$ & \kappazero\ldots & $\tcertkappa$ & $^{1}$ \\
+$a = \log\kappa_0$, the zero of $\kappa$ & \azero\ldots & $\tcerta$ & \\
 $\kappa(1) = e^{\kappa_0}$ & \eKappa & & \\
-$\kappa'(0) = \kappa_1$ & \phiOne & $\certkone$ & \\
+$\kappa'(0) = \kappa_1$ & \phiOne & $\tcertkone$ & \\
 $\kappa'(a) = \kappa_0/\kappa_1$ & \phiOneA & & $^{2}$ \\
 $\min_{\R}(\kappa - \id)$, attained where $\kappa' = 1$ & \collarm\ at $x = \collarx$ & & \\
 \bottomrule
 \end{tabular}\\[2pt]
 {\footnotesize $^{1}$ glued chart and Cauchy scheme agree to $\cauchykappa$. \quad $^{2}$ the identity is \vProof\
-(Proposition~\ref{prop:derivatives}). \quad Certified enclosures: Theorem~\ref{thm:convex}, with its proviso.}
+(Proposition~\ref{prop:derivatives}). \quad Certified enclosures: Theorem~\ref{thm:taylor-cert}, with its proviso.}
 \end{center}
 
 % ============================================================================
@@ -334,7 +335,9 @@ strip $\abs{\Re w} \le \tfrac12$, $\abs{\Im w} \le 4$, together with a certified
 1.64\cdot10^{-14}$ near $\Re z = -\tfrac12$. It is identified with Kneser's $\tet$ through Criterion~3 of Trappmann and
 Kouznetsov~\cite{trappmann2009}, checked on a certified curve. Its existence lemma (a contraction with explicit constants) was checked by a second reading on
 2 December 2026 (\texttt{plan/C0-SPEC.md} \S18). That reading repaired one step and gave the tighter bound
-$\abs{\varphi}\le 1.74\cdot10^{-7}$; the bound used here is the weaker one. A human reading is still owed.
+$\abs{\varphi}\le 1.74\cdot10^{-7}$; the bound used here is the weaker one. A human reading is still owed. (With its
+interface lowered to $\Im w = 2$ the evaluator now gives $\abs{\varphi} \le 1.73\cdot10^{-12}$; see
+Theorem~\ref{thm:taylor-cert}. The proof here does not need it.)
 
 \emph{Enclosure.} On the rectangle $R' = \{\abs{\Re w} \le \tfrac{19}{32},\ \abs{\Im w} \le \tfrac{3}{32}\}$ the function $\tet - u_0$
 is holomorphic. On $\partial R'$ it is bounded through the core representation for $\abs{\Re w} \le \tfrac12$, and through
@@ -355,8 +358,8 @@ Proposition~\ref{prop:cv-reduction}\,(iii) gives $k > 0$ on $\R$. Then $Q = \kap
 $k = 1 - Q\circ\kappa < 1$ by part (i). Script: \code{\textasciitilde/book/numerics/c0\_extract\_cv.py} (Arb, 30 seconds).
 \end{proof}
 
-The same enclosure gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. These are the
-first certified digits of $\kappa$, under the same proviso.
+The same enclosure gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. A tighter
+evaluator gives ten digits (Theorem~\ref{thm:taylor-cert}).
 
 \begin{proposition}[log-concavity from one interval]\label{prop:lc-reduction}
 Let $f$ be a $C^{3}$ half-iterate of $\exp$ with $0 < k < 1$ on $\R$, where $k = f''/f'$. Put $m = -k'$,
@@ -468,6 +471,35 @@ $\kappa(x) = \sum_{n\ge0}\kappa_n x^{n}$ for $\abs{x} < \abs{L}$, and the radius
 32 terms reproduce Kneser's glued chart to $1.5\cdot10^{-12}$ on $[0,1]$. The absolute accuracy is about
 $10^{-13}$ (an independent computation agrees to $\cauchycoef$, Section~\ref{sec:computation}), so for $n \ge 18$ only the
 leading two to five digits are significant.}\end{center}
+
+\begin{theorem}[certified Taylor coefficients]\label{thm:taylor-cert}
+For $0 \le n \le \tcertN$ the Taylor coefficient $\kappa_n$ lies in the ball given below; every radius is at most
+$\tcertrad$. \vCert\ (proviso as Theorem~\ref{thm:convex}; the evaluator used here is described in
+\texttt{plan/C0-SPEC.md} \S\S19--20, which have not been read independently)
+\end{theorem}
+
+\begin{center}\small\taylorcerttable\end{center}
+
+\begin{proof}[Method]
+\emph{Evaluator.} The certified evaluator of $\tet$ was re-certified with its interface lowered from $\Im w = 4$ to
+$\Im w = 2$. Two changes made this possible. First, the tail is now evaluated in the form
+$\exp^{\circ k}\bigl(\Psi_L(e^{L(w-k)}p(e^{2\pi i w}))\bigr)$ with six modes of $p$, which is valid at any height. Second,
+a sign error in the old tail coefficient $a_1$ was corrected. This gives $\tet = u_0\circ(\id + \varphi)$ with
+$\abs{\varphi} \le 1.73\cdot10^{-12}$. That function is Kneser's $\tet$: in the old configuration it lies inside the
+uniqueness region of the identified solution.
+
+\emph{Values.} On the rectangle $\abs{\Re w} \le 0.58$, $\abs{\Im w} \le 2.3$, the maximum principle gives
+$\abs{\tet - u_0} \le 3.0\cdot10^{-12}$. For $z$ on $\abs z = 1$, $\sigma = \slog z + k$ solves $\tet(\sigma) =
+\exp^{\circ k}(z)$ with $k \le 2$; it is found by Krawczyk's method, and $\exp^{\circ k}(\kappa(z)) = \tet(\sigma +
+\tfrac12)$. The branches of $\slog$ and of the logarithms are certified by continuation over 1200 arc cells, using
+conjugate symmetry.
+
+\emph{Coefficients.} A 256-point trapezoid rule on $\abs z = 1$ gives the coefficients. The aliasing error is bounded by
+$\sup_{\abs z = 1.15}\abs\kappa \le 1.874$, also certified.
+
+All the balls contain the values in the table above, which come from an independent computation. Script:
+\code{\textasciitilde/book/numerics/c0\_kappa\_taylor.py} (Arb, twelve minutes).
+\end{proof}
 
 \emph{Companion series} \vNum. $\tet(w) = \sum t_n w^{n}$ at $0$ with radius $2$ (the logarithmic singularity at $-2$:
 $t_n 2^{n} \to (-1)^{n+1}/n$); $\slog(x) = -1 + \sum s_n x^{n}$ at $0$ with radius $\abs{L}$ (branch points $L$, $\bar L$),
@@ -618,9 +650,9 @@ So analyticity alone does not select; the selection is complex-analytic (Theorem
 \item \emph{Other schemes}: Kneser's construction (Riemann map of the quotient domain); the Cauchy-integral scheme in
       the $z$-plane; the strip coordinate of the Lean chart, which gives $\kappa_0$ to $8\cdot10^{-13}$ without
       Trappmann--Kouznetsov's method; Paulsen--Cowgill's tables of $\tet$~\cite{paulsencowgill2017}.
-\item \emph{Certification}: the digits above are not certified. The certified evaluator of $\tet$ gives $\kappa_0$, $a$, $\kappa_1$
-      to about five digits and proves convexity and log-concavity (Theorems~\ref{thm:convex}, \ref{thm:logconcave}); more
-      digits need a tighter evaluator.
+\item \emph{Certification}: the digits above are not certified, except where Theorem~\ref{thm:taylor-cert} certifies
+      $\kappa_0, \dots, \kappa_{\tcertN}$ to $\tcertrad$. The certified evaluator of $\tet$ also proves convexity and
+      log-concavity (Theorems~\ref{thm:convex}, \ref{thm:logconcave}).
 \end{itemize}
 Script: \code{code/hexp\_numerics.py}; every number in this document is generated by it.
 
@@ -663,9 +695,11 @@ Determine the radius of convergence $\rho(x)$ of the Taylor series of $\kappa$ a
 \end{problem}
 
 \begin{problem}[certified digits]
-Certify $\kappa_0$, $a$ and the first Taylor coefficients to more digits. The certified evaluator gives about five
-(Theorem~\ref{thm:convex}); its error is dominated by the matching at $\Im w = 4$, so a better tail fit or a higher
-interface would give more. \vOpen
+Certify $\kappa_n$ for $n > \tcertN$, and the table of values. Theorem~\ref{thm:taylor-cert} certifies
+$\kappa_0, \dots, \kappa_{\tcertN}$ to $\tcertrad$, which is about ten digits for $\kappa_0$ and five for $\kappa_{10}$.
+The error is uniform in $n$, so the relative accuracy falls as $\abs{\kappa_n}$ does. A larger circle (up to
+$\abs z < \abs L$) or a tighter approximant $u_0$ would improve it; $u_0$'s own seam residual, $2.4\cdot10^{-16}$, is the
+floor. \vOpen
 \end{problem}
 
 % ============================================================================
