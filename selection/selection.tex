@@ -61,6 +61,19 @@
 \author{Dashmir Mejdi}
 \date{2 November 2026; updated 29 November 2026}
 
+
+\newif\ifdiffview
+\diffviewtrue
+\definecolor{delred}{rgb}{0.80,0.04,0.04}
+\definecolor{addgreen}{rgb}{0.00,0.46,0.14}
+\ifdiffview
+  \DeclareRobustCommand{\del}[1]{{\color{delred}#1}}
+  \DeclareRobustCommand{\add}[1]{{\color{addgreen}#1}}
+\else
+  \DeclareRobustCommand{\del}[1]{}
+  \DeclareRobustCommand{\add}[1]{#1}
+\fi
+
 \begin{document}
 \maketitle
 
@@ -77,14 +90,14 @@ uniqueness is a hand proof that nobody has read yet:
 \begin{itemize}[nosep]
 \item uniqueness from one fundamental arc, the segment $[x^*,L_b]$ (21 Nov, by hand);
 \item existence by gluing the region that this segment cuts off (22 Nov by hand, 29 Nov in Lean). The step that makes the gluing consistent
-is \emph{Lemma~G}: the line through $x^*$ and $L_b$ separates that region from its image, a one-line monotonicity.
+is \emph{Lemma~LG}: the line through $x^*$ and $L_b$ separates that region from its image, a one-line monotonicity.
 \end{itemize}
 At $b=e$ the glued chart agrees numerically with Kneser's to $4\cdot10^{-13}$, for three different arcs. Independently, existence is
 machine-checked for every $b\in[1.88394,4.75]$ (7--25 Nov). There the construction is ported to Lean, and its one remaining hypothesis (a
 band for $\arg\chi$ on a collar, with an explicit puncture radius) is certified in interval arithmetic. The six pieces stated on 19 Nov, which
 extend that machine route off the window, are no longer needed for the theorem.
 
-\emph{From 25 to 29 November the gluing was machine-checked, at every base} (Section~\ref{sec:glue-lean}). Lemma~G and the fact that the
+\emph{From 25 to 29 November the gluing was machine-checked, at every base} (Section~\ref{sec:glue-lean}). Lemma~LG and the fact that the
 segment $[x^*,L_b]$ is a fundamental arc come first. Then the uniformisation of the glued fundamental domain through the Riemann map: the glued
 annulus is the punctured disc, and its end at $L_b$ is the puncture. Then harmonic reflection, a classical theorem that Mathlib lacks and that
 is now proved from the Dirichlet problem on a disc. Last, the assembly of the region. The result, \code{goodDiamond\_base}, says that for every
@@ -122,9 +135,9 @@ different half-iterate of $\exp$. Kneser's real-analytic $\varphi$ with $\varphi
 \end{enumerate}
 For a single map the problem splits into three statements (book, ch.~Selection Theorem):
 \begin{description}[nosep,font=\normalfont\bfseries]
-\item[(A)] the end $q$ of a selected chart is determined by $f$;
-\item[(U)] any two selected charts agree near the base point, whatever their regions;
-\item[(E)] a selected chart exists.
+\item[ST3] the end $q$ of a selected chart is determined by $f$;
+\item[ST2] any two selected charts agree near the base point, whatever their regions;
+\item[ST1] a selected chart exists.
 \end{description}
 
 % ============================================================================
@@ -156,10 +169,10 @@ equivalently $\Re(2\pi i/\ell)\ge 1$. A real fixed point with positive multiplie
 \end{theorem}
 This is the \emph{disc condition}. For a $\diamond$-chart the Abel equation sharpens it: if the image contains a vertical strip of width~$1$ at the top, then $\Re(2\pi i/\ell)\ge2$, that is $|\ell-\pi i/2|\le\pi/2$ (21 November; \code{plan/LEMMA-P-GATE.md} Lemma~8.1) \sHand. The disc itself is the condition for strips of \emph{some} direction. At the known ends: $L$ gives $1.832$ and $P$ gives $1.598$ (inside), while $q_4$ gives at least $3.654$ (outside).
 
-\textbf{Real ends below $e^{1/e}$ (register R8, 31 October--2 November).} For $1<b<e^{1/e}$, $b^x$ has two real hyperbolic ends $p<q$, and
+\textbf{Real ends below $e^{1/e}$ (register TE, 31 October--2 November).} For $1<b<e^{1/e}$, $b^x$ has two real hyperbolic ends $p<q$, and
 each end has its own regular iteration. Smoothness does not choose between them:
 
-\begin{theorem}[no $C^1$ root at both ends; two-ends paper, Strategy Tree~II Q1]\label{thm:twoends}
+\begin{theorem}[no $C^1$ root at both ends; two-ends paper, Strategy Tree~II TQ1]\label{thm:twoends}
 For every $1<b<e^{1/e}$ and $m\ge2$ no $C^1$ map $g$ of $[p_b,q_b]$ has $g\iter m=b^x$. The $C^1$ centraliser is $\{f\iter k\}_{k\in\Z}$. \sRead
 \end{theorem}
 \emph{Reason.} A $C^1$ root would equal both endpoint-regular roots. It would then continue along the basin of $p$ and along $\mathrm{Log}/\ln b$,
@@ -169,7 +182,7 @@ whose Denjoy--Wolff point is $q$, and glue to an entire root of $b^z$, which doe
 \item Krassowska--Zdun: no $C^1$ flow;
 \item a certified $c_1(\sqrt2)\ne0$: no $C^1$ root at $b=\sqrt2$ \sCert.
 \end{itemize}
-The mismatch is $|c_1(b)|\approx|B_1|\Lambda_b^{1/2}$, conditional on Li (2026). Which end, if either, is canonical stays a sequel question (R8).
+The mismatch is $|c_1(b)|\approx|B_1|\Lambda_b^{1/2}$, conditional on Li (2026). Which end, if either, is canonical stays a sequel question (TE).
 
 % ============================================================================
 \section{The rule $\diamond$}\label{sec:rule}
@@ -191,7 +204,7 @@ logarithm $\ell$ of $f'(q)$ satisfying $|\ell-\pi i|\le\pi$.
 \end{enumerate}
 The chart is \emph{good} if $U$ is orbit-closed and $\Ach$ is end-proper.
 \item \emph{Value}: $\Ach_\diamond[f]$ is the good $\diamond$-chart, when there is one. Otherwise $\diamond$ is undefined at $f$, so it is a \emph{partial} section of demotion.
-\item \emph{Extension} to maps with an end but no germ (Kneser's own fractional iterates): the class $\Kcl_{\mathrm{end}}$, with (T3$_{\mathrm{end}}$).
+\item \emph{Extension} to maps with an end but no germ (Kneser's own fractional iterates): the class $\Kcl_{\mathrm{end}}$, with FC3a.
 \end{enumerate}
 \end{definition}
 
@@ -209,43 +222,43 @@ class they are \emph{one} rule: the end is forced.
 \begin{longtable}{@{}L{1.6cm}L{9.6cm}L{3.6cm}@{}}
 \toprule
 date & step & level\\ \midrule\endhead
-29 Sep & \code{SELECTION.md}: criteria lattice; ends vs monodromy; $(\alpha)$ and $(\beta)$; at every type-F step $(\alpha)\wedge(\beta)$ is impossible (Thm~\ref{thm:disc}). R2 and R8 reformulated. & \sThm \\
-2 Oct & \textbf{P6 closed}: Kneser's Abel chart of $\exp$ constructed formally (\code{abelChartData\_exp}). Every later lane builds on it. & \sLean \\
+29 Sep & \code{SELECTION.md}: criteria lattice; ends vs monodromy; $(\alpha)$ and $(\beta)$; at every type-F step $(\alpha)\wedge(\beta)$ is impossible (Thm~\ref{thm:disc}). AG and TE reformulated. & \sThm \\
+2 Oct & \textbf{PR6 closed}: Kneser's Abel chart of $\exp$ constructed formally (\code{abelChartData\_exp}). Every later lane builds on it. & \sLean \\
 3 Oct & The real line: Kneser's theorem $\varphi=\Ach^{-1}(\Ach+\tfrac12)$ real-analytic; $\mathrm{tet}=\Ach^{-1}(\cdot+\Ach(1))$. & \sLean \\
 9 Oct & $\diamond$ defined. \code{diamond\_unique}: for \emph{every} map, one orbit-closed end-proper $\diamond$-chart fixes all others on its region ($\exists\Rightarrow\exists!$). Naturality under $\mathrm{Aff}^+(\R)$. TK's criterion at $L$, in its own form, selects Kneser's chart. & \sLean \\
 15 Oct & Every base $b>e^{1/e}$: fixed point $L_b$ by one IVT, generic Koenigs and Denjoy--Wolff, visit count (\code{KoenigsBase}). & \sLean \\
 16 Oct & The domain of $\varphi$: the vertical star $\Omega_v$; $\varphi$ holomorphic on $\Re z>\Re L$. & \sLean \\
-17 Oct & $\diamond$ and time: $\Ach_\diamond[f_t]=\Ach_\diamond[\Exp]/t$ for $0<t<t^*=2\pi\Im L/|L|^2=4.447$; certified for $t\le4$; no chart on the gaps $(t^*,5.026)\cup(8.315,\infty)$. \emph{Corrected 21 Nov}: on a vertical strip (T1) fails at the top for $t>t^*/2=2.2235$, and (T1) on a strip of width $t$ needs injectivity on width $2t$. So the statement is certified for $t\le2$, numerical to $2.2235$, and $(2.2235,t^*]$ is open. & \sCert\ \sThm \\
-17 Oct & Reach in $N(b)$ steps for every $b$ with $\lambda|L|<\pi$ (\code{ReachBase}); K1, K2 certified on $b\in[2.3,4.5]$. & \sLean\ \sCert \\
-20 Oct & \textbf{U-abs for $\exp$}: every good chart equals Kneser's near $x_0$, on any region (band lemma; gluing graph unicyclic). \code{KneserInput}: interface (E), (L), (S); instance $b\in[2.3,4.5]$. Reshetnikov's 2016 conjecture proved. & \sRead\ \sLean \\
+17 Oct & $\diamond$ and time: $\Ach_\diamond[f_t]=\Ach_\diamond[\Exp]/t$ for $0<t<t^*=2\pi\Im L/|L|^2=4.447$; certified for $t\le4$; no chart on the gaps $(t^*,5.026)\cup(8.315,\infty)$. \emph{Corrected 21 Nov}: on a vertical strip FC1 fails at the top for $t>t^*/2=2.2235$, and FC1 on a strip of width $t$ needs injectivity on width $2t$. So the statement is certified for $t\le2$, numerical to $2.2235$, and $(2.2235,t^*]$ is open. & \sCert\ \sThm \\
+17 Oct & Reach in $N(b)$ steps for every $b$ with $\lambda|L|<\pi$ (\code{ReachBase}); KC1, KC2 certified on $b\in[2.3,4.5]$. & \sLean\ \sCert \\
+20 Oct & \textbf{UQ2 for $\exp$}: every good chart equals Kneser's near $x_0$, on any region (band lemma; gluing graph unicyclic). \code{KneserInput}: interface KI1, KI2, KI3; instance $b\in[2.3,4.5]$. Reshetnikov's 2016 conjecture proved. & \sRead\ \sLean \\
 21 Oct & \textbf{Accessibility}: a good chart of $\exp$ ends only at $L$, although $L_1$ meets the disc (\code{goodDiamond\_exp\_end\_im\_le\_pi}). On the class $\Kcl_{\mathrm{DW}}$ the end is the Denjoy--Wolff point of the inverse branch (\code{goodDiamond\_end\_eq\_of\_omits}). $(P_\infty)$ refuted. END entry written. & \sLean \\
 22--23 Oct & One book (177 pp). Domination; ``three readings of $\exists!$ are false''; the formal construction cannot pass $b^x$ ($|f|$ depending only on $\Re z$ forces $Ce^{az}$). & \sHand \\
-26 Oct & Counterexample hunt: S1 is \emph{false} for all $b>e^{1/e}$, since for $\ln b>e^{\pi+e^\pi}$ no exponent lies in the disc (\code{LargeBaseNoDisc}); exact end $\ln b_\diamond=1.99551309\cdot10^{11}$; the end of every good chart of $b^x$ is $L_b$ (\code{AccessibilityBase}); the disc is not necessary on TK's region (DS). & \sLean\ \sCert \\
-30 Oct & Scouts and wave~1: S2 and S3 read three times by machine, no fatal gap, all repairs in the book. BR answered on $\Kcl_{\mathrm{DW}}$: the exponent is forced without the disc (\code{thm:exponent-forced}). & \sRead \\
-31 Oct & Real ends: smoothness cannot select; $c_1(\sqrt2)$ certified; Karlin--McGregor read in the original. Audit pins for X12, X14, S10 (8557 jobs). & \sCert\ \sLean \\
+26 Oct & Counterexample hunt: ST1 is \emph{false} for all $b>e^{1/e}$, since for $\ln b>e^{\pi+e^\pi}$ no exponent lies in the disc (\code{LargeBaseNoDisc}); exact end $\ln b_\diamond=1.99551309\cdot10^{11}$; the end of every good chart of $b^x$ is $L_b$ (\code{AccessibilityBase}); the disc is not necessary on TK's region (DS). & \sLean\ \sCert \\
+30 Oct & Scouts and wave~1: ST2 and ST3 read three times by machine, no fatal gap, all repairs in the book. BR answered on $\Kcl_{\mathrm{DW}}$: the exponent is forced without the disc (\code{thm:exponent-forced}). & \sRead \\
+31 Oct & Real ends: smoothness cannot select; $c_1(\sqrt2)$ certified; Karlin--McGregor read in the original. Audit pins for TR12, TR14, S10 (8557 jobs). & \sCert\ \sLean \\
 1--2 Nov & No $C^1$ root of $b^x$ for any $b<e^{1/e}$ (Thm~\ref{thm:twoends}); gauge $|\tau_n|=|\tilde\delta_n|\Lambda^{-n/2}$ (cond.\ Li). & \sRead \\
 2 Nov & The window of the construction is the entry index $n=1$ (Remark~\ref{rem:entry}); the off-window bases get a route. & \sNum \\
-3--4 Nov & \textbf{The X8a port, parts A--D}, in a light Lean workspace (\code{ocac\_base}): for every \code{KneserInput} $e^{z+c}$, \code{SplitInput} $+$ the seam $\Rightarrow$ Kneser's chart datum (\code{reduction\_theorem}); proved on the way: raw Abel equation, reach (soft, from $c>-1$), corner limit, cusp, $V\ne\C$, Q4; Koenigs uniqueness. Instantiated at $\theta=\pi/3$. & \sLean \\
+3--4 Nov & \textbf{The XP port, parts A--D}, in a light Lean workspace (\code{ocac\_base}): for every \code{KneserInput} $e^{z+c}$, \code{SplitInput} $+$ the seam $\Rightarrow$ Kneser's chart datum (\code{reduction\_theorem}); proved on the way: raw Abel equation, reach (soft, from $c>-1$), corner limit, cusp, $V\ne\C$, QT4; Koenigs uniqueness. Instantiated at $\theta=\pi/3$. & \sLean \\
 5 Nov & \textbf{Parts E and F}: the seam (the puncture without numerics) and the $\diamond$ layer, for every \code{KneserInput}: \code{x8aChart}, \code{x8aDiamond}. & \sLean \\
-6 Nov & The certificate shrinks to one statement. The corner $L$ is a theorem; K2's maximum principle is in Lean, so K2 becomes a band on a collar (\code{CollarArg}); Q1 is proved soft (winding $=-$visits, no $M=5$) and at an explicit puncture radius (\code{punctureNonzero\_explicit}); \code{diamondExistsN\_of\_certificate}. & \sLean \\
-7 Nov & \textbf{S1 for $b^x$, $b\in[2.3,4.5]$}: the collar band and the Q1 inequalities certified for every $b$ in the interval (3\,660 cells, puncture radius $5\cdot10^{-4}$, worst margin $0.183$; \code{numerics/collar\_cert.py}). & \sLean\ \sCert \\
-19 Nov & \textbf{S1 off the certified range, stated} (Section~\ref{sec:split}). The certificate's room for the puncture vanishes at the transition bases $\beta_n$, which accumulate at $e^{1/e}$, so no finite run reaches them. S1 splits into a port, certificate runs, and Lemmas T, P, H. Lemma~P tested: the renormalised band has a limit as $b\downarrow e^{1/e}$ at fixed phase, worst limiting margin $\approx0.16$. A claim that $\arg\chi$ has a limit at the puncture was made and withdrawn the same day; it contradicts \code{thm:no-limit-puncture}. & \sNum \\
-19 Nov & \textbf{Q1 by crossing}: a point above the line $L+\R L$ whose logarithm is not above it lies in $W$ (\code{mem\_WN\_of\_cross}). Q1 without the far-left threshold, which fails near $e^{1/e}$ (\code{punctureNonzero\_cross}, \code{diamondExistsN\_of\_certificate\_cross}). & \sLean \\
-19 Nov & \textbf{S1 for $b^x$, $b\in[2.21,4.75]$}: right edge $[4.5,4.75]$ with the 7 Nov engine; left edge $[2.21,2.3]$ with the derivative in the base propagated by disc iteration. 4\,235 cells in all, worst margin $0.171$. The interface instance widened to $[2.21,4.75]$ (\code{kneserInput\_base\_wide}). & \sLean\ \sCert \\
-20 Nov & \textbf{S1 for $b^x$, $b\in[1.9,4.75]$}: $[1.9,2.21]$ certified at $\delta=10^{-4}$ (13\,130 cells, worst margin $0.155$ at $b=1.9$); the whole interval in 17\,365 cells with no gap. The interface instance down to $b=1.9$: (S) from the fixed-point equations, without $\lambda e^\lambda>\pi/2$ (\code{kneserInput\_base\_19}). & \sLean\ \sCert \\
-21 Nov & Lemma~P from the gate: the near-parabolic Fatou coordinate is itself a good $\diamond$-chart near $e^{1/e}$, given the input (G); non-effective. & \sHand \\
-21 Nov & (T1) at the top: a vertical strip of width~$1$ in a chart's image forces $\Re\tau\ge2$. This corrects the flow certificate to $t\le2$ (numerically $2.2235$) (checked at $\Exp\iter3$, $\Exp\iter4$) and withdraws the vertical Column Conjecture. & \sHand\ \sNum \\
-21 Nov & \textbf{S2 for $b^x$ at every base $b>e^{1/e}$}. One fundamental arc ($\Gamma\subset g(\mathbb H)$ from $\R$ to $q$, $\Gamma\cap g\Gamma=\{q\}$) gives S2 on $\Kcl_{\mathrm{DW}}$, and for $b^x$ the segment $[x^*,L]$ is one (Theorem~\ref{thm:farc}). & \sHand \\
-22 Nov & \textbf{S1 for $b^x$ at every base $b\in(e^{1/e},b_\diamond]$}. Lemma~G: the line through $x^*$ and $L$ separates the region $C$ cut off by $[x^*,L]$ from $f(C)$. So the glued chart is a good $\diamond$-chart (Theorem~\ref{thm:exist-glue}). With the 21 Nov entry, $\exists!\,\Ach_\diamond[b^x]$ holds on all of $\Kcl_b$. & \sHand \\
+6 Nov & The certificate shrinks to one statement. The corner $L$ is a theorem; KC2's maximum principle is in Lean, so KC2 becomes a band on a collar (\code{CollarArg}); QT1 is proved soft (winding $=-$visits, no $M=5$) and at an explicit puncture radius (\code{punctureNonzero\_explicit}); \code{diamondExistsN\_of\_certificate}. & \sLean \\
+7 Nov & \textbf{ST1 for $b^x$, $b\in[2.3,4.5]$}: the collar band and the QT1 inequalities certified for every $b$ in the interval (3\,660 cells, puncture radius $5\cdot10^{-4}$, worst margin $0.183$; \code{numerics/collar\_cert.py}). & \sLean\ \sCert \\
+19 Nov & \textbf{ST1 off the certified range, stated} (Section~\ref{sec:split}). The certificate's room for the puncture vanishes at the transition bases $\beta_n$, which accumulate at $e^{1/e}$, so no finite run reaches them. ST1 splits into a port, certificate runs, and Lemmas LT, LP, LH. Lemma~LP tested: the renormalised band has a limit as $b\downarrow e^{1/e}$ at fixed phase, worst limiting margin $\approx0.16$. A claim that $\arg\chi$ has a limit at the puncture was made and withdrawn the same day; it contradicts \code{thm:no-limit-puncture}. & \sNum \\
+19 Nov & \textbf{QT1 by crossing}: a point above the line $L+\R L$ whose logarithm is not above it lies in $W$ (\code{mem\_WN\_of\_cross}). QT1 without the far-left threshold, which fails near $e^{1/e}$ (\code{punctureNonzero\_cross}, \code{diamondExistsN\_of\_certificate\_cross}). & \sLean \\
+19 Nov & \textbf{ST1 for $b^x$, $b\in[2.21,4.75]$}: right edge $[4.5,4.75]$ with the 7 Nov engine; left edge $[2.21,2.3]$ with the derivative in the base propagated by disc iteration. 4\,235 cells in all, worst margin $0.171$. The interface instance widened to $[2.21,4.75]$ (\code{kneserInput\_base\_wide}). & \sLean\ \sCert \\
+20 Nov & \textbf{ST1 for $b^x$, $b\in[1.9,4.75]$}: $[1.9,2.21]$ certified at $\delta=10^{-4}$ (13\,130 cells, worst margin $0.155$ at $b=1.9$); the whole interval in 17\,365 cells with no gap. The interface instance down to $b=1.9$: KI3 from the fixed-point equations, without $\lambda e^\lambda>\pi/2$ (\code{kneserInput\_base\_19}). & \sLean\ \sCert \\
+21 Nov & Lemma~LP from the gate: the near-parabolic Fatou coordinate is itself a good $\diamond$-chart near $e^{1/e}$, given the input (G); non-effective. & \sHand \\
+21 Nov & FC1 at the top: a vertical strip of width~$1$ in a chart's image forces $\Re\tau\ge2$. This corrects the flow certificate to $t\le2$ (numerically $2.2235$) (checked at $\Exp\iter3$, $\Exp\iter4$) and withdraws the vertical Column Conjecture. & \sHand\ \sNum \\
+21 Nov & \textbf{ST2 for $b^x$ at every base $b>e^{1/e}$}. One fundamental arc ($\Gamma\subset g(\mathbb H)$ from $\R$ to $q$, $\Gamma\cap g\Gamma=\{q\}$) gives ST2 on $\Kcl_{\mathrm{DW}}$, and for $b^x$ the segment $[x^*,L]$ is one (Theorem~\ref{thm:farc}). & \sHand \\
+22 Nov & \textbf{ST1 for $b^x$ at every base $b\in(e^{1/e},b_\diamond]$}. Lemma~LG: the line through $x^*$ and $L$ separates the region $C$ cut off by $[x^*,L]$ from $f(C)$. So the glued chart is a good $\diamond$-chart (Theorem~\ref{thm:exist-glue}). With the 21 Nov entry, $\exists!\,\Ach_\diamond[b^x]$ holds on all of $\Kcl_b$. & \sHand \\
 22 Nov & The glued chart of $\Exp$, computed from its domain alone for $x^*=1.5,2,2.5$, is Kneser's: $\varphi(0)$ to $4\cdot10^{-13}$, $A(x)-A(0)$ on $[-3,12]$ to $2\cdot10^{-11}$. & \sNum \\
-24 Nov & Lemma~T by a slanted chord: frame the tile at the foot $x^*$ and puncture the first orbit point beyond it. Then nothing degenerates at $\beta_n$ (margins $0.47$--$0.48$ across $\beta_0,\beta_1,\beta_2$). & \sNum \\
-25 Nov & \textbf{S1 for $b^x$, $b\in[1.88394,4.75]$}: the slanted certificate layer in Lean (\code{Port/Slant}, \code{diamondExistsN\_of\_slant\_collar}), (S) for $\lambda\ge0.6333653$ (\code{Slant/Low}), the instance \code{kneserInput\_base\_b1}, and an Arb run on $[1.8839,1.9]$ (644 cells, worst margin $0.1088$). The window now reaches within $1.1\cdot10^{-6}$ of $\beta_1$. & \sLean\ \sCert \\
-25 Nov & \textbf{Lemma~G and Theorem~\ref{thm:farc}(2) in Lean at every base} (\code{Glue/LemmaGBase}, \code{lemmaG\_base}). $C$ is defined by its horizontal slices, so no Jordan curve theorem is used. The fibre core of the gluing, Steps 1--6 of Theorem~\ref{thm:farc}: the jump of $\log\chi/\ell$ is $-2\pi i/\ell$ on $C\cup\Gamma^\circ$ and $0$ off it, and $e^{2\pi i\,\log\chi/\ell}$ is injective on $C\cup\Gamma^\circ$ (\code{fibre\_core\_base}). & \sLean \\
+24 Nov & Lemma~LT by a slanted chord: frame the tile at the foot $x^*$ and puncture the first orbit point beyond it. Then nothing degenerates at $\beta_n$ (margins $0.47$--$0.48$ across $\beta_0,\beta_1,\beta_2$). & \sNum \\
+25 Nov & \textbf{ST1 for $b^x$, $b\in[1.88394,4.75]$}: the slanted certificate layer in Lean (\code{Port/Slant}, \code{diamondExistsN\_of\_slant\_collar}), KI3 for $\lambda\ge0.6333653$ (\code{Slant/Low}), the instance \code{kneserInput\_base\_b1}, and an Arb run on $[1.8839,1.9]$ (644 cells, worst margin $0.1088$). The window now reaches within $1.1\cdot10^{-6}$ of $\beta_1$. & \sLean\ \sCert \\
+25 Nov & \textbf{Lemma~LG and Theorem~\ref{thm:farc}(2) in Lean at every base} (\code{Glue/LemmaGBase}, \code{lemmaG\_base}). $C$ is defined by its horizontal slices, so no Jordan curve theorem is used. The fibre core of the gluing, Steps 1--6 of Theorem~\ref{thm:farc}: the jump of $\log\chi/\ell$ is $-2\pi i/\ell$ on $C\cup\Gamma^\circ$ and $0$ off it, and $e^{2\pi i\,\log\chi/\ell}$ is injective on $C\cup\Gamma^\circ$ (\code{fibre\_core\_base}). & \sLean \\
 27 Nov & The deck relation $h\circ f=h$ on $C\cup\Gamma^\circ$, for $h=e^{2\pi i\hat u}$ with $\hat u$ the forward-ray branch (\code{deck\_base}). The exponent is principal, $\ell=\mathrm{Log}(\lambda L)$, $\Im\ell=\lambda\Im L$ (\code{jump\_eq\_log}). $h\to0$ at $L$ (\code{tendsto\_hq\_L}). & \sLean \\
 28 Nov & \textbf{The descent of square roots, every hypothesis, at every base.} With $D=C\cup\Gamma^\circ\cup f(C)$ and $E=C$: openness, fibres, local injectivity, the cusp (a sector at $L$ lies in $D$), local connectedness at $L$, and square roots on $D$. $D$ is star-convex because $C$ is convex (concavity of $\sin$) and $f(C)$ is convex (a sector inside a logarithmic spiral). So $h(D)\cup\{0\}$ has holomorphic square roots (\code{hasHolomorphicSqrt\_quotient\_base}). & \sLean \\
-28 Nov & \textbf{Step~7: the glued annulus is the punctured disc}, for $0<x^*<e^\lambda$. $V=h(D)\cup\{0\}\ne\C$ by a boundary limit at a real $x_0\in(0,1)$ and the fibre structure; then the Riemann map $\varphi:V\to\mathbb D$ gives $\Psi=\varphi\circ h$ (\code{riemannMap\_quotient\_base}). The normalised chart $A=\hat u+G(h)/2\pi i$: Abel, injective modulo $\Z$, covering the upper half-plane, (T3) against $\hat u$, $\Im A\to+\infty$ at $L$, and $\Im A\to0$ on the whole real fundamental interval, including the puncture-class point (\code{normChart\_base}). & \sLean \\
+28 Nov & \textbf{Step~7: the glued annulus is the punctured disc}, for $0<x^*<e^\lambda$. $V=h(D)\cup\{0\}\ne\C$ by a boundary limit at a real $x_0\in(0,1)$ and the fibre structure; then the Riemann map $\varphi:V\to\mathbb D$ gives $\Psi=\varphi\circ h$ (\code{riemannMap\_quotient\_base}). The normalised chart $A=\hat u+G(h)/2\pi i$: Abel, injective modulo $\Z$, covering the upper half-plane, FC3 against $\hat u$, $\Im A\to+\infty$ at $L$, and $\Im A\to0$ on the whole real fundamental interval, including the puncture-class point (\code{normChart\_base}). & \sLean \\
 28--29 Nov & \textbf{Harmonic reflection in Lean} (\code{OcacBase/Harmonic/}, Mathlib only): the weak maximum principle, the Dirichlet problem on a disc (the Poisson integral as the real part of a Cauchy integral), odd symmetry, and Schwarz reflection from $\Im F\to0$ alone, with no continuity across the axis (\code{exists\_reflection}). Applied to $A$: it continues across $(gx^*,fx^*)$, real there (\code{normChart\_reflect\_base}). & \sLean \\
-29 Nov & \textbf{S1 for $b^x$ at every base, in Lean} (Theorem~\ref{thm:exist-glue}(2); \code{goodDiamond\_base}). The region is the component of $\{z\in B_0:\sigma(z)>0,\ f(z)\in D\}$ through $C\cup g\Gamma^\circ$, with its mirror image and a real interval; the chart is $A\circ f-1$. One open-mapping lemma transfers equations $\Ach(v)=\Ach(u)+n$ from the axis into the upper region, where $A$ is injective. No collar and no second image $f^2(V)$. & \sLean \\
+29 Nov & \textbf{ST1 for $b^x$ at every base, in Lean} (Theorem~\ref{thm:exist-glue}(2); \code{goodDiamond\_base}). The region is the component of $\{z\in B_0:\sigma(z)>0,\ f(z)\in D\}$ through $C\cup g\Gamma^\circ$, with its mirror image and a real interval; the chart is $A\circ f-1$. One open-mapping lemma transfers equations $\Ach(v)=\Ach(u)+n$ from the axis into the upper region, where $A$ is injective. No collar and no second image $f^2(V)$. & \sLean \\
 \bottomrule
 \end{longtable}
 
@@ -268,7 +281,7 @@ $g(\Hh)$. Consequence: Kneser's two descriptions coincide. Rule $(\alpha)$ is a 
 \begin{theorem}[the exponent is forced, without the disc; book \code{thm:exponent-forced}]
 On $\Kcl_{\mathrm{DW}}$ every good chart has exponent $\ell=\ell_{\R}(f)$, a winding invariant of the real axis. \sRead
 \end{theorem}
-So on the class the disc in Definition~\ref{def:diamond}(I) no longer buys uniqueness of the branch. Whether to keep it is decision D-END-3.
+So on the class the disc in Definition~\ref{def:diamond}(I) no longer buys uniqueness of the branch. Whether to keep it is decision DE3.
 
 % ============================================================================
 \section{Uniqueness across regions}\label{sec:uniqueness}
@@ -298,12 +311,12 @@ the base point. \sRead
 Injectivity of $\psi$ is the honest form of Paulsen--Cowgill's hypothesis (simple connectivity above $T_b$). For $\Exp$, Kneser's chart supplies
 it. For $b^x$, the construction of Section~\ref{sec:existence} would supply it on $[1.88394,4.75]$. Since 21 November no chart is needed at all:
 
-\begin{theorem}[S2 from a fundamental arc; \code{plan/LEMMA-P-GATE.md} Thms~9.1, 9.3]\label{thm:farc}
+\begin{theorem}[ST2 from a fundamental arc; \code{plan/LEMMA-P-GATE.md} Thms~9.1, 9.3]\label{thm:farc}
 Let $f\in\Kcl_{\mathrm{DW}}$ satisfy (D4). Suppose there is a Jordan arc $\Gamma\subset g(\mathbb H)$ from a real point $x^*$ off the puncture class
 (transverse there) to $q$, with $\Gamma\cap g(\Gamma)=\{q\}$.
 \begin{enumerate}[nosep]
 \item Every good $\diamond$-chart of $f$ has injective $\psi$, and any two agree near the base point, with or without the disc.
-\item For $b^x$, $b>e^{1/e}$, the segment $[x^*,L_b]$ with $x^*>0$ is such an arc. So (S2) holds for $b^x$ at every base.
+\item For $b^x$, $b>e^{1/e}$, the segment $[x^*,L_b]$ with $x^*>0$ is such an arc. So (ST2) holds for $b^x$ at every base.
 \end{enumerate}
 Part~1: \sHand; for $b^x$ its Steps 1--6 (the jump and the injectivity of the glued map on $C\cup\Gamma^\circ$) are \sLean\
 (\code{fibre\_core\_base}, 25 Nov), and the counting argument against an arbitrary good chart is \sHand. Part~2: \sLean\ at every base
@@ -326,7 +339,7 @@ $\Exp$ and its real affine conjugates have a good $\diamond$-chart. \sLean\ (\co
 Let $b\in(e^{1/e},b_\diamond]$, $f(z)=e^{\lambda z}$ with $\lambda=\ln b$, $g=\mathrm{Log}/\lambda$, and $x^*>0$ off the puncture class. Let $C$ be the
 region bounded by $[g x^*,x^*]$, $\Gamma=[x^*,L_b]$ and $g(\Gamma)$.
 \begin{enumerate}[nosep]
-\item \emph{(Lemma~G.)} Let $H_0$ be the open half-plane bounded by the line through $x^*$ and $L_b$ that contains $0$. Then $C\subset H_0$ and
+\item \emph{(Lemma~LG.)} Let $H_0$ be the open half-plane bounded by the line through $x^*$ and $L_b$ that contains $0$. Then $C\subset H_0$ and
 $f(C)\cap\overline{H_0}=\varnothing$. In particular $f(C)\cap C=\varnothing$.
 \item The chart obtained by gluing $g(\Gamma)$ to $\Gamma$ by $f$ and uniformising is a good $\diamond$-chart of $b^x$ with end $L_b$. Its region
 is $C\cup\Gamma\cup f(V)$, symmetrised, where $V\subset C$ is a thin collar of $g(\Gamma)$.
@@ -334,7 +347,7 @@ is $C\cup\Gamma\cup f(V)$, symmetrised, where $V\subset C$ is a thin collar of $
 Part~1: \sLean\ at every base (\code{lemmaG\_base}). Part~2: \sLean\ at every base $b>e^{1/e}$ (\code{goodDiamond\_base}, 29 Nov), on a
 different region from the one stated here (Section~\ref{sec:glue-lean}); the hand proof below is \sHand.
 \end{theorem}
-\emph{Proof of Lemma~G.} Put $w_t=x^*+t(L_b-x^*)$ and $G(t)=(g(w_t)-x^*)/(L_b-x^*)$. Then $G'(t)=1/(\lambda w_t)$, so $\Im G$ decreases strictly on
+\emph{Proof of Lemma~LG.} Put $w_t=x^*+t(L_b-x^*)$ and $G(t)=(g(w_t)-x^*)/(L_b-x^*)$. Then $G'(t)=1/(\lambda w_t)$, so $\Im G$ decreases strictly on
 $[0,1]$ to $\Im G(1)=0$, because $g(L_b)=L_b$. Hence $g(\Gamma)\setminus\{L_b\}$ lies in $H_0$. The real points below $x^*$ lie in $H_0$ too, so
 $C\subset H_0$ by convexity. By Theorem~\ref{thm:farc}, $f(\Gamma)$ lies beyond the line, and so does $[x^*,e^{\lambda x^*}]$. The map $f$ is
 injective on the strip $0\le\lambda\Im z\le\Im\ell<\pi$, which contains $\overline C$, so $f(C)$ is the inside of
@@ -343,19 +356,19 @@ $[x^*,e^{\lambda x^*}]\cup f(\Gamma)\cup\Gamma$. That lies beyond the line.
 \emph{Route for Part~2.}
 \begin{itemize}[nosep]
 \item The glued surface is a half-cylinder, because the end at $L_b$ is a puncture.
-\item (T2)--(T4), orbit-closedness and end-properness are read off the fundamental domain.
-\item (T1) away from $L_b$ is Lemma~G.
-\item Near $L_b$, (T1) needs the offset $2\pi/\Im\ell>2$, i.e.\ $\Im\ell<\pi$, which always holds. The second image $f^2(C)$ may meet $C$
+\item FC2--FC4, orbit-closedness and end-properness are read off the fundamental domain.
+\item FC1 away from $L_b$ is Lemma~LG.
+\item Near $L_b$, FC1 needs the offset $2\pi/\Im\ell>2$, i.e.\ $\Im\ell<\pi$, which always holds. The second image $f^2(C)$ may meet $C$
 (it does for $\ln b\ge20$), but only the collar $f^2(V)$ matters, and it does not meet $C$.
 \end{itemize}
-Lemma~G needs no asymptotics in $b$. It holds up to $\ln b=1.99\cdot10^{11}$ and down to $e^{1/e}$, where the rotation $\Im\ell$ tends to
+Lemma~LG needs no asymptotics in $b$. It holds up to $\ln b=1.99\cdot10^{11}$ and down to $e^{1/e}$, where the rotation $\Im\ell$ tends to
 $0$ (\code{plan/lemma\_g\_check.py}, 40 digits) \sNum. With Theorem~\ref{thm:farc}, $\Ach_\diamond[b^x]$ exists and is unique at every base of
 $\Kcl_b$.
 
 The method is Kneser's, and so is the answer:
 \begin{itemize}[nosep]
 \item \emph{The method.} Paulsen--Cowgill's existence for every $b>e^{1/e}$ assumes that the region above $T_b$ is simply connected, and
-shows it only by a figure at $b=e$. Here that step is Lemma~G, applied to a fundamental domain drawn in the $z$-plane.
+shows it only by a figure at $b=e$. Here that step is Lemma~LG, applied to a fundamental domain drawn in the $z$-plane.
 \item \emph{The answer.} At $b=e$ the glued chart, computed from its domain, its gluing and its Koenigs asymptotics alone, is Kneser's chart
 (\code{plan/glued\_chart\_compare.py}). For $x^*\in\{1.5,2,2.5\}$ the gluing residual is at most $2\cdot10^{-11}$.
 $\varphi(0)=0.4985632879413$ is within $4\cdot10^{-13}$ of TK's value, and $\mathrm{tet}(1/2)$ is within $6.4\cdot10^{-13}$ of the
@@ -376,7 +389,7 @@ injective, Abel, covering, real on $U\cap\R$, $\Ach(d)=0$, with $\Ach-\hat u\cir
 end-proper. \sLean
 \end{theorem}
 \noindent \code{GoodDiamond} carries no disc condition. The disc $|\ell-\pi i|\le\pi$ of Definition~\ref{def:diamond}(I) is a condition on the
-input, and it is what bounds $\Kcl_b$ at $b_\diamond$. So the theorem gives (S1) on all of $\Kcl_b$, and beyond $b_\diamond$ a good chart
+input, and it is what bounds $\Kcl_b$ at $b_\diamond$. So the theorem gives (ST1) on all of $\Kcl_b$, and beyond $b_\diamond$ a good chart
 whose exponent lies outside the disc.
 
 On the way, the hand proof's two topological steps, the Jordan curve
@@ -392,18 +405,18 @@ $D=C\cup\Gamma^\circ\cup f(C)$, followed by the Riemann map of $V=h(D)\cup\{0\}$
 \begin{tabular}{@{}L{5.5cm}L{3.1cm}L{5.2cm}@{}}
 \toprule
 step & status & Lean \\ \midrule
-Lemma~G; $[x^*,L]$ a fundamental arc & \sLean\ 25 Nov & \code{lemmaG\_base} \\
+Lemma~LG; $[x^*,L]$ a fundamental arc & \sLean\ 25 Nov & \code{lemmaG\_base} \\
 jump of $\log\chi/\ell$; injectivity on $C\cup\Gamma^\circ$ (Steps 1--6) & \sLean\ 25 Nov & \code{fibre\_core\_base} \\
 deck relation $h\circ f=h$; $\ell=\mathrm{Log}(\lambda L)$; $h\to0$ at $L$ & \sLean\ 27 Nov & \code{deck\_base}, \code{jump\_eq\_log}, \code{tendsto\_hq\_L} \\
 descent: $D$, $E$, fibres, local injectivity, cusp, local connectedness & \sLean\ 28 Nov & \code{descent\_base\_loc}, \code{locConn\_D} \\
 square roots on $D$: $C$ and $f(C)$ convex, $D$ star-convex & \sLean\ 28 Nov & \code{convex\_Ct}, \code{convex\_Tt}, \code{starConvex\_D} \\
 Step~7: $V\ne\C$; $\Psi=\varphi\circ h:D\to\mathbb D\setminus\{0\}$, $f$-invariant, injective on $C\cup\Gamma^\circ$, $\Psi\to0$ at $L$ & \sLean\ 28 Nov ($x^*<e^\lambda$) & \code{V\_ne\_univ}, \code{riemannMap\_quotient\_base} \\
-normalised chart $A$: Abel, injective mod $\Z$, covers, (T3), $\Im A\to\infty$ at $L$ & \sLean\ 28 Nov & \code{normChart\_base} \\
+normalised chart $A$: Abel, injective mod $\Z$, covers, FC3, $\Im A\to\infty$ at $L$ & \sLean\ 28 Nov & \code{normChart\_base} \\
 $\Im A\to0$ on the real fundamental interval, including the puncture-class point & \sLean\ 28 Nov & \code{tendsto\_norm\_one\_of\_fibres} \\
 harmonic reflection: maximum principle, Dirichlet problem on a disc, odd symmetry, Schwarz reflection from $\Im F\to0$ & \sLean\ 28 Nov & \code{le\_of\_forall\_mem\_frontier\_le}, \code{exists\_dirichlet}, \code{exists\_dirichlet\_odd}, \code{exists\_reflection} \\
 $\Im A\to0$ on $(\max(0,gx^*),fx^*)$, the corner $x^*$ included & \sLean\ 29 Nov & \code{normChart\_base} \\
 continuation of $A$ across $(gx^*,fx^*)$, real there & \sLean\ 29 Nov & \code{normChart\_reflect\_base} \\
-the region $U$; \code{Criterion1}, \code{OrbitClosed}, \code{EndProper}, (T3) & \sLean\ 29 Nov & \code{goodDiamond\_base} \\
+the region $U$; \code{Criterion1}, \code{OrbitClosed}, \code{EndProper}, FC3 & \sLean\ 29 Nov & \code{goodDiamond\_base} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -411,7 +424,7 @@ the region $U$; \code{Criterion1}, \code{OrbitClosed}, \code{EndProper}, (T3) & 
 Six points of the port differ from the hand proof:
 \begin{itemize}[nosep]
 \item \emph{The collar is not needed for the descent.} Since $h\circ f=h$, $h(D)$ is the same for every $V\subset C$ used in place of $C$. So the
-descent takes $V=C$, and the thin collar of Theorem~\ref{thm:exist-glue} matters only for (T1) of the final chart.
+descent takes $V=C$, and the thin collar of Theorem~\ref{thm:exist-glue} matters only for FC1 of the final chart.
 \item \emph{Convexity is a theorem.} In $w=\lambda z$, $C$ is a superlevel set of $e^{\Re w}\sin(\arg d-\Im w)$, which is convex because $\sin$ is
 concave on $[0,\pi]$ and $\exp$ is convex. $f(C)$ is a sector of opening $<\pi$ intersected with the inside of a logarithmic spiral, and the
 spiral region lies inside all its tangent half-planes because $e^{b\theta}(b\sin\theta-\cos\theta)+1\ge0$ on $[-\pi,\pi]$. Both were checked
@@ -420,7 +433,7 @@ numerically first (\code{plan/descent\_convex\_check.py}) \sNum.
 uses this at one small radius. The port proves the local statement and uses a copy of the descent with that hypothesis.
 \item \emph{$V\ne\C$ without bounds.} $h$ has a nonzero limit at a real $x_0\in(0,1)$, because there $g\circ g$ continues across the axis
 through the other logarithm branch. If that limit were a value of $h$ on $D$, then points near $x_0$ would be deck-equivalent to points far
-from $\R$. This needs $x^*<e^\lambda$, which costs nothing for S1.
+from $\R$. This needs $x^*<e^\lambda$, which costs nothing for ST1.
 \item \emph{The real boundary.} For $z\in C$ the fibre of $\Psi$ lies in $\{z,f(z)\}$. A compactness argument then gives $|\Psi|\to1$ at every point
 of $(gx^*,x^*)$, including the puncture-class point, where $h$ itself has no limit. The same argument with the fibre $\{z,f(z),g(z)\}$ gives it
 on $(\max(0,gx^*),fx^*)$, so at the corner $x^*$ too.
@@ -428,7 +441,7 @@ on $(\max(0,gx^*),fx^*)$, so at the corner $x^*$ too.
 $L$. The port takes instead $U^+$, the component of $\{z\in B_0:\sigma(z)>0,\ f(z)\in D\}$ through $C\cup g\Gamma^\circ$, with $\Ach=A\circ f-1$
 there. Then $U=U^+\cup J\cup\overline{U^+}$ with $J=(gx^*-\varepsilon_1,x^*)$, $\Ach$ continued to $J$ by its boundary values and below by
 conjugation. Injectivity, orbit-closedness and the step $f(u)=v$ on $J$ all come from one transfer lemma: by the open mapping theorem an
-equation $\Ach(v)=\Ach(u)+n$ between points of $J$ moves to nearby points of $U^+$, where $A$ is injective on $D$. Near $L$ only (T3) and
+equation $\Ach(v)=\Ach(u)+n$ between points of $J$ moves to nearby points of $U^+$, where $A$ is injective on $D$. Near $L$ only FC3 and
 $\Im A\to\infty$ are used.
 \end{itemize}
 
@@ -439,17 +452,17 @@ problem (the Poisson integral as the real part of a Cauchy integral, with bounda
 reflection by comparing the odd extension of $\Im A$ with the odd Dirichlet solution through the maximum principle. It uses only Mathlib and
 could be upstreamed.
 
-\emph{What is still owed.} The model in (T3) is $\hat u\circ f$ on $U^+$, a branch of $\log\chi/\ell$ on a region at $L$, not \code{ocac\_2}'s
+\emph{What is still owed.} The model in FC3 is $\hat u\circ f$ on $U^+$, a branch of $\log\chi/\ell$ on a region at $L$, not \code{ocac\_2}'s
 Kneser half-disk. To identify the glued chart with the window chart of Theorem~\ref{thm:exist-base} in Lean, \code{diamond\_unique} must be
 applied across the two models. Numerically they agree (the 22 Nov comparison at $b=e$).
 
 \begin{theorem}[existence for $b^x$ on an interval, machine-checked; 7 Nov, widened 19--25 Nov]\label{thm:exist-base}
 For every $b\in[1.88394,4.75]$, $b^x$ has a good $\diamond$-chart. \sLean\ \sCert
 \end{theorem}
-\noindent This is a second proof on $[1.88394,4.75]$, machine-checked independently of Theorem~\ref{thm:glue-lean}, with (T3) against
+\noindent This is a second proof on $[1.88394,4.75]$, machine-checked independently of Theorem~\ref{thm:glue-lean}, with FC3 against
 Kneser's model. On $[1.9,4.75]$ it has three parts;
 $[1.88394,1.9]$ uses the slanted frame (25 Nov, timeline). First, $b^x$ is an input of the interface for every such $b$ (\code{kneserInput\_base\_19}). Put
-$\lambda=\ln b$ and write the normal-form fixed point as $L=x+iy$, $r=|L|$. Then (L) follows from $\lambda<\pi/2$. For (S), the fixed point gives
+$\lambda=\ln b$ and write the normal-form fixed point as $L=x+iy$, $r=|L|$. Then KI2 follows from $\lambda<\pi/2$. For KI3, the fixed point gives
 $x=r\cos y$, $y=r\sin y$ and $r=\lambda e^x$. Suppose $x\ge\lambda\ge0.6405$. If $y^2\le1.04$, then $r\ge\lambda e^\lambda\ge1.2152$
 and $r\sin y>y$. If $y^2>1.04$, then $y\cos y=x\sin y\ge0.6405\sin y$ fails. Both cases use only $\sin y\ge y-y^3/6$ and
 $\cos y\le1-y^2/2+y^4/24$. The simpler sufficient condition $\lambda e^\lambda>\pi/2$, used up to 19 Nov, fails below $b=2.108$. Second, in Lean (\code{ocac\_base}, standard axioms only), for every \code{KneserInput}:
@@ -475,36 +488,36 @@ the box wraps under the rotation by $\arg\mu$. So its bound grew like $|\mu|^n$ 
 engine now propagates it by disc iteration, as it already did for the point. On $[3.0,3.004]$ both engines give the same result (margin
 $0.482$ against $0.476$).
 
-The Q1 radius drops to $1.3\cdot10^{-4}$ just below $b\approx2.204$ (where $k$ changes from $3$ to $2$), so $[1.9,2.21]$ was run at
+The QT1 radius drops to $1.3\cdot10^{-4}$ just below $b\approx2.204$ (where $k$ changes from $3$ to $2$), so $[1.9,2.21]$ was run at
 $\delta=10^{-4}$. Every cell there was accepted only at width $2.5\cdot10^{-5}$ ($1.25\cdot10^{-5}$ near $1.9$), and none failed. The margin
 falls steadily towards the edge: $0.291$ at $2.17$, $0.229$ at $2.05$, $0.178$ at $1.96$, $0.155$ at $1.9$. That is the degeneration at
-$\beta_1=1.88394$ (Lemma~T). \sCert
+$\beta_1=1.88394$ (Lemma~LT). \sCert
 \end{remark}
 
 For $b^x$ the formal construction is \emph{exponential-type}: it uses $|e^z|=e^{\Re z}$ throughout, and an entire $f$ with $|f|$ a function of
 $\Re z$ is $Ce^{az}$. So the route covers exactly the family $b^x$, and only where the interface \code{KneserInput} holds:
 \begin{itemize}[nosep]
-\item (E) exponential type;
-\item (L) $0<\Im L_b<\pi/2$;
-\item (S) $\Re L_b<e^{c}$ in the normal form $e^{z+c}$.
+\item ST1 exponential type;
+\item KI2 $0<\Im L_b<\pi/2$;
+\item KI3 $\Re L_b<e^{c}$ in the normal form $e^{z+c}$.
 \end{itemize}
 Its window is $1.88394<b<e^{\pi/2}=4.810$, and Theorem~\ref{thm:exist-base} covers $b\in[1.88394,4.75]$.
 
 \begin{center}\small
 \begin{tabular}{@{}L{5.6cm}L{4.4cm}L{4.6cm}@{}}
 \toprule
-ingredient for S1 at $b^x$ & status & where \\ \midrule
+ingredient for ST1 at $b^x$ & status & where \\ \midrule
 fixed point $L_b$, Koenigs datum, visit count & \sLean & \code{KoenigsBase} \\
 reach in $N(b)$ steps & \sLean & \code{ReachBase} \\
-Q1: visits $\ge1$; small puncture balls; explicit radius & \sLean & \code{Q1Base}; \code{ocac\_base} Port/Q1 \\
+QT1: visits $\ge1$; small puncture balls; explicit radius & \sLean & \code{Q1Base}; \code{ocac\_base} Port/QT1 \\
 interface instance, $b\in[2.3,4.5]$; widened to $[1.9,4.75]$ & \sLean\ (19--20 Nov) & \code{KneserInput}; \code{kneserInput\_base\_19} \\
-\textbf{X8a}, A--D: SplitInput $+$ seam $\Rightarrow$ chart datum & \sLean\ (4 Nov) & \code{ocac\_base} \code{reduction\_theorem} \\
-\textbf{X8a}, E--F: the seam; the $\diamond$ layer & \sLean\ (5 Nov) & \code{x8aChart}, \code{x8aDiamond} \\
-K2 as a collar band; the corner; Q1 explicit & \sLean\ (6 Nov) & \code{diamondExistsN\_of\_\allowbreak certificate} \\
-Q1 by crossing the line $L+\R L$ (no far-left threshold) & \sLean\ (19 Nov) & \code{Port/Q1/Cross} \\
-collar band and Q1 radius, $b\in[1.9,4.75]$ & \sCert\ (7--20 Nov; no Lean emission needed) & \code{collar\_cert.py}; Rem.~\ref{rem:left-edge} \\
+\textbf{XP}, A--D: SplitInput $+$ seam $\Rightarrow$ chart datum & \sLean\ (4 Nov) & \code{ocac\_base} \code{reduction\_theorem} \\
+\textbf{XP}, E--F: the seam; the $\diamond$ layer & \sLean\ (5 Nov) & \code{x8aChart}, \code{x8aDiamond} \\
+KC2 as a collar band; the corner; QT1 explicit & \sLean\ (6 Nov) & \code{diamondExistsN\_of\_\allowbreak certificate} \\
+QT1 by crossing the line $L+\R L$ (no far-left threshold) & \sLean\ (19 Nov) & \code{Port/Q1/Cross} \\
+collar band and QT1 radius, $b\in[1.9,4.75]$ & \sCert\ (7--20 Nov; no Lean emission needed) & \code{collar\_cert.py}; Rem.~\ref{rem:left-edge} \\
 slanted frame and its certificate, $b\in[1.88394,1.9]$ & \sLean\ \sCert\ (25 Nov) & \code{Port/Slant}; \code{slant\_cert.py}; \code{kneserInput\_base\_b1} \\
-$b\in(\beta_1,1.88394)\cup(4.75,e^{\pi/2})$ & machine route \sOpen\ --- width $1.1\cdot10^{-6}$ on the left, a right tilt on the right; by hand \sHand & Lemma T; Thm~\ref{thm:exist-glue} \\
+$b\in(\beta_1,1.88394)\cup(4.75,e^{\pi/2})$ & machine route \sOpen\ --- width $1.1\cdot10^{-6}$ on the left, a right tilt on the right; by hand \sHand & Lemma LT; Thm~\ref{thm:exist-glue} \\
 $b\in(e^{1/e},\beta_1]\cup[e^{\pi/2},b_\diamond]$ & window route \sOpen; the gluing port in progress (Section~\ref{sec:glue-lean}); by hand \sHand & Section~\ref{sec:split}; Thm~\ref{thm:exist-glue} \\
 \bottomrule
 \end{tabular}
@@ -513,7 +526,7 @@ $b\in(e^{1/e},\beta_1]\cup[e^{\pi/2},b_\diamond]$ & window route \sOpen; the glu
 \begin{remark}[the window is one entry index; book \code{rem:entry-index}]\label{rem:entry}
 In the normal form $F(z)=ae^z$ the tile meets $\R$ in the fundamental interval $[\Re Q,|Q|)$. Let $n(b)$ be the step at which the real orbit $0,a,F(a),\dots$ enters it.
 \begin{itemize}[nosep]
-\item On the window $(1.88394,e^{\pi/2})$, $n=1$: the puncture $F(0)$ is on the seam, which is what (S) and (L) say.
+\item On the window $(1.88394,e^{\pi/2})$, $n=1$: the puncture $F(0)$ is on the seam, which is what KI3 and KI2 say.
 \item Below the window $n\ge2$: $n=2,5,20,283$ at $b=1.7,1.5,1.45,1.4447$, unbounded at the bottleneck rate as $b\downarrow e^{1/e}$.
 \item Above the window $n=0$: $0$, the singular point of the inverse branch, lies inside the tile.
 \end{itemize}
@@ -526,12 +539,12 @@ $I_n=(\beta_n,\beta_{n-1})$, and the window is $I_1$. \sNum
 
 \subsection{The machine route off the certified range: six pieces (19 Nov)}\label{sec:split}
 
-\emph{Status since 22 Nov.} Theorem~\ref{thm:exist-glue} gives S1 at every base by hand, so the pieces below are no longer needed for the
-theorem. They remain the route to a \emph{machine-checked} S1 off $[1.88394,4.75]$. Since 29 Nov they are superseded there too: the Lean port of Lemma~G and the gluing gives a machine-checked S1 at every base
+\emph{Status since 22 Nov.} Theorem~\ref{thm:exist-glue} gives ST1 at every base by hand, so the pieces below are no longer needed for the
+theorem. They remain the route to a \emph{machine-checked} ST1 off $[1.88394,4.75]$. Since 29 Nov they are superseded there too: the Lean port of Lemma~LG and the gluing gives a machine-checked ST1 at every base
 (Theorem~\ref{thm:glue-lean}), with a uniformisation theorem in place of certificates.
 
 Each certificate run covers finitely many $b$-cells. Its side conditions on the puncture radius, $\delta\le(P_n-\Re L)/(2P_n)$ and
-$\delta\le(|L|-P_n)/(4P_n)$, vanish at every $\beta_n$. So S1 on $(e^{1/e},b_\diamond]$, and even on the open window, needs statements that no
+$\delta\le(|L|-P_n)/(4P_n)$, vanish at every $\beta_n$. So ST1 on $(e^{1/e},b_\diamond]$, and even on the open window, needs statements that no
 finite run supplies. Two different effects are at work:
 \begin{itemize}[nosep]
 \item at $\beta_n$ there is a real degeneration: the puncture reaches an end of its fundamental interval;
@@ -543,37 +556,37 @@ puncture's relative position stays of order one. The band has width $y=\arg L$, 
 \begin{tabular}{@{}L{3.0cm}L{8.0cm}L{3.4cm}@{}}
 \toprule
 piece & statement & status \\ \midrule
-S1-port & The seam modules over the widened input, with the puncture moved from $P_1$ to $P_n$ ($n\ge2$, by derivative transport) and to $P_0$ ($n=0$, by the inverse branch). Output: a certificate theorem whose hypotheses are closed inequalities at $P_n$. Finite work, independent of $b$. & geometry \sLean; analytic part \sOpen \\
-S1-cert$(J)$ & A certificate run on a compact $J\subset I_n$. & done on $[1.88394,4.75]$; engineering \\
-Lemma T & For each $n$, S1 on a neighbourhood of $\beta_n$. Away from $\beta_n$ itself the run degenerates only in a tiny neighbourhood. At $b=\beta_n$ the puncture sits at the foot of the chord: a frame variant is needed, or the lens moved to $[r,F(r))$ with $r=\Re L\pm\varepsilon$. & \sOpen; geometric \\
-Lemma P & There is $b_{\mathrm{par}}>e^{1/e}$ with S1 on $(e^{1/e},b_{\mathrm{par}}]$. (P1) In renormalised coordinates the collar band converges as $b\downarrow e^{1/e}$ at fixed phase, to the Écalle-cylinder configuration of the parabolic map; (P2) the limit inequalities hold strictly; Q1 by crossing, with a radius bounded below in renormalised units. & P1, P2 \sNum; \textbf{research-level} \\
-Lemma H & $[e^{\pi/2},b_\diamond]$: the $n=0$ case of the port, the deck lift beyond $\ln b=26.308$, and a finite certificate in $s=\ln\ln b\in[0.4516,26.019]$. No transition occurs inside. The endpoint $b_\diamond$ is \sCert\ only as a number. & \sOpen; engineering after the port \\
+ST1-port & The seam modules over the widened input, with the puncture moved from $P_1$ to $P_n$ ($n\ge2$, by derivative transport) and to $P_0$ ($n=0$, by the inverse branch). Output: a certificate theorem whose hypotheses are closed inequalities at $P_n$. Finite work, independent of $b$. & geometry \sLean; analytic part \sOpen \\
+ST1-cert$(J)$ & A certificate run on a compact $J\subset I_n$. & done on $[1.88394,4.75]$; engineering \\
+Lemma LT & For each $n$, ST1 on a neighbourhood of $\beta_n$. Away from $\beta_n$ itself the run degenerates only in a tiny neighbourhood. At $b=\beta_n$ the puncture sits at the foot of the chord: a frame variant is needed, or the lens moved to $[r,F(r))$ with $r=\Re L\pm\varepsilon$. & \sOpen; geometric \\
+Lemma LP & There is $b_{\mathrm{par}}>e^{1/e}$ with ST1 on $(e^{1/e},b_{\mathrm{par}}]$. (PR1) In renormalised coordinates the collar band converges as $b\downarrow e^{1/e}$ at fixed phase, to the Écalle-cylinder configuration of the parabolic map; (PR2) the limit inequalities hold strictly; QT1 by crossing, with a radius bounded below in renormalised units. & PR1, PR2 \sNum; \textbf{research-level} \\
+Lemma LH & $[e^{\pi/2},b_\diamond]$: the $n=0$ case of the port, the deck lift beyond $\ln b=26.308$, and a finite certificate in $s=\ln\ln b\in[0.4516,26.019]$. No transition occurs inside. The endpoint $b_\diamond$ is \sCert\ only as a number. & \sOpen; engineering after the port \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\emph{Assembly.} S1 on $(e^{1/e},b_\diamond]$ follows from: S1-port; Lemma~P on $(e^{1/e},b_{\mathrm{par}}]$; Lemma~T at the finitely
-many $\beta_n$ above $b_{\mathrm{par}}$; certificate runs on the compact gaps between them; and Lemma~H. Without Lemma~P, the honest theorem is
-S1 on the union of the certified compacts (D-END-1\,(a)).
+\emph{Assembly.} ST1 on $(e^{1/e},b_\diamond]$ follows from: ST1-port; Lemma~LP on $(e^{1/e},b_{\mathrm{par}}]$; Lemma~LT at the finitely
+many $\beta_n$ above $b_{\mathrm{par}}$; certificate runs on the compact gaps between them; and Lemma~LH. Without Lemma~LP, the honest theorem is
+ST1 on the union of the certified compacts (DE1\,(a)).
 
-\emph{Lemma P, numerically.} Let $u=(\arg\chi+\pi/2)/y$. The band holds with some $\kappa<y/2$ iff $u\in(-\tfrac12,\tfrac32)$. At fixed
+\emph{Lemma LP, numerically.} Let $u=(\arg\chi+\pi/2)/y$. The band holds with some $\kappa<y/2$ iff $u\in(-\tfrac12,\tfrac32)$. At fixed
 relative puncture position $\tilde\sigma$, the worst value $u_{\min}$ converges as $n$ grows. For example, at $\tilde\sigma=0.40$ it goes
 $-0.247,-0.256,-0.260,-0.262,-0.262$ for $n=2,5,13,55,89$. The worst limiting margin is about $0.16$, at $\tilde\sigma\to0$. \sNum
 
-\emph{Why Q1 needed a new proof.} The 6 Nov Q1 sends a return far to the left, past a threshold $T\approx\pi/y$, and needs
+\emph{Why QT1 needed a new proof.} The 6 Nov QT1 sends a return far to the left, past a threshold $T\approx\pi/y$, and needs
 $\ln\ln(1/\delta)\ge T$. But $\arg\chi$ has no limit at the puncture (\code{thm:no-limit-puncture}): it drifts by $y$ per fundamental
-domain crossed. At $n=462$ the drift at depth $T$ is $u=1.70>3/2$, so near $e^{1/e}$ no $\delta$ satisfies both the band and that Q1.
+domain crossed. At $n=462$ the drift at depth $T$ is $u=1.70>3/2$, so near $e^{1/e}$ no $\delta$ satisfies both the band and that QT1.
 \emph{Repair (Lean).} A point above the line $L+\R L$ whose logarithm is not above it lies in $W$. Points with $\Re z\le0$ are above that line,
 and tile points are below it. So every return that goes left of the imaginary axis and comes back to the tile visits $W$, with no threshold.
-What remains for Q1 at $n\ne1$ is the error growth in case (b). The crude per-step bound gives a radius of about $2^{-\pi/y}$: exponentially
+What remains for QT1 at $n\ne1$ is the error growth in case (b). The crude per-step bound gives a radius of about $2^{-\pi/y}$: exponentially
 small, no longer doubly exponentially. The true derivative product should make it polynomial in $y$.
 
-Beyond the family, for $\Kcl_{\mathrm{DW}}$, existence is the problem (E$'$). It holds numerically for $e^z+\varepsilon e^{2z}$, $\varepsilon\le2$: Kouznetsov's
+Beyond the family, for $\Kcl_{\mathrm{DW}}$, existence is the problem ST1$'$. It holds numerically for $e^z+\varepsilon e^{2z}$, $\varepsilon\le2$: Kouznetsov's
 iteration gives Abel residual $<3\cdot10^{-11}$, and $\psi$ is injective down to height $0.05$ \sNum. The proof of Theorem~\ref{thm:exist-glue}
-uses only a fundamental arc $\Gamma$ whose region satisfies $f(C)\cap C=\varnothing$, and an end rotation $\Im\ell<\pi$. So (E$'$) on
+uses only a fundamental arc $\Gamma$ whose region satisfies $f(C)\cap C=\varnothing$, and an end rotation $\Im\ell<\pi$. So ST1$'$ on
 $\Kcl_{\mathrm{DW}}$ reduces to the \emph{Separated Fundamental Arc Conjecture}: every member has such an arc. For $e^z+\varepsilon e^{2z}$ the
 segment $[x^*,q]$ is such an arc for every $\varepsilon\ge0$. The proof (22 Nov, by hand, unread; \texttt{plan/LEMMA-P-GATE.md} \S11) is a class version of
-Lemma~G that uses only the sign of $\Im f'$ on $[x^*,q]$ and on $g([x^*,q])$. So $\exists!\,\mathfrak A_\diamond[e^z+\varepsilon e^{2z}]$ for
+Lemma~LG that uses only the sign of $\Im f'$ on $[x^*,q]$ and on $g([x^*,q])$. So $\exists!\,\mathfrak A_\diamond[e^z+\varepsilon e^{2z}]$ for
 $\varepsilon\in[0,\varepsilon_\diamond]$, $\varepsilon_\diamond=9.9775754508\cdot10^{10}$, modulo the readings. Beyond $\varepsilon_\diamond$ the end leaves the disc, as for
 $b>b_\diamond$.
 
@@ -591,7 +604,7 @@ disc. So $(\alpha)$ and $(\beta)$ select the same chart. \sLean
 \end{theorem}
 
 \begin{theorem}[general form on $\Kcl_{\mathrm{DW}}$; book \code{thm:selection-general}]
-(A) holds for every member \sLean. (U) holds given one chart with injective $\psi$ \sRead, or given one fundamental arc \sHand. (E) holds for $\Exp$ \sLean, for
+ST3 holds for every member \sLean. ST2 holds given one chart with injective $\psi$ \sRead, or given one fundamental arc \sHand. ST1 holds for $\Exp$ \sLean, for
 $b^x$ at every base \sLean\ (Theorem~\ref{thm:glue-lean}; on $[1.88394,4.75]$ also \sLean\ \sCert), and given one separated fundamental arc with $\Im\ell<\pi$ \sHand. It is open for
 every other member \sOpen.
 \end{theorem}
@@ -599,20 +612,20 @@ every other member \sOpen.
 \begin{theorem}[target for $b^x$; book \code{thm:selection-target}]
 On $\Kcl_b=\{b^x:e^{1/e}<b\le b_\diamond\}$ with its real affine conjugates:
 \begin{itemize}[nosep]
-\item (S3) \sLean;
-\item (S2) at every base by Theorem~\ref{thm:farc} \sHand. The arc and the injectivity of the glued map are \sLean;
-\item (S1) at every base by Theorem~\ref{thm:exist-glue}: \sLean\ since 29 Nov (Theorem~\ref{thm:glue-lean}); for $b\in[1.88394,4.75]$ also by the
+\item (ST3) \sLean;
+\item (ST2) at every base by Theorem~\ref{thm:farc} \sHand. The arc and the injectivity of the glued map are \sLean;
+\item (ST1) at every base by Theorem~\ref{thm:exist-glue}: \sLean\ since 29 Nov (Theorem~\ref{thm:glue-lean}); for $b\in[1.88394,4.75]$ also by the
 independent route of Theorem~\ref{thm:exist-base} \sLean\ \sCert.
 \end{itemize}
-So the Selection Theorem holds on all of $\Kcl_b$: (S1) and (S3) by machine, (S2) by hand.
+So the Selection Theorem holds on all of $\Kcl_b$: (ST1) and (ST3) by machine, (ST2) by hand.
 \end{theorem}
 
-\textbf{(S4) Sharpness.} Outside the class, canonicity fails, and each failure is a theorem or a number:
+\textbf{(ST4) Sharpness.} Outside the class, canonicity fails, and each failure is a theorem or a number:
 \begin{enumerate}[label=(\alph*),nosep]
 \item real data cannot select (Theorem~\ref{thm:nogo}) \sThm;
-\item a real end never satisfies (T2) and (T3) together (Theorem~\ref{thm:disc}) \sThm;
+\item a real end never satisfies FC2 and FC3 together (Theorem~\ref{thm:disc}) \sThm;
 \item $\diamond$ is not closed under Kneser's own flow: there is no chart on $(t^*,5.026)\cup(8.315,\infty)$, and none at $\Exp\iter6,\Exp\iter7,\Exp\iter8$ \sThm;
-\item at rank~5, $(\alpha)$ and $(\beta)$ give different pentations, $|c_1|=9.44\cdot10^{-6}$ \sNum\ (a remark: D-END-2, decided 3 Nov);
+\item at rank~5, $(\alpha)$ and $(\beta)$ give different pentations, $|c_1|=9.44\cdot10^{-6}$ \sNum\ (a remark: DE2, decided 3 Nov);
 \item[(f)] the base axis ends: there is no exponent in the disc for $\ln b>e^{\pi+e^\pi}$ \sLean, and exactly at the forced end for $\ln b>1.99551309\cdot10^{11}$ \sCert.
 \end{enumerate}
 Mechanisms (c), (d) and (f) are one: $\Re(2\pi i/\ell)<1$.
@@ -631,67 +644,39 @@ teal certified, blue hand (machine-read), pale blue hand (unread), orange partia
 \end{figure}
 
 % ============================================================================
-\section{What remains, and how close the theory is to closed}\label{sec:remains}
+\section{What remains}\label{sec:remains}
+
+Only the items below are still open. Everything else on the map is done; see the history above.
 
 \begin{center}\small
 \begin{tabular}{@{}L{0.4cm}L{6.0cm}L{2.4cm}L{5.0cm}@{}}
 \toprule
 & item & kind & cost and obstacle \\ \midrule
-1 & \textbf{F4}: a person reads U-abs, accessibility (\code{second-pair} \S5), \code{selection-dw} \S2, \code{exponent-forced} & reading & cheap, but needs a human; blocks ``established'' for S2 and the hand half of S3 \\
-1$'$ & a person reads \code{LEMMA-P-GATE} \S9 (Theorem~\ref{thm:farc}) & reading & about three pages; it carries S2 for $b^x$. \S10 (S1) is now in Lean (item~4), so it no longer needs a reader \\
-2 & \textbf{X8a port}: S1 for $b\in[2.3,4.5]$, then $[1.88394,4.75]$ & Lean + Arb & \textbf{done 7--25 Nov} (Thm~\ref{thm:exist-base}); gives S2 there too via Thm~\ref{thm:ukdw} \\
-3 & S1 on $[1.9,2.3)$ and $(4.5,4.75]$ & Arb + Lean & \textbf{done 19--20 Nov}: engine change and a sharper (S) (Rem.~\ref{rem:left-edge}) \\
-3$'$ & S1 near the window's ends, $(1.88394,1.9)\cup(4.75,e^{\pi/2})$ & mathematics & \textbf{by hand 22 Nov} (Thm~\ref{thm:exist-glue}); machine route: Lemma~T at $\beta_1$ and $\beta_0$ (Section~\ref{sec:split}) \\
-4 & S1 on $(e^{1/e},1.88394]$ and $[e^{\pi/2},b_\diamond]$ & mathematics; Lean & \textbf{by hand 22 Nov}; \textbf{in Lean 29 Nov} at every base (Thm~\ref{thm:glue-lean}, \code{goodDiamond\_base}) \\
-4$'$ & harmonic reflection (Dirichlet problem on a disc) & Lean, classical & \textbf{done 28 Nov} (\code{OcacBase/Harmonic/}, Mathlib only; upstreamable) \\
-4$''$ & the region $U$ and the \code{GoodDiamond} conditions for the glued chart & Lean & \textbf{done 29 Nov}, on a region without the collar (Section~\ref{sec:glue-lean}) \\
-4c & glued chart $=$ window chart: \code{diamond\_\allowbreak unique} across the two (T3) models & Lean & owed; not needed for S1, only to identify the two Lean charts on $[1.88394,4.75]$ \\
-5 & D-END-2 (rank 5 in S4), D-END-3 (keep the disc?) & \sDec & \textbf{decided 3 Nov}: rank 5 is a remark; the disc stays \\
-6 & (S3) as one axiomatic ``only rule'' theorem & writing & \textbf{done 2 Nov}: book \code{thm:only-rule}; every end rule is $\diamond$, so naturality is a consequence \\
-7 & U-abs in Lean (gluing graph, band lemma) & Lean & optional for the end; a read hand proof counts \\
-8 & (E$'$) on $\Kcl_{\mathrm{DW}}$ & mathematics & reduced to the Separated Fundamental Arc Conjecture ($f(C)\cap C=\varnothing$, $\Im\ell<\pi$; $f^2(C)$ is not needed). True for $b^x$ (Lemma~G) and for $e^z+\varepsilon e^{2z}$, $\varepsilon\le\varepsilon_\diamond$ (Lemma~G$'$, 22 Nov, by hand) \\
-8$'$ & (U) on $\Kcl_{\mathrm{DW}}$: the Fundamental Arc Conjecture & mathematics & open; true for $b^x$ (Thm~\ref{thm:farc}), numerically for $e^z+\varepsilon e^{2z}$ \\
-8$''$ & Lemma~P from the gate & reference & the input (G) for complex rotation number: a Shishikura/Lavaurs reference; P-eff or G-cert \\
-9 & R8: which real end is canonical below $e^{1/e}$ & mathematics & sequel \\
+1 & \textbf{FZ4}: a person reads UQ2, accessibility (\code{second-pair} \S5), \code{selection-dw} \S2, \code{exponent-forced} & reading & cheap, but needs a human; blocks ``established'' for ST2 and the hand half of ST3 \\
+2 & a person reads \code{LEMMA-P-GATE} \S9 (Theorem~\ref{thm:farc}): the counting argument of ST2 for $b^x$ & reading & about three pages; the rest of ST2 for $b^x$ is in Lean \\
+3 & ST1$'$ on $\Kcl_{\mathrm{DW}}$: the Separated Fundamental Arc Conjecture ($f(C)\cap C=\varnothing$, $\Im\ell<\pi$) & mathematics & true for $b^x$ (Lemma~LG) and for $e^z+\varepsilon e^{2z}$, $\varepsilon\le\varepsilon_\diamond$ (Lemma~LG$'$, by hand); first open test: $\sum_{k\le K}c_ke^{kz}$, $K\ge3$ \\
+4 & ST2 on $\Kcl_{\mathrm{DW}}$: the Fundamental Arc Conjecture & mathematics & true for $b^x$ (Theorem~\ref{thm:farc}), numerically for $e^z+\varepsilon e^{2z}$ \\
+5 & TE: which real end is canonical below $e^{1/e}$ & mathematics & sequel (paper \emph{Two ends}) \\
+6 & optional: UQ2 in Lean (gluing graph, band lemma); the glued chart $=$ the window chart in Lean (\code{diamond\_\allowbreak unique} across the two FC3 models) & Lean & not needed for the theorem: a read hand proof counts, and ST1 does not use the identification \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Assessment.} The map shows mostly partial nodes a few steps from verification, and that impression is correct for $\exp$. There the
-theorem is complete:
+\textbf{Assessment.}
 \begin{itemize}[nosep]
-\item two of its three clauses are machine-checked;
-\item the third is a hand proof with three machine readings and no open gap.
+\item \textbf{For $\exp$ the theorem is complete}, modulo one human reading (item~1). Two of its three clauses are machine-checked; the
+third is a hand proof with three machine readings and no open gap.
+\item \textbf{For $b^x$ on the full range $(e^{1/e},b_\diamond]$}, (ST1) and (ST3) are machine-checked at every base (Theorem~\ref{thm:glue-lean};
+accessibility). (ST2) is proved by hand from the fundamental arc $[x^*,L_b]$ (Theorem~\ref{thm:farc}): Lemma~LG, the arc, the injectivity of
+the glued map, the uniformisation and the good chart are in Lean, and only the counting argument against an arbitrary good chart is by hand
+and unread (item~2). At $b=e$ the glued chart is Kneser's to 12--13 digits, for three different arcs \sNum.
+\item \textbf{Beyond the exponential family} the two arc conjectures on $\Kcl_{\mathrm{DW}}$ (items~3 and~4) are the first sequel problems.
 \end{itemize}
-What it lacks is a human reader (item~1), plus, if wanted, Lean for the band lemma (item~7).
-
-For the family $b^x$ the picture is different, and the gaps are not all of one kind:
-\begin{itemize}[nosep]
-\item \emph{machine-checked}: (S3) at every base; (S1) at every base, by the gluing along $[x^*,L_b]$ (item~4, 25--29 Nov), and on
-$[1.88394,4.75]$ also in Lean $+$ Arb (items~2 and~3). Lemma~G, the fundamental arc and the injectivity of the glued map are in Lean too;
-\item \emph{proved by hand at every base, unread}: (S2) from the fundamental arc $[x^*,L_b]$ (Theorem~\ref{thm:farc}). Its gluing half is now
-in Lean; what is left by hand is the counting argument against an arbitrary good chart. So the window's ends (item~3$'$) and the parabolic edge (item~4, Lemma~P) are no longer obstacles to the theorem;
-\item \emph{a cross-check}: at $b=e$ the glued chart is Kneser's to 12--13 digits, for three different arcs \sNum. So the construction produces the
-expected chart, not merely some chart.
-\end{itemize}
-``Most of it is Lean-verifiable'' is now accurate for (S1) and (S3) at every base. It is not yet accurate for (S2), which is a hand proof
-(item~1$'$). But only its counting argument is left by hand: Lemma~G, the arc, the injectivity of the glued map, the uniformisation and the
-good chart itself are in Lean at every base.
-
-So the honest verdict:
-\begin{itemize}[nosep]
-\item \textbf{closed for $\exp$}, modulo one human reading;
-\item \textbf{closed in the full range $(e^{1/e},b_\diamond]$} in (S1) and (S3) by machine (Theorem~\ref{thm:glue-lean}; accessibility), with
-(S2) by hand (Theorem~\ref{thm:farc}), unread;
-\item \textbf{open beyond the family}: (E$'$) and (U) on $\Kcl_{\mathrm{DW}}$, now the two arc conjectures (items~8, 8$'$).
-\end{itemize}
-The shortest path to declaring the programme finished is now items~1 and~1$'$, two human readings; item~1$'$ has shrunk to the S2 counting
-argument. Items~2, 4, 5 and~6 are done, and the entry index exists for every base, in Lean. A machine-checked (S2) for $b^x$ would need that
-counting argument in Lean. The arc conjectures on $\Kcl_{\mathrm{DW}}$ (items~8, 8$'$) are the first sequel problems.
+So the shortest path to declaring the programme finished is two human readings, items~1 and~2.
 
 \bigskip
 {\footnotesize\sloppy Sources of record: \code{\textasciitilde/book/monograph/chapters/selection-theorem.tex}, \code{transport.tex}, \code{parity.tex}, \code{orbit-space.tex};
-\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, S1--S4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_base} (\code{Port/}, \code{Port/Slant/}, \code{Glue/}, \code{Harmonic/}, \code{numerics/}; branch \code{entry-n}) and \code{\textasciitilde/ocac\_2}
+\code{papers/plan/SELECTION.md}; \code{papers/plan/REGISTER.md} (END, ST1--ST4); Strategy Tree~II chapters G--Q and its three maps; Lean: \code{\textasciitilde/ocac\_base} (\code{Port/}, \code{Port/Slant/}, \code{Glue/}, \code{Harmonic/}, \code{numerics/}; branch \code{entry-n}) and \code{\textasciitilde/ocac\_2}
 (\code{OCAC/AccessibilityDW*}, \code{AccessibilityBase}, \code{LargeBaseNoDisc}, \code{KneserInput}, \code{ReachBase}, \code{Q1Base}, \code{KoenigsBase}, \code{AxiomAudit}).
 Every hand proof listed here awaits an independent human reading.}
 \end{document}

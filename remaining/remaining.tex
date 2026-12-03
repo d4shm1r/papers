@@ -1,0 +1,103 @@
+% ============================================================================
+%  remaining.tex  —  what remains open in the whole programme (3 December 2026)
+%  Drawn from plan/REGISTER.md and the papers' own open-problem sections. Resolved problems are not listed; their
+%  history is in the register's change log.  Build: pdflatex remaining && pdflatex remaining
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\usepackage{booktabs}
+\providecommand{\Hh}{\mathbb{H}}
+\providecommand{\Kcl}{\mathcal{K}}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries What remains\\[3pt]\large\normalfont\itshape the open problems of the programme, 3 December 2026}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This is the whole list. Every problem that has been resolved is left out; its history is in the register
+(\texttt{plan/REGISTER.md}, change log). Each item names the paper or register row where it is stated.
+
+\section{To finish the programme}
+
+The programme ends with the Selection Theorem (paper \emph{Selection}). For $\exp$ the theorem is complete. For $b^x$
+on the full range $(e^{1/e}, b_\diamond]$, clauses ST1 and ST3 are machine-checked at every base. What is left is
+reading, not mathematics:
+\begin{enumerate}[nosep]
+\item A person reads the hand proofs that ST2 and ST3 rest on: the band lemma (UQ2), accessibility (\texttt{second-pair}
+      \S5), \texttt{selection-dw} \S2, and the forced exponent.
+\item A person reads the counting argument of ST2 for $b^x$ (\texttt{plan/LEMMA-P-GATE.md} \S9, about three pages).
+\end{enumerate}
+Optional, and not needed for the theorem: the band lemma in Lean, and the identification of the glued chart with the
+window chart in Lean.
+
+\section{Readings other results wait on}
+
+\begin{itemize}[nosep]
+\item The certified evaluator of Kneser's $\tet$ (\texttt{plan/C0-SPEC.md} \S\S15, 18, 19.4, 20). Convexity,
+      log-concavity and the certified Taylor coefficients of $\kappa$ rest on it (paper \emph{hexp}), as do the two
+      reduction propositions there.
+\item The bottleneck law for the tower thresholds (BN), and the forced exponent off the disc (BR); both are proved by
+      hand and unread.
+\end{itemize}
+
+\section{Open mathematics}
+
+\begin{enumerate}
+\item \textbf{Beyond the exponential family} (\emph{Selection}; register KB, ST1--ST2 on $\Kcl_{\mathrm{DW}}$). The
+      Separated Fundamental Arc Conjecture gives existence, and the Fundamental Arc Conjecture gives uniqueness, of the
+      selected chart for maps with an inverse branch $\Hh \to \Hh$. Both are proved for $b^x$; the first is also proved
+      for $e^z + \varepsilon e^{2z}$. The first open test is $\sum_{k \le K} c_k e^{kz}$ with $K \ge 3$.
+\item \textbf{Below $e^{1/e}$: two real ends} (\emph{Two ends}; register TE). Which real end, if either, is canonical.
+      It is stated as the master problem, with three conjectures (welding, Stokes, coherence) and a universality
+      problem. That no $C^1$ root is regular at both ends is proved.
+\item \textbf{Higher ranks} (frozen papers \emph{Hyperoperations}, \emph{Uniqueness}; register AG, CR, HB, DP).
+      \begin{itemize}[nosep]
+      \item Does a Kneser-type pentation exist at the complex pair of $\tet$, and is it the one regular at $q_4$?
+            Numerically it is not.
+      \item Is there a class containing $\exp$ that is closed under promotion and has Trappmann--Kouznetsov uniqueness?
+      \item Is every even rank hyperbolic at its fixed point?
+      \item The damping criterion at $q_4$.
+      \end{itemize}
+\item \textbf{Continuous rank} (register RS, HR, JC, CX). A canonical rank semiflow from rank 3 up, with:
+      \begin{itemize}[nosep]
+      \item its half-rank value $H_{7/2}(2)$;
+      \item continuity across the transitions;
+      \item complex rank.
+      \end{itemize}
+      The tangent theory conditional on it (frozen \emph{Linearisation}; register BL, AM, TC, SS, NA, OS) has six problems:
+      the boundary layer, admissible modes, the sharp transport constant, a scale of spaces, non-autonomy, and determination
+      by one seed.
+\item \textbf{Along Kneser's own flow} (register TM). Whether the selected chart exists for $f_t$ with
+      $2 < t \le t^* = 4.447$ and with $5.026 \le t \le 8.315$. It is certified for $0 < t \le 2$, and it provably does not
+      exist on $(t^*, 5.026)$ or beyond $8.315$.
+\item \textbf{The half-exponential $\kappa$} (\emph{hexp}; register CD).
+      \begin{itemize}[nosep]
+      \item The radius of its Taylor series at each real point. Only $\rho(0) = \abs{L}$ is known; the domain along vertical
+            lines is known exactly, with two branch-point clauses awaiting Lean.
+      \item Certified $\kappa_n$ for $n > 12$.
+      \end{itemize}
+\item \textbf{Bases} (frozen \emph{Bases}; register CB, LB).
+      \begin{itemize}[nosep]
+      \item The values of the critical bases $a_n$; their shape is proved, and the values need a choice of family.
+      \item The attainable set of the limits $\lim s_n$.
+      \end{itemize}
+\item \textbf{Computation} (\emph{Intuitive}, \emph{From $x+1$ to $e^x$}).
+      \begin{itemize}[nosep]
+      \item The matrix (intuitive) superlogarithm converges to Kneser's, given one coefficient bound, which is open, as is
+            its error law.
+      \item For the truncated exponentials $F_n$: existence and convergence of their Kneser-type half-iterates,
+            non-convergence of the B\"ottcher ones, the real end, and two asymptotic constants.
+      \end{itemize}
+\item \textbf{Smaller items} (frozen \emph{Uniqueness}; register SB, HM, RI, AH):
+      \begin{itemize}[nosep]
+      \item the strip bound in periodicity rigidity;
+      \item global uniqueness for the height matching field;
+      \item whether any half-iterate of $\exp$ is resurgent;
+      \item the hole in the address space.
+      \end{itemize}
+\end{enumerate}
+
+\end{document}
