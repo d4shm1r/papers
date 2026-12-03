@@ -1,103 +1,57 @@
 % ============================================================================
-%  remaining.tex  —  what remains open in the whole programme (3 December 2026)
-%  Drawn from plan/REGISTER.md and the papers' own open-problem sections. Resolved problems are not listed; their
-%  history is in the register's change log.  Build: pdflatex remaining && pdflatex remaining
+%  remaining.tex  —  what remains open in the whole programme, one page (3 December 2026)
+%  Digest of ~/book/sources/ocac-paper/paper/open-problems-formal.tex (same numbering), which explains each problem.
+%  Build: pdflatex remaining && pdflatex remaining
 % ============================================================================
 \documentclass[11pt]{article}
 \input{../preamble}
-\usepackage{booktabs}
-\providecommand{\Hh}{\mathbb{H}}
-\providecommand{\Kcl}{\mathcal{K}}
+\usepackage{booktabs,longtable}
 \setlength{\emergencystretch}{3em}
 
-\title{\bfseries What remains\\[3pt]\large\normalfont\itshape the open problems of the programme, 3 December 2026}
+\title{\bfseries What remains\\[3pt]\large\normalfont\itshape the open problems, 3 December 2026}
 \author{}
 \date{}
 
 \begin{document}
 \maketitle
 
-\noindent This is the whole list. Every problem that has been resolved is left out; its history is in the register
-(\texttt{plan/REGISTER.md}, change log). Each item names the paper or register row where it is stated.
+\noindent The central theorem is done. Kneser's rule for fractional iterates of $e^x$ and $b^x$ exists, is unique, and
+is the only rule of its kind. It now waits only for mathematicians to read a few hand-written proofs. What follows is
+open. Each problem is explained in the plain-terms list
+(\texttt{\textasciitilde/book/sources/ocac-paper/paper/open-problems-formal.pdf}), under the same number.
 
-\section{To finish the programme}
-
-The programme ends with the Selection Theorem (paper \emph{Selection}). For $\exp$ the theorem is complete. For $b^x$
-on the full range $(e^{1/e}, b_\diamond]$, clauses ST1 and ST3 are machine-checked at every base. What is left is
-reading, not mathematics:
-\begin{enumerate}[nosep]
-\item A person reads the hand proofs that ST2 and ST3 rest on: the band lemma (UQ2), accessibility (\texttt{second-pair}
-      \S5), \texttt{selection-dw} \S2, and the forced exponent.
-\item A person reads the counting argument of ST2 for $b^x$ (\texttt{plan/LEMMA-P-GATE.md} \S9, about three pages).
-\end{enumerate}
-Optional, and not needed for the theorem: the band lemma in Lean, and the identification of the glued chart with the
-window chart in Lean.
-
-\section{Readings other results wait on}
-
-\begin{itemize}[nosep]
-\item The certified evaluator of Kneser's $\tet$ (\texttt{plan/C0-SPEC.md} \S\S15, 18, 19.4, 20). Convexity,
-      log-concavity and the certified Taylor coefficients of $\kappa$ rest on it (paper \emph{hexp}), as do the two
-      reduction propositions there.
-\item The bottleneck law for the tower thresholds (BN), and the forced exponent off the disc (BR); both are proved by
-      hand and unread.
-\end{itemize}
-
-\section{Open mathematics}
-
-\begin{enumerate}
-\item \textbf{Beyond the exponential family} (\emph{Selection}; register KB, ST1--ST2 on $\Kcl_{\mathrm{DW}}$). The
-      Separated Fundamental Arc Conjecture gives existence, and the Fundamental Arc Conjecture gives uniqueness, of the
-      selected chart for maps with an inverse branch $\Hh \to \Hh$. Both are proved for $b^x$; the first is also proved
-      for $e^z + \varepsilon e^{2z}$. The first open test is $\sum_{k \le K} c_k e^{kz}$ with $K \ge 3$.
-\item \textbf{Below $e^{1/e}$: two real ends} (\emph{Two ends}; register TE). Which real end, if either, is canonical.
-      It is stated as the master problem, with three conjectures (welding, Stokes, coherence) and a universality
-      problem. That no $C^1$ root is regular at both ends is proved.
-\item \textbf{Higher ranks} (frozen papers \emph{Hyperoperations}, \emph{Uniqueness}; register AG, CR, HB, DP).
-      \begin{itemize}[nosep]
-      \item Does a Kneser-type pentation exist at the complex pair of $\tet$, and is it the one regular at $q_4$?
-            Numerically it is not.
-      \item Is there a class containing $\exp$ that is closed under promotion and has Trappmann--Kouznetsov uniqueness?
-      \item Is every even rank hyperbolic at its fixed point?
-      \item The damping criterion at $q_4$.
-      \end{itemize}
-\item \textbf{Continuous rank} (register RS, HR, JC, CX). A canonical rank semiflow from rank 3 up, with:
-      \begin{itemize}[nosep]
-      \item its half-rank value $H_{7/2}(2)$;
-      \item continuity across the transitions;
-      \item complex rank.
-      \end{itemize}
-      The tangent theory conditional on it (frozen \emph{Linearisation}; register BL, AM, TC, SS, NA, OS) has six problems:
-      the boundary layer, admissible modes, the sharp transport constant, a scale of spaces, non-autonomy, and determination
-      by one seed.
-\item \textbf{Along Kneser's own flow} (register TM). Whether the selected chart exists for $f_t$ with
-      $2 < t \le t^* = 4.447$ and with $5.026 \le t \le 8.315$. It is certified for $0 < t \le 2$, and it provably does not
-      exist on $(t^*, 5.026)$ or beyond $8.315$.
-\item \textbf{The half-exponential $\kappa$} (\emph{hexp}; register CD).
-      \begin{itemize}[nosep]
-      \item The radius of its Taylor series at each real point. Only $\rho(0) = \abs{L}$ is known; the domain along vertical
-            lines is known exactly, with two branch-point clauses awaiting Lean.
-      \item Certified $\kappa_n$ for $n > 12$.
-      \end{itemize}
-\item \textbf{Bases} (frozen \emph{Bases}; register CB, LB).
-      \begin{itemize}[nosep]
-      \item The values of the critical bases $a_n$; their shape is proved, and the values need a choice of family.
-      \item The attainable set of the limits $\lim s_n$.
-      \end{itemize}
-\item \textbf{Computation} (\emph{Intuitive}, \emph{From $x+1$ to $e^x$}).
-      \begin{itemize}[nosep]
-      \item The matrix (intuitive) superlogarithm converges to Kneser's, given one coefficient bound, which is open, as is
-            its error law.
-      \item For the truncated exponentials $F_n$: existence and convergence of their Kneser-type half-iterates,
-            non-convergence of the B\"ottcher ones, the real end, and two asymptotic constants.
-      \end{itemize}
-\item \textbf{Smaller items} (frozen \emph{Uniqueness}; register SB, HM, RI, AH):
-      \begin{itemize}[nosep]
-      \item the strip bound in periodicity rigidity;
-      \item global uniqueness for the height matching field;
-      \item whether any half-iterate of $\exp$ is resurgent;
-      \item the hole in the address space.
-      \end{itemize}
-\end{enumerate}
+{\small
+\begin{longtable}{@{}p{0.4cm}p{6.6cm}p{7.6cm}@{}}
+\toprule
+& the question & where it is stuck \\ \midrule
+\multicolumn{3}{@{}l}{\emph{Main problems}} \\
+1 & Does Kneser's rule work for every map shaped like $e^x$, not just $b^x$? & Everything reduces to drawing one curve
+    whose region misses its own image. A straight line works for $b^x$; for sums of three or more exponentials the needed
+    sign comes from cancellation, which no argument controls. \\
+2 & For bases below $e^{1/e}$ (two real fixed points), is there a canonical fractional iterate? & The two natural choices
+    differ by about $10^{-24}$; nothing local sees it. The expected answer, ``no'', needs control of Kneser's chart as its
+    two complex fixed points merge at $e^{1/e}$. \\
+3 & What is pentation: the version built at tetration's real fixed point, or at its complex ones? & The complex version
+    has never been proved to exist, and the two differ (by about $10^{-5}$). Certified complex tetration now makes a
+    computer-assisted existence proof possible. \\
+4 & Is there a canonical operation at every real rank, between exponentiation and tetration? & Between integer ranks
+    nothing forces a choice; the half-rank value at $2$ can be anything in $(e^2, e^e)$. A uniqueness principle in the
+    rank variable is missing. \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Smaller problems}} \\
+5 & Do Kneser's own fractional iterates $e^{x}$ to the power $t$ have Kneser charts? & Done for $t \le 2$, impossible on
+    two larger ranges. In between it needs tetration one-to-one on a wider strip than is certified. \\
+6 & Where is the half-exponential singular in the complex plane? & Known along vertical lines; elsewhere it runs onto
+    other sheets of tetration, which are unmapped. \\
+7 & Does the old matrix method converge to Kneser's answer? & Reduced to one coefficient inequality. It holds numerically,
+    but a boundary layer near the edge must be controlled uniformly. \\
+8 & Below which base does each rung keep a real fixed point; do these bases tend to $2$? & Not defined until
+    problems 3 and 4 fix the ladder. \\
+9 & Do half-iterates of the Taylor polynomials of $e^x$ converge to the half-exponential? & Existence is problem 1 for each
+    polynomial; convergence needs bounds independent of the degree. \\
+10 & Two speculative questions: maps with no complex fixed point, and resurgence of the half-exponential. & The expected
+    answer to the first is no; for the second, not even the right series is known. \\
+\bottomrule
+\end{longtable}}
 
 \end{document}
