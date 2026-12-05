@@ -816,7 +816,7 @@ since 11-23. Forum tid 1830–1833: nothing. GitHub tetration repos pushed since
 MongLong0214/Tetration): computation or visualisation only.
 
 **Actions:** bib keys `wensi2026arnold`, `ace2022`, `kouznetsov2014ackermann`, `nixon2015bounded`, `cowen1981` (owed since §15),
-`arosiobracci2014`, `dudkosauzin2014`. Fix `framework.tex:1492` after reading 1512.00831. Test the P10(a) lead.
+`arosiobracci2014`, `dudkosauzin2014`. ~~Fix `framework.tex:1492` after reading 1512.00831~~ (read 12-05, §16.3: withdrawn; no correction owed). Test the P10(a) lead (done, §16.1).
 
 ### 16.1 Test of the P10(a) lead (`plan/fixedpointfree_check.py`, 2026-12-05)
 **Class remark (by hand).** Let f be increasing on ℝ with f′ > 0, have no fixed point, and have an inverse branch g mapping ℍ into ℍ
@@ -873,3 +873,56 @@ Earlier passes: §3 (checked, not useful), §7 (re-read for the end exponent), �
   chain-rule term (rin″(0) = 0 still holds).
 - **Grade unchanged: background only.** Its references add nothing outside the record except Chen–Scheinerman (Amer. Math.
   Monthly 129 (2022) 816–830, sin root) and Curtright–Jin–Zachos (J. Phys. A 2011). Neither touches a register problem.
+
+### 16.3 Nixon, arXiv:1512.00831v1 (2015-12-01), *The Bounded Analytic Hyper-operators*: full read for P4 (2026-12-05)
+- **Withdrawn.** v2 (2016-04-06) is a withdrawal notice: "The method of proof is improperly worded, the result is being reproved
+  in a slightly more aesthetic manner". The 2021 rewrite (arXiv:2106.03935, `nixon2021bounded`) proves integer rank n only and
+  never mentions real rank. So the real-rank claim was withdrawn by its author and has not been reproved since.
+- **What v1 claims (Thm 4.1).** For 1 < α < η: α↑^s z holomorphic for Re s > 1, Re z > 0; real and increasing for real t ≥ 1,
+  x > 0; α↑^t 1 = α; α↑^t(α↑^{t+1}x) = α↑^{t+1}(x+1). The construction is a double Mellin/Ramanujan interpolation of
+  (n, k) ↦ α↑^{n+2}(k+1): Γ-normalised fractional derivatives of ϑ(w₁,w₂) = Σ α↑^{n+1}(k+1) w₁ⁿw₂ᵏ/(n!k!).
+- **The principle is sound.** Two holomorphic functions on Re s > 0 that are bounded (more generally, of type < π on the
+  imaginary direction), and that agree at the integers, are equal (Carlson). So *if* the interpolation exists and is
+  bounded in Re s > 0, it is the unique such interpolation in the rank. The recursion then follows by Carlson in s, once
+  the composition is defined. This is a genuine uniqueness principle in the rank variable, the thing P4's "key" asks for.
+  It is available only for α < η, where α↑ⁿ x → α as n → ∞ (Lemma 4.1: the fixed points ωₙ decrease to α). For base e the
+  sequence is unbounded and the method has nothing to interpolate.
+- **Where the proof fails as written.**
+  (1) Joint boundedness |α↑^{s+1}z| < M on Re s, Re z > 0, which carries both Carlson steps and Lemma 4.2, is asserted with
+  "We will not write this proof".
+  (2) Section 3 shows differintegrability in n only through the integer-rank induction. Decay of ϑ(−w) along the negative
+  axis needs n ↦ α↑ⁿ(k+1) − α to be the restriction of a Carlson-class function, which is the claim itself.
+  (3) Lemma 4.2's uniformity in all Re s > 0 ("a trivial matter to figure R_m → 0") is pointwise in s, not uniform.
+  (4) The injectivity in Thm 4.1 passes through an unproved periodicity of α↑^{t+m+1} in z.
+  These match the author's own withdrawal reason.
+- **Verdict for P4.** Nothing proved. P4 stays open, and the base-e question (the half-rank value at 2 in (e², eᵉ)) is untouched.
+  For 1 < α < η the record has a precise open sub-question: does n ↦ α↑ⁿ x admit a bounded holomorphic interpolation on
+  Re s > 0, at every fixed x > 0, and does it satisfy the rank recursion? If yes, Carlson makes it canonical. A numerical test
+  needs α↑ⁿ at non-integer heights for n up to about 10 (recursive regular iteration at each ωₙ), and is not cheap.
+- **Record.** `framework.tex` is frozen, and its live copy, `book/monograph/chapters/programme.tex:152`, says "integer-rank",
+  which is correct. **No correction is owed**; the §16 action is withdrawn. An optional clause for the live text: "(a real-rank
+  extension, claimed in arXiv:1512.00831, was withdrawn by the author)". If it is added, the bib key is `nixon2015bounded`. Grade:
+  CITE as a withdrawn claim and a candidate principle, not as a result.
+
+### 16.4 Out of scope: the invariant subspace problem on ℓ² (Claude/Anthropic, 2026-12-02)
+- Source: `github.com/anthropics/formal-math/isp-hilbert-spaces`, which holds `paper.tex`/`paper.pdf` (5 pp.), *A counterexample
+  to the invariant subspace problem on ℓ²*, by Claude (Anthropic), with a Lean 4 development (Lean 4.34.1, Mathlib d13f23b7).
+  `Statement.lean` (imports Mathlib only) states `OnL2`, `ISP` and the existential form; `Solution.lean` proves `¬ ISP`.
+  `DEVIATIONS.md` lists where the Lean route differs from the paper. The main differences: T is the strong limit of T_nP_n,
+  not the norm limit of T̂_n; Â is not built; the Limit step has 2δ_N in place of δ_N. Not on arXiv. As of 12-05 it has no
+  public referee report. (A press item cited "arXiv 2612.00458". That number is an unrelated paper.)
+- **Construction.** Blocks are nilpotent operators with a cyclic vector, starting from K₀ = ℂ, T₀ = 0. K_{n+1} = K_n^D, with
+  T_{n+1} = t ⊗ 1 + εR, a small perturbation that couples D copies through y = (u_j t v_j + τ v_{j−1}). The multipliers u_j
+  (Lemma 3.1) make y^D = 0 and S^d = εy. Two properties are kept at each step. *Reach*: some A ∈ I₁(S) = (S²ℂ[S])₁ has
+  Re⟨Av, w⟩ ≥ μ for v heavy in slot 0 and w heavy in slot D−1. *Split*: polynomials in S approximate A₋ ⊕ 0 ⊕ … ⊕ 0 ⊕ A₊
+  to within 24Lτ. Then T = lim T̂_n. Given ξ ∈ M and ζ ⊥ M, the proof averages Reach over the 2^{N−n} sign paths (Fibers),
+  realises the average as a polynomial in T_N (Splitting), and gets Re⟨q(T)ξ, ζ⟩ ≥ μ/4 − δ_N > 0 (Limit).
+- **Checked here by hand (2026-12-05), line by line:** Lemma 3.1 (binomial series and root bound); Lemma 3.2: y^D = 0 by the
+  flag F_i, the basis g_ij, S^d = εy, Reach via (B) and Q − d² ≥ d² + d, all Split constants; the construction's (2)–(4); and
+  Fibers (Chebyshev, 7/8 − √2/4 > ½), Splitting and Limit. No gap found. The Lean was not built here. Building it needs a
+  Mathlib v4.34.1 checkout of several GB, and the disk budget is tight.
+- **Bearing on the programme: none.** No register problem involves invariant subspaces. Two side notes. Nixon's 2021 rewrite
+  ends by suggesting iteration of Hilbert-space operators through the same fractional calculus, which is unrelated. And the
+  release format (a minimal `Statement.lean` that imports only Mathlib, a proofs folder, `DEVIATIONS.md` giving the paper ↔ Lean
+  differences item by item, and an axiom print) is a good template for publishing the Selection Theorem's Lean
+  (`ocac_base`, `AxiomAudit`).
