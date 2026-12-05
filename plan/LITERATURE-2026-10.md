@@ -650,3 +650,226 @@ Question: is it known that the Walker–Robbins matrix slog converges, and that 
 **Grade:** convergence for `exp` is **open in the literature read**. So the record's Thm A (selection by coefficient growth, `c < κ = 3.447`), Thm B (bound (B) ⇒ convergence), the one-mode error law `c_N ~ C N^{1−β̄}`, and the Möbius universality (`rate = π/θ − 1`) are graded **NEW (provisional)**. Regrade after reading forum threads 358, 1203 and 1292 in full.
 
 **Note on Trappmann's case.** For `bx`, the modes `x^{2πim/ln b}` have purely imaginary exponents. Their coefficient growth matches `log`'s (`k^{−1}`), so Thm A's growth selection does not apply there, yet the method still converges to `log_b`. So in that case the method's selection goes beyond coefficient growth; for `exp` and the Möbius rotation it is the growth gap `κ > 0`.
+
+## 15. Pass 2026-11-30: `newIdeasLiterature.md` (outside AI research map) and a sweep since §13
+
+**Searched.** arXiv API sorted by date, from 2026-10-15, on 25 queries (tetration, Kneser, Abel equation/function, half-iterate,
+fractional iteration, superfunction, Denjoy–Wolff, Fatou coordinate, iterative root, Mather invariant, Koenigs, Schröder, horn map,
+semigroups of holomorphic functions, continuous iteration, super-logarithm, iteration group, functional square root, parabolic
+implosion, Écalle–Voronin, holomorphic model, commuting/permutable entire functions, centraliser + univalent, embeddability). Also
+the Tetration Forum RSS, GitHub (`tetration-graph`, `vaca22/kneser`, repo search), Zenodo, and the web. Nothing closes S1–S4, BR or B5.
+
+### 15.1 Triage of the outside note (`~/papers/newIdeasLiterature.md`, untracked)
+- **Already in the record (ignored).** §§1–3, the mechanism "periodic difference → Fourier/Laurent → ends kill modes →
+  Liouville/univalence": the orbit space (Abel), TK uniqueness (formal), U_abs/fundamental arc, two-ends paper. Cylinder
+  compactification = the orbit space. Simultaneous Abel equations = `jarczykloskotzdun1994`. Écalle–Voronin and the horn map =
+  `ecalle1981`, `voronin1981`, Li's preprint (§4). Resurgence = R9 (owned elsewhere). Arosio–Bracci = §11, not useful.
+  Szekeres, Kneser, Koenigs, TK = cited. Projects A, B, D, F of its §7 are the record's own programme. Project E = matrix-slog Thm A.
+- **Unverified, ignored.** Bogdanov 2024 (Teichmüller), Bergweiler–Rempe 2025 (escaping sets): no tie to any register row.
+  "Discrete iteration and continuous semigroups (2025), personal.us.es": not located. Teichmüller and Paley–Wiener are not used.
+- **Gap the note does point to.** Holomorphic semigroup and centraliser theory on the disc: Berkson–Porta 1978, Cowen 1981/1984,
+  and Contreras–Díaz-Madrigal–Gumenyuk (CDMG) were not cited anywhere in the record. Verified on arXiv:
+  - CDMG, *Centralizers of non-elliptic univalent self-maps and the embeddability problem in the unit disc*, arXiv:2311.04134.
+  - CDMG, *Simultaneous linearization and centralizers of parabolic self-maps I: zero hyperbolic step*, arXiv:2508.02809,
+    Anal. Math. Phys. 15 (2025) 137.
+  - CDMG, *… II: positive hyperbolic step*, arXiv:2607.19527.
+  - CDMG, *On generalized embeddability of a non-elliptic self-map*, arXiv:2610.19225. If the identity is not isolated in the
+    centraliser of a non-elliptic φ, then φ is univalent and the centraliser contains a continuous semigroup.
+  - Mino, arXiv:2611.08944 (§13), **now read** (§§2–3): univalent centraliser Z(φ) ≅ B* = {a : aΩ ⊂ Ω}, Ω the Koenigs domain
+    (Thm 3.2). The identity is non-isolated iff Z(φ) contains a continuous semigroup (Thm 3.4). Branch μ_k is admissible iff
+    e^{−tμ_k}Ω ⊂ Ω for all t ≥ 0, with a sector alternative (Thm 3.5). The admissible set K is ∅, an interval or ℤ (Thm 3.6).
+    Criterion: Ω is μ-spirallike iff Re[(z−τ)(1−τ̄z)h′/(μh)] ≥ 0 (Thm D).
+
+### 15.2 Test: is the inverse branch in a continuous semigroup of ℍ? (`plan/centraliser_semigroup_check.py`)
+Every continuous semigroup commuting with g has generator −v·h/h′ (Mino Thm 3.2 elliptic; CDMG models non-elliptic). Its
+boundary values need Im ≥ 0 on ℝ. With R = h/h′ one has R(z) = z(ln b)R(g z). So the condition reduces to arg(vR) ∈ [0, π] on the
+line Im z = π/ln b.
+- **b = e, g = Log, elliptic, DW point L, λ = 1/L.** arg R on Im z = π covers 1.75π > π. Witness: 0 lies strictly inside the triangle of
+  R(−10+iπ), R(0.5+iπ), R(100+iπ). So **no continuous semigroup lies in Z(Log)**. The identity is isolated (Mino Thm 3.4), and
+  **K_Log = ∅**: no branch of regular iteration at L is a semigroup of self-maps of ℍ (NUM; three point values, Arb owed).
+  This confirms the expectation stated at §13 for T / `prop:tkbranch` from the other side. It says nothing about good charts,
+  which are not semigroup embeddings, so `thm:exponent-forced` and `prop:tkbranch` **keep their grades** (no OVERLAPS).
+- **1 < b < η, g = log_b, hyperbolic, DW point q** (b = 1.3, √2, 1.44). arg R covers 1.39π. So **no continuous semigroup** lies in
+  the centraliser in Hol(ℍ). In particular q's regular iteration (rule (α)) is not a semigroup of ℍ, so holomorphic-semigroup
+  theory gives **no complex selection for R8**. This is the ℍ counterpart of the C¹ result (K–M + K–Z: E_b is in no C¹ flow of [p,q]).
+- A sampled range x ∈ [−10, 15] wrongly admitted directions near v = 1. The reduction to the line is needed because R(x) = x(ln b)R(g x).
+- Grade: NEW (NUM), provisional; Mino's and CDMG's examples do not include Log or log_b. Certify the Log witness with Arb before
+  citing. Placement: a remark after `prop:tkbranch` (parity.tex), citing Mino and CDMG 2610.19225. Bib keys owed: `mino2026`,
+  `cdmg2023`, `cdmg2025`, `cdmg2026a`, `cdmg2026b`, `berksonporta1978`, `cowen1981`.
+
+### 15.3 New outside claims (since §13)
+- **Seo, Kang (SNU), Zenodo 10.5281/zenodo.23590891 (2026-10-30)**: code and logs only; the two manuscripts are not public.
+  - Paper 2, *Exponential convexity of the derivative singles out Kneser's tetration*. Thm 1.2(a), certified (Arb Newton–Kantorovich
+    radius 1.6e−13 around a 2400-mode solution): κ′ is a bilateral Laplace transform of a positive density φ on (−2, ∞), with
+    φ(0) = Im L/π. This is the b > η analogue of the Reshetnikov CM theorem below η (`lab/reshetnikov.pdf`), and a **competing
+    real-variable characterisation** that bears on S3 and on Hilberdink 2023 (no Abel function of exp has F′ CM).
+  - Sect. 7 counterexamples, relevant to the hypotheses of S2 and TK. Cor 7.2: monotone solutions G_c ≠ κ, real on (−2, ∞), G′ > 0,
+    holomorphic on the cut plane, with one negative mode u₋₁/w. Thm 7.5, built on Newman 1976: G(x+iy) → L for every real x but not
+    uniformly. So **pointwise convergence to L does not give TK uniqueness**. Check that no record statement uses (T3) pointwise.
+  - Paper 1, *Where a Bohr–Mollerup theorem exists for tetration and the higher hyperoperations*. Below η the slog-convexity threshold
+    is ε* = |ln s|/(2π√(4π²+ln²s)) (Kuczma's principal solution). It also gives **b₄\* = 1.6353244967** and **b₅\* = 1.7373559**:
+    more digits for *Bases* Rem `prior` (B2: a₄ ≈ 1.6353, 1.738).
+  - **Grade: CITE (S3, Reshetnikov, B2)**, and read both manuscripts when they appear. If paper 2's uniqueness direction holds, S3's
+    "only rule" must be stated against it (a different kind of rule: global positivity, not an end).
+- **`tetration-graph` 2026-11-23** (AI-assisted, author-checked in part):
+  - (i) `hindernis_2026_11/spiral-contour-obstruction.md`. A harmonic-measure obstruction at a spiral corner of opening Θ, with
+    corner exponent p = π(1+T²)/Θ. A far-field exponential bound (FA) and a bounded corner profile cannot both hold once
+    Θ > Θ\* = 160.97°. They replace (FA) by the polynomial bound (A-pol). This is for their polynomial half-iterates
+    p_N∘p_N = eˣ (mod x^{N+1}) → Kneser, with rank-one bordering ΔK_n = δ_nΛ_n/ℓ_nn, corner scale ρn^{−Re a},
+    a = 1 + iL/(4π), and Andrievskii–Pritsker–Varga for the rate.
+    **Same architecture as MATRIX-SLOG** (bordering identity, layer at L, Route 2 "harmonic measure"). The record's layer
+    |ξ_N| = N^{−(1−Im L/2π)} and their N^{−(1−Im L/4π)} are the m = 1 and m = 2 cases of one law, N^{−(1−Im L/(2πm))}
+    (half-iterate ⇒ multiplier √L). Lesson for (B)/(RG): do not plan on exponential far-field decay; a polynomial bound is what
+    the obstruction allows. **Grade: CITE; priority watch** on the matrix/polynomial convergence theorems (theirs is conditional too).
+  - (ii) `basiswechsel_phase_2026_11/kneser-base-change-phase.pdf` (11 pp). For b ≠ d > η, the base-change phase
+    slog_b∘sexp_d − id is real-analytic nowhere. Its Fourier damping has exact liminf π² on the scale k·r_d(k), so it is Gevrey of
+    every order s > 1. The proof uses real Abel coordinates and the two-constants theorem. Bears on *Bases* B2 (the base-change
+    family is C^∞, not analytic) and on Framework `prop:infinity` (the +∞ conjugacy carries no analytic selection). **CITE**.
+- **Li (`vaca22/kneser`), 2026-10-20**: a gap in Paulsen 2019 Prop. 1. Its first line uses a multivalued ψ₁, so the shift identity
+  holds only up to 2πim/log s₁. Li imposes the degree-one end form explicitly; this matches KoenigsEndDegreeOne / the end
+  label in our class. Li also cites **Paulsen, *Analyzing the function z↑↑a for fractional a*, Adv. Comput. Math. 52 (2026) 25**,
+  doi:10.1007/s10444-026-10300-z. Not in `refs.bib`. Paywalled, not read. Per Li it has Prop. 1 (κ_b → the regular
+  superexponential as b → η off (−∞, η]) and jump data G(b⁺) − G(b⁻) below η. By Li's rescaling these are O(Λ), with
+  Λ = exp(4π²/log λ). Bears on B5/X7 (analyticity in b) and R8 (the non-real continuation). **CITE; read owed** (needs access).
+- arXiv since §13: nothing else. Kourou–Zarvalis 2611.09686 (divergence rates of semigroup orbits) and Rawat–Sarkar 2610.25815
+  (Denjoy–Wolff domains) are background only. Forum since §13: tid 1830/1831 only.
+
+## 16. Pass 2026-12-05: the ten problems of `remaining/remaining.tex`, one by one
+
+**Searched.** arXiv API sorted by date (28 queries: tetration, Kneser, Abel equation, half-iterate, fractional iteration,
+superfunction, iterative root, functional square root, Fatou coordinate, horn map, Denjoy–Wolff, pentation, hyperoperation,
+half-exponential, transexponential, Koenigs+semigroup, embeddability, Schröder, parabolic implosion, resurgence+iteration,
+super-logarithm, Carleman matrix, partial sums of exp, entire+fixed points, iteration semigroup, continuous iteration, Mather
+invariant, Écalle–Voronin); web (standard + extended) per problem; Tetration Forum feed; GitHub (tracked repos + repo search
+pushed after 11-20); Zenodo (tetration, newest; Justus and Seo records). Read in full: forum tid 1834, 1824, 358, 1203, 1292.
+**Nothing closes a register problem.** arXiv since §15: only one relevant item (Wen Si, below).
+
+**P1 (Kneser's rule for the class).** No general existence theorem for Kneser-type charts of exp-like maps anywhere.
+- Forum tid 1834 (tommy1729, 2026-12-03): conjectures that the "2sinh-type" method with `f = b^z − b^{k(b)z}`,
+  `k(b) = 1/2 + (1/12)·asinh(e/2)/asinh(b/2) + (1/60)·sqrt[(asinh(e/2) − asinh(η/2))/(asinh(b/2) − asinh(η/2))]` (`k(e) = 3/5`), gives
+  Kneser's tetration for every b > η. Numerics only; no reply supports it (RaeesHarris's reply is about a different method, which he
+  says is not Kneser). These maps have the real fixed point 0, so they are outside the P1 class. **Not relevant.**
+
+**P2 (below η).** Nothing new on Kneser's chart through the merger at η (vaca22/kneser: no commits since 11-20; Paulsen 2026 Adv.
+Comput. Math. 52:25 still unread; its data repo `wpaulsen1/tetration` was last pushed 2024).
+- **Wen Si, arXiv:2612.03119 (2026-12-02)**, *A Centralizer Dichotomy for the Arnold Family*. For `x ↦ x + a + b sin 2πx`,
+  `0 < b < 1/2π`, the global real-analytic centraliser is the integer iterates unless the map is irrational and analytically linearisable.
+  The **hyperbolic rational case** (attracting + repelling periodic orbits) is the circle analogue of `b^x`, 1 < b < η: there it
+  excludes every iterative root. The parabolic case is Avila–Cheraghi–Eliad (AIHPC 39, 2022, arXiv:2003.13336; Écalle cylinders and
+  horn maps). Methods: synchronised basin linearisers + critical-value spectrum (hyperbolic). **CITE** as the modern analogue of
+  Karlin–McGregor (§10) for the two-ends paper and P2. Wen Si's 2610.18667 was already checked (§4.1(c)).
+- Justus's five mixed-base preprints (forum tid 1824; Zenodo 21346804, 21361968, 21362207, 21363594, 21363810, all 2026-07-14) are now
+  listed. All are above η, conditional on regular-branch hypotheses or on Paulsen's base holomorphy. Paper 5 (base-derivative via a
+  Riemann–Hilbert problem) was logged in §10. Nothing about the passage through η. **CITE (B5/X7 context only).**
+
+**P3 (pentation).** Nothing on the complex-fixed-point construction. The published real-fixed-point pentation is
+Kouznetsov, *Evaluation of holomorphic Ackermanns*, Appl. Comput. Math. 3(6) (2014) 307–314 (doi:10.11648/j.acm.20140306.14):
+regular iteration at L₀ = −1.85035452902718…, numerics. Not in `refs.bib`. **CITE** in the pentation section.
+`Superboy234/bignum-plus` (GitHub, 2026-11-30) has `pentate` and Arb bounds only for regular sub-η tetration: not relevant.
+
+**P4 (real rank).** **Correction owed.** Nixon, arXiv:1512.00831 (2015), *The Bounded Analytic Hyper-operators*, claims a closed form
+`α↑^s z` **analytic in the rank s** for 1 < α < η, Re s > 1, Re z > 0, with `α↑^t(α↑^{t+1} x) = α↑^{t+1}(x+1)` for real t ≥ 1. The
+record cites only the 2021 rewrite `nixon2021bounded` (arXiv:2106.03935), which states integer n only, and `framework.tex:1492`
+says "integer-rank". The 2015 construction uses Ramanujan's master theorem (fractional calculus). That is a Carlson-type
+uniqueness principle in the rank variable: the very thing P4's "key" asks for, available only where the integer-rank operations
+are bounded (α < η). **Read 1512.00831 §§ on s** and check why the rewrite dropped the real-rank claim. Until then, the
+framework sentence should say "integer-rank (2021); a real-rank claim in the 2015 version (arXiv:1512.00831), unchecked".
+Rubtsov–Romerio (zeration, rank 3/2) and Crespo 2016 (Math. Probl. Eng., rank-3/2 interpolation by Vandermonde fit) have no
+uniqueness. Background only.
+
+**P5, P6.** Nothing found (no source maps the sheets of tetration's Riemann surface).
+
+**P7 (matrix slog).** The read owed in §14 is done: forum tid 358 (2009), 1203 (2019–21) and 1292 (2021) **contain no proof** of
+convergence or of the identification with Kneser.
+- jaydfox (01/2019): the first coefficient of the *accelerated* Abel-matrix slog has error ≈ n^{−7} (fit, n ≤ 1024). Without the
+  θ-fit the agreement with Kneser is 25–27 digits. Sheldon's 10^{−126}–10^{−153} figures need a fitted 1-cyclic θ with ~92 free terms, so
+  they do not show the limit is Kneser. Jay also says the singularity at L has the form `(z−L)^{2πi/L}`.
+- Walker (quoted in 1292): "These differences cannot be explained without at least a proof of convergence of the matrix method."
+- Sheldon (02/2021) announced "a rigorous proof that one of my pari-gp matrix based slog programs converges to Kneser's
+  conformal mapping". It was not found on the forum, arXiv or the web.
+- **Grade: Thm A, Thm B, the one-mode law and Möbius universality stay NEW (provisional → NEW · lit. checked for the forum).**
+  The empirical n^{−7} is for the accelerated variant; compare it with the record's `c_N ~ C N^{1−β̄}` before quoting either.
+
+**P8 (critical bases).** `atenisoc/tetration-e-constants` (GitHub, 2026-11-27): the base `e_n` with `F_n′(0) = 1` at each rung,
+e₂ = 2.3468900308 (two methods, ~9–11 digits), e₃ ≈ 2.225 and e₄ ≈ 2.165 (2–3 digits), conjecture e_n ↓ 2. A different normalisation from
+the tangency bases η_n, with the same "→ 2" heuristic (every rung passes through F(1)=2, F(2)=4 at b=2). **CITE (weak, NUM)** next to TPID 10.
+
+**P9.** Nothing beyond §12.
+
+**P10 (speculative).**
+- (a) **Lead, unchecked.** For an increasing real entire f with **no** fixed point whose inverse branch g maps ℍ into ℍ, g is a
+  *non-elliptic univalent* self-map of ℍ. Cowen (Trans. AMS 265, 1981) gives a model σ∘g = Φ∘σ of one of three types (hyperbolic /
+  simply parabolic / doubly parabolic), with σ univalent. Arosio–Bracci (arXiv:1401.6873; Arosio 1504.02259) show this canonical
+  model is **essentially unique, and every semi-model factors through it**. So an Abel function of g with this universal property
+  is unique up to the model's symmetries (a real constant). This is a *candidate natural selection with no fixed point*, and the
+  Denjoy–Wolff point on ∂ℍ plus the Cowen type replace the end. Fractional iterates of g inside Hol(ℍ) exist iff g embeds in a
+  continuous semigroup: CDMG arXiv:2311.04134 (dichotomies), 2610.19225 (non-isolated identity ⇒ embeds). **Open point:** whether σ extends
+  real-analytically across ℝ. For exp-like f, ℝ lies in the Julia set (cf. Thm (H)), so this is the same boundary issue the gluing
+  handles for Kneser. If it does extend, the expected answer "no" in `open-problems-formal.tex` P10 must be weakened. Worth one
+  test (e.g. f = z + e^z, or a real map with a univalent Baker domain).
+- (b) Resurgence: Dudko–Sauzin (CRAS 352 (2014) 255, arXiv:1307.8093; arXiv:1307.8095) prove that the Fatou coordinates of a simple
+  parabolic germ are 2πiℤ-resurgent. That is the model statement for a "Borel-sum" description, but only for parabolic germs.
+  Nothing found for exp or its half-iterate. Background (R9).
+
+**Not new / ignored:** Seo's two manuscripts are still not public (Zenodo 23590891, v4: code only). tetration-graph: no commits
+since 11-23. Forum tid 1830–1833: nothing. GitHub tetration repos pushed since 11-20 (claude-tetration, tet-line, TRD_Tetration,
+MongLong0214/Tetration): computation or visualisation only.
+
+**Actions:** bib keys `wensi2026arnold`, `ace2022`, `kouznetsov2014ackermann`, `nixon2015bounded`, `cowen1981` (owed since §15),
+`arosiobracci2014`, `dudkosauzin2014`. Fix `framework.tex:1492` after reading 1512.00831. Test the P10(a) lead.
+
+### 16.1 Test of the P10(a) lead (`plan/fixedpointfree_check.py`, 2026-12-05)
+**Class remark (by hand).** Let f be increasing on ℝ with f′ > 0, have no fixed point, and have an inverse branch g mapping ℍ into ℍ
+(the problem-1 class). If f(ℝ) = ℝ, Schwarz reflection makes g an entire univalent function, so g is affine and **f is a translation**. So
+a fixed-point-free member of the class has f(ℝ) = (a, ∞). The natural fixed-point-free exp-type maps (z + eᶻ, z + 1 + eᶻ) have f(ℝ) = ℝ.
+They are **not in the class** (for z + eᶻ: critical value f(iπ) = −1 + iπ ∈ ℍ, a branch point of g). So §16's Cowen/Arosio–Bracci route
+does not apply to them, and they do not need it.
+
+**z + eᶻ has a fixed point at infinity.** With v = eᶻ, f becomes G(v) = v eᵛ = v + v² + v³/2 + …, which has a parabolic fixed point at
+v = 0 (z = −∞). The real line z ∈ ℝ is G's repelling axis v > 0. The test computes the regular iteration there: the repelling Fatou
+coordinate α(v) = lim [Φ_N(Wⁿv) + n], with W = Lambert W and Φ_N = −1/v + ½ log v + Σ c_k v^k (exact rationals: −1/6, 1/16,
+−19/540, 1/48, −41/4200, …; log G = log v + v makes the recursion exact). Results (mpmath, 60 digits):
+- α(1) = −1.125981776574495578385255878980 (independent of the stopping point 0.01/0.004/0.002 and of N = 16/24, to 30 digits).
+- The canonical half-iterate of z + eᶻ on ℝ: h(−8) = −7.99983228275, h(−1) = −0.830421185899, **h(0) = 0.414377348186394627**,
+  h(1) = 1.92780545669, h(3) = 6.45343558724, h′(0) = 1.35381675063. |h(h(x)) − f(x)| ≤ 4·10⁻⁵² for x ∈ [−20, 3]. Real-analytic on all of ℝ
+  (backward orbits along ℝ, f′ = 1 + eˣ > 0).
+- Szekeres field X = 1/α′: X/v² = 0.99016, 0.99504, 0.99751 at v = 0.02, 0.01, 0.005, and X′ ≈ 2v, so X is C¹ at the end with X′(0) = 0.
+  For the dressed Abel function α + ε sin 2πα (ε = 0.01), X̃′ oscillates with spread 0.765 at v ≈ 0.01 and **0.761 at v ≈ 0.001**
+  (≈ 8π²ε). It does not converge, so X̃ is not C¹ at the end.
+- c_k: (|c_k|/(k−1)!)^{1/k} = 0.164, 0.166 at k = 20, 24 (→ 1/2π = 0.159 expected): Gevrey-1, consistent with Borel singularities on 2πiℤ.
+
+**Verdict.**
+- (i) For z + eᶻ the answer to P10(a) is **yes, and classical**. Szekeres (Acta Math. 100, 1958) and Kopell (1970) give, for W = G⁻¹ on
+  [0, ∞), a unique C¹ vector field whose time-1 map is W, and its flow is the whole C¹ centraliser (Sergeraert 1977; Yoccoz,
+  Astérisque 231, 1995; Navas, *Groups of circle diffeomorphisms*, §4.1). So **exactly one** fractional-iteration group of f
+  extends C¹ to the end z = −∞ in the chart eᶻ, and the test computes it. **Grade: CLASSICAL** (the numbers are NUM). The mechanism
+  is the record's "the end is the Denjoy–Wolff point of the inverse branch": here that point is the boundary point −∞, parabolic.
+- (ii) Bearing on P10(b): for this map the canonical iterate is the Écalle resummation of a divergent (Gevrey-1) formal Fatou
+  series (Écalle; Dudko–Sauzin 2014). The "Borel sum" picture asked for κ holds classically for z + eᶻ.
+- (iii) What stays open, sharpened. P10(a) is open only for maps with **no finite fixed point and no parabolic or translation-like
+  end**. Inside the problem-1 class that forces f(ℝ) = (a, ∞), with f(x) − x not tending to 0 at +∞. Only there is the Cowen/Arosio–Bracci
+  model of g the remaining candidate, and whether it extends across ℝ is still untested. Whether such a member exists with
+  explicit formulas is itself not settled: z + e^{−γ}e^{A(z)}, with A(z) = ∫₀^z (1−eˢ)/s ds, has f(ℝ) = (0, ∞) and no fixed point, but it is
+  parabolic at +∞ (f(x) − x ≈ exp(−eˣ/x)), and its class membership is unchecked.
+- **Proposed text change (not made):** in `open-problems-formal.tex` P10, replace "The expected answer is no" with: "If an end of the
+  real line is a parabolic or translation-like fixed point in a natural chart (as for z + eᶻ = v eᵛ at v = 0), regular iteration
+  there is canonical (Szekeres–Kopell: a unique C¹ flow). The question is open only for maps with no such end." Same change in
+  `remaining.tex` row 10.
+
+### 16.2 Nesargi–Roudenko, arXiv:2509.24049 (v1 only, 2025-09-28): full read for P1/P9/P10 (2026-12-05)
+Earlier passes: §3 (checked, not useful), §7 (re-read for the end exponent), §12, §14. This read covers the parts they skipped
+(other functions; claimed numbers). Source: the arXiv HTML (the PDF text did not extract). Figures not inspected.
+- **No theorem, lemma or proof anywhere.** Constructions: super-log series at z = 1 (= §14), the sin root at its fixed point 0
+  (Chen–Scheinerman 2022 is cited for it), and loss minimisation for g∘g = f (ICA, additive correction, a genetic algorithm over
+  Fourier/Taylor/spline ansätze) for sin, 1 + x² and eˣ. Residuals are reported only as integrated losses, with inconsistent figures (10⁻¹², 10⁻⁷, "within 10⁻¹",
+  "within 10⁴").
+- **Not treated:** maps without fixed points, sums of exponentials, Taylor polynomials of eˣ, Koenigs/Kneser charts. So nothing for
+  P1, P9 or P10.
+- The abstract claims a Kneser comparison. The body has none (§8.5 calls the method "a low-cost, real-axis approximation").
+  §7.6 calls the half-iterate "the unique analytic function" with no proof.
+- **Wrong value:** §7.6 gives exp^{[1/2]}(1) ≈ 1.291285997 as Kneser's. The functional equation forces κ(1) = e^{κ(0)}; with the
+  certified κ(0) = 0.4985632879, κ(1) = 1.6463542338 (`hexp/tables.tex`). Their number would need κ(0) ≈ 0.2556.
+- Other slips: §5's boxed general formula drops the 1/x exponent of its own example, and §9's second-derivative identity drops a
+  chain-rule term (rin″(0) = 0 still holds).
+- **Grade unchanged: background only.** Its references add nothing outside the record except Chen–Scheinerman (Amer. Math.
+  Monthly 129 (2022) 816–830, sin root) and Curtright–Jin–Zachos (J. Phys. A 2011). Neither touches a register problem.

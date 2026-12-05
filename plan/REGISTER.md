@@ -1356,3 +1356,11 @@ attainable set, AH, existence (E′) on `𝒦_DW` beyond the exponential family 
     **κ₀ = 0.498563287941114 ± 1.3e-11**, κ₁…κ₁₂ to ±1.6e-11 (10.7 digits down to 4.2). hexp Thm `taylor-cert`; the
     hexp special values now carry ten-digit certified enclosures.
   - Owed: readings of §§19.4 and 20 (new arguments) and of §§15/18.
+- 2026-12-05 — **Problem 10 (speculative) reworded** after the test in `plan/LITERATURE-2026-10.md` §16.1 (`plan/fixedpointfree_check.py`).
+  - Maps with no fixed point can still have an anchor at infinity. z + eᶻ is conjugate by v = eᶻ to v eᵛ, which is parabolic at v = 0, and
+    the C¹-at-the-end iteration there is unique (Szekeres 1958, Kopell 1970; CLASSICAL, NUM check: h(0) = 0.414377348186394627).
+  - Class remark (hand): a fixed-point-free map of the problem-1 class with f(ℝ) = ℝ is a translation.
+  - (a) is now open only for maps with no parabolic or translation-like end. In the class, that means f(ℝ) bounded below and f(x) − x not
+    tending to 0; no example is known, and the Cowen model of g is the untested candidate. (b) now notes that the Borel-sum picture holds for
+    z + eᶻ (Écalle).
+  - Edited: `open-problems-formal.tex` (book, p:spec) and `remaining/remaining.tex` row 10; both rebuilt.
