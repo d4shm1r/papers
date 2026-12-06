@@ -1364,3 +1364,87 @@ attainable set, AH, existence (E′) on `𝒦_DW` beyond the exponential family 
     tending to 0; no example is known, and the Cowen model of g is the untested candidate. (b) now notes that the Borel-sum picture holds for
     z + eᶻ (Écalle).
   - Edited: `open-problems-formal.tex` (book, p:spec) and `remaining/remaining.tex` row 10; both rebuilt.
+- 2026-12-05 — **Problem 1, K = 3 test** (`plan/LEMMA-P-GATE.md` §13; `plan/k3_arc_check.py`; NUM).
+  - Class (hand): `e^z + c₂e^{2z} + c₃e^{3z}` with `c₂, c₃ ≥ 0` is in `𝒦_DW` iff `c₂² ≥ 3c₃`. In particular `e^z + ce^{3z}` is not.
+    Sufficient for every K: `P′` real-rooted.
+  - Over 258 maps, `Im q > π/3` in most cases, so the termwise sign argument fails. Even so, with `x* ≤ |q|` (or `x* = |Re q|`) the segment
+    `[x*, q]` satisfies AS1–AS4 and is separated (grid test). The sign comes from the sum. `y < π`, and the disc holds throughout.
+  - New: for large `x*` (≥ 3|q|, small `s`) the line criterion fails, and at `x* = 20|q|` the segment leaves B₀. So for K = 3 the arc theorem must
+    choose `x*`, unlike K = 2.
+  - Proof route proposed: monotonicity of `arg f′` along the segment (Lemma M) reduces AS1 to `y < π` and makes AS3 free; AS2 and `y < π` remain.
+  - Problem 1 stays open (no proof); the test supports the Separated Fundamental Arc Conjecture at K = 3.
+- 2026-12-05 (cont.) — **Lemma M for K = 3: partly proved** (`plan/LEMMA-P-GATE.md` §14; `plan/lemma_m_check.py`).
+  - HAND: the identity `h′ = Σ Im(d(½ + m_i))`; the angle form (each term is positive iff the angle at `u_t` subtended by `[−ρ_i, −ρ_i/3]` is `< β`);
+    and the bound that this angle is `≤ π/6` in the right half-plane.
+  - **Theorem M (HAND, given H1: θ < π/2):** for `0 < x* ≤ Re q + √3θ`, `arg f′` increases along `[x*, q]`, so AS1 ⟺ `y < π`.
+    The same proof gives AS3 for `s ≤ 3/4`.
+  - Not reached: `Re q < −√3θ` (larger `c₂`; 89 of 161 grid maps). There a sufficient criterion (M★) in `(q, c₂, s)` holds in 155 of 161 (NUM),
+    the exact `h′ > 0` in all 161 (min 0.755θ), and large `c₂` is sketched.
+  - Owed: H1 by hand; (M★) rigorous (interval arithmetic over parameter boxes; hard corner small `s`, large `c₂`); complex-σ AS3 for `s > 3/4`;
+    AS2; `y < π`.
+- 2026-12-06 — **H1 proved: `0 < Im q < π/2` on the whole K ≤ 3 class, and `q` exists** (`plan/LEMMA-P-GATE.md` §15, HAND, unread; `plan/h1_check.py`).
+  - Lemma B: no fixed point of `f` has `Im z ∈ [π/2, 2π/3]`. It follows from the trig identities and `c₃ ≤ c₂²/3`.
+  - Lemma R: `|P(u)/u| ≥ 3/4` on the first quadrant.
+  - Lemma C: the (D3) branch is continuous in the parameters.
+  - Conclusion: the set of parameters with an interior Denjoy–Wolff point and `Im q < π/2` is non-empty (`e^z`), open (Schwarz–Pick, Rouché)
+    and closed (a priori bounds, Lemma B, `f(x) > x`), so it is all of `Par = {c₂² ≥ 3c₃}`.
+  - Theorem M (§14) now holds without hypothesis on its region `0 < x* ≤ Re q + √3θ`, and the existence of `q` for the family is proved.
+- 2026-12-06 (cont.) — **AS2 for the K = 3 class** (`plan/LEMMA-P-GATE.md` §16, HAND, unread; `plan/as2_check.py`, `plan/as2_bump_check.py`).
+  - **First-crossing argument.** With `H(t) = arg f′(g(w_t))` and `H′ = Im(M ż)`, `H` cannot first reach π where `arg M < β`. Lemma M3 gives `arg M < π/6`
+    wherever `Re e^{g(w)} ≥ 0`, and `Im g(w) ≤ arg w` (maximum principle) supplies that for `Re w ≥ 0`.
+  - **Theorem AS2.** AS2 ⟸ `y < π` for the vertical segment when `Re q > 0`. In the Theorem M region it also needs the segment to avoid an explicit
+    "bump" `{Re w ∈ (−c₂/c₃, 0), Im w < h(Re w)}`, which holds in all 30 test maps (NUM).
+  - AS4 follows from AS3.
+  - NUM: AS2 in all 513 `(map, x*)` pairs (133 maps); the criterion certifies some `x*` for every map.
+  - Problem 1 for K = 3 now hinges on `y < π`, plus rigour in the large-`c₂` region.
+- 2026-12-06 (cont. 2) — **`y < π` for K = 3: proved off a thin window, false inside it** (`plan/LEMMA-P-GATE.md` §17; `plan/ypi_check.py`).
+  - **Theorem Y (CAP + HAND).** `y = π` forces `s ≤ 8.82·10⁻⁵` and `c₂ ≥ 1.62·10⁸`. The proof reduces `y = π` to `a = G(a, κ)` with `G` increasing in `a`,
+    then uses interval iteration on 4000 κ-boxes and hand bounds at the κ-ends. By continuity of `q` (§15), `y < π` holds for every K = 3 map with `s ≥ 8.82·10⁻⁵`
+    or `c₂ ≤ 1.62·10⁸`, and for all of K = 2.
+  - **NUM.** Inside the window `y > π` (up to 3.187), including maps whose exponent is admissible (`|ℓ − πi| ≤ π`), e.g. `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`.
+  - **Consequence.** The Separated Fundamental Arc Conjecture as stated (`Im ℓ < π` built in; entries 2026-11-22 (8) and (12), compendium `conj:arcs`(b)) is **false**
+    on the K = 3 class (given `ℓ_ℝ = Θ(q)`).
+  - **New open question (B_y).** Does a map with admissible exponent and `π ≤ Im ℓ < 2π` have a Kneser chart? Thm 10.1 does not reach it.
+  - **Owed.** Restate the conjecture with the hypothesis `y < π`; a numerical test of (B_y) at one window map.
+- 2026-12-06 (cont. 3) — **AS3 (and AS4) for the K = 3 class, every `s`** (`plan/LEMMA-P-GATE.md` §18, HAND, unread; `plan/as3_check.py`).
+  - Along Γ, `d/dt Im f(w_t) = |f′||d| sin(h + arg d)`. Since `h` increases (Theorem M) and `arg d + y < 2π`, `Im f` is unimodal. It is 0 at `x*` and `θ` at `q`,
+    hence positive in between.
+  - This replaces §14's `s ≤ 3/4` argument; no complex-σ lemma is needed.
+  - Region `Re q > 0` (vertical segment): AS1–AS4 all hold by hand. Region `−√3θ < Re q ≤ 0`: AS1, AS3 and AS4 by hand, AS2 given the bump inequality.
+  - Owed: a crude bound tying large `c₂` to `Re q < −√3θ`.
+- 2026-12-06 (cont. 4) — **Lemma L and a correction on `x*`** (`plan/LEMMA-P-GATE.md` §19; `plan/lemma_l_check.py`).
+  - **Lemma L (HAND).** `|q| ≥ (3/8)c₂|e^q|²`. Hence `Re q > −√3θ ⇒ c₂ < 2640` (closing §18's caveat) and `Re q > 0 ⇒ c₂ < 7.9`. NUM: the actual crossings are at
+    `c₂ = 0.447` and `c₂ = 31.6–282`.
+  - **New (NUM).** AS2 fails for small `x*` when `Re q` is moderately negative (`s = 0.5`, `c₂ = 44`: `max H = 3.196` as `x* → 0`). So the hand route closes near
+    `Re q = −√3θ`.
+  - Hand coverage: fully by hand for `Re q > 0`; by hand plus the explicit bump test in the middle region; NUM near the boundary and beyond; false in the `y > π` window.
+  - Next for a complete proof: a CAP over a compact parameter region, large-`c₂` asymptotics, and (B_y).
+- 2026-12-06 (cont. 5) — **(B_y) answered, NUM: `y < π` is not a boundary; spiralling arcs work** (`plan/LEMMA-P-GATE.md` §20; `plan/by_test.py`).
+  - **Local theory (hand).** Near `q`, in Koenigs log-coordinates, the fundamental region of an arc with ζ-direction `ℓ(k + i)` has angular width
+    `V = |ℓ|²/(y − k Re ℓ)`. Separation near `q` ⟺ `V < π`. Radial arcs give `V = y`, which is the source of the `Im ℓ < π` condition; spiralling arcs make `V < π`
+    for any `ℓ`.
+  - **NUM.** At two window maps (`y > π`, admissible), segment plus spiral arcs with `V/π ∈ {0.95, 0.8, 0.6}` are separated: 0 f-hits on global and
+    local grids (up to 1.8·10⁶ points). The radial arc fails exactly near `q` (1101–3610 hits, as predicted).
+  - **Correction to entry (cont. 2).** The Separated Fundamental Arc Conjecture is false only in its radial (`Im ℓ < π`) form. Restated with spiral ends
+    allowed (`V < π`), it holds at the window maps.
+  - **Owed.** The near-`q` KT1 step of Thm 10.1 for spiral ends; restating `conj:arcs` (author's decision).
+- 2026-12-06 (cont. 6) — **Near-`q` injectivity for spiral ends** (`plan/LEMMA-P-GATE.md` §21, Theorem S, HAND, unread).
+  - The shear `(X, Y) ↦ (X, Y − sX)` in `ζ = log χ` commutes with `+2πi`, makes the end of Γ horizontal, and turns `f` into a shift of height `V = y − s Re ℓ`.
+    §10's near-`L` argument then goes through with `y → V`: injective and Abel near `q` iff `V < π` (some `δ` with `δ < V`, `2V + δ < 2π`), with (T3)
+    for exponent `ℓ`. Lemma 8.1's necessary condition is exactly `2π/V ≥ 2`.
+  - Away from `q`, the segment-specific line argument of §10 is replaced by `f(C̄) ∩ C̄ = Γ` and thinness.
+  - **Consequence.** The class gluing theorem holds for every separated fundamental arc with end width `V < π`. The window maps of §17 have Kneser charts
+    (HAND reduction + NUM arcs of §20). Restated conjecture: separated arcs with `V < π` (spiral ends allowed).
+  - **Owed.** Readings; the compendium §6 sentence and `conj:arcs`(b) restated (author's decision).
+- 2026-12-06 (cont. 7) — **Compendium v4.2** (`~/book/compendium`, 17 pp, clean build; previous text in `archive/compendium-pre-arcs-2026-12-06.tgz`).
+  - `def:farc`: "separated" now means `f(C̄) ∩ C̄ = Γ` and end width `0 < V < π`, with `V = y − s Re ℓ` for an end of slope `s`. Radial ends have `V = y`.
+    Spiral ends are added as a remark.
+  - §6: the near-`q` KT1 sentence is replaced by the shear argument (§21 Theorem S).
+  - Thm C(iii): adds the three-exponential vertical segment for `Re q > 0`.
+  - §8: a remark under `conj:arcs` (spiral ends allowed, radial ends not enough); "the test case" is rewritten as "Three exponentials" (§§13–20).
+  - Tools list and verification appendix updated: reading status, the mpmath interval certificate for the `y = π` curve, two constants.
+- 2026-12-06 (cont. 8) — **Open-problem lists updated for Problem 1** (`open-problems-formal.tex`, book, rev 12-06, 4 pp; `remaining/remaining.tex`, 1 p; both rebuilt).
+  - Near the fixed point the curve may spiral in, which always works.
+  - Three exponentials: proved on part of the family; holds in every case computed; open for large `c₂` and near the edge of the proved region.
+  - Open in general for four or more terms.
+  - "What would unlock it" is now a computer-assisted check plus large-`c₂` asymptotics, then an argument that does not depend on the number of terms.

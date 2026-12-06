@@ -1132,3 +1132,541 @@ Koenigs asymptotics `τ/ℓ` and `−τ/ℓ̄`, `ℓ = Log(λL)`.
 - **The tile works off the window.** For `b > e^{π/2}` the tile converges best, even though 0, the singular point of `g`, lies in its window there (`n = 0`). So the tile is a valid fundamental domain off the window. What stops the machine route is its proof technique, which locates the puncture on the seam, not the geometry.
 
 **Status.** NUM, not certified. Arc independence is a consistency check (Cor 9.4). Off `b = e` there is no independent reference; the Cauchy (TK) scheme at a few bases would provide one.
+
+## 13. The K = 3 test: `e^z + c₂e^{2z} + c₃e^{3z}` (2026-12-05, added)
+
+The §11 Owed list named `Σ_{k≤K} c_k e^{kz}` with `K ≥ 3` as the real test of the Separated Fundamental Arc Conjecture. There the termwise
+argument for (P1), (P3) needs `Im q < π/K`, and the sign must otherwise come from the sum. Script: `plan/k3_arc_check.py` (results in its
+header; output `plan/k3_arc_check.out`). NUM, double precision.
+
+**Class (HAND).** Write `u = e^z` and `P(u) = u + c₂u² + c₃u³`. If `c₂² < 3c₃`, then `P′ > 0` on all of ℝ. The component of `{Im P > 0}` just above
+ℝ then reaches ∞ in both sectors `arg u ∈ (0, π/3)` and `(2π/3, π)`. So `P` maps it onto ℍ with degree 2, and the critical point of `P` in ℍ lies inside
+it. No inverse branch `g : ℍ → ℍ` satisfies (D3), so `f ∉ 𝒦_DW`. If `c₂² ≥ 3c₃`, the critical points `u₁ ≤ u₂ < 0` are real. Each component of
+`{Im P > 0} ∩ ℍ` is simply connected and contains no critical point, so `P` maps it onto ℍ with degree 1 (Riemann–Hurwitz), and (D2)–(D4) hold.
+So the K = 3 family of the class is `c₂² ≥ 3c₃`; in particular `e^z + ce^{3z}` is **not** in the class. The test parametrises it by
+`c₃ = s c₂²/3`, `0 < s ≤ 1`. At `s = 1`, `f = ((1 + c e^z)³ − 1)/(3c)` and `g` is explicit; this is used to check the continuation, which agrees to 6e-16.
+The same argument gives a sufficient condition for every `K`: if all roots of `P′` are real, `f` is in the class.
+
+**Results** (66 maps: `s ∈ {.05, .25, .5, .75, .9, 1}`, `c₂ ∈ [10⁻³, 10⁴]`; 192 more with `s ∈ [10⁻³, 0.1]`, `c₂ ∈ [30, 10⁶]`):
+- **`q` and `y`.** `q` is continued from `L`, and `g(q) = q` holds on the branch to 1e-15. `Im q` falls from 1.337 to about 1.0 and exceeds `π/3` in 48 of the 66 maps,
+  so the termwise argument fails there. `y` rises from 1.339 to 2.992, staying below `π`. The disc holds in every case.
+- **With `x* ≤ |q|` or `x* = |Re q|`,** in all 258 maps:
+  - the line criterion (a), (b) holds (min Im G/(1−t) = 0.0037, min −Im F/(1−t) = 0.73);
+  - AS1–AS3 hold pointwise;
+  - the grid test (21 maps, 3 values of `x*`, 4–11·10⁴ points each) finds 0 f-hits and 0 points off B₀, and the opening of C at q equals y to 3e-4.
+- **Large `x*` fails** (new; it does not occur for K ≤ 2).
+  - At `(c₂, s) = (10³, 0.05)` and `x* = 10|q|`, (b) and AS1 fail: the cubic term dominates where `t Im q` crosses `π/3`. The grid test still finds the
+    segment separated with C ⊂ B₀, but Lemma G′ no longer applies.
+  - At `x* = 20|q|`, AS3 fails and Γ leaves B₀ (`Im f < 0` on a patch near `Re ∈ [−1.6, 3]`, `Im ≈ 1.05–1.13`). The segment is then **not** a
+    fundamental arc.
+  - The probe (`--probe`) finds failures in 44 of 105 cases, all with `x* ≥ 3|q|` and `s ≤ 0.1`.
+  - So for K = 3 the analogue of Thm 11.1 must *choose* `x*`; "every `x* > 0`" is false.
+- **Monotonicity (`--mono`).** For `x* ∈ {0.05, 0.3, 1}|q|` and `|Re q|`, `arg f′(w_t)` and `arg f(w_t)` increase in `t` in every case (min slopes 0.85 and 0.63).
+  `arg f′(g(w_t))` is not monotone (min slope −0.07), but it stays positive.
+
+**What it suggests for a proof (K = 3, and any K with real-rooted P′).**
+1. In the class `P′(u) = Kc_K Π(u − u_i)` with `u_i < 0`, so `arg f′(w) = arg u + Σ_i arg(u − u_i)`, each term in `(0, arg u)`. Likewise
+   `arg f(w) = arg u + Σ arg(u − r_j)` over the roots `r_j` of `P(u)/u` (real roots in the left half-plane when they are real; otherwise in conjugate pairs).
+2. *Target lemma (M).* For `x* ≤ |q|`, `t ↦ arg f′(w_t)` is increasing. Then AS1 ⟺ `y < π`, and AS3 holds because `arg f(q) = arg q ∈ (0, π)`.
+   `w_t` runs along a log-spiral in u (`|u|` monotone, `arg u = t Im q`), and each `arg(u − u_i)` is monotone along it when `|u|` is not too large
+   compared with `|u_i|`. This is where `x* ≤ |q|` enters.
+3. AS2 is the remaining sign. For K = 2 it reduced to `Re √(1+4εw) > 1/2`. For K = 3 the explicit `g` exists only at `s = 1`. In general one can bound
+   `arg f′(g(w)) = arg U + Σ arg(U − u_i)` from below, using `U(w) ∈ U₀`.
+4. `y < π`: `y = Im q + Σ arg(e^q − u_i)`. It holds numerically with margin ≥ 0.15. It needs an argument (for K = 2 it came from `Im q < π/2`).
+
+**Owed.** Lemma (M); AS2 for the K = 3 class; `y < π`; then Thm 11.1's analogue with the choice `x* = min(|q|, …)`. A disc range (the analogue of
+`ε⋄`) was not searched: the disc held throughout the tested range.
+
+## 14. Lemma M: monotonicity of `arg f′` along the segment (2026-12-05, added)
+
+Setting of §13: `f = e^z + c₂e^{2z} + c₃e^{3z}` in the class, i.e. `c₂² ≥ 3c₃`. Then `P′(u) = 1 + 2c₂u + 3c₃u² = 3c₃(u + ρ₁)(u + ρ₂)` with
+`ρ₁ ≥ ρ₂ > 0`, and with `c₃ = s c₂²/3`, `ρ_{1,2} = (1 ± √(1−s))/(s c₂)`. Let `θ = Im q`, `x* > 0`, `A = x* − Re q`, `d = q − x* = −A + iθ`,
+`w_t = x* + td`, `u_t = e^{w_t} = r_t e^{itθ}` (`log r_t = x* − tA`), and
+`h(t) = tθ + arg(u_t + ρ₁) + arg(u_t + ρ₂)`, `β = π − arg d ∈ (0, π)`.
+Here `u_t + ρ_i` stays in the closed upper half-plane, so its principal argument is continuous, and `h(t)` is a continuous branch of
+`arg f′(w_t)` (`f′ = uP′(u)`) with `h(0) = 0`.
+
+**H1 (now proved, §15).** `θ < π/2`. On the grids of §13 and of `lemma_m_check.py`, `θ ∈ [0.998, 1.372]`. With H1, `u_t` lies in the open first quadrant for `t ∈ (0, 1]`.
+
+**Lemma M1 (identity; HAND).** `h′(t) = Σ_{i=1,2} Im(d·(½ + m_i))`, where `m_i = u_t/(u_t + ρ_i)` and `½ + m_i = (3/2)(u_t + ρ_i/3)/(u_t + ρ_i)`.
+*Proof.* `d/dt (tθ) = θ = Im(d/2 + d/2)`, and `d/dt arg(u_t + ρ) = Im(u̇_t/(u_t + ρ)) = Im(d u_t/(u_t + ρ))` since `u̇_t = d u_t`. ∎
+
+**Lemma M2 (angle form; HAND).** `Im(d(½ + m_i)) > 0` iff `α_i(t) < β`, where `α_i(t) = arg(u_t + ρ_i/3) − arg(u_t + ρ_i) ∈ [0, π)` is the angle at `u_t`
+subtended by the real segment `[−ρ_i, −ρ_i/3]`.
+*Proof.* `arg(½ + m_i) = α_i`, and `Im(d e^{iα}) > 0` iff `arg d + α ∈ (0, π)`. ∎
+
+**Lemma M3 (the angle bound; HAND).** For `Re u ≥ 0`, `Im u ≥ 0`, `|u| = r`, `x = r/ρ`, the angle `α` subtended by `[−ρ, −ρ/3]` is acute, and
+`sin α = (2ρ/3)·r sin(arg u)/(|u + ρ/3||u + ρ|) ≤ S(x)·sin(arg u)`, where `S(x) = (2/3)x/√((x² + 1/9)(x² + 1)) ≤ ½`.
+So `α ≤ π/6`, with equality only at `u = iρ/√3`.
+*Proof.*
+- The sine is `Im((u + ρ/3)(ū + ρ))/(|u + ρ/3||u + ρ|)`.
+- For `Re u ≥ 0`, `|u + a|² ≥ r² + a²`. The cosine has numerator `r² + (4ρ/3) r cos(arg u) + ρ²/3 > 0`.
+- AM–GM gives `x⁴ + 1/9 ≥ (2/3)x²`, so `(x² + 1/9)(x² + 1) ≥ (16/9)x²`, hence `S ≤ ½`.
+- Equality needs `x = 1/√3` and `arg u = π/2`. ∎
+
+**Theorem M (HAND, given H1).** If `0 < x* ≤ Re q + √3 θ`, then `h` is strictly increasing on `[0, 1]`. Consequently:
+- AS1 holds on `Γ ∖ {x*}` iff `y := h(1) < π`;
+- `y = θ + Σ arg(e^q + ρ_i) ∈ (θ, 3θ)`, and when `y < π` it equals `Im Log f′(q)`.
+
+*Proof.*
+- `A ≤ √3θ` gives `arg d ≤ 5π/6`, so `β ≥ π/6`.
+- By H1, `arg u_t = tθ < π/2`, so M3 gives `α_i(t) < π/6 ≤ β` for `t ∈ (0, 1]`, and `α_i(0) = 0`.
+- M2 and M1 then give `h′ > 0`.
+- `h(0) = 0` and `h` is increasing, so `h(t) ∈ (0, y]` on `(0, 1]`. ∎
+
+The case `Re q > 0` is included: there `x* = Re q` makes the segment vertical, `β = π/2`, and Theorem M applies with room to spare.
+
+**AS3 by the same proof (HAND, given H1, for `s ≤ 3/4`; superseded by §18, which covers every `s` with a simpler argument).**
+- `P(u) = c₃ u (u + σ₁)(u + σ₂)`, with `σ_j > 0` real iff `c₂² ≥ 4c₃`, i.e. `s ≤ 3/4`.
+- Then `arg f(w_t) = tθ + Σ arg(u_t + σ_j)`, and M1–M3 apply with `σ` in place of `ρ`.
+- So under the same hypothesis on `x*`, `arg f(w_t)` increases from 0 to `arg f(q) = arg q ∈ (0, π)`, and AS3 holds.
+- For `3/4 < s ≤ 1` the `σ_j` are a conjugate pair with `Re σ > 0`; the segment `[−σ, −σ/3]` is then not real, and M3 needs a complex version (owed).
+
+**Where Theorem M does not reach: `Re q < −√3θ`.** Since `x* > 0` (`x* > a = 0`), `A > |Re q|` and `β < π/6` there. That happens for `c₂` beyond
+about 1–30, depending on `s`; it covers 89 of the 161 maps on the grid. Lemma M1–M3 still give the sufficient criterion:
+
+**(M★)** For every `t ∈ (0, 1]` there are weights `w₁ + w₂ = 1`, `w_i > 0`, with `max_i (1 − λ_i) x_i sin(tθ)/√((x_i² + λ_i²)(x_i² + 1)) < sin β`, where
+`x_i = r_t/ρ_i` and `λ_i = w_i/(1 + w_i)`.
+
+This is the weighted M1, the segment `[−ρ, −λρ]`, and M3's bound. (M★) involves only `(q, c₂, s, x*)`. With certified enclosures of `q` it becomes a
+computer-assisted proof for each map, and with parameter boxes and Lipschitz bounds for the family.
+
+**Numerics** (`plan/lemma_m_check.py`, `plan/lemma_m_check.out`; 161 maps, `s ∈ [10⁻³, 1]`, `c₂ ∈ [10⁻³, 10⁸]`; `x* = Re q` if `Re q > 0`, else `x* = 10⁻⁶`):
+- The identity M1 matches a finite difference of `h`, and H1 holds in all 161 maps.
+- Theorem M's hypothesis holds in 72 maps (42 of them vertical).
+- (M★) certifies 155 of the 161. In the cheaper forms: equal weights 142; best weights without `sin(tθ)` 152.
+- The exact `h′` is positive in all 161, with `min h′/θ = 0.755`.
+- (M★) does not certify six maps: `s = 10⁻³`, `c₂ ∈ [10⁵, 10⁷]`, and `s = 10⁻²`, `c₂ = 10⁴`. There `ρ₁ = 2/(sc₂)` puts the critical scale
+  `r ≈ ρ₁/√3` on the last part of the spiral, where `tθ` is near `θ`. The bound is lossy there, but the exact `h′` is still positive.
+
+**Large `c₂` (sketch, HAND-level, unchecked).** Put `v = c₂u` and `Q_s(v) = v + v² + (s/3)v³`, so that `f = Q_s(v)/c₂`.
+- The fixed-point equation gives `|v_q|³ ~ (3/s) c₂ log c₂`.
+- So `x_min = e^{Re q}/ρ₁ ≍ s|v_q| → ∞`, and M3's bound decays like `x_min⁻¹ ~ (c₂ log c₂)^{−1/3}`.
+- Meanwhile `sin β ≍ θ/log c₂` decays more slowly. So (M★) holds for `c₂ ≥ c₀(s)`.
+- `c₀(s)` grows as `s → 0`, which is where the six uncertified maps lie.
+
+**Status of Lemma M (K = 3).**
+- **Proved** (hand, given H1) for `0 < x* ≤ Re q + √3θ`, which needs `Re q > −√3θ`; AS3 too for `s ≤ 3/4`.
+- **Reduced to (M★)** elsewhere: NUM-verified on 155 of the 161 grid maps, exact `h′ > 0` on all 161, large-`c₂` asymptotics sketched.
+- **Owed:**
+  1. H1 by hand.
+  2. A rigorous proof in the region `Re q < −√3θ`: interval arithmetic over parameter boxes (q by Krawczyk, then (M★)), or a sharper analytic location of `e^{Re q}` relative to `ρ₁`. The hard corner is small `s` with large `c₂`.
+  3. The complex-σ version of M3 for AS3 when `3/4 < s ≤ 1`.
+  4. AS2 and `y < π` (§13).
+
+## 15. H1 proved: `0 < Im q < π/2` on the whole K = 3 class, and `q` exists (2026-12-06, added)
+
+Notation of §§13–14. Let `Par = {(c₂, c₃) : c₂ ≥ 0, 0 ≤ c₃ ≤ c₂²/3}`, the K ≤ 3 class (§13). It contains `e^z` at `(0,0)` and the K = 2 family `c₃ = 0`.
+Write `f_c = P_c(e^z)`, `P_c(u) = u + c₂u² + c₃u³`, `R_c(u) = P_c(u)/u = 1 + c₂u + c₃u²`, `g_c = Log ∘ U_c` the inverse branch of (D2)–(D3).
+
+**Theorem H1 (HAND).** For every `c ∈ Par`, `g_c` has a fixed point `q_c` in ℍ (so the Denjoy–Wolff point is interior), and `0 < Im q_c < π/2`.
+Moreover `c ↦ q_c` is continuous, and `|e^{q_c}| < 3.92`.
+
+**Lemma B (band; HAND).** No fixed point `z` of `f_c`, `c ∈ Par`, has `Im z ∈ [π/2, 2π/3]`.
+*Proof.* Write `z = ln r + iθ`, `u = e^z = re^{iθ}`, `κ = cos θ ∈ [−½, 0]`. Then `f(z) = z` means `Im P(u) = θ` and `Re P(u) = ln r`. By `sin 2θ = 2κ sin θ` and
+`sin 3θ = (4κ² − 1) sin θ`,
+- `Im P(u) = r sin θ · B`, with `B = 1 + 2c₂rκ + c₃r²(4κ² − 1)`;
+- `Re P(u) = rκB − c₂r² − 2c₃r³κ` (expand both sides).
+
+The steps:
+1. **`B` lies in `(0, 1]` and `r > 1`.** Both correction terms of `B` are `≤ 0`, so `B ≤ 1`, and `θ = r sin θ · B > 0` forces `B > 0`. Then `θ ≤ r sin θ`, so
+   `r ≥ θ/sin θ ≥ π/2 > 1`, and `ln r > 0`.
+2. **`c₂r|κ| > 3/2`.** `0 < ln r = −r|κ|B − c₂r² + 2c₃r³|κ|` gives `2c₃r³|κ| > c₂r²`. Hence `c₃ > 0` and `|κ| > 0`, and so `c₂ > 0` (because
+   `3c₃ ≤ c₂²`) and `2c₃r|κ| > c₂`. With `c₃ ≤ c₂²/3` this gives `c₂r|κ| > 3/2`.
+3. **`c₂r|κ| < 1/2`.** `B > 0` gives `2c₂r|κ| < 1 − c₃r²(1 − 4κ²) ≤ 1`.
+
+Steps 2 and 3 contradict each other. ∎
+
+(Fixed points with `Im z ∈ (2π/3, π)` do exist, e.g. `c₂ = 40.4`, `s = 0.95`: `z = −1.566 + 2.830i`. They lie outside B₀. So Lemma B alone cannot give H1, and the
+proof below follows the Denjoy–Wolff point by continuity from `e^z`.)
+
+**Lemma R (HAND).** `|R_c(u)| ≥ 3/4` for `u` in the closed first quadrant, for every `c ∈ Par`.
+*Proof.*
+- **Where the roots of `R_c` lie.** For `c₃ > 0` they are real and negative, or a conjugate pair `ζ, ζ̄` with `Re ζ = −c₂/(2c₃)` and `|ζ|² = 1/c₃`. Then
+  `cos(π − arg ζ) = c₂/(2√c₃) ≥ √3/2`. Either way `|arg ζ − π| ≤ π/6`.
+- **Distance from the first quadrant.** For `u` in the first quadrant, the angle `φ` between `u` and `ζ` is `≥ π/3`. So
+  `|u − ζ|² ≥ |u|² + |ζ|² − |u||ζ| ≥ ¾ max(|u|, |ζ|)²`.
+- **The bound.** `|R_c(u)| = c₃|u − ζ₁||u − ζ₂| ≥ ¾ c₃|ζ₁ζ₂| = ¾`.
+- **Degenerate cases.** For `c₃ = 0`, `|1 + c₂u| = c₂|u + 1/c₂| ≥ 1`; for `c = 0`, `R = 1`.
+
+(NUM: the minimum is 1.) ∎
+
+**Lemma C (continuity; HAND).** `(c, w) ↦ U_c(w)` is continuous on `Par × ℍ` and holomorphic in `w`.
+*Proof.*
+- **The roots are simple.** For `w ∈ ℍ`, every root of `P_c(u) = w` is simple: the critical points of `P_c` are real (§13), and `P_c` is real on ℝ.
+- **The branch by continuation.** For fixed `c`, `U_c(w)` is the continuation of the positive root of `P_c(u) = 1` along `γ(τ) = 1 + τ(w − 1)`, `τ ∈ [0, 1]`.
+  The positive root is simple. By (D3), `U_c(γ(τ))` tends to it as `τ → 0⁺`, so `U_c` agrees with the continued root for small `τ`, and then along all of `γ`.
+- **Joint continuity.** Continuing a root that stays simple along a path is jointly continuous in `(c, w, τ)`, by Rouché in small discs, which needs only
+  locally uniform convergence of `P_c`. This includes the boundary `c₃ = 0`, where the degree drops but the continued root stays bounded. ∎
+
+**Proof of Theorem H1.** Let `Ω₀ = {c ∈ Par : g_c has a fixed point q_c ∈ ℍ with Im q_c < π/2}`. Par is path-connected: `(λc₂, λ²c₃)`, `λ ∈ [0, 1]`,
+joins `c` to 0 inside Par. So it suffices to show that `Ω₀` is non-empty, open and closed.
+1. **Non-empty.** `0 ∈ Ω₀`: `g = Log`, `q = L = 0.3181 + 1.3372i`.
+2. **Open.**
+   - Let `c₀ ∈ Ω₀`. `g_{c₀}` is not an automorphism, so by Schwarz–Pick `|g′_{c₀}(q₀)| < 1`, and `q₀` is a simple zero of `g_{c₀}(z) − z`.
+   - On a small circle around `q₀`, `|g_{c₀}(z) − z| ≥ δ > 0`. By Lemma C, `g_c → g_{c₀}` uniformly on that circle, so for `c` near `c₀` Rouché gives a
+     fixed point `q_c` of `g_c` near `q₀`. It is the unique interior fixed point.
+   - So `c ↦ q_c` is continuous near `c₀`, and `Im q_c < π/2` persists.
+3. **Closed in Par.** Let `c_n ∈ Ω₀`, `c_n → c₀ ∈ Par`, and write `q_n = ln r_n + iθ_n`, `θ_n ∈ (0, π/2)`.
+   - **`r_n` is bounded above.** `|q_n| = |P(e^{q_n})| = r_n|R(e^{q_n})| ≥ ¾ r_n` by Lemma R, while `|q_n| ≤ |ln r_n| + π/2`. So `r_n < 3.92` (the root of `¾r = ln r + π/2` is 3.914).
+   - **`r_n` is bounded below.** `|q_n| ≤ r_n(1 + Cr_n + Cr_n²)`, with `C` bounding the coefficients, and `|q_n| ≥ |ln r_n|`.
+   - **A limit `q₀` exists and is a fixed point of `f_{c₀}`.** So `Re q_n` is bounded, and a subsequence has `q_n → q₀` with `Im q₀ ∈ [0, π/2]` and `f_{c₀}(q₀) = q₀`.
+   - **`q₀` is not real.** `Im q₀ = 0` is impossible, since `f_{c₀}(x) > x` on ℝ.
+   - **`Im q₀ < π/2`.** `Im q₀ = π/2` is impossible by Lemma B.
+   - **`q₀` is the fixed point of `g`.** So `q₀ ∈ ℍ`, and `g_{c₀}(q₀) = lim g_{c_n}(q_n) = q₀` by Lemma C. Hence `c₀ ∈ Ω₀`. ∎
+
+**Consequences.**
+- **Theorem M and the existence of `q`.** Theorem M (§14) and the AS3 statement now hold with no hypothesis, for every map of the family with
+  `0 < x* ≤ Re q + √3θ`. Existence of the interior Denjoy–Wolff point, which §13 and §14 took from numerics, is now proved for the whole
+  family `c₂² ≥ 3c₃`, the K = 2 family included.
+- **K = 2.** At `c₃ = 0` this reproves `Im q < π/2` (Thm 11.1 step 1) by a different route.
+- **Where H1's proof is specific to K ≤ 3.** Lemma B is the only K-specific step; it uses `sin 3θ = (4κ² − 1) sin θ` and the class bound `c₃ ≤ c₂²/3`. Lemma R holds
+  whenever the roots of `R` lie within `π/6` of the negative axis. A general-K version needs a band lemma at some `θ₀ < π/2` and the root sector.
+
+Numerical side-checks: `plan/h1_check.py`.
+- Lemma R: the minimum of `|R|` is 1.000 over 3000 random classes.
+- Lemma B: of 1,032,665 converged fixed points (300 random classes), none lies in the band.
+
+**Owed.** A human reading of §§13–15. The remaining open items of §14 are unchanged except H1: (M★) rigorous where `Re q < −√3θ`; the complex-σ
+version of M3 (AS3 for `s > 3/4`); AS2; `y < π`.
+
+## 16. AS2 for the K = 3 class (2026-12-06, added)
+
+Notation of §§13–15. `z_t = g(w_t)` traces `gΓ`, `U_t = e^{z_t}`, `Θ(z) = Im z + Σ_i arg(e^z + ρ_i)`. Θ is a single-valued continuous branch of `arg f′`
+on `B₀`, because `B₀` lies in the strip `0 < Im z < π` and `e^z + ρ_i ∈ ℍ`. Put `H(t) = Θ(z_t)`. Then `H(0) = 0`, `H(1) = Θ(q) = y`, and
+`Im z_t < H(t) < 3 Im z_t`. So **AS2 ⟺ `H < π` on `(0, 1]`**; the lower bound `H > 0` is automatic.
+
+**Lemma A1 (derivative; HAND).** `H′(t) = Im(M(U_t)·ż_t) = |M||ż| sin(arg M + arg d − H)`, where `ż_t = d/f′(z_t)` and
+`M(u) = 1 + Σ u/(u + ρ_i)` (the `M` of §14).
+*Proof.* `(log f′)′(z) = 1 + Σ e^z/(e^z + ρ_i) = M(e^z)`, and `ż = g′(w)d = d/f′(z)`. Then use `arg ż = arg d − Θ`. ∎
+
+**Lemma A2 (first crossing; HAND).** Suppose `y < π`, and `arg M(U_t) < β = π − arg d` at every `t` with `H(t) = π`. Then `H < π` on `[0, 1]`, so AS2 holds.
+*Proof.* Otherwise let `t₁ ∈ (0, 1)` be the first time with `H = π`; then `H′(t₁) ≥ 0`. But `arg M ≥ 0` (each `u/(u+ρ)` lies in ℍ) and `arg M + arg d < π`,
+so `H′(t₁) = −|M||ż| sin(arg M + arg d) < 0`. ∎
+
+**Lemma A3 (`Im g(w) ≤ arg w`; HAND).** `Im g − arg w` is bounded and harmonic on ℍ. Its boundary values are `0` on `(0, ∞)` (g is real there) and
+`arg U(x) − π ≤ 0` on `(−∞, 0)` (`U(x) ∈ ∂U₀ ⊂ closed ℍ_u`). By the maximum principle for bounded harmonic functions it is `≤ 0`. ∎
+So `U(w)` lies in the closed first quadrant whenever `Re w ≥ 0`.
+
+**The bump (HAND).** Let `Bump = {w ∈ ℍ : Re U(w) ≤ 0}`.
+- `P` is univalent on `U₀`, and the boundary of `U₀ ∩ {Re u < 0}` consists of the segment `i(0, 1/√c₃)`, the interval `(u₂, 0)`, and the arc of `γ_P`
+  from `u₂` to `i/√c₃`. So `Bump = {−c₂/c₃ < Re w < 0, Im w < h(Re w)}`, with `h(v) = y − c₃y³` and `y = √(−v/c₂)`. Its upper edge is the arc
+  `P(iy) = −c₂y² + i(y − c₃y³)`.
+- Hence `Bump ⊂ {Re w < −c₂(Im w)²}` and `Bump ⊂ {Im w ≤ Y_b = 2/(3√(3c₃))}`.
+- For `c₃ = 0` it is exactly `{Re w < −c₂(Im w)²}`; for `e^z` it is `{Re w < 0}`.
+
+**Theorem AS2 (HAND, given `y < π`).**
+- (a) **Vertical case.** If `Re q > 0` and `x* = Re q`, AS2 holds.
+- (b) **Theorem M region.** If `0 < x* < Re q + √3θ` and `Γ ∩ Bump = ∅`, AS2 holds. `Γ ∩ Bump = ∅` holds if, at every point of Γ with `Re w < 0`,
+  `Im w ≥ h(Re w)`. Each of the following is sufficient:
+  - `Im w > Y_b` there;
+  - `θx*/A ≥ √(−Re q/c₂)` (Γ crosses `Re w = 0` above the parabola's height at `Re q`);
+  - `4θ²x*c₂ ≥ A²`, by AM–GM against the parabola.
+
+*Proof.*
+- In both cases `β ≥ π/6`, with `β > π/6` in (b): in (a) the segment is vertical and `β = π/2`; in (b) `A < √3θ`.
+- Where `Re U_t ≥ 0`, Lemma M3 and the decomposition `M = Σ(½ + m_i)` of Lemma M1 give `arg M(U_t) ≤ max_i α_i ≤ π/6`. Equality would force
+  `U_t = iρ_i/√3` for both `i`, so it cannot hold together with `β > π/6`; in (a), `Re U_t > 0` by Lemma A3, since `Re w_t > 0`.
+- So Lemma A2 applies, provided `Re U_t ≥ 0` along Γ. In (a) that is Lemma A3. In (b) it is `Γ ∩ Bump = ∅`. ∎
+
+**AS4 is free.** `Γ ∖ {x*}` is connected and lies in `{Im f > 0}` by AS3, and as `t → 0` it approaches `x*` with `Im f > 0`, hence inside `B₀` (§5 class facts).
+So it lies in the one component `B₀`. Hence `AS3 ⇒ AS4`. (This also corrects §13's NOTE: the AS4 test is redundant given AS3.)
+
+**Numerics** (`plan/as2_check.py`, `plan/as2_check.out`, `plan/as2_bump_check.py`; 133 maps, `s ∈ [10⁻³, 1]`, `c₂ ∈ [10⁻³, 10⁶]`, 513 `(map, x*)` pairs):
+- AS2 holds in all 513 pairs, and `y < π` in all.
+- The vertical case: 42 maps, all certified.
+- The Theorem M region with `x* = Re q + √3θ`: 30 maps. The exact hill test and the parabola/box test pass in all 30.
+- For every one of the 133 maps, the criterion of Lemma A2 certifies some `x*`. Where `Re q < −√3θ` this uses `x* = 0.05|q|`: `arg M` stays below the
+  small `β`, because `|U_t| ≫ ρ_i` along gΓ.
+- `H` is not monotone. For example, at `s = .75`, `c₂ = 31.6`, `max H = 2.809 > y = 2.763`, but it stays below π. A2 needs no monotonicity.
+
+**Status after §§14–16.** For every map of the K = 3 class (the K = 2 case `c₃ = 0` included):
+- **`Re q > 0`.** The vertical segment satisfies AS1 and AS2 iff `y < π` (Theorem M, Theorem AS2(a)), and AS3 and AS4 for `s ≤ 3/4`.
+- **`−√3θ < Re q ≤ 0`.** The same holds for `x* = Re q + √3θ`, given the explicit bump inequality (NUM in all 30 test maps).
+- **`Re q < −√3θ`.** Everything rests on the criteria (M★) (§14) and A2, both NUM.
+
+**Owed:**
+1. `y < π` (the one condition everything now reduces to).
+2. The bump inequality by hand in the middle region; it needs a lower bound on `Re q + √3θ` in terms of `c₂`.
+3. (M★) and A2 rigorous for `Re q < −√3θ`.
+4. AS3 for `s > 3/4`.
+
+## 17. `y < π`: true except in a thin window, and false there (2026-12-06, added)
+
+Notation of §§13–16. `y = Θ(q) = θ + Σ_i arg(e^q + ρ_i)`. By H1, `θ < π/2`, so `y ∈ (θ, 3θ) ⊂ (0, 3π/2)`, and **`y < π ⟺ Im f′(q) > 0`**.
+When `θ ≤ π/3`, `y < 3θ ≤ π` automatically. (For K = 2 the same reasoning gives `y < 2θ < π` always, as in Thm 11.1.)
+
+**Reduction (HAND).** Let `z = ln r + iθ` be a fixed point of `f` with `θ ∈ (π/3, π/2)` and `Im f′(z) = 0`. Put `κ = cos θ ∈ (0, ½)`, `a = c₂r`, `b = c₃r²`.
+- **`Im f′(z) = 0`.** `Im f′ = r sin θ · B′` with `B′ = 1 + 4aκ + 3b(4κ² − 1)`. So `Im f′ = 0` iff `b = (1 + 4aκ)/(3(1 − 4κ²))`.
+- **The class condition.** `b ≤ a²/3` becomes `a ≥ a_min = 1/(1 − 2κ)`.
+- **The imaginary part of the fixed-point equation.** It reads `θ = r sin θ · B` with `B = (B′ + 2 + 2aκ)/3 = (2 + 2aκ)/3`. So `r = 3θ/(2 sin θ (1 + aκ))`.
+- **The real part.** It reads `ln r = r(κB − a − 2bκ) = rE`, with `E = −(8κ³ + a p)/(3(1 − 4κ²))` and `p = 3 − 6κ² + 8κ⁴ ∈ (2, 3)`. So `E < 0`, and hence `r < 1`.
+- **One equation.** The three equations together are equivalent to `a = G(a, κ)`, where
+  `G(a, κ) = [(3θ/(2 sin θ)) · exp(θ(8κ³ + a p)/(2 sin θ (1 + aκ)(1 − 4κ²))) − 1]/κ`.
+- **Monotonicity.** `G` is increasing in `a`: `d/da[(8κ³ + ap)/(1 + aκ)] ∝ p − 8κ⁴ = 3 − 6κ² > 0`. So `a_{n+1} = G(a_n, κ)` with `a₀ = a_min` gives lower bounds for
+  every root.
+- **From `a` back to the parameters.** `c₂ = 2a sin θ (1 + aκ)/(3θ)` is increasing in `a`, and `s = 3c₃/c₂² = (1 + 4aκ)/((1 − 4κ²)a²)` is decreasing in `a`.
+
+**Theorem Y (CAP + HAND).** If `y(c) = π` for some `c` in the class, then `s ≤ 8.82·10⁻⁵` and `c₂ ≥ 1.62·10⁸`. Consequently `y < π` for every map of the K = 3
+class with `s ≥ 8.82·10⁻⁵`, or with `c₂ ≤ 1.62·10⁸`. In particular this holds for every K = 2 map, every map with `c₃ ≥ 2.94·10⁻⁵ c₂²`, and every map with
+`c₂ ≤ 1.6·10⁸`.
+
+*Proof.*
+- **The bounds on the curve.** At such a `c`, `q` solves the system above.
+  - For `κ ∈ [0.001, 0.499]`, `plan/ypi_check.py` (Part 1) iterates `G` in mpmath interval arithmetic on 4000 κ-boxes and obtains `s ≤ 8.818·10⁻⁵` and
+    `c₂ ≥ 1.620·10⁸`. The worst boxes are near `κ ≈ 0.357` and `κ ≈ 0.334`, where `a ≥ 3.1·10⁴`.
+  - For `κ < 0.001`, two iterations give `a ≥ 2.3·10⁴`, then an exponent `≥ θp/(4κ sin θ) ≥ 1170`, so `a ≥ e^{1170}`.
+  - For `κ > 0.499`, `a_min ≥ 500`, and the exponent is `≥ 1.19 a_min ≥ 595`, so `a ≥ e^{595}`.
+  - In both end ranges `s ≤ 3a_min/a` is negligible and `c₂ ≥ a` is huge.
+- **The continuity argument.** The parameter set `{s ≥ 8.82·10⁻⁵} ∪ {c₂ ≤ 1.62·10⁸}` is connected, and it meets every neighbourhood of `e^z`, where `y = 1.337`.
+  On it `y` is continuous (§15: `q` is continuous) and never equals π, so `y < π` there. ∎
+
+**Theorem Y is sharp in kind: `y > π` happens (NUM, `plan/ypi_check.py` Part 2).**
+- **Where.** For `s ∈ (0, 8.8·10⁻⁵)` there is a window of `c₂` with `y > π`. It moves to larger `c₂` as `s → 0`:
+  - `s = 10⁻⁶`: `c₂ ∈ [10¹¹, 1.8·10¹³]`, with max `y = 3.187`;
+  - `s = 10⁻⁵`: `[3.2·10⁹, 5.6·10¹⁰]`;
+  - `s = 3·10⁻⁵`: `[5.6·10⁸, 5.6·10⁹]`;
+  - `s = 8·10⁻⁵`: `[1.8·10⁸, 3.2·10⁸]`.
+
+  These are K = 2 maps `e^z + c₂e^{2z}` with `c₂` near `ε⋄`, where `y ≈ 3.0` already, plus a cubic term of relative size `s`. That term pushes `y` past π.
+- **The curve itself.** By the reduction above, the solutions on the curve `y = π` are exactly the Denjoy–Wolff points: four sample κ were checked against `q` by
+  continuation, and all agree.
+- **The disc still holds there.** Several maps in the window have an admissible exponent: `|ℓ − πi| = ln|f′(q)| ≤ π`. Examples:
+  - `s = 10⁻⁵`, `c₂ = 3.2·10⁹`;
+  - `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`;
+  - `s = 8·10⁻⁵`, `c₂ = 1.8·10⁸` and `3.2·10⁸`.
+
+  On the curve, `ln|f′(q)| ≤ π` exactly for `κ ∈ [0.225, 0.37]`.
+
+**Consequences for Problem 1.**
+1. **The record has to change.**
+   - The Separated Fundamental Arc Conjecture, as stated in REGISTER 2026-11-22 (8) and the compendium (`conj:arcs`(b), with `Im ℓ < π` built into "separated"), is
+     **false** in the K = 3 class: at the maps above no separated fundamental arc can exist, because `Im ℓ = y ≥ π`.
+   - This assumes `ℓ_ℝ = Θ(q)`, the continuous branch along B₀, as for K = 2. That identity is still owed by proof (§11 Owed).
+   - The gluing theorem (Thm 10.1, class version) needs `Im ℓ < π` for KT1 at `q`. So for these maps the existence of a Kneser chart is **open**, even though the exponent
+     is admissible.
+2. **New open question (B_y).** Does an `f ∈ 𝒦_DW` with interior Denjoy–Wolff point and admissible exponent with `π ≤ Im ℓ < 2π` have a good ⋄-chart?
+   - If **no**, the true boundary of Kneser selection in the class is `y < π`, together with the disc. In the exponential family `y = arg L < π/2` and only the disc binds;
+     here `y` binds first.
+   - If **yes**, the chart near `q` cannot come from a fundamental domain bounded by a separated arc, and a new construction is needed.
+3. **Corrected conjecture.** Every `f ∈ 𝒦_DW` with (D4), an interior Denjoy–Wolff point and `y < π` has a separated fundamental arc. On the K = 3 class:
+   - by §§14–16 this holds by hand where `Re q > 0` (vertical segment, AS3 for `s ≤ 3/4`);
+   - in the Theorem M region it holds given the bump inequality;
+   - it is NUM elsewhere.
+
+**Owed.**
+1. Decide question (B_y), at least numerically: run the Kouznetsov/Paulsen-type construction at one window map, e.g. `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`.
+2. Restate `conj:arcs` (compendium) and the REGISTER (E′) reduction with `y < π` as a hypothesis.
+3. Prove `ℓ_ℝ = Θ(q)` for the class.
+4. Optionally, an Arb version of Part 1.
+
+## 18. AS3 (and AS4) for the K = 3 class, every `s ∈ (0, 1]` (2026-12-06, added)
+
+This replaces the AS3 paragraph of §14, which used real `σ_j` and needed `s ≤ 3/4`. The complex-σ version of M3 is no longer needed.
+
+**Theorem AS3 (HAND).** Let `f` be in the K = 3 class. Suppose `h(t) = arg f′(w_t)` (the continuous branch of §14) is increasing on `[0, 1]`, and `arg d + y < 2π`.
+Then `Im f(w_t) > 0` for `t ∈ (0, 1]`, i.e. AS3 holds. So AS4 holds too (§16).
+
+*Proof.*
+- **The derivative.** `d/dt Im f(w_t) = Im(f′(w_t) d) = |f′(w_t)||d| sin(h(t) + arg d)`.
+- **Unimodality.** The angle `h + arg d` increases from `arg d ∈ (0, π)` to `arg d + y < 2π`. So the derivative is positive before the first time `t_π` where the
+  angle reaches π (if it does), and non-positive after it. Hence `t ↦ Im f(w_t)` increases strictly on `[0, t_π]` and decreases on `[t_π, 1]`.
+- **Endpoint values.** `Im f(w₀) = Im f(x*) = 0` and `Im f(w₁) = Im q = θ > 0`.
+- **Positivity.** On `(0, t_π]`, `Im f > 0`. On `[t_π, 1]`, `Im f ≥ θ > 0`. ∎
+
+**Corollary (HAND).** AS1, AS3 and AS4 hold, for every `s ∈ (0, 1]`, on every segment with `0 < x* ≤ Re q + √3θ`, given `y < π`.
+- `h` is increasing by Theorem M (§14).
+- `arg d < π` and `y < π`.
+- `y < π` holds by Theorem Y (§17), since `Re q > −√3θ` forces `c₂ ≤ 1.62·10⁸`. Indeed `Re q ≈ −ln c₂` for large `c₂` (§17's window lies at `Re q < −11`).
+- AS2 holds there too: in the vertical case `Re q > 0` by Theorem AS2(a); in the rest of that region given the bump inequality (§16).
+- Where `Re q < −√3θ`, any certificate that `h` is increasing ((M★) of §14) gives AS3 by the same proof.
+
+*Caveat on the step "`Re q > −√3θ` ⇒ `c₂ ≤ 1.62·10⁸`".* It is numerical: along the computed `q`, `Re q` decreases in `c₂` and passes `−√3θ` near
+`c₂ ≈ 3–30`. By hand one needs a crude bound such as "`c₂ ≥ 10³` ⇒ `Re q < −2.8`". The fixed-point equation gives this: `|q| ≥ c₂r²|…|` forces
+`r = |e^q|` small. That bound is owed.
+
+**Numerics** (`plan/as3_check.py`, `plan/as3_check.out`; 152 maps, 234 `(map, x*)` pairs, the Theorem M segments plus `x* = 0.05|q|`):
+- `d/dt Im f(w_t)` changes sign at most once in every pair.
+- `Im f(w_t) > 0` on `(0, 1]` in every pair; the minimum of `Im f/t` is 0.998.
+
+**Status of the four conditions on K = 3 (after §§13–18).**
+- **Region `Re q > 0`, vertical segment `x* = Re q`:** AS1–AS4 all hold, by hand.
+  - It uses Theorem Y. It also needs the owed crude bound linking `Re q > 0` to `c₂ ≤ 1.62·10⁸`, which is trivial here, since `Re q > 0` forces `c₂ < 1` (NUM;
+    by hand from `r > 1`).
+- **Region `−√3θ < Re q ≤ 0`, `x* = Re q + √3θ`:** AS1, AS3 and AS4 hold by hand. AS2 holds given the bump inequality (NUM in all 30 test maps).
+- **Region `Re q < −√3θ`:** AS1 and AS3 rest on (M★), AS2 on criterion A2, `y < π` on Theorem Y. Theorem Y fails in the window of §17, where `y > π`
+  and the segment route cannot work.
+
+**Owed.**
+1. The crude location bound (`c₂` large ⇒ `Re q < −√3θ`).
+2. The bump inequality by hand.
+3. (M★) and A2 rigorous for `Re q < −√3θ`.
+4. Question (B_y).
+5. A human reading of §§13–18.
+
+## 19. Location of `q` in `c₂` (Lemma L); `x*` must not be small (2026-12-06, added)
+
+**Lemma L (HAND).** For every map of the K ≤ 3 class, `|q| ≥ (3/8) c₂ |e^q|²`. Consequently:
+- if `Re q ≥ −m`, then `c₂ ≤ (8/3)(m + π/2) e^{2m}`;
+- `Re q > 0` implies `c₂ < 7.9`;
+- `Re q > −√3θ` implies `c₂ < 2640`, which settles §18's caveat, because 2640 is well below Theorem Y's `1.62·10⁸`.
+
+*Proof.*
+- Write `u = e^q = re^{iθ}` with `θ ∈ (0, π/2)` (H1) and `R(u) = 1 + c₂u + c₃u² = c₃(u − ζ₁)(u − ζ₂)`.
+- As in Lemma R, `|u − ζ_j| ≥ (√3/2) max(r, |ζ_j|)`. So `|R(u)| ≥ ¾ c₃ |ζ₁| r`, where `|ζ₁|` is the larger root modulus.
+- `|ζ₁| ≥ c₂/(2c₃)`: for real roots `|ζ₁| = (c₂ + √(c₂² − 4c₃))/(2c₃)`; for a complex pair `|ζ₁| = 1/√c₃ ≥ c₂/(2c₃)` because `c₂² < 4c₃`.
+- Hence `|R(u)| ≥ (3/8) c₂ r`, and `|q| = |P(u)| = r|R(u)| ≥ (3/8) c₂ r²`. For `c₃ = 0`, `|1 + c₂u| ≥ c₂r` directly.
+- If `Re q = ln r ≥ −m`, then `r ≥ e^{−m}`. Also `|q| ≤ |Re q| + θ ≤ m + π/2`, using `ln r ≤ ln 3.92 < m` when `m ≥ 1.37` (§15); for `m = 0` use `|q| ≤ 1.37 + π/2`.
+- With `m = √3θ < √3π/2` this gives `c₂ < 2640`; with `m = 0`, `c₂ < 7.9`. ∎
+
+NUM (`plan/lemma_l_check.py`):
+- The ratio `|q|/((3/8)c₂|e^q|²)` is at least 2.67 over 1448 maps.
+- `Re q` crosses 0 at `c₂ = 0.447`, independent of `s`.
+- `Re q` crosses `−√3θ` at `c₂ = 31.6` (`s = 1`), rising to `c₂ = 282` (`s = 10⁻⁴`).
+
+**`x*` must not be small (NUM; new).** AS2 fails on segments that start too close to 0 when `Re q` is moderately negative.
+- At `s = 0.5`, `c₂ = 44` (`Re q = −1.83`): `max H = 2.93, 3.14, 3.19, 3.196` for `x* = 10⁻², 10⁻³, 10⁻⁴, 10⁻⁶`. So AS2 fails for `x* ≲ 10⁻³`.
+- At `c₂ = 40` the same happens; at `c₂ = 10` it does not (`max H → 2.83`); at `s = 0.05`, `c₂ = 100`, `max H → 3.09`.
+- Mechanism: as `x* → 0`, Γ starts at 0 in the direction `arg d`, near `5π/6` close to the boundary `Re q = −√3θ`. Along it `H ≈ arg w` plus the ρ-terms, which push `H` past π.
+- No earlier test used such small `x*`: the smallest was `0.05|q|`. Lemma M's check used `x* = 10⁻⁶` for AS1 only, which is unaffected.
+- Consequence: Theorem M allows `0 < x* ≤ Re q + √3θ`, while AS2 needs `x*` bounded below. Near the boundary `Re q = −√3θ` the window closes:
+  - at `s = 0.5`, `c₂ = 44`, `x*_max = 0.0017`, and the bump test fails;
+  - at `c₂ ≤ 43` the bump test passes with `x* = x*_max`.
+
+  Near that boundary the hand route does not apply. AS1 and AS2 there hold only through larger `x*` (e.g. `0.05|q|`), certified numerically by (M★) and A2.
+
+**Hand coverage of Problem 1 on K = 3, corrected.**
+- **Fully by hand** (modulo reading): `Re q > 0`, i.e. NUM `c₂ < 0.447`, and by Lemma L in any case `c₂ < 7.9`. The vertical segment satisfies AS1–AS4 (Theorems M, AS2(a), AS3, Y).
+- **By hand plus the explicit bump test:** `−√3θ < Re q ≤ 0` away from the boundary. The test passes with `x* = Re q + √3θ` at all 30 grid maps, and fails only very close to
+  the boundary.
+- **NUM only:** a neighbourhood of `Re q = −√3θ`, and all of `Re q < −√3θ` (`c₂ ≳ 30–280`).
+- **False:** the window of §17 (`y > π`).
+
+**What a complete proof needs next.**
+1. A computer-assisted proof (CAP) over the compact parameter region left between the hand regions and the asymptotic regime: certified `q` (Krawczyk) on boxes in
+   `(c₂, s)`, then (M★) and A2 on each box, with one `x*` per box.
+2. An asymptotic proof for large `c₂` that (M★) and A2 hold with `x* = κ|q|` (sketched in §14 for (M★)).
+3. Question (B_y).
+
+## 20. Question (B_y): spiralling arcs remove the `y < π` obstruction (2026-12-06, added)
+
+**Local theory (HAND).**
+- **Coordinates near `q`.** Let `ζ = log χ`, where `χ` is the Koenigs coordinate at `q`: `χ(f z) = μχ(z)`, `μ = f′(q) = e^ℓ`, with `ℓ = ln|μ| + iy` the forced exponent.
+  Take an arc Γ whose ζ-image near `q` is a ray of direction `δ = ℓ(k + i)`, with `Re δ < 0`, i.e. `k < y/Re ℓ`.
+- **The strip.** In ζ, `gΓ` is that ray translated by `−ℓ`, so near `q` the region C is a strip between the two. Its vertical width (the angular width in χ) is
+  `V(k) = |Im(ℓ δ̄)|/|Re δ| = |ℓ|²/(y − k Re ℓ)`. The image `f(C)` is the adjacent strip.
+- **Overlap.** `C` and `f(C)` overlap modulo `2πi`, i.e. in the plane near `q`, iff `2V > 2π`. So near `q`, separation ⟺ `V < π`, and C itself embeds iff `V < 2π`.
+- **Radial arcs.** An arc reaching `q` along a fixed direction has a horizontal ζ-ray: `k = −Re ℓ/y` and `V = y`. This is where §17's `y < π` came from, and the
+  "offset 2π/Im ℓ > 2" in the gluing theorem (compendium §6) is this radial case.
+- **Spiralling arcs.** An arc spiralling into `q` with `k < (y − |ℓ|²/π)/Re ℓ` has `V < π` for every `ℓ` with `Re ℓ > 0`. So `y > π` obstructs only radial arcs.
+
+**Numerical test (`plan/by_test.py`, `plan/by_test.out`).** Two window maps of §17, both with `y > π` and admissible exponent:
+`(c₂, s) = (5.6·10⁸, 3·10⁻⁵)` with `y − π = 0.0059`, and `(2.5·10⁸, 8·10⁻⁵)` with `y − π = 0.0012`.
+- **The arc.** Γ is the segment from `x* = 0.05|q|` to `z₁ = w_{0.9}`, followed by the spiral `Ψ(exp(log χ(z₁) + sδ))` truncated at `|χ| = 10⁻⁴`. Here `Ψ = χ^{-1}` is the
+  Poincaré function, computed in mpmath. `gΓ` is computed by continuing `g` along Γ, and matches `Ψ(e^{ζ−ℓ})` at the inner end. The boundary J of C (with a rung at the
+  truncation) is a simple closed curve in all cases.
+- **Radial choice (`V = y > π`).** The global grid is clean, but a polar grid around `q` (6000 angles, log-spaced radii) finds 3610 and 1101 points of C mapped into C,
+  at `|z − q| ∈ [3·10⁻⁴, 2.3·10⁻²]`. This is the predicted overlap wedge of angle `2y − 2π`.
+- **Spiral choices `V = 0.95π, 0.8π, 0.6π`.** No point of C is mapped into C, either on the global grid (1.7–1.8·10⁵ points) or on the local grid (1.1–1.8·10⁶ points),
+  and `C ⊂ B₀`.
+
+**Answer to (B_y), NUM.** Both maps have a separated fundamental arc: segment plus spiral end, with `V < π`. The gluing construction (Thm 10.1, class version) then gives a
+Kneser chart, provided its near-`q` KT1 step is redone for spiral ends. That step is the same argument in the rotated coordinate, with offset `2π/V > 2` in place of
+`2π/Im ℓ > 2`. This is owed; it is routine.
+So **`y < π` is not a boundary of Kneser selection.** It was an artefact of radial arcs.
+
+**Corrections to §17 and the record.**
+- §17's statement that "the Separated Fundamental Arc Conjecture as stated is false" stands only for the version with `Im ℓ < π` built in.
+- The right formulation drops `Im ℓ < π` and allows arcs that spiral into `q`, with the near-`q` condition `V < π`.
+- In that form the conjecture holds numerically at the window maps, and the **(B_y) question is answered: yes (NUM)**.
+- Theorem Y keeps its value as a statement about where the *straight segment* works.
+- In the corrected formulation, the K = 3 strategy is:
+  - a straight segment where `y < π`, by §§14–19;
+  - segment plus spiral end otherwise, which needs the AS-type conditions only on the straight part plus `V < π` at the end.
+- Since `V(k)` can be made small for every `ℓ` with `Re ℓ > 0`, the spiral end also bears on inadmissible exponents: past the disc the compendium already notes
+  KT1–KT6 charts for `bˣ` with an inadmissible exponent. Whether admissibility should stay in Def (I) is DE3, decided "keep" on 2026-11-03, and is unaffected.
+
+**Owed.**
+1. ~~Rewrite the near-`q` step of Thm 10.1 for spiral ends (`V < π`).~~ Done in §21 (Theorem S).
+2. Restate `conj:arcs`(b) in the compendium and the REGISTER (E′) reduction: separated arcs may spiral, and the condition is `V < π` rather than `Im ℓ < π`. Author's
+   decision.
+3. Optionally, a direct numerical construction of the glued chart at one window map, as `glued_chart_compare.py` did at `b = e`.
+
+## 21. The near-`q` step of the gluing theorem for spiral ends (2026-12-06, added)
+
+This generalises the near-`L` part of the proof of Thm 10.1 (§10, "(T1), Abel whenever `z, fz ∈ U`", last bullet), which assumed Γ reaches `q` radially, so
+that its `ζ`-image is asymptotically horizontal. Condition (ii) of §9, "offset `2π/Im ℓ > 2`", becomes `2π/V > 2`.
+
+**Setting.**
+- **The map and its exponent.** `f ∈ 𝒦_DW` with (D4) and interior Denjoy–Wolff point `q`. `ℓ = ρ + iy` is the forced exponent (`thm:exponent-forced`), with
+  `e^ℓ = f′(q)`, `ρ > 0`, `y > 0`.
+- **Koenigs coordinates.** `χ` is the Koenigs function at `q` (injective on a disc `B(q, r₀)`, with `χ∘f = e^ℓ χ` where both sides are defined). `ζ = log χ`,
+  continued along curves in `B(q, r₀) ∖ {q}`. In `ζ`, `f` acts as `ζ ↦ ζ + ℓ`, and points of `B(q, r₀)` correspond to `ζ` modulo `2πi`.
+- **The end of Γ.** The arc Γ is a separated fundamental arc: `f(C̄) ∩ C̄ = Γ`, and hence `Γ ∩ gΓ = {q}`. Its `ζ`-image near `q` is asymptotic to a line of
+  slope `s`: `Im ζ − s Re ζ → Y₀` as `Re ζ → −∞` along Γ. Radial ends have `s = 0`. The §20 spirals have `s = Im δ/Re δ` with `δ = ℓ(k + i)`, and there
+  the convergence is exact.
+- **The end width.** Put `V := y − sρ`.
+
+**Lemma S (shear).** The map `σ(X + iY) = X + i(Y − sX)` is a real-linear bijection of ℂ that commutes with `ζ ↦ ζ + 2πi`. It maps:
+- lines of slope `s` to horizontal lines;
+- the translation `ζ ↦ ζ + ℓ` to the translation by `ρ + iV`.
+
+So in the coordinate `ζ′ = σ(ζ)`, near `q`:
+- the curves `f^kΓ` (`k ∈ ℤ`) are asymptotically horizontal at heights `Y₀ + kV`;
+- `f` raises heights by `V`;
+- `B(q, r₀)` is still `{Re ζ′ < log r₀}` modulo `2πi`.
+*Proof.* Linear algebra: `σ(ℓ) = ρ + i(y − sρ)`, and `σ(2πi) = 2πi`. ∎
+
+**Theorem S (near-`q` injectivity for spiral ends; HAND).** In the setting above, suppose `0 < V < π`. Then for a thin enough neighbourhood `V_δ ⊂ C` of `gΓ`,
+the glued chart `A_Γ` on `U = C ∪ Γ° ∪ f(V_δ)` (symmetrised) satisfies (T1) near `q`: it is injective there, and Abel whenever `z, fz ∈ U ∩ B(q, r)`.
+Moreover it satisfies (T3) with exponent `ℓ`, and it is end-proper. Away from `q`, (T1) needs only the separation hypotheses already used in Thm 10.1,
+listed below. So the class version of Thm 10.1 holds for every separated fundamental arc with an end of width `V < π`, radial or spiralling.
+
+*Proof.*
+1. **Bands.** By Lemma S, near `q` and modulo `2π` in height:
+   - `gΓ`, `Γ`, `fΓ`, `f²Γ` lie at heights `Y₀ − V`, `Y₀`, `Y₀ + V`, `Y₀ + 2V`, up to `o(1)` as `Re ζ′ → −∞`;
+   - `C` is a band between `gΓ` and `Γ`: either `(Y₀ − V, Y₀)`, of width `V`, or the complementary band, of width `2π − V`.
+2. **`C` is the short band.** In the long band, `f(C)` (its shift by `V`) would meet `C`, since `V < 2π − V`. That contradicts separation.
+   So `C = (Y₀ − V, Y₀)`, `f(V_δ) = (Y₀, Y₀ + δ)` and `f²(V_δ) = (Y₀ + V, Y₀ + V + δ)`.
+3. **Injectivity near `q`.** `C ∪ Γ ∪ f(V_δ)` is the band `(Y₀ − V, Y₀ + δ)`. It embeds modulo `2π` iff `V + δ < 2π`. `ζ ↦ z` is injective on it, because `χ` is
+   injective on `B(q, r₀)`. `A_Γ` is injective on `C ∪ Γ°` (it is a chart of the glued surface), and maps `f(V_δ)` into `A_Γ(V_δ) + 1`, disjoint from
+   `A_Γ(C ∪ Γ°)` as in §10.
+4. **Abel near `q`.** For `z ∈ f(V_δ)` we need `f²(V_δ) ∩ U = ∅` near `q`. The band `(Y₀ + V, Y₀ + V + δ)` misses `(Y₀ − V, Y₀ + δ)` modulo `2π` iff
+   `δ < V` and `2V + δ < 2π`. For `z ∈ C ∖ V_δ` and `z ∈ Γ°`, the cases are as in §10, using `f(C) ∩ C = ∅` and `fΓ ∩ C̄ = {q}`.
+   Since `V < π`, some `δ ∈ (0, min(V, 2π − 2V))` works. This is §10's condition with `y` replaced by `V`.
+5. **(T3) and end-properness.**
+   - Put `W = ζ/ℓ`. Lines of slope `s` in `ζ` have `W`-direction `(1 + is)/ℓ`; for the end of Γ, approached with `Re ζ → −∞`, this is a direction with
+     `Im W → +∞`. Indeed for `δ = ℓ(k + i)`, `δ/ℓ = k + i`. Generally `Im((−1 − is)/ℓ) = (y − sρ)/|ℓ|² = V/|ℓ|² > 0`.
+   - So in `W` the band `C` is a band of horizontal width 1 between `c − 1` and `c`, where `c = W(Γ)` runs to `i∞`. The gluing `gΓ ~ Γ` by `f` is `W ↦ W + 1`.
+     The glued end is therefore a standard half-cylinder `{Im W > T}/ℤ`, with coordinate `e^{2πiW}` near the puncture.
+   - Uniformising, `A_Γ − W` is holomorphic and 1-periodic on that end and bounded (Step 7 of Thm 9.1), so it tends to a constant. That is (T3) with exponent `ℓ`.
+   - End-properness: large `Im A_Γ` means large `Im W`, i.e. `|χ|` small, i.e. `z` near `q`.
+6. **Consistency with Lemma 8.1.** The top of `Ω = A_Γ(U)` is a band of direction `d ∝ (1 + is)/ℓ` and width `1 + δ′`. Lemma 8.1 requires `r(d) ≥ 2 + δ′`.
+   Here `r(d) = s_d(2πi/ℓ) = 2π/V`, by the same computation as §9 with `y → V`. So Lemma 8.1's necessary condition reads `V ≤ π/(1 + δ′/2)`, which is the
+   condition of Step 4. ∎
+
+**Away from `q`.** These are the same as in §10, with the line argument replaced by the arc properties:
+- `f(V_δ) ∩ C = ∅` and `f(V_δ) ∩ Γ = ∅`, from `f(C̄) ∩ C̄ = Γ` and thinness;
+- `f²(V_δ) ∩ f(V_δ) = f(f(V_δ) ∩ V_δ) = ∅`;
+- `f²(V_δ) ∩ Γ = f(f(V_δ) ∩ gΓ) = ∅` and `f²(V_δ) ∩ C = ∅`, both because `g(C̄) ∩ (C̄ ∪ f(V_δ))` is `{q}` together with the part of the real segment, away from
+  `q`. This follows from `f(C̄) ∩ C̄ = Γ`, applied to `g(C̄)`, and thinness.
+
+§10's use of the line `l` (`gΓ ⊂ H₀`, `f(V) ⊂ ℂ ∖ H̄₀`) was a segment-specific way of getting `f(V_δ) ∩ gΓ = ∅`. The fundamental-arc property `Γ ∩ gΓ = {q}`
+with `δ` small gives it away from `q`, and Step 4 gives it near `q`.
+
+**Consequences.**
+- **(E′) on the class, corrected statement (HAND, modulo the readings of §10 and Thm 9.1).** If `f ∈ 𝒦_DW` with (D4) and interior Denjoy–Wolff point has a
+  separated fundamental arc whose end at `q` has width `V < π`, then the glued chart is a good ⋄-chart with exponent `ℓ_ℝ`. With the disc, it is a Kneser chart.
+- **The window maps of §17.** The §20 spiral arcs have `V/π ∈ {0.95, 0.8, 0.6}` and are separated (NUM). So these maps have Kneser charts (HAND reduction + NUM arc).
+  This answers (B_y) at those maps, subject to the same readings.
+- **What "separated" should mean.** The Separated Fundamental Arc Conjecture, restated: every `f ∈ 𝒦_DW` with (D4) and an interior Denjoy–Wolff point has a
+  separated fundamental arc whose end has width `V < π`. The old form (`Im ℓ < π`) is its radial special case. Since `V = |ℓ|²/(y − kρ)` can be made small by
+  spiralling, the end condition is never the obstruction. What remains is global separation.
+- **Compendium.** The sentence in §6 ("near `q` it needs the offset `2π/Im ℓ > 2`, which holds because `Im ℓ < π`") should read: "near `q` it needs the end width
+  `V` of the arc to be `< π` (offset `2π/V > 2`); radial ends have `V = Im ℓ`." `conj:arcs`(b) should be restated with spiral ends. Both are author's decisions,
+  not made here.
+
+**Owed.**
+1. A human reading of Theorem S, together with §10 and Thm 9.1 Steps 3–7.
+2. The compendium and REGISTER restatements, by the author.
+3. A numerical construction of the glued chart at one window map (optional).
