@@ -1,0 +1,5 @@
+(0) CE: sup|tet - u0| <= E = 2.98e-12 on R'' (left branch Re tet(w+1) >= 0.536); 225 s
+(C1) [-1, 1] in 512 cells: 119 cells tet''<0, 7 cells tet'''>0 on [-0.5352, -0.5078], 386 cells tet''>0 (all of [0, 1] among them)
+     the inflection point c lies in [-0.5352, -0.5078]
+(C2) tet'' tet - tet'^2 <= -0.6444 < 0 on [-1, 0] (256 cells)
+CERTIFIED: tet'' < 0 on (-2, c), > 0 on (c, oo), c in [-0.5352, -0.5078].  362 s

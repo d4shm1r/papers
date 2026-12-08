@@ -1,0 +1,10 @@
+(0) CE: sup|tet - u0| <= E = 2.98e-12 on R''; 116 s
+max: 25 bisection steps; x in [1.566936430335, 1.566936433315] (width 3.0e-09);  G = [4.531753536 +/- 5.06e-10];  y = [1.15242414 +/- 5.70e-9]
+min: 28 bisection steps; x in [3.186302841827, 3.186302842200] (width 3.7e-10);  G = [1.5579948424 +/- 2.57e-11];  y = [-0.667187193 +/- 4.36e-10]
+     x* = 1.566936  (certified to 6 decimals)
+     G(x*) = 4.531754  (certified to 6 decimals)
+     y* = 1.152424  (certified to 6 decimals)
+     x** = 3.186303  (certified to 6 decimals)
+     G(x**) = 1.557995  (certified to 6 decimals)
+     y** = -0.667187  (certified to 6 decimals)
+CERTIFIED: both extrema enclosed.  151 s

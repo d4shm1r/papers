@@ -1,0 +1,992 @@
+% ============================================================================
+%  h15.tex  —  The operation halfway between addition and multiplication (2026-12-08)
+%  A standalone paper on H_{3/2} only. Sources: the June 2026 drafts (~/book/sources/ocac-drafts), the record
+%  (~/book/record/OPEN_PROBLEMS.md PR5/PR6, ocac-docs/STATUS_AND_ROADMAP.md), papers/hexp (the half-exponential reference),
+%  papers/selection (the selection theorem), plan/KNESER-SERIES.md, plan/LITERATURE-2026-10.md.
+%  Numbers: code/h15_numerics.py writes values.tex, checks.txt and figures/*.pdf; no value below is typed by hand,
+%  except those quoted from the record with their source.
+%  Build:  python3 code/h15_numerics.py [szekeres] && pdflatex h15 && bibtex h15 && pdflatex h15 && pdflatex h15
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\providecommand{\Hh}{\mathbb{H}}
+\definecolor{tagL}{rgb}{0.00,0.45,0.20}\definecolor{tagP}{rgb}{0.05,0.30,0.65}
+\definecolor{tagN}{rgb}{0.70,0.40,0.00}\definecolor{tagO}{rgb}{0.75,0.05,0.10}\definecolor{tagR}{rgb}{0.40,0.40,0.40}
+\definecolor{tagC}{rgb}{0.45,0.10,0.55}\definecolor{tagH}{rgb}{0.20,0.45,0.75}\definecolor{tagX}{rgb}{0.55,0.00,0.35}
+\newcommand{\tg}[2]{\textsf{\scriptsize\color{#1}[#2]}}
+\newcommand{\vLean}{\tg{tagL}{Lean}}       % machine-checked in Lean 4, sorry-free, standard axioms
+\newcommand{\vProof}{\tg{tagP}{proof}}     % proved on paper, here or in the cited source
+\newcommand{\vHand}{\tg{tagH}{hand, unread}} % hand proof in the record, machine-read, awaiting a human reading
+\newcommand{\vCert}{\tg{tagC}{cert}}       % certified by interval arithmetic
+\newcommand{\vNum}{\tg{tagN}{num}}         % numerical, no certified error bound
+\newcommand{\vLit}{\tg{tagR}{lit}}         % from the literature
+\newcommand{\vOpen}{\tg{tagO}{open}}
+\newcommand{\vFalse}{\tg{tagX}{false}}     % a claim of the June drafts shown false or withdrawn
+\newcommand{\op}{\oplus}
+\input{values}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries The operation halfway between addition and multiplication\\[4pt]
+       \large\normalfont\itshape $H_{3/2}$: existence, selection, shape, and where the Stokes data are}
+\author{}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{What this is.} A paper about one object only: the binary operation $H_{3/2}$ that sits halfway between $H_1 = {+}$
+and $H_2 = {\times}$. It was first posed in the June 2026 drafts of the programme~\cite{ocacdrafts}. There, $H_{3/2}$ was
+reduced to a functional square root of $\exp$, its existence was left to Kneser, and its uniqueness was attributed to
+``resurgent selection'' through Stokes data. This paper states the problem precisely, records what the programme has
+established since June, corrects what was wrong, gives the new facts that follow (an algebraic characterisation, a
+comparison theorem with $+$ and $\times$, the shape of $H_{3/2}$, its values), and says what is still missing.
+
+\textbf{Tags.} \vLean\ machine-checked in Lean~4 (sorry-free, standard axioms); \vProof\ proved on paper (here or in the
+cited source); \vHand\ hand proof in the record, read by machines, not yet by a person; \vCert\ certified by interval
+arithmetic; \vNum\ computed, no certified bound; \vLit\ literature; \vOpen\ open; \vFalse\ a June claim that is false or withdrawn.}}
+\end{center}
+
+\tableofcontents
+
+% ============================================================================
+\section{The problem and its history}\label{sec:problem}
+
+\subsection{The June formulation}
+
+The hyperoperations are indexed by the integers. The June drafts~\cite{ocacdrafts} asked for the operation of index $3/2$,
+and proposed to obtain it by transporting addition through a chart:
+\begin{equation}\label{eq:june}
+  H_{1+t}(x,y) \;=\; \varphi_{t}\bigl(\varphi_{t}^{-1}(x) + \varphi_{t}^{-1}(y)\bigr), \qquad \varphi_{0} = \id,\quad \varphi_{1} = \exp .
+\end{equation}
+At $t = 0$ this is $x + y$. At $t = 1$ it is $\exp(\log x + \log y) = xy$ on $(0,\infty)$. At $t = \tfrac12$ it needs a
+function $\varphi = \varphi_{1/2}$ with $\varphi\circ\varphi = \exp$, a \emph{half-iterate} (iterative square root) of $\exp$:
+\begin{equation}\label{eq:H15}
+  \boxed{\;H_{3/2}(x,y) = \varphi\bigl(\varphi^{-1}(x) + \varphi^{-1}(y)\bigr), \qquad \varphi\circ\varphi = \exp .\;}
+\end{equation}
+So the problem of $H_{3/2}$ has three parts:
+\begin{enumerate}[label=(\Alph*),nosep]
+\item \emph{existence}: a half-iterate $\varphi$ of $\exp$ exists, with the regularity one wants;
+\item \emph{selection}: among the many half-iterates (there are as many as there are increasing functions on an interval,
+      \S\ref{sec:freedom}) one is singled out by a principle that is not an arbitrary choice;
+\item \emph{description}: the operation that results is computed and its properties are known.
+\end{enumerate}
+The June drafts settled none of the three. They reduced (A) to Kneser's 1950 theorem~\cite{kneser1950}, which was not yet
+formalised. For (B) they proposed that ``the median Borel sum selects a unique one'' and that the leading Stokes
+constant is $2\pi/\log 2$. For (C) they claimed an explicit formula through the Koenigs--Schröder linearisation at the
+complex fixed point $L = e^{L}$.
+
+\subsection{What happened to each June claim}
+
+Table~\ref{tab:june} lists every claim the drafts made about $H_{3/2}$ and its status on 8 December 2026. Sources: the
+verification report of 18 June, the record's open-problem file (problems PR5, PR6), the selection report~\cite{selectionreport}
+and the half-exponential reference~\cite{hexp}.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.53\textwidth}@{}}
+\toprule
+June claim & status now \\ \midrule
+$H_{3/2}$ reduces to one function $\varphi$, $\varphi\circ\varphi=\exp$; $H_1 = +$, $H_2 = \times$ recovered &
+  correct \vLean\ (\code{H15\_comm}, \code{expChart\_conjAdd\_eq\_mul}; \S\ref{sec:algebra} adds the converse) \\
+no global real flow $\exp^{[t]}$, $t\in\R$; no global real Abel function &
+  correct \vLean\ (\code{not\_nonempty\_expFlow}, \code{not\_nonempty\_abelExp}). It forbids negative times only: Kneser's
+  semiflow $t\ge0$ exists (\S\ref{sec:kneser}) \\
+(A) existence of a monotone $\varphi$ (gap P5) &
+  closed 29 June by an elementary tiling construction \vLean\ (\code{exists\_strictMono\_sqrt\_exp}); Kneser's analytic
+  $\kappa$ machine-checked in October \vLean\ \\
+explicit $\varphi_{1/2} = \sigma^{-1}(L^{1/2}\sigma)$ from the Koenigs function at $L$ (draft Thm~15), ``machine-verified'' &
+  \vFalse: the two regular half-iterates at $L$ are not real on $\R$ (certified enclosure, \S\ref{sec:koenigs-fails}); the
+  ``machine-verified'' sentence contradicted the no-go theorem and was withdrawn on 18 June \\
+(B) the resurgent half-iterate is unique (gap P6), via the bridge ``resurgent $\Rightarrow$ canonical'' &
+  \vFalse\ as stated: the bridge is false or vacuous (fifth catch, 17 July; \S\ref{sec:bridge}); replaced by Kneser's chart and the
+  Selection Theorem \\
+leading Stokes constant $C_1 = 2\pi/\log 2$, and $C_m = 2\pi m/\log 2$ (draft Thm~14, conjecture CH2) &
+  \vFalse\ withdrawn: no series was ever defined whose Stokes constants these are, and $\log 2$ cannot occur in a
+  construction over $\exp$ (\S\ref{sec:log2}) \\
+collapse invariance $H_{r}(2,2) = 4$ for every $r$ (draft Thm~10) &
+  \vFalse\ for~\eqref{eq:H15}: in Kneser's family $H_n(2,2) = 4$ only at $n = 1, 2$ (Theorem~\ref{thm:collapse}, \vCert\ input);
+  $H_{3/2}(2,2) = \hHtwotwo\ldots$ \vNum. The draft's argument used the promotion recursion, which~\eqref{eq:june} does not satisfy
+  with the successor $y\mapsto y+1$ \\
+\bottomrule
+\end{tabular}
+\caption{The June claims about $H_{3/2}$ and their status.}\label{tab:june}
+\end{table}
+
+\subsection{Answer in brief}
+
+\begin{itemize}[nosep]
+\item \textbf{(A) is solved.} Kneser's half-exponential $\kappa$ exists, is real-analytic and increasing \vLean. So
+      $H^{\mathrm K}_{3/2}(x,y) = \kappa(\kappa^{-1}x + \kappa^{-1}y)$ is a real-analytic commutative group law on
+      $(a,\infty)$, $a = \log\kappa(0) = \hazero\ldots$ (Theorem~\ref{thm:kneser-op}).
+\item \textbf{(B) is solved for $\exp$, up to one human reading.} $\kappa$ comes from the unique good Kneser chart of $\exp$
+      (the Selection Theorem). Two of its three clauses are machine-checked; the third is a hand proof read by machines and
+      awaiting a person (Theorem~\ref{thm:canonical}). The selection is complex-analytic; no real condition can make it
+      (Proposition~\ref{prop:noreal}).
+\item \textbf{The Stokes intuition was half right} (\S\ref{sec:stokes}). The selecting condition \emph{is} a Stokes-type
+      condition: in the regular coordinate at $L$, the 1-periodic dressing of Kneser's Abel function has no Fourier modes that
+      grow towards $L$. But it is imposed at the complex fixed point, not by Borel-summing a real series. Where Borel summation
+      really applies (Szekeres's construction at the parabolic point of $e^{u}-1$), it selects a \emph{different}
+      operation, $H^{\mathrm S}_{3/2}$, which differs from Kneser's by up to $\hszekdiagmax$ along the diagonal of $[0.2,4]^{2}$ \vNum.
+\item \textbf{(C), new here.} $H_{3/2}$ is at once addition conjugated by $\kappa$ and multiplication conjugated by $\kappa^{-1}$
+      (Theorem~\ref{thm:char}); its identity element is $\kappa(0) = \hkappazero\ldots$; it is not between $+$ and $\times$:
+      it lies above both in a band around the curve $x+y = xy$ and below both near the origin, and the comparison reduces
+      to the sign of one function of one variable (Theorem~\ref{thm:compare}, Figure~\ref{fig:regions}).
+\end{itemize}
+
+% ============================================================================
+\section{Two readings of ``rank 3/2''}\label{sec:readings}
+
+There are two ladders through $+$ and $\times$, and they agree only at ranks $1$ and $2$.
+
+\emph{Conjugation} (Bennett~\cite{bennett1915}; Trappmann and Robbins~\cite{trappmannrobbins2008}). The operation of rank
+$1+n$ is $x \circ_{n} y = \exp^{\circ n}(\log^{\circ n} x + \log^{\circ n} y)$: addition, multiplication, then
+$x^{\log y} = e^{\log x\log y}$, and so on. Each operation distributes over the one before. A semiflow of $\exp$ fills in
+every real rank, and~\eqref{eq:june} is exactly this ladder with $\varphi_t = \exp^{\circ t}$.
+
+\emph{Promotion} (the standard hyperoperations). $H_{n+1}(x, y+1) = H_{n}(x, H_{n+1}(x,y))$: addition, multiplication,
+then $x^{y}$, tetration. Real rank in this ladder is a different problem, treated in~\cite{hyperops} \S\S5--7: there is no rank
+semiflow through the successor, and the selection of a continuous rank is conjectural.
+
+The June formula~\eqref{eq:june} belongs to the conjugation ladder, and so does everything in this paper. ``Rank $3/2$'' in
+the promotion sense is not addressed here. For conjugation ladders continuous rank is classical once a flow of $\exp$ is
+given~\cite{hyperops,framework}. The content of $H_{3/2}$ is therefore the content of $\exp^{\circ 1/2}$: which half-iterate,
+why that one, and what the resulting operation looks like.
+
+% ============================================================================
+\section{Midpoint operations}\label{sec:algebra}
+
+Throughout, a \emph{half-iterate} is a continuous $f\colon\R\to\R$ with $f\circ f = \exp$. We use four facts true of every
+half-iterate~\cite{hexp}, Proposition~3.1 \vProof: $f$ is strictly increasing; $x < f(x) < e^{x}$; $f(\R) = (a_f,\infty)$ with
+$a_f < 0$; and $f(a_f) = 0$, $f(0) = e^{a_f}$. Moreover $f\circ\exp = \exp\circ f$, and
+\begin{equation}\label{eq:finv}
+  f^{-1}(y) = \log f(y)\quad (y > a_f), \qquad f^{-1}(y) = f(\log y) \quad (y > 0),
+\end{equation}
+since $f(f(f^{-1}y)) = e^{f^{-1}y}$ gives $f(y) = e^{f^{-1}(y)}$, and $\log f(y) = f(\log y)$ is $f\circ\exp = \exp\circ f$ read at $\log y$.
+
+\subsection{A characterisation}
+
+\begin{definition}[midpoint operation]\label{def:midpoint}
+Let $J$ be an open interval and $\op\colon J\times J\to J$. A \emph{midpoint operation} is a pair $(\op, f)$ where
+$f\colon\R\to J$ is an increasing homeomorphism such that
+\begin{enumerate}[label=(M\arabic*),nosep]
+\item $f(u + v) = f(u)\op f(v)$ for all $u,v\in\R$: $f$ is an isomorphism $(\R,+)\to(J,\op)$;
+\item $f$ maps $J$ onto $(0,\infty)$ and $f(x\op y) = f(x)\,f(y)$ for $x,y\in J$: $f$ is an isomorphism $(J,\op)\to((0,\infty),\times)$;
+\item $f(f(1)) = e$ (normalisation).
+\end{enumerate}
+\end{definition}
+
+So a midpoint operation is a group law sitting between $+$ and $\times$ such that \emph{the same map} carries $+$ to it and it
+to $\times$. Without (M3), (M1)--(M2) force $f\circ f = \exp(c\,\cdot)$ for some $c > 0$ (see the proof below); (M3)
+fixes $c = 1$, matching $\exp\colon(\R,+)\to((0,\infty),\times)$.
+
+\begin{newroute}[, lit.\ unchecked]
+\begin{theorem}[midpoint operations are half-iterates]\label{thm:char}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If $(\op,f)$ is a midpoint operation, then $f\circ f = \exp$, $J = (a_f,\infty)$, and
+      $x\op y = f(f^{-1}x + f^{-1}y)$.
+\item Conversely, for every half-iterate $f$ of $\exp$, the operation $x\op_f y := f(f^{-1}x + f^{-1}y)$ on $(a_f,\infty)$
+      makes $(\op_f, f)$ a midpoint operation, and
+      \begin{equation}\label{eq:dual}
+        x\op_f y \;=\; f\bigl(f^{-1}(x) + f^{-1}(y)\bigr) \;=\; f^{-1}\bigl(f(x)\,f(y)\bigr).
+      \end{equation}
+\end{enumerate}
+So $(\op,f)\mapsto f$ is a bijection from midpoint operations onto the half-iterates of $\exp$. \vProof
+\end{theorem}
+\end{newroute}
+
+\begin{proof}
+(i) By (M1) and (M2), $F = f\circ f\colon\R\to(0,\infty)$ satisfies
+$F(u+v) = f(f(u)\op f(v)) = F(u)F(v)$. $F$ is continuous, increasing and onto $(0,\infty)$, so $\log F$ is a continuous additive
+increasing map of $\R$, $\log F(u) = cu$ with $c > 0$. (M3) gives $c = 1$. Then $f$ is a half-iterate, $J = f(\R) = (a_f,\infty)$,
+and (M1) at $u = f^{-1}x$, $v = f^{-1}y$ is the formula for $\op$.
+(ii) $\op_f$ maps $J\times J$ into $J = f(\R)$, and (M1) is its definition. For (M2), $f(J) = f(f(\R)) = (0,\infty)$, and for
+$x,y\in J$, $f(x\op_f y) = \exp(f^{-1}x + f^{-1}y) = e^{f^{-1}x}e^{f^{-1}y} = f(x)f(y)$ by~\eqref{eq:finv}. (M3): $f(f(1)) = e$.
+The second formula in~\eqref{eq:dual} is (M2) solved for $x\op_f y$.
+\end{proof}
+
+Theorem~\ref{thm:char} is elementary, and the conjugation-ladder literature~\cite{bennett1915,trappmannrobbins2008} contains its
+ingredients; the formulation as a characterisation was not found there (literature not searched beyond the record's
+sweeps). Its consequence for the problem is that \emph{choosing $H_{3/2}$ is exactly choosing a half-iterate of $\exp$}:
+nothing about the operation can be decided before that choice.
+
+\begin{proposition}[structure]\label{prop:structure}
+Let $f$ be a half-iterate, $a = a_f$, $\op = \op_f$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $((a,\infty),\op)$ is an abelian group isomorphic to $(\R,+)$. Its identity is $e_{\op} = f(0) = e^{a}\in(0,1)$, and the
+      inverse of $x$ is $f(-f^{-1}x)$.
+\item The floor $a$ is absorbing in the limit: $x\op y\to a$ as $x\to a^{+}$, for fixed $y$.
+\item $x\op 1 = f(f^{-1}x + e_{\op})$; in particular $1\op 1 = f(2e_{\op})$. Also $e\op e = f(2e^{e_\op})$ and $0\op 0 = f(2a)$.
+\item If $f$ is real-analytic with $f' > 0$, then $\op$ is real-analytic on $(a,\infty)^{2}$.
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+(i) Transport of structure along $f$; $f(0) = e^{a}$ was recalled above, and $0 < e^{a} < 1$. (ii) $f^{-1}x\to-\infty$ and
+$f(s)\to a$ as $s\to-\infty$. (iii) $f^{-1}(1) = \log f(1) = \log e^{f(0)} = e_{\op}$, using $f(1) = f(e^{0}) = e^{f(0)}$. Similarly
+$f^{-1}(e) = \log f(e) = f(1) = e^{e_\op}$, and $f^{-1}(0) = a$. (iv) $f^{-1}$ is real-analytic by the inverse function theorem.
+\end{proof}
+
+So the three operations have nested identities and floors:
+\[
+  \begin{array}{lccc}
+  & + & \op & \times \\
+  \text{identity} & 0 & e^{a}\in(0,1) & 1 \\
+  \text{floor (absorbing in the limit)} & -\infty & a\in(-\infty,0) & 0
+  \end{array}
+\]
+For every midpoint operation the identity is the exponential of the floor.
+
+\subsection{The family through a semiflow}\label{sec:family}
+
+A single half-iterate gives $H_{3/2}$ alone. An Abel function gives the whole family~\eqref{eq:june}. Let $\Ach\colon\R\to\R$ be a
+continuous increasing Abel function of $\exp$, $\Ach(e^{x}) = \Ach(x)+1$, normalised by $\Ach(0) = -1$. Then $\Ach(\R) = (-2,\infty)$
+(since $\Ach(0) = \lim_{x\to-\infty}\Ach(x) + 1$ and $\Ach(\exp^{\circ n}0)\to\infty$); write $T = \Ach^{-1}\colon(-2,\infty)\to\R$, so
+$T(s+1) = e^{T(s)}$, $T(-1) = 0$, $T(0) = 1$. For $t\ge0$ put
+\[
+  \Flow_{t} = T\circ(\Ach + t), \qquad H_{1+t}(x,y) = \Flow_{t}\bigl(\Flow_{t}^{-1}x + \Flow_{t}^{-1}y\bigr), \qquad
+  d_{t} = T(t-2), \quad e_{t} = T(t-1).
+\]
+$(\Flow_t)_{t\ge0}$ is a semiflow with $\Flow_{1/2}\circ\Flow_{1/2} = \exp$.
+
+\begin{proposition}[the family]\label{prop:family}
+For $s,t\ge0$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $H_{1+t}$ is a group law on $(d_t,\infty)$ with identity $e_t$, and $\Flow_t^{-1}(y) = T(\Ach(y) - t)$. $H_1 = +$ on $\R$,
+      $H_2 = \times$ on $(0,\infty)$.
+\item $\Flow_s$ is an isomorphism $((d_t,\infty),H_{1+t})\to((d_{t+s},\infty),H_{1+t+s})$.
+\item $H_{2+t}(x,y) = \Flow_t(\Flow_t^{-1}x\cdot\Flow_t^{-1}y)$ on $(d_{t+1},\infty)^{2}$, and $d_{t+1} = e_t$: \emph{the domain of the
+      operation of rank $2+t$ begins at the identity of the operation of rank $1+t$}.
+\item $H_{2+t}$ distributes over $H_{1+t}$ on $(e_t,\infty)$.
+\item With $\sigma_t(y) = H_{1+t}(y, e_{t+1})$, $e_{t+1}$ the identity of $H_{2+t}$:
+      $H_{2+t}(x,\sigma_t(y)) = H_{1+t}(H_{2+t}(x,y), x)$. At $t = 0$ this is $x(y+1) = xy + x$.
+\end{enumerate}
+\vProof
+\end{proposition}
+
+\begin{proof}
+(i) $\Flow_t$ maps $\R$ onto $T((-2+t,\infty)) = (d_t,\infty)$; the rest is transport of structure. $\Flow_0 = \id$, $\Flow_1 = \exp$.
+(ii) $\Flow_{t+s}^{-1}\circ\Flow_s = \Flow_t^{-1}$ on $(d_t,\infty)$, so
+$\Flow_s(H_{1+t}(x,y)) = \Flow_{t+s}(\Flow_t^{-1}x + \Flow_t^{-1}y) = H_{1+t+s}(\Flow_s x,\Flow_s y)$.
+(iii) Apply (ii) with rank $2 = 1+1$ and shift $t$: $\Flow_t$ carries $((0,\infty),\times)$ onto $((d_{1+t},\infty),H_{2+t})$, and
+$d_{1+t} = T(t-1) = e_t$. (iv) Pull back by $\Flow_t^{-1}$: for $x,y,z > e_t$ the numbers $\Flow_t^{-1}x,\Flow_t^{-1}y,\Flow_t^{-1}z$ are
+positive and $u(v+w) = uv+uw$. (v) is (iv) with $z = e_{t+1} = \Flow_t(1)$.
+\end{proof}
+
+At $t = \tfrac12$ with Kneser's Abel function this gives a chain of isomorphisms, each one the map $\kappa$:
+\begin{equation}\label{eq:chain}
+  (\R,+) \xrightarrow{\ \kappa\ } ((a,\infty),H_{3/2}) \xrightarrow{\ \kappa\ } ((0,\infty),\times)
+  \xrightarrow{\ \kappa\ } ((\kappa(0),\infty),H_{5/2}) \xrightarrow{\ \kappa\ } ((1,\infty),\,x^{\log y}) .
+\end{equation}
+Item (v) is the sense in which the conjugation ladder carries its own ``hyperoperation recursion'': $H_{5/2}$ is the promotion of
+$H_{3/2}$ along the successor $y\mapsto H_{3/2}(y,\kappa(1))$, $\kappa(1) = e^{\kappa(0)} = \hekone\ldots$. It is not the successor
+$y\mapsto y+1$, which is why the promotion-ladder identities of the June drafts (Theorem~10 there) do not transfer.
+
+% ============================================================================
+\section{The freedom, and why no real condition removes it}\label{sec:freedom}
+
+\begin{proposition}[how many midpoint operations]\label{prop:howmany}
+For every $a < 0$ and every increasing homeomorphism $h\colon[a,0]\to[0,e^{a}]$ there is exactly one half-iterate equal to $h$
+on $[a,0]$, and every half-iterate arises so~\cite{hexp}, Proposition~14.1 \vProof. By Theorem~\ref{thm:char} the same
+data parametrise the midpoint operations. $C^\infty$ midpoint operations exist for every $a < 0$; real-analytic ones come in
+infinite-dimensional families (Remark~\ref{rem:gauge}). \vProof
+\end{proposition}
+
+The freedom is easiest to see in an Abel coordinate. Every half-iterate is $f = \Ach^{-1}\circ(\Ach+\tfrac12)$ for an increasing
+Abel function $\Ach$ (\cite{hexp}, Proposition~14.1(iii)). Two Abel functions differ by a \emph{periodic gauge}:
+$\Ach' = g\circ\Ach$ with $g = \id + \theta$, $\theta$ continuous and $1$-periodic, $g$ increasing.
+
+\begin{proposition}[what $H_{3/2}$ sees of a gauge]\label{prop:gauge}
+In this situation $H'_{3/2} = H_{3/2}$ if and only if $\theta(s+\tfrac12) = \theta(s)$ for all $s$. So $H_{3/2}$ sees exactly the odd
+Fourier harmonics of the gauge, $\theta(s) = \sum_{n}c_n e^{2\pi i n s}$ with $n$ odd. \vProof
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:char}, $H'_{3/2} = H_{3/2}$ iff the half-iterates agree. $f' = \Ach^{-1}g^{-1}T_{1/2}\,g\Ach$ with $T_{1/2}$ the
+translation, so $f' = f$ iff $g^{-1}T_{1/2}g = T_{1/2}$, i.e. $g(s+\tfrac12) = g(s)+\tfrac12$, i.e. $\theta(s+\tfrac12) = \theta(s)$.
+\end{proof}
+
+\begin{remark}[three named midpoint operations]\label{rem:gauge}
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{Kneser's} $H^{\mathrm K}_{3/2}$, from $\kappa$ (\S\ref{sec:kneser}); real-analytic.
+\item \emph{Szekeres's} $H^{\mathrm S}_{3/2}$, from the half-iterate $\psi_{\mathrm S}$ of~\cite{szekeres1958,morrisszekeres1961,walker1991},
+      the real regular iteration at the parabolic fixed point of $e^{u}-1$ transported to $+\infty$ by Walker's conjugacy; it is the
+      one singled out by total monotonicity~\cite{finch2025}. It is $C^\infty$; whether it is real-analytic is open (Walker leaves
+      the analyticity of his conjugacy open~\cite{walker1991}). Against Kneser's Abel function its gauge has $|p_1| = 3.97\cdot10^{-4}$,
+      $|p_2| = 3.51\cdot10^{-6}$ (record, \code{szekeres\_walker\_dressing.py}) \vNum; the odd part is what $H_{3/2}$ sees.
+\item The \emph{height-canonical} $H^{\mathrm h}_{3/2}$, from the elementary half-iterate of the June--July Lean development:
+      $f_{\mathrm h}(x) = \log(e^{x} + \tfrac12)$ on $(-\infty,-\log 2]$, $f_{\mathrm h}(x) = e^{x}-\tfrac12$ on $(-\log 2, 0]$, continued by
+      $f_{\mathrm h}\circ\exp = \exp\circ f_{\mathrm h}$ \vLean\ (\code{IsCanonical.phi\_eq\_log}, \code{IsCanonical.phi\_eq\_exp\_sub\_half}).
+      Its floor is $-\log 2$ and its identity is exactly $\tfrac12$; $1\op 1 = e^{1/2}$. It is $C^{1}$ but not $C^{2}$ at $-\log 2$
+      (one-sided second derivatives $\tfrac12$ and $\tfrac14$) \vProof.
+\end{enumerate}
+Real-analytic gauges: if $\theta$ is real-analytic, $1$-periodic and $|\theta'| < 1$, then $\Ach + \theta\circ\Ach$ gives a real-analytic
+midpoint operation, equal to Kneser's iff $\theta$ is $\tfrac12$-periodic (Proposition~\ref{prop:gauge}; \cite{hexp} Remark~14.3).
+\end{remark}
+
+\begin{proposition}[no real selection]\label{prop:noreal}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item Real-analyticity and $C^\infty$ do not single out one midpoint operation: each is satisfied by a family
+      (Remark~\ref{rem:gauge}) \vProof. Nor do the shape properties of $\kappa$ on $\R$ (\cite{hexp}, Remark~9.7).
+\item On a class closed under real-analytic conjugacy and containing a fixed-point-free map, no choice of half-iterates is
+      equivariant under real-analytic conjugacy~\cite{abel}, Thm.~3.3; \cite{selectionreport}, Theorem~2.1. \vProof
+\item No Abel function $F$ of $\exp$ has $F'$ completely monotone on a half-line~\cite{hilberdink2023} \vLit, so complete monotonicity
+      selects nothing at the level of Abel functions.
+\end{enumerate}
+\end{proposition}
+
+So the selection of $H_{3/2}$ has to use complex data. The June drafts knew this in outline; the question was which complex data.
+
+% ============================================================================
+\section{Kneser's midpoint operation}\label{sec:kneser}
+
+\subsection{Existence}
+
+Let $L$ be the fixed point $e^{L} = L$ with $\Im L > 0$ of least modulus, $L = \Lre\ldots + \Lim\ldots\,i$. Let $\slog$ be
+Kneser's Abel function, normalised by $\slog 0 = -1$, let $\tet = \slog^{-1}\colon(-2,\infty)\to\R$, and
+\[
+  \kappa = \tet\circ(\slog + \tfrac12), \quad \kappa(0) = \tet(-\tfrac12) = \hkappazero\ldots, \quad a = \log\kappa(0) = \hazero\ldots
+\]
+
+\begin{theorem}[Kneser's $H_{3/2}$]\label{thm:kneser-op}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\kappa\circ\kappa = \exp$ on $\R$; $\kappa$ is real-analytic with $\kappa' > 0$; $(\Flow_t)_{t\ge0} = \tet(\slog + t)$ is a semiflow with
+      $\Flow_{1/2} = \kappa$. \vLean\ (\code{exists\_kneser\_halfExp}, \code{exists\_kneser\_flow}; the chart:
+      \code{abelChartData\_exp}, closed 2 October 2026)
+\item $H^{\mathrm K}_{3/2}(x,y) = \kappa(\kappa^{-1}x + \kappa^{-1}y) = \kappa^{-1}(\kappa(x)\kappa(y))$ is a real-analytic commutative group
+      law on $(a,\infty)$, with identity $\kappa(0) = \hkappazero\ldots$, and~\eqref{eq:chain} holds. \vProof\ from (i)
+\item The whole family $H^{\mathrm K}_{1+t}$, $t\in[0,1]$, is real-analytic in $(t,x,y)$ on $\{d_t < x, y\}$, with
+      $d_t = \tet(t-2)$, $e_t = \tet(t-1)$. \vProof\ from (i), since $\tet$ is real-analytic
+\end{enumerate}
+\end{theorem}
+
+\subsection{Canonicity}\label{sec:canonical}
+
+The selection rule of the programme, $\diamond$ (\cite{selectionreport}, Definition~3.1; \emph{Framework} Def.~10.9), asks of an Abel
+chart $\Ach$ on a region $U$: holomorphic, injective and Abel on $U$; translates covering the plane; real on $U\cap\R$; and
+\begin{equation}\label{eq:T3}
+  \text{(T3)}\qquad \Ach - \frac{\log\Koe_{L}}{L} \ \text{ bounded near } L ,
+\end{equation}
+where $\Koe_L$ is the Koenigs function at $L$; a chart is \emph{good} if $U$ is orbit-closed and $\Ach$ end-proper.
+
+\begin{theorem}[canonicity of $H^{\mathrm K}_{3/2}$]\label{thm:canonical}
+\begin{enumerate}[label=\textup{(S\arabic*)},nosep]
+\item $\exp$ has a good $\diamond$-chart, and its restriction to $\R$ is $\slog$ up to an additive constant. \vLean\
+      (\code{kneser\_diamond\_data}, \code{exists\_unique\_diamondChart\_affine\_exp}: unique on its own region)
+\item Two good $\diamond$-charts of $\exp$, on any regions and normalised at the same base point, agree near it. \vHand\
+      (book \code{thm:selection}; machine-read three times; one gap found and repaired, 26 October)
+\item Every good $\diamond$-chart of $\exp$ ends at $L$; none ends at the next fixed point $L_1$, although $L_1$ satisfies the disc
+      condition. \vLean\ (\code{goodDiamond\_exp\_end\_eq})
+\end{enumerate}
+Consequently $H^{\mathrm K}_{3/2}$ is the unique midpoint operation whose half-iterate is the half-translation of a good
+$\diamond$-chart of $\exp$. By Proposition~\ref{prop:gauge} the same holds for any rule that fixes the Abel function up to a
+$\tfrac12$-periodic gauge. Independently, Kneser's Abel function is the unique one satisfying the conditions of Trappmann and
+Kouznetsov~\cite{trappmann2009} and of Paulsen and Cowgill~\cite{paulsencowgill2017} \vLit.
+\end{theorem}
+
+The status is therefore: \textbf{existence machine-checked; uniqueness machine-checked on a fixed region and proved by hand
+across regions, with the hand proof read by machines but not yet by a person} (register item FZ4~\cite{selectionreport},
+\S10). That reading is the only thing between Theorem~\ref{thm:canonical} and an established theorem.
+
+\begin{remark}[the complex plane]\label{rem:complex}
+$H^{\mathrm K}_{3/2}$ continues holomorphically wherever $\kappa^{-1}$ is holomorphic at $x$ and $y$ and $\kappa$ is holomorphic at
+$\kappa^{-1}x + \kappa^{-1}y$. The domain of $\kappa$ is known along vertical lines (\cite{hexp}, Theorem~13.3: holomorphic on
+$\abs z<\abs L$ \vLean, on $\Re z > \Re L$ \vLean, branch points at $L,\bar L$ and $\ln\abs a + (2k+1)\pi i$ \vProof). No real
+half-iterate extends holomorphically to a connected open $\Omega\supseteq\R$ with $f(\Omega)\subseteq\Omega$
+(\cite{hexp}, Theorem~13.2), so the isomorphisms~\eqref{eq:chain} do not extend to one invariant complex domain. The full domain of holomorphy of $H^{\mathrm K}_{3/2}$ in $\C^{2}$ is open (Problem~\ref{prob:complex}).
+\end{remark}
+
+% ============================================================================
+\section{Values and shape}\label{sec:shape}
+
+\subsection{Values}
+
+Table~\ref{tab:values} gives $H^{\mathrm K}_{3/2}$ on a grid. Special values follow from Proposition~\ref{prop:structure}:
+\begin{gather*}
+  H_{3/2}(x,\kappa(0)) = x, \qquad H_{3/2}(1,1) = \kappa(2\kappa(0)) = \hHoneone\ldots, \\
+  H_{3/2}(2,2) = \hHtwotwo\ldots, \qquad H_{3/2}(0,0) = \kappa(2a) = \hHzero\ldots,
+\end{gather*}
+and the inverses of $1$ and $2$ are $\hinvone\ldots$ and $\hinvtwo\ldots$ \vNum. The row $x = 0.5$ is close to $y$ because
+$0.5$ is close to the identity $\kappa(0)$.
+
+\begin{table}[ht]\centering\small
+\hvaluetable
+\caption{$H^{\mathrm K}_{3/2}(x,y)$ \vNum. Accuracy about $10^{-12}$ (\S\ref{sec:method}).}\label{tab:values}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.72\textwidth]{family.pdf}
+\caption{$y\mapsto H^{\mathrm K}_{1+t}(2,y)$ for $t = 0, \tfrac14, \tfrac12, \tfrac34, 1$ \vNum. The curves cross near $y = 2$: there
+$2 + y = 2y$, and the intermediate operations are larger than both.}\label{fig:family}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.95\textwidth]{rank.pdf}
+\caption{Left: $t\mapsto H^{\mathrm K}_{1+t}(2,2)$ and $H^{\mathrm K}_{1+t}(2,3)$. The first starts and ends at $4$ and reaches
+$\hHfamilymax\ldots$ at $t\approx\hHfamilyargmax$. Right: the identity $e_t = \tet(t-1)$ and the floor $d_t = \tet(t-2)$ of $H_{1+t}$;
+at $t = \tfrac12$ they are $\kappa(0)$ and $a$ \vNum.}\label{fig:rank}
+\end{figure}
+
+\subsection{Comparison with addition and multiplication}
+
+One might expect the midpoint of $+$ and $\times$ to lie between them. It does not, and the reason is exact.
+
+\begin{novel}[, lit.\ unchecked]
+\begin{theorem}[comparison]\label{thm:compare}
+Let $f$ be any half-iterate and $\op = \op_f$. For $x,y > a_f$ with $u = f^{-1}x$, $v = f^{-1}y$:
+\begin{gather*}
+  x\op y \gtrless x + y \iff f(u+v) \gtrless f(u) + f(v), \\
+  x\op y \lessgtr xy \iff f(x)f(y) \lessgtr f(xy)\quad(x,y>0).
+\end{gather*}
+On the diagonal, with $D_f(w) = f(2w) - 2f(w)$ and $x > 0$:
+\[
+  x\op x > 2x \iff D_f\bigl(f(\log x)\bigr) > 0, \qquad\qquad x\op x < x^{2} \iff D_f(\log x) > 0 .
+\]
+\vProof
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+The first equivalence is $x\op y = f(u+v)$ with $x = f(u)$, $y = f(v)$. The second is~\eqref{eq:dual} and monotonicity of $f$.
+On the diagonal, $u = f^{-1}(x) = f(\log x)$ by~\eqref{eq:finv}, which gives the first criterion. For the second, $f(x)^{2} = e^{2f^{-1}(x)}
+= e^{2f(\log x)}$ and $f(x^{2}) = f(e^{2\log x}) = e^{f(2\log x)}$, so $f(x)^2 < f(x^2)$ iff $2f(\log x) < f(2\log x)$.
+\end{proof}
+
+So whether $H_{3/2}$ lies above or below $+$ and $\times$ is a superadditivity question and a supermultiplicativity question
+about $f$. On the diagonal both reduce to the sign of the single function $D_f$ of one variable.
+
+\begin{proposition}[Kneser's operation against $+$ and $\times$]\label{prop:regions}
+For $f = \kappa$: $D_\kappa(w)\to -a > 0$ as $w\to-\infty$ and $D_\kappa(0) = -\kappa(0) < 0$ \vProof. Numerically $D_\kappa$ has
+exactly two zeros on $[-8,5]$, $w_- = \hwminus\ldots$ and $w_+ = \hwplus\ldots$, with $D_\kappa > 0$ outside $[w_-,w_+]$ \vNum. Since
+$w_- < a$, Theorem~\ref{thm:compare} gives, with $x_1 = e^{w_-} = \hxone$, $x_2 = \exp\kappa^{-1}(w_+) = \hxtwo$, $x_3 = e^{w_+} = \hxthree$:
+\[
+  \begin{array}{ll}
+  0 < x < x_1: & H_{3/2}(x,x) < x^{2} < 2x \quad\text{(below both)},\\
+  x_1 < x < x_2: & x^{2} < H_{3/2}(x,x) < 2x \quad\text{(between)},\\
+  x_2 < x < x_3: & H_{3/2}(x,x) > \max(2x, x^{2}) \quad\text{(above both)},\\
+  x > x_3: & 2x < H_{3/2}(x,x) < x^{2} \quad\text{(between)}.
+  \end{array}
+\]
+Off the diagonal the picture is Figure~\ref{fig:regions}: a band around the curve $x + y = xy$ where $H_{3/2}$ exceeds both, and a
+corner at the origin where it is below both \vNum.
+\end{proposition}
+
+\begin{proof}[Proof of the proven part, and of the table given the zeros]
+As $w\to-\infty$, $\kappa(w)\to a$ and $\kappa(2w)\to a$, so $D_\kappa\to a - 2a$. $D_\kappa(0) = \kappa(0) - 2\kappa(0)$. For the
+table: $\kappa(\log x) > a > w_-$, so $D_\kappa(\kappa(\log x)) > 0$ iff $\kappa(\log x) > w_+$ iff $x > x_2$; and $D_\kappa(\log x) > 0$ iff
+$x < x_1$ or $x > x_3$. Finally $x_1 < x_2 < 2 < x_3$, and $2x\gtrless x^{2}$ according as $x\lessgtr 2$.
+\end{proof}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.5\textwidth]{regions.pdf}
+\caption{Where $H^{\mathrm K}_{3/2}(x,y)$ lies relative to $x+y$ and $xy$ on $(0,4]^{2}$ \vNum\ (a $201\times201$ grid). On the curve
+$x + y = xy$ the two classical operations agree, and $H_{3/2}$ is larger than their common value.}\label{fig:regions}
+\end{figure}
+
+\begin{table}[ht]\centering\small
+\hhyptable
+\caption{$H^{\mathrm K}_{3/2}$ on the coincidence curve $x + y = xy$ \vNum. The excess is symmetric under $x\leftrightarrow y$.}\label{tab:hyp}
+\end{table}
+
+\begin{remark}[what this says about the June drafts]
+The drafts' Theorem~10 (``$H_r(2,2) = 4$ for every $r$'') holds in the promotion ladder, where $H_{n+1}(2,1) = 2$ and the
+recursion collapses. In the conjugation ladder $(2,2)$ lies on the coincidence curve, where $H_{3/2}$ exceeds $4$ by $0.52$
+(Table~\ref{tab:hyp}), and $t\mapsto H_{1+t}(2,2)$ is not monotone (Figure~\ref{fig:rank}). In general $t\mapsto H_{1+t}(x,y)$ is
+not monotone near the coincidence curve \vNum. The operation halfway in the sense of iteration is not halfway in value.
+\end{remark}
+
+\subsection{The collapse at $(2,2)$ happens only at ranks $1$ and $2$}\label{sec:collapse}
+
+$H_1(2,2) = 2 + 2 = 4 = 2\cdot 2 = H_2(2,2)$. We prove that in Kneser's family this coincidence happens at no other rank.
+Throughout, $H_n = H^{\mathrm K}_{1+t}$ with $n = 1+t$, where for $t < 0$ the maps $\Flow_t = \tet\circ(\slog + t)$ are partial maps,
+defined where $\slog + t > -2$. (At $t = -1$ this gives $H_0(x,y) = \log(e^{x} + e^{y})$, Bennett's operation below addition.) Put
+\[
+  \sigma = \slog 2 = \hsigma\ldots, \qquad m(y) = \slog(2y) - \slog(y), \qquad y_t = \tet(\sigma - t)\ \ (t < 2+\sigma),
+\]
+with $m$ defined on all of $\R$.
+
+\begin{novel}[, lit.\ unchecked]
+\begin{theorem}[$H_n(2,2) = 4$ only at $n = 1, 2$]\label{thm:collapse}
+In Kneser's family, $H_n(2,2)$ is defined exactly for $n < 3 + \sigma = \hsigmathree\ldots$, and
+\[
+  H_n(2,2) > 4 \quad (1 < n < 2), \qquad\qquad H_n(2,2) < 4 \quad (n < 1 \ \text{ or }\ 2 < n < 3 + \sigma).
+\]
+In particular $H_n(2,2) \neq 4$ for every non-integer $n$. \vProof\ from one certified input, Lemma~\ref{lem:inflection} \vCert
+\end{theorem}
+\end{novel}
+
+The proof reduces the theorem to the shape of the single function $m$, and the shape of $m$ to the inflection points of $\tet$.
+
+\begin{lemma}[reduction]\label{lem:reduction}
+$H_{1+t}(2,2)$ is defined iff $t < 2 + \sigma$, and then
+\[
+  \slog H_{1+t}(2,2) - \slog 4 \;=\; m(y_t) - m(2).
+\]
+The map $t\mapsto y_t$ is a decreasing bijection from $(-\infty, 2+\sigma)$ onto $\R$, with $y_0 = 2$, $y_1 = \log 2$,
+$y_{1+\sigma} = 0$, and $y_t > 2$ for $t < 0$. \vProof
+\end{lemma}
+
+\begin{proof}
+$\Flow_t^{-1}(2) = \tet(\sigma - t) = y_t$ exists iff $\sigma - t > -2$, and for $t \ge 2+\sigma$ the point $2$ is not in the domain
+$(\tet(t-2),\infty)$ of $H_{1+t}$. Then $H_{1+t}(2,2) = \Flow_t(2y_t) = \tet(\slog(2y_t) + t)$, defined iff $\slog(2y_t) + t > -2$. Now
+$\slog(2y_t) + t = m(y_t) + \slog(y_t) + t = m(y_t) + \sigma$. For $t \ge 0$ the condition holds because $\slog > -2$; for $t < 0$ we
+have $y_t > 2 > 0$, so $m(y_t) > 0$ and $m(y_t) + \sigma > -2$. Hence $\slog H_{1+t}(2,2) = m(y_t) + \sigma$, while
+$\slog 4 = m(2) + \slog 2 = m(2) + \sigma$. The statements about $y_t$ hold because $\tet$ is an increasing bijection
+$(-2,\infty)\to\R$ with $\tet(\sigma) = 2$, $\tet(\sigma - 1) = \log 2$, $\tet(-1) = 0$.
+\end{proof}
+
+\begin{lemma}[two free facts]\label{lem:free}
+$m(\log 2) = m(2) > 0$, and $m(y) \le 0$ for $y \le 0$. \vProof
+\end{lemma}
+
+\begin{proof}
+$\slog(\log x) = \slog x - 1$ for $x > 0$, so $m(\log 2) = \slog(\log 4) - \slog(\log 2) = \slog 4 - \slog 2 = m(2)$, which is positive
+because $\slog$ is increasing. For $y \le 0$, $2y \le y$.
+\end{proof}
+
+The point $y = 2$ is where $2y = y^{2}$, and Lemma~\ref{lem:free} is the trace of that coincidence at ranks $1$ and $2$: $y_0 = 2$ and
+$y_1 = \log 2$. Everything else depends on the shape of $m$. That shape is not free. Proposition~\ref{prop:collapse-choice} below
+shows that it depends on the choice of Abel function. For Kneser's it comes from one fact about $\tet$.
+
+\begin{lemma}[one inflection point]\label{lem:inflection}
+There is $c \in [-0.5352, -0.5078]$ with $\tet'' < 0$ on $(-2, c)$ and $\tet'' > 0$ on $(c, \infty)$ \vCert. Numerically $c = \hcinfl\ldots$ \vNum.
+\end{lemma}
+
+\begin{proof}
+The script \code{code/cert\_inflection.py} works in Arb from the record's certified evaluator, which gives
+$\abs{\tet - u_0} \le E = 2.98\cdot10^{-12}$ on $[-0.58, 0.58]\times[-2.3, 2.3]$ for an explicit rational $u_0$ (C0-SPEC \S\S19--20).
+Cauchy's estimate on discs of radius $0.08$ bounds $\tet^{(j)} - u_0^{(j)}$, $j\le 3$, on $[-\tfrac12,\tfrac12]$. The relations
+$\tet(s) = \log\tet(s+1)$ and $\tet(s) = \exp\tet(s-1)$, differentiated in interval arithmetic, carry the bounds to $[-1, 1]$.
+It certifies:
+\begin{enumerate}[label=(C\arabic*),nosep]
+\item $[-1,1]$, cut into $512$ cells, splits into three consecutive blocks: cells with $\tet'' < 0$, cells with $\tet''' > 0$, and cells with
+      $\tet'' > 0$; the last block covers $[0,1]$. So on $[-1,1]$, $\tet''$ has exactly one zero $c$, negative before and positive after,
+      and $c$ lies in the block of $\tet''' > 0$ cells, $[-0.5352, -0.5078]$ ($7$ cells).
+\item $L_c(w) := \tet''(w)\tet(w) - \tet'(w)^{2} \le -0.644 < 0$ on $[-1, 0]$ ($256$ cells).
+\end{enumerate}
+On $(-2,-1]$: differentiating $\tet(s) = \log\tet(s+1)$ twice gives $\tet''(s) = L_c(s+1)/\tet(s+1)^{2} < 0$ by (C2). On $[1,\infty)$:
+differentiating $\tet(s+1) = e^{\tet(s)}$ gives $\tet''(s+1) = e^{\tet(s)}(\tet''(s) + \tet'(s)^{2})$, which is positive whenever
+$\tet''(s) \ge 0$. By (C1) that holds on $[0,1]$, hence on $[1,2]$, and by induction on $[0,\infty)$.
+\end{proof}
+
+\begin{lemma}[the shape of $m$]\label{lem:shape-m}
+Let $B(y) = y\,\slog'(y)$ for $y > 0$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $B(\tet s) = 1/\tet'(s-1)$ for $s > -1$. Hence, by Lemma~\ref{lem:inflection}, $B$ is strictly increasing on $(0, y_B]$ and strictly
+      decreasing on $[y_B,\infty)$, where $y_B = \tet(c+1) = \hyB\ldots$ \vNum.
+\item $m'(y) = (B(2y) - B(y))/y$ for $y > 0$. Hence there is one $y^*\in(y_B/2, y_B)$ with $m' > 0$ on $(0, y^*)$ and $m' < 0$ on
+      $(y^*, \infty)$; so $m$ is strictly increasing on $(0, y^*]$ and strictly decreasing on $[y^*,\infty)$. Numerically
+      $y^* = \hystar\ldots$ \vNum.
+\item $\log 2 < y^* < 2$, and $m > m(2)$ on $(\log 2, 2)$, $m < m(2)$ on $(-\infty, \log 2)\cup(2,\infty)$.
+\end{enumerate}
+\vProof\ given Lemma~\ref{lem:inflection}
+\end{lemma}
+
+\begin{proof}
+(i) For $s > -1$, $\log\tet(s) = \tet(s-1)$; differentiating, $\tet'(s)/\tet(s) = \tet'(s-1)$. With $y = \tet(s)$,
+$\slog'(y) = 1/\tet'(s)$, so $B(y) = \tet(s)/\tet'(s) = 1/\tet'(s-1)$. By Lemma~\ref{lem:inflection}, $\tet'$ is strictly decreasing on
+$(-2, c]$ and strictly increasing on $[c,\infty)$, so $s\mapsto 1/\tet'(s-1)$ strictly increases on $(-1, c+1]$ and strictly decreases
+after. Composing with the increasing bijection $\slog\colon(0,\infty)\to(-1,\infty)$ gives the claim.
+
+(ii) $m'(y) = 2\slog'(2y) - \slog'(y) = (B(2y) - B(y))/y$. If $2y \le y_B$, both $y < 2y$ lie on the increasing branch, so $m'(y) > 0$. If
+$y \ge y_B$, both lie on the decreasing branch, so $m'(y) < 0$. On $(y_B/2, y_B)$ the function $B(2y) - B(y)$ is strictly decreasing
+($B(2y)$ decreases, $B(y)$ increases). It is positive at $y_B/2$ and negative at $y_B$, so it has exactly one zero $y^*$ there,
+is positive before it and negative after it.
+
+(iii) If $y^* \le \log 2$, then $m$ would be strictly decreasing on $[\log 2, 2]$; if $y^* \ge 2$, strictly increasing there. Either
+contradicts $m(\log 2) = m(2)$ (Lemma~\ref{lem:free}), so $\log 2 < y^* < 2$. On $(\log 2, y^*]$, $m > m(\log 2) = m(2)$; on $[y^*, 2)$, $m > m(2)$.
+On $(0,\log 2)$, $m < m(\log 2) = m(2)$, and on $(2,\infty)$, $m < m(2)$. For $y\le 0$, $m(y)\le 0 < m(2)$ by Lemma~\ref{lem:free}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:collapse}]
+By Lemma~\ref{lem:reduction}, $H_{1+t}(2,2) - 4$ has the sign of $m(y_t) - m(2)$, because $\tet$ is increasing. As $t$ runs through
+$(0,1)$, $y_t$ runs through $(\log 2, 2)$, where $m > m(2)$ (Lemma~\ref{lem:shape-m}(iii)): there $H_n(2,2) > 4$. For $t < 0$, $y_t > 2$; for
+$1 < t < 2 + \sigma$, $y_t < \log 2$. In both cases $m(y_t) < m(2)$, so $H_n(2,2) < 4$. Equality holds only at $y_t\in\{\log 2, 2\}$,
+that is at $t\in\{0,1\}$.
+\end{proof}
+
+\begin{remark}
+The integer ranks at which $H_n(2,2)$ is defined are $n \le 3$. Besides $H_1 = H_2 = 4$, they give $H_3(2,2) = e^{(\log 2)^{2}} < 4$ and
+$H_0(2,2) = 2 + \log 2 < 4$, as the theorem says. The maximum of $n\mapsto H_n(2,2)$ on $(1,2)$ is $\hHfamilymax\ldots$ at
+$n\approx 1 + \hHfamilyargmax$ (Figure~\ref{fig:rank}) \vNum. The only certified input is Lemma~\ref{lem:inflection}, and it inherits the
+status of the certified evaluator: the evaluator's existence lemma has been read by machines, and the $H = 2$ transfer
+(C0-SPEC \S19.4) is still unread.
+\end{remark}
+
+\subsection{The coincidence function}\label{sec:G}
+
+Theorem~\ref{thm:collapse} gives the zeros and signs. Differentiating the reduction gives more: the zeros are simple,
+$G'$ has closed forms there, and the end values are exact.
+
+\begin{novel}[, lit.\ unchecked]
+\begin{theorem}[the coincidence function]\label{thm:G}
+Let $G(z) = H_z(2,2) - 4$ in Kneser's family. Its domain is the interval $D = (-\infty, 3+\sigma)$, which is connected, and $G$ is
+real-analytic on $D$. With $B(y) = y\,\slog'(y)$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $G$ has exactly two zeros, $z = 1$ and $z = 2$, and both are simple:
+      \[
+        G'(1) = \frac{4}{B(4)} - \frac{4}{B(2)} > 0, \qquad\qquad G'(2) = \frac{4}{B(4)} - \frac{8}{B(2)} < 0 ;
+      \]
+      numerically $B(2) = \hBtwo\ldots$, $B(4) = \hBfour\ldots$, $G'(1) = \hGpone\ldots$, $G'(2) = \hGptwo\ldots$ \vNum.
+\item On the components of $D\setminus\{1,2\}$:
+      \[
+        \begin{array}{lll}
+          z < 1: & -2 < G(z) < 0, & G(z)\to -2 \ (z\to-\infty);\\
+          1 < z < 2: & 0 < G(z) \le G(z^*); & \\
+          2 < z < 2+\sigma: & -2 < G(z) < 0; & \\
+          z = 2+\sigma: & G(z) = -2 \text{ exactly}; & \\
+          2+\sigma < z < 3+\sigma: & \log 2 - 4 < G(z) < -2, & G(z)\to -2 \ (z\to 3+\sigma).
+        \end{array}
+      \]
+\item $G$ is strictly increasing on $(-\infty, z^*]$ and strictly decreasing on $[z^*, 2+\sigma]$, where
+      $z^* = 1 + \sigma - \slog y^*\in(1,2)$. Numerically $z^* = \hzstar\ldots$ and $G(z^*) = \hGmax\ldots$ \vNum.
+\end{enumerate}
+\vProof\ from Lemma~\ref{lem:inflection} \vCert
+\end{theorem}
+\end{novel}
+
+\begin{proof}
+Write $t = z - 1$ and $y = y_t$. By Lemma~\ref{lem:reduction}, $G(z) = \tet\bigl(\sigma + m(y_t)\bigr) - 4$ on $D$, a composition of
+real-analytic functions, since $y_t = \tet(\sigma - t)$ and $\sigma + m(y_t) > -2$. Note $\tet(\sigma) - 4 = -2$.
+
+(ii) For $y > 0$, $m(y) > 0$. If moreover $y\notin[\log 2, 2]$, then $m(y) < m(2)$ (Lemma~\ref{lem:shape-m}(iii)). So for $z < 1$ or
+$2 < z < 2+\sigma$ (that is, $y_t > 2$ or $0 < y_t < \log 2$) we get $\sigma < \sigma + m(y_t) < \slog 4$, and $-2 < G < 0$. At
+$z = 2+\sigma$, $y_t = 0$, $m(0) = 0$, so $G = -2$. For $2+\sigma < z < 3+\sigma$, $y_t < 0$. With $u = e^{y_t}\in(0,1)$ and
+$\slog x = \slog(e^{x}) - 1$, $m(y_t) = \slog(u^{2}) - \slog(u)$. This lies in $(-1, 0)$, because $u^{2} < u$, $\slog(u^{2}) > \slog 0 = -1$ and
+$\slog u < \slog 1 = 0$. So $\sigma - 1 < \sigma + m < \sigma$, and $\log 2 - 4 = \tet(\sigma-1) - 4 < G < -2$.
+
+Ends. As $z\to 3+\sigma$, $u\to 0$ and $m(y_t) = \slog(u^{2}) - \slog(u)\to 0$, so $G\to -2$. As $z\to-\infty$, $y_t\to\infty$, and
+\[
+  0 < m(y) = \int_{y}^{2y}\frac{B(v)}{v}\,dv \le \log 2\,\sup_{v\ge y}B(v)\to 0 ,
+\]
+since $B(\tet s) = 1/\tet'(s-1)$ (Lemma~\ref{lem:shape-m}(i)) and $\tet'\to\infty$: from $\tet'(s+1) = \tet'(s)\,\tet(s+1)$, with
+$\tet(s+1)\to\infty$. So $G\to -2$.
+
+(iii) and (i). By the chain rule, for $z < 2+\sigma$ (so $y_t > 0$),
+\[
+  G'(z) = -\,\tet'\bigl(\sigma + m(y_t)\bigr)\, m'(y_t)\,\tet'(\sigma - t) ,
+\]
+and the first and last factors are positive. By Lemma~\ref{lem:shape-m}(ii), $m'(y_t)$ is negative for $y_t > y^*$ (that is,
+$z < z^*$) and positive for $0 < y_t < y^*$ (that is, $z^* < z < 2+\sigma$). This gives (iii), and $z^*\in(1,2)$ because
+$y^*\in(\log 2, 2)$. Theorem~\ref{thm:collapse} gives the zeros; since $1 < z^* < 2$, $G'(1) > 0 > G'(2)$, so both zeros are simple.
+
+The closed forms come from $\slog'(y) = B(y)/y$, $\tet'(\slog y) = y/B(y)$ and $B(\log x) = (\log x)\,B(x)$. The last holds because
+$\slog(\log x) = \slog x - 1$ gives $\slog'(\log x) = x\,\slog'(x)$. At $z = 1$: $y = 2$, $\tet'(\slog 4) = 4/B(4)$,
+$\tet'(\sigma) = 2/B(2)$, $m'(2) = (B(4)-B(2))/2$. At $z = 2$: $y = \log 2$, $\tet'(\sigma + m(\log 2)) = 4/B(4)$,
+$\tet'(\sigma - 1) = \tet'(\sigma)/\tet(\sigma) = 1/B(2)$, and $m'(\log 2) = (B(\log 4) - B(\log 2))/\log 2 = 2B(4) - B(2)$. Substituting:
+\[
+  G'(1) = -\frac{4}{B(4)}\cdot\frac{B(4)-B(2)}{2}\cdot\frac{2}{B(2)}, \qquad
+  G'(2) = -\frac{4}{B(4)}\bigl(2B(4) - B(2)\bigr)\frac{1}{B(2)} ,
+\]
+which are the stated forms.
+\end{proof}
+
+\begin{remark}
+In terms of $B$, simplicity says $\tfrac12 B(2) < B(4) < B(2)$: the doubling density $B$ drops between $y = 2$ and $y = 4$, but by
+less than half. Both inequalities follow from the single inflection point of $\tet$ through Lemma~\ref{lem:shape-m}. The finite-difference
+derivatives of $G$ agree with the closed forms to about $10^{-10}$ \vNum. The domain $D$ is a single interval. $G$ is not defined for
+$z\ge 3+\sigma$, because $2$ then lies below the floor $\tet(z-3)$ of $H_z$.
+\end{remark}
+
+The theorem is a property of Kneser's choice, not of the conjugation ladder.
+
+\begin{proposition}[other choices can collapse]\label{prop:collapse-choice}
+Let $p = \log\log 2 = -0.3665\ldots$ and $q = \log\log 4 = 0.3266\ldots$. For every $a\in(\log q, p)$, there is a $C^\infty$ half-iterate
+$f$ of $\exp$ with floor $a$ (for instance $a = \log\kappa(0)$) whose midpoint operation satisfies $2\op_f 2 = 4$. \vProof
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:dual}, $2\op_f 2 = 4$ iff $f(4) = f(2)^{2}$ iff $f(\log 4) = 2f(\log 2)$, using $f(x) = e^{f(\log x)}$. Since
+$f(x) = e^{f^{-1}(x)}$, this is $f^{-1}(\log 4) = \log 2 + f^{-1}(\log 2)$. Let $h = f|_{[a,0]}\colon[a,0]\to[0,e^{a}]$ be the initial
+function (Proposition~\ref{prop:howmany}). The orbit of $a$ is $a, 0, e^{a}, 1, e^{e^{a}}, \ldots$, and $f$ maps $[0,e^{a}]$ onto $[e^{a},1]$ by
+$\exp\circ h^{-1}$ and $[e^{a},1]$ onto $[1,e^{e^{a}}]$ by $\exp\circ h\circ\log$. The hypothesis on $a$ gives $\log 2\in(e^{a}, 1)$ and
+$\log 4\in(1, e^{e^{a}})$. So
+$f^{-1}(\log 2) = h(p)$ and $f^{-1}(\log 4) = \exp h^{-1}(q)$, and the condition reads
+\[
+  h(p) = e^{r} - \log 2, \qquad r := h^{-1}(q) .
+\]
+Pick any $r\in(p, 0)$. Then $0 = e^{p} - \log 2 < e^{r} - \log 2 < 1 - \log 2 < q < e^{a}$, so the two points $(p, e^{r}-\log 2)$ and $(r, q)$
+are increasing in both coordinates and lie inside $(a,0)\times(0,e^{a})$. Take a $C^\infty$ initial function $h_0$ with floor $a$ (it exists
+by~\cite{hexp}, Proposition~14.1(iv)). Let $\varphi$ be an increasing $C^\infty$ diffeomorphism of $[a,0]$, equal to the identity near $a$ and $0$,
+with $\varphi(p) = h_0^{-1}(e^{r}-\log 2)$ and $\varphi(r) = h_0^{-1}(q)$. Then $h = h_0\circ\varphi$ has the jets of $h_0$ at both ends, so it
+extends to a $C^\infty$ half-iterate, and it passes through both points.
+\end{proof}
+
+So a proof of ``$H_n(2,2)\neq 4$ for non-integer $n$'' must use something specific to the chosen semiflow. For Kneser's it is the
+single inflection point of $\tet$. Real-analyticity is not enough: the next theorem shows that real-analytic midpoint operations
+take every value that continuous ones do, $4$ included.
+
+\begin{theorem}[the value of $2\op2$ over all midpoint operations]\label{thm:all-values}
+Let $\sigma = \slog 2$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item For every midpoint operation, with half-iterate $f$ and $c = f^{-1}(2)$: $\log 2 < c < 2$ and $2 < 2\op_f 2 < e^{2}$.
+      More precisely, $2\op_f 2 < e$ if $c < 1$, $2\op_f 2 = e$ if $c = 1$, and $2\op_f2 > e$ if $c > 1$.
+\item Every $v\in(2, e^{2})$ equals $2\op_f 2$ for a \emph{real-analytic} half-iterate $f$. One can take $f = \Ach^{-1}\circ(\Ach + \tfrac12)$
+      with $\Ach = g\circ\slog$, $g = \id+\theta$, where $\theta$ is real-analytic, $1$-periodic and satisfies $\theta' > -1$. In particular there
+      are real-analytic midpoint operations with $2\op 2 = 4$.
+\item For such an $\Ach$, the semiflow $\Flow_t = \Ach^{-1}\circ(\Ach + t)$ gives a ladder $H_{1+t}$ that is real-analytic in $(t,x,y)$, with
+      $H_1 = +$ and $H_2 = \times$. If $2\op 2 = 4$, then $H_{3/2}(2,2) = 4$. Its coincidence function $H_z(2,2) - 4$ then vanishes at
+      $z = 1, \tfrac32, 2$.
+\end{enumerate}
+\vProof
+\end{theorem}
+
+So Theorem~\ref{thm:collapse} and the two-zero count of Theorem~\ref{thm:G} are properties of Kneser's semiflow. No regularity class,
+real-analytic included, gives them. Kneser's own value is $c = \kappa^{-1}(2) > 1$, since $\kappa(1) = e^{\kappa(0)} = \hekone < 2$, and
+$2\op2 = \hHtwotwo\in(e, e^{2})$, as (i) requires.
+
+\begin{proof}
+(i) A half-iterate satisfies $f(x) > x$: otherwise $e^{x} = f(f(x)) \le f(x)\le x$. Then $c < f(c) = 2$, and $2 < f(2) = e^{c}$, so
+$c > \log 2$. By~\eqref{eq:dual}, $2\op_f 2 = f(2c)$. If $c < 1$, then $c < 2c < 2$ and so $2 = f(c) < f(2c) < f(2) = e^{c} < e$. If $c = 1$,
+then $f(2) = f(f(1)) = e$. If $c > 1$, then $2 < 2c < e^{c}$, because $e^{c} - 2c \ge 2 - 2\log 2 > 0$. So $e < e^{c} = f(2) < f(2c) <
+f(e^{c}) = e^{f(c)} = e^{2}$.
+
+(ii) \emph{Step 1: a continuous example.}
+\begin{itemize}[nosep]
+\item Fix $v\in(2,e^{2})$. Choose $c$ as follows: $c\in(\log v, 1)$ if $v < e$; $c = 1$ if $v = e$; $c\in(1,\log v)$ if $v > e$.
+\item Put $w = \slog c$, $z = \slog 2c$ and $S = \slog v$. Recall $\slog e^{x} = \slog x + 1$.
+\item If $c < 1$, the chain $c < 2c < 2 < v < e^{c}$ gives $w < z < \sigma < S < w+1$. Let $k\colon[w,\sigma]\to[\sigma,w+1]$ be the
+      increasing piecewise-linear homeomorphism with $k(z) = S$.
+\item If $c > 1$, the chains $2 < 2c < e^{c}$ and $c < \log v < 2$ give $w < S - 1 < \sigma < z < w+1$. Take $k$ piecewise-linear with
+      $k(S-1) = z$.
+\item If $c = 1$, take $k$ affine.
+\end{itemize}
+Define $R = k$ on $[w,\sigma]$ and $R = k^{-1} + 1$ on $[\sigma, w+1]$, and extend by $R(s+n) = R(s) + n$. The two pieces agree at $\sigma$
+and at $w+1$, so $R$ is an increasing homeomorphism of $\R$. For $s\in[w,\sigma]$, $R(R(s)) = k^{-1}(k(s)) + 1 = s+1$; for
+$s\in[\sigma,w+1]$, $R(R(s)) = k(k^{-1}(s)) + 1 = s + 1$. So $R\circ R = T_1$, and therefore $R(s) > s$. Hence
+$f_R = \tet\circ R\circ\slog$ maps $\R$ into $\R$ and is a continuous increasing half-iterate:
+$f_R\circ f_R = \tet\circ T_1\circ\slog = \exp$. By construction $R(w) = \sigma$ and $R(z) = S$. (When $c > 1$:
+$R(z) = k^{-1}(z) + 1 = S$.) So $f_R(c) = 2$ and $f_R(2c) = v$, that is, $2\op_{f_R}2 = v$.
+
+\emph{Step 2: $R$ is a conjugate of $T_{1/2}$.} Let $g$ be the affine map of $[w,\sigma]$ onto $[0,\tfrac12]$. Put
+$g(s) = g(k^{-1}(s)) + \tfrac12$ on $[\sigma, w+1]$ and $g(s+n) = g(s) + n$. This is an increasing homeomorphism with $g\circ T_1 = T_1\circ g$
+and $g\circ R = T_{1/2}\circ g$. (On $[w,\sigma]$ this is the definition. On $[\sigma,w+1]$, write $s = R(u)$; then
+$g(R(s)) = g(u+1) = g(u) + 1 = g(s) + \tfrac12$.)
+
+\emph{Step 3: smoothing.} Let $\rho_n(t) = \frac{n}{\sqrt{2\pi}}e^{-n^{2}t^{2}/2}$ and $g_n = g*\rho_n$. Then:
+\begin{itemize}[nosep]
+\item $g_n$ is real-analytic (indeed entire) and $g_n(s+1) = g_n(s)+1$.
+\item $g_n'(s) = \int\rho_n(s-u)\,dg(u) > 0$, because $dg$ is a positive measure charging every interval.
+\item $g_n\to g$ uniformly on $\R$, because $g - \id$ is continuous and periodic. Hence $g_n^{-1}\to g^{-1}$ uniformly.
+\end{itemize}
+So $\theta_n = g_n - \id$ is real-analytic and $1$-periodic, with $\theta_n' > -1$. Next, $R_n = g_n^{-1}\circ T_{1/2}\circ g_n$ is
+real-analytic, $R_n\circ R_n = T_1$, and $R_n\to R$ uniformly. Moreover $f_n = \tet\circ R_n\circ\slog$ equals
+$\Ach_n^{-1}\circ(\Ach_n + \frac12)$ with $\Ach_n = g_n\circ\slog$, and is a real-analytic half-iterate. Since $f_n^{-1} = \tet\circ(R_n - 1)\circ\slog$,
+\[
+  2\op_{f_n}2 = \tet\Bigl(R_n\bigl(\slog\bigl(2\tet(R_n(\sigma) - 1)\bigr)\bigr)\Bigr)\ \longrightarrow\ 2\op_{f_R}2 = v ,
+\]
+by uniform convergence of $R_n$ and continuity of $R$, $\tet$ and $\slog$.
+
+\emph{Step 4: connectedness.} The set $\Theta$ of real-analytic $1$-periodic $\theta$ with $\theta' > -1$ is convex. Write $V(\theta)$ for the
+value of $2\op2$ given by $\theta$. Along a segment $\theta_\lambda = (1-\lambda)\theta_0 + \lambda\theta_1$, the map
+$g_\lambda = \id + \theta_\lambda$ is jointly continuous in $(\lambda,s)$ and strictly increasing in $s$. So $g_\lambda^{-1}$ is jointly continuous,
+and $\lambda\mapsto V(\theta_\lambda)$ is continuous. Hence $V(\Theta)$ is an interval. By (i) it lies in $(2,e^{2})$. By Steps~1--3 every
+point of $(2,e^{2})$ is a limit of points of $V(\Theta)$. So $V(\Theta) = (2,e^{2})$.
+
+(iii) Subtracting a constant from $\Ach$ normalises $\Ach(0) = -1$ and changes no $\Flow_t$. Now $\Ach = g\circ\slog$ is a real-analytic Abel function with
+$\Ach' > 0$, and $\Ach^{-1}\circ(\Ach + 1) = \tet\circ g^{-1}\circ(g + 1)\circ\slog = \exp$ because $g$ commutes with $T_1$. The proof of
+Theorem~\ref{thm:kneser-op}(iii) uses only these two facts, so it applies with $\Ach$ in place of $\slog$. The ladder's $H_{3/2}$ is
+$\op_f$ with $f = \Flow_{1/2}$.
+\end{proof}
+
+\begin{example}[one harmonic is enough]\label{ex:one-harmonic}
+Take $\theta(s) = \varepsilon\sin 2\pi s$ with $0\le\varepsilon < 1/(2\pi)$. Then $\theta$ vanishes at the half-integers, so $f(0) = \kappa(0)$
+and the floor is Kneser's. The value $2\op 2$ falls from $\hHtwotwo$ at $\varepsilon = 0$ to $\hgVfive$ at $\varepsilon = 0.05$. It equals
+$4$ at $\varepsilon = \hgeps$, where $c = f^{-1}(2) = \hgc$. There $f\circ f = \exp$ holds to $\hgfe$ (relative) and $2\op 2 - 4$ to
+$\hgcheck$ \vNum. By the intermediate value theorem, the crossing exists given Kneser's value $> 4$ (Theorem~\ref{thm:collapse}) and the
+single computed value $\hgVfive < 4$. Theorem~\ref{thm:all-values} proves existence without any computation.
+\end{example}
+
+% ============================================================================
+\section{Where the Stokes data are}\label{sec:stokes}
+
+\subsection{The June route and why it failed}\label{sec:bridge}
+
+In June uniqueness was to come from resurgence: among strictly monotone half-iterates, the resurgent one is unique (gap P6,
+conjecture CH3). In July the predicate \code{Resurgent} was made concrete: it asserts that at every base point the
+Taylor (Borel) series converges on a disc of one fixed radius and recovers the function, with finite ray Stokes data
+(\code{resurgent\_iff\_borel} \vLean). The uniqueness proof was split into a rigidity half, proved in Lean against the
+explicit Abel chart \code{height} (\code{canonical\_halfExp\_unique\_height}), and a bridge
+\begin{center}
+  \code{ResurgentImpliesCanonical}: every resurgent half-iterate is the $\tfrac12$-translation in the chart \code{height}.
+\end{center}
+On 17 July the bridge was found false or vacuous. The half-iterate it calls canonical is $f_{\mathrm h}$ of
+Remark~\ref{rem:gauge}(c), which is $C^{1}$ but not $C^{2}$, hence not resurgent. So if some half-iterate is resurgent the bridge is
+false, and if none is it is vacuous. Also no half-iterate is uniformly Gevrey-1 (\code{no\_halfExp\_gevrey1} \vLean). The
+route was retired on 31 July. Two things survived from it: the selecting object must be an \emph{Abel chart}, chosen
+before the half-iterate, and the obstruction is a \emph{1-periodic dressing}.
+
+\subsection{Koenigs at $L$ does not give a real operation}\label{sec:koenigs-fails}
+
+The June explicit formula took the Koenigs function $\sigma$ of $\log$ at $L$ and set $\varphi = \sigma^{-1}(\sqrt{L}\,\sigma)$. The two
+regular half-iterates at $L$,
+$g_b(z) = \lim_n\exp^{\circ n}(L + b(\log^{\circ n}z - L))$ with $b^{2} = L$, exist on $\Hh$. Certified disc arithmetic gives
+$g_{\sqrt L}(\tfrac12 + i0)\in D(0.9930391928 + 0.1311428457\,i, 10^{-9})$ and
+$g_{-\sqrt L}(\tfrac12 + i0)\in D(-3.7248575100 + 9.9834248388\,i, 10^{-9})$ (\cite{hexp}, \S13) \vCert. Neither is real, so
+neither gives a midpoint operation. In Lean the Poincaré chart $\psi(e^{L\,\cdot})$ is a genuine Abel inverse, but it is
+$2\pi i/L$-periodic with $\Im(2\pi i/L) > 0$ and therefore never injective on an end (tenth catch, 2 August \vLean). Any chart that
+works must be the regular one \emph{dressed} by a non-constant $1$-periodic function. That function is invisible at every
+order of the expansion at $L$, since each $e^{nLu}$ is itself periodic. The record's 2 August note already called it ``a Stokes
+quantity''.
+
+\subsection{The correct form: a one-sided Fourier condition at $L$}\label{sec:onesided}
+
+Let $s(z) = \log\Koe_L(z)/L$ be the regular (multivalued) Abel function at $L$: $\Koe_L(e^{z}) = L\Koe_L(z)$ gives $s(e^{z}) = s(z)+1$.
+Near $L$ every holomorphic Abel function has the form $\Ach = s + p(s)$ with $p$ $1$-periodic. Condition (T3) says that $p$ stays
+bounded as $z\to L$, that is, as $\Im s\to+\infty$ in the relevant sheet. A bounded $1$-periodic holomorphic function on an upper
+half-plane has only non-negative frequencies (this is the mechanism of Trappmann and Kouznetsov~\cite{trappmann2009}) \vLit:
+\begin{equation}\label{eq:onesided}
+  \Ach = s + \sum_{n\ge0} c_n\,e^{2\pi i n s} .
+\end{equation}
+Equivalently, Kneser's superexponential is the regular superfunction at $L$ with a dressing holomorphic at $q = 0$:
+\begin{equation}\label{eq:Pi}
+  \tet(w) = P\bigl(e^{Lw}\,\Pi(e^{2\pi i w})\bigr), \qquad P = \Koe_L^{-1}\ \text{(entire)}, \qquad \Pi(0) = 1.71765 - 2.38451\,i ,
+\end{equation}
+(\cite{hexp}, Theorem~13.4; record \code{plan/KNESER-SERIES.md}) \vProof\ (the form, given the construction), \vNum\ ($\Pi(0)$).
+Read as Stokes data, (T3) is the statement that \emph{no exponentially growing mode $e^{-2\pi i n s}$, $n > 0$, appears towards $L$}.
+By reality the same holds towards $\bar L$ with conjugate coefficients. The non-zero coefficients $c_n$, $n\ge1$, are forced: if all
+vanished, $\tet$ would be a regular superfunction at $L$, which is not real. They are the \emph{connection data} between the two
+regular coordinates at $L$ and at $\bar L$, and the real line is where the two regimes meet. This is the precise analogue of a
+Stokes phenomenon (one function, two asymptotic regimes, a computable jump between them), with the fixed points in the role
+of the sectors.
+
+\begin{proposition}[the Stokes data that $H_{3/2}$ sees]\label{prop:oddstokes}
+$H^{\mathrm K}_{3/2}$ depends on the dressing only through its odd harmonics (Proposition~\ref{prop:gauge}): in~\eqref{eq:Pi}, only the
+odd part of $\log\Pi$ enters $\kappa$. Its first coefficient is $\theta_1 = -0.0038 + 0.0906\,i$ (record,
+\code{kneser\_theta1}) \vNum. In the half-turn picture (\cite{hexp}, Theorem~13.4), $\kappa$ is the lift of the unique conformal
+involution of Kneser's quotient domain $V$ fixing $0$, so the full Kneser family $H^{\mathrm K}_{1+t}$ is the lift of the rotation
+group of $V$. \vProof\ (given the construction)
+\end{proposition}
+
+So the June intuition was right in kind. The canonical $H_{3/2}$ is selected by a condition on Stokes-type data, and those data
+are non-trivial and computable. It was wrong about where the condition lives (at the complex fixed point, not in a real Borel
+transform) and about its form (a one-sided Fourier condition on a dressing, not a value of a Stokes constant).
+
+\subsection{Where Borel summation does apply: Szekeres's operation}\label{sec:szekeres}
+
+There is a place where a divergent series and its Borel sum genuinely produce a half-iterate of $\exp$: Szekeres's
+construction~\cite{szekeres1958,morrisszekeres1961}. The map $e^{u}-1$ has a parabolic fixed point at $0$. Its Fatou coordinate on
+the positive axis has the divergent asymptotic expansion $-2/u + \tfrac13\log u + \cdots$. The Fatou coordinates of a simple parabolic
+germ are Borel sums of a resurgent formal series, and their Stokes constants are the coefficients of the Écalle--Voronin
+horn map~\cite{ecalle1981,voronin1981,dudkosauzin2014} \vLit. Walker's conjugacy $h$, with $h(e^{x}) = e^{h(x)}-1$~\cite{walker1991}, transports
+this to $\exp$ near $+\infty$. The result is Szekeres's Abel function $\Ach_{\mathrm S} = A\circ h\circ\exp$ and its half-iterate $\psi_{\mathrm S}$.
+
+If the June conjecture CH3 (``the median Borel sum selects a unique one'') is given a definite meaning, this is the meaning the
+record supports, and it selects $H^{\mathrm S}_{3/2}$, not Kneser's:
+\[
+  \psi_{\mathrm S}(0) = \hpsiSzero\ldots, \qquad \psi_{\mathrm S}(0) - \kappa(0) = \hpsiSgap \quad\text{\vNum}.
+\]
+
+\begin{table}[ht]\centering\small
+\hszektable
+\caption{Kneser's, Szekeres's and the height-canonical midpoint operation \vNum. Szekeres's values come from the record's
+implementation of $\Ach_{\mathrm S}$, checked there against Finch's constants to about 27 digits~\cite{finch2025}; here
+$\psi_{\mathrm S}(\psi_{\mathrm S}(0)) = 1$ to $2\cdot10^{-25}$. Along the diagonal $x\in[0.2,4]$ the difference
+$H^{\mathrm S}_{3/2} - H^{\mathrm K}_{3/2}$ changes sign several times and reaches $\hszekdiagmax$ in absolute value.}\label{tab:szekeres}
+\end{table}
+
+The two operations agree to two or three digits and no further (Table~\ref{tab:szekeres}). Szekeres's choice is made by real
+behaviour at $+\infty$ and is therefore not equivariant (Proposition~\ref{prop:noreal}(ii)). That is why the programme's rule
+is Kneser's.
+
+\subsection{The constant $2\pi/\log 2$}\label{sec:log2}
+
+The drafts' Theorem~14 gave a leading Stokes constant $C_1 = 2\pi/\log 2$ ``by a Wronskian computation'' for the
+addition-to-multiplication transition, and conjecture CH2 extended it to $C_m = 2\pi m/\log 2$. The verification report of 18 June
+marked these \emph{unearned}: no formal series was specified, no Borel transform was computed, and the only computation in that
+part of the record did not touch resurgence at all. Two further reasons rule the constant out. The construction~\eqref{eq:H15} is
+over $\exp$; the base $2$ entered the drafts only through base-$2$ Abel sections of a different, rank-tower construction. And the
+Stokes-type data that do exist (\S\ref{sec:onesided}) are the complex numbers $c_n$ of~\eqref{eq:onesided}, not real multiples of $2\pi$. The
+claim is withdrawn, and nothing in the present account depends on it.
+
+\begin{remark}[a June condition that was the right kind]
+The drafts' ``Schröder regularity'' (C7): $e^{2\pi i\alpha}$ holomorphic on the upper half-plane with modulus at most $1$. This is the
+right \emph{kind} of condition. Kneser's Abel function satisfies $e^{2\pi i\Ach} = \Phi\circ h$ with $\Phi$ the Riemann map of the
+quotient domain onto the unit disc (\cite{hexp}, Theorem~13.4). In June it was attached to base-$2$ sections of a rank tower and
+supported by an unproved Herglotz step. It is not used here.
+\end{remark}
+
+% ============================================================================
+\section{What is established and what is missing}\label{sec:status}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.55\textwidth}p{0.38\textwidth}@{}}
+\toprule
+statement & status \\ \midrule
+$H_{3/2}$ $\Leftrightarrow$ half-iterate of $\exp$ (Theorem~\ref{thm:char}); structure, family, distributivity (Props.~\ref{prop:structure}, \ref{prop:family}) & \vProof; algebra of~\eqref{eq:H15} \vLean \\
+the freedom: one increasing function on $[a,0]$; $H_{3/2}$ sees odd gauge harmonics (Props.~\ref{prop:howmany}, \ref{prop:gauge}) & \vProof \\
+no real condition selects (Prop.~\ref{prop:noreal}) & \vProof, \vLit \\
+existence of $\kappa$, analyticity, Kneser's semiflow (Thm.~\ref{thm:kneser-op}(i)) & \vLean \\
+$H^{\mathrm K}_{3/2}$ real-analytic group law, the family real-analytic (Thm.~\ref{thm:kneser-op}(ii)--(iii)) & \vProof \\
+selection S1, S3 for $\exp$ (Thm.~\ref{thm:canonical}) & \vLean \\
+selection S2 for $\exp$ (uniqueness across regions) & \vHand \\
+comparison with $+$, $\times$ (Thm.~\ref{thm:compare}) & \vProof \\
+the regions of Prop.~\ref{prop:regions}, the values, Figure~\ref{fig:regions} & \vNum \\
+$H_n(2,2) = 4$ only at $n = 1, 2$, both zeros simple; signs and end values of $G$ (Thms.~\ref{thm:collapse}, \ref{thm:G}) & \vProof; one input (one inflection of $\tet$) \vCert \\
+other $C^\infty$ midpoint operations can have $2\op2 = 4$ (Prop.~\ref{prop:collapse-choice}) & \vProof \\
+$2\op2$ fills $(2,e^{2})$ over continuous \emph{and} over real-analytic midpoint operations; analytic ladders with $H_{3/2}(2,2) = 4$ (Thm.~\ref{thm:all-values}) & \vProof; example \vNum \\
+the dressing~\eqref{eq:Pi}, odd-harmonic dependence, half-turn & \vProof\ given the construction; numbers \vNum \\
+Szekeres's $H^{\mathrm S}_{3/2}\neq H^{\mathrm K}_{3/2}$ & \vNum; Borel-sum reading \vLit \\
+Koenigs-at-$L$ formula, resurgence bridge, $C_m = 2\pi m/\log 2$, collapse at $(2,2)$ & \vFalse \\
+\bottomrule
+\end{tabular}
+\caption{Status of the statements about $H_{3/2}$.}\label{tab:status}
+\end{table}
+
+\subsection{Missing}
+
+\begin{problem}[the human reading]\label{prob:reading}
+Read the hand clause S2 of the Selection Theorem for $\exp$ (register FZ4: the uniqueness argument across regions, the accessibility
+section of \code{second-pair}, \code{selection-dw} \S2, \code{exponent-forced}). This is cheap and needs a person. Until it is done,
+``$H^{\mathrm K}_{3/2}$ is canonical'' rests on a machine-read hand proof. \vOpen
+\end{problem}
+
+\begin{problem}[certified values]\label{prob:cert}
+Certify $H^{\mathrm K}_{3/2}$ at the points of Table~\ref{tab:values} and the zeros $w_\pm$ of $D_\kappa$, so that
+Proposition~\ref{prop:regions} becomes a theorem. The inputs exist: $\kappa_0,\dots,\kappa_{12}$ are certified to $\pm1.6\cdot10^{-11}$
+and the certified evaluator of $\tet$ has $\sup\abs\varphi\le1.73\cdot10^{-12}$ (\cite{hexp}, Theorem~11.2). What is missing is
+interval propagation through $\kappa^{-1} = \log\kappa$ and through the functional equation, and a proof that $D_\kappa$ has no other
+zeros (for large $\abs w$ this follows from the asymptotics; on a compact interval it is a certified sign check). \vOpen
+\end{problem}
+
+\begin{problem}[an intrinsic characterisation]\label{prob:intrinsic}
+Characterise $H^{\mathrm K}_{3/2}$ by properties of the operation itself, without an Abel function. For instance: is it the only
+midpoint operation for which $\kappa$ extends holomorphically to the disc $\abs z < \abs L$? A gauge $\Ach + \theta\circ\Ach$ with
+$\theta$ odd-harmonic and entire appears to create critical points of the Abel function inside that disc, since Kneser's $\Ach$ takes
+values of arbitrarily large imaginary part near $L$. If that can be made rigorous, it is a selection by the half-iterate's own
+radius of convergence. \vOpen
+\end{problem}
+
+\begin{problem}[Szekeres's operation]\label{prob:szekeres}
+Is $H^{\mathrm S}_{3/2}$ real-analytic (equivalently, is Walker's conjugacy analytic)? Express the Kneser--Szekeres transition $p$
+of Remark~\ref{rem:gauge}(b) through the horn-map coefficients of $e^{u}-1$, as Li~\cite{li2026} does for $1 < b < e^{1/e}$. \vOpen
+\end{problem}
+
+\begin{problem}[the complex domain]\label{prob:complex}
+Determine the domain of holomorphy of $H^{\mathrm K}_{3/2}$ in $\C^{2}$ (Remark~\ref{rem:complex}); it is bounded by the preimages of
+the branch points of $\kappa$ under $(z,w)\mapsto\kappa^{-1}z + \kappa^{-1}w$ and by the singularities of $\kappa^{-1}$. \vOpen
+\end{problem}
+
+Out of scope, and not to be confused with the above: rank $3/2$ in the \emph{promotion} ladder (\S\ref{sec:readings};
+\cite{hyperops}, Problem~7.5, where the analogous question is posed at rank $7/2$), and the other June open problems (base-slope
+rigidity, the Volterra construction on the slab $[1,2]$, continuum primes), which do not bear on $H_{3/2}$ as defined here.
+
+% ============================================================================
+\section{Method}\label{sec:method}
+
+Every number is produced by \code{code/h15\_numerics.py}, which writes \code{values.tex}, \code{checks.txt} and the figures.
+$\tet$ is evaluated from its Taylor series at $0$ (140 coefficients, radius $2$, from the glued chart of the record,
+\code{plan/kneser\_series.npz}) on $[-\tfrac12,\tfrac12]$, and elsewhere by $\tet(s\pm1) = \exp^{\pm1}\tet(s)$. $\slog$ is computed by
+Newton's method after reduction to $[0,1]$. Then $\Flow_t = \tet(\slog+t)$ and $H_{1+t}$ are as in \S\ref{sec:family}. Checks \vNum:
+\begin{itemize}[nosep]
+\item $\kappa$ agrees with the independent series evaluator of~\cite{hexp} to $\hresid$ on $[-8,3]$; $\abs{\kappa(\kappa x) - e^{x}}/e^{x}\le\hfe$ there;
+\item $H_1 = +$ and $H_2 = \times$ to $\hplus$ and $\htimes$ (relative); the dual formula~\eqref{eq:dual} holds to $\hdual$;
+      associativity to $\hassoc$; distributivity of $H_{5/2}$ over $H_{3/2}$ and the recursion of Proposition~\ref{prop:family}(v) to $\hdistrib$.
+\end{itemize}
+Szekeres's half-iterate is computed in \code{mpmath} at 30 digits with the Abel function of the record's
+\code{szekeres\_walker\_dressing.py}, inverted by the secant method; run \code{h15\_numerics.py szekeres} (a few minutes).
+Nothing here is certified.
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+\end{document}

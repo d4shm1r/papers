@@ -1,0 +1,547 @@
+% ============================================================================
+%  g22.tex  —  The function G(x) = H_x(2,2) (2026-12-08)
+%  One function, every detail. Canonical ladder = Kneser's (Selection Theorem). Long proofs live in papers/h15.
+%  Numbers: code/g22_numerics.py writes values.tex, checks.txt, figures/*.pdf; no value below is typed by hand.
+%  Build:  python3 code/g22_numerics.py && (cd .. && ./build.sh g22)
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\definecolor{tagL}{rgb}{0.00,0.45,0.20}\definecolor{tagP}{rgb}{0.05,0.30,0.65}
+\definecolor{tagN}{rgb}{0.70,0.40,0.00}\definecolor{tagO}{rgb}{0.75,0.05,0.10}\definecolor{tagR}{rgb}{0.40,0.40,0.40}
+\definecolor{tagC}{rgb}{0.45,0.10,0.55}\definecolor{tagH}{rgb}{0.20,0.45,0.75}
+\newcommand{\tg}[2]{\textsf{\scriptsize\color{#1}[#2]}}
+\newcommand{\vLean}{\tg{tagL}{Lean}}
+\newcommand{\vProof}{\tg{tagP}{proof}}
+\newcommand{\vHand}{\tg{tagH}{hand, unread}}
+\newcommand{\vCert}{\tg{tagC}{cert}}
+\newcommand{\vNum}{\tg{tagN}{num}}
+\newcommand{\vOpen}{\tg{tagO}{open}}
+\newcommand{\op}{\oplus}
+\input{values}
+\input{certtable}
+\input{certextrema}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries The function $G(x) = H_x(2,2)$\\[4pt]
+       \large\normalfont\itshape Two plus two along the canonical hyperoperation ladder}
+\author{}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\fbox{\parbox{0.93\textwidth}{\small
+\textbf{What this is.} One function, described completely: $G(x) = H_x(2,2)$, the value of ``$2$ combined with $2$'' at rank $x$, for
+every real rank where it is defined. At $x = 1$ it is $2 + 2$, at $x = 2$ it is $2\times 2$, at $x = 3$ it is $e^{(\log 2)^{2}}$. In between,
+the ladder is the canonical one.
+
+\textbf{Standing convention.} $H_x$ is the \emph{canonical} ladder, the one built from Kneser's $\tet$ and $\slog$. It is selected by
+the Selection Theorem: S1 and S3 are in Lean; S2 is a hand proof, read by machines but not yet by a person~\cite{selectionreport}. This
+paper takes the selection as settled and does not revisit it. The only place where it matters is Remark~\ref{rem:only-canonical}.
+
+\textbf{Tags.} \vLean\ machine-checked; \vProof\ proved on paper (here or in~\cite{h15}); \vCert\ certified by interval arithmetic;
+\vNum\ computed, no certified bound; \vOpen\ open.}}
+\end{center}
+
+\tableofcontents
+
+% ============================================================================
+\section{The answer on one page}\label{sec:summary}
+
+Throughout, $\sigma = \slog 2 = \gsig\ldots$ and $c = \kappa^{-1}(2) = \gc\ldots$, where $\kappa$ is Kneser's half-exponential.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em,itemsep=2pt]
+\item \textbf{Formula.} $G(x) = \tet\bigl(x - 1 + \slog(2\tet(\sigma+1-x))\bigr)$. It is defined exactly for $x < 3+\sigma = \gsigthree\ldots$ and is
+      real-analytic there (\S\ref{sec:def}).
+\item \textbf{Integer ranks.} $G(n) = \exp^{n-1}\bigl(2\log^{n-1}2\bigr)$, so
+      $G(0) = 2 + \log 2$, $G(1) = G(2) = 4$, $G(3) = e^{(\log 2)^{2}} = \gGthree\ldots$ (\S\ref{sec:integers}).
+\item \textbf{Half-integer ranks.} $H_{k+1/2}$ is $H_k$ seen through $\kappa$, and $G(k+\tfrac12) = \kappa\bigl(H_k(c,c)\bigr)$. For example
+      $G(\tfrac32) = \kappa(2c) = \gHo\ldots$ (\S\ref{sec:half}).
+\item \textbf{The value $4$.} $G(x) = 4$ only at $x = 1$ and $x = 2$, both simple zeros of $G - 4$. $G > 4$ exactly on $(1,2)$
+      (\S\ref{sec:levels}).
+\item \textbf{The value $2$.} $G(x) = 2$ only at $x = 2+\sigma$, where $2$ is the identity element of $H_x$. $G > 2$ to the left of it
+      and $G < 2$ to the right (\S\ref{sec:levels}).
+\item \textbf{Shape.} $G$ rises from $2$ (at $-\infty$) to a single maximum $\gGstar$ at $x^{*} = \gzstar$, falls to a single minimum
+      $\gGss$ at $x^{**} = \gzss$, and climbs back to $2$ at the end $3+\sigma$. It has exactly two inflection points (\S\ref{sec:shape}).
+\item \textbf{Ends.} At $-\infty$, $G - 2$ decays like $\log 2\cdot\tet'(\sigma)/\tet'(\sigma - x)$, which is faster than any tower. At
+      $3+\sigma$, $G$ reaches $2$ with slope $2/B(2) = \gslope$ and continues analytically, but it is no longer $H_x(2,2)$
+      (\S\ref{sec:ends}).
+\end{enumerate}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\textwidth]{figures/G.pdf}
+\caption{$G(x) = H_x(2,2)$ on the canonical ladder. Red dots: $G(1) = G(2) = 4$ and $G(2+\sigma) = 2$. Squares: the half-integer ranks
+$-\tfrac32,\dots,\tfrac72$. Triangles: the maximum $x^{*}$ and the minimum $x^{**}$. Dotted line: the end $x = 3+\sigma$ of the domain.
+Dashed: the analytic continuation beyond it. \vNum}\label{fig:G}
+\end{figure}
+
+\begin{remark}[``only $1$ and $2$'' versus ``more'']\label{rem:only-canonical}
+On the canonical ladder, $2\op2 = 4$ happens at ranks $1$ and $2$ only (item~4; \cite{h15}, Theorem~6.4). Other ladders, built from a
+non-canonical half-iterate, can be real-analytic and still have $H_{3/2}(2,2) = 4$: over all of them, $2\op2$ at rank $\tfrac32$ takes every
+value in $(2,e^{2})$ (\cite{h15}, Theorem~6.13). The two statements do not conflict. The second shows that the first needs the canonical
+choice: smoothness alone does not force it. With the selection settled, the answer is the first one.
+\end{remark}
+
+% ============================================================================
+\section{Definition and the one formula}\label{sec:def}
+
+The canonical ladder is the conjugation ladder of Kneser's semiflow $\Flow_t = \tet\circ(\slog + t)$:
+\begin{equation}\label{eq:ladder}
+  H_{1+t}(x,y) = \Flow_t\bigl(\Flow_t^{-1}x + \Flow_t^{-1}y\bigr), \qquad \Flow_t^{-1} = \tet\circ(\slog - t).
+\end{equation}
+Here $\tet\colon(-2,\infty)\to\R$ and $\slog\colon\R\to(-2,\infty)$ are inverse real-analytic increasing bijections, with $\tet(s+1) = e^{\tet s}$,
+$\tet(-1) = 0$, $\tet(0) = 1$ and $\tet(\sigma) = 2$ \vLean. Then $H_1 = {+}$, $H_2 = {\times}$, and $H_{n+1}(x,y) = \exp H_n(\log x,\log y)$.
+
+\begin{proposition}[the formula]\label{prop:formula}
+Put $u = \sigma + 1 - x$ and define the \emph{doubling advance}
+\[
+  \mu(u) = \slog\bigl(2\tet u\bigr) - u ,\qquad u > -2 ,
+\]
+which measures how far doubling the number $\tet u$ moves it along the $\slog$ scale. Then
+\begin{equation}\label{eq:G}
+  G(x) = H_x(2,2) = \tet\bigl(\sigma + \mu(\sigma+1-x)\bigr) \qquad (x < 3+\sigma).
+\end{equation}
+The same function is also
+\begin{equation}\label{eq:G-square}
+  G(x) = \tet\Bigl(x - 2 + \slog\bigl(\tet(\sigma+2-x)^{2}\bigr)\Bigr).
+\end{equation}
+$G$ is real-analytic on $D = (-\infty, 3+\sigma)$. At $x\ge 3+\sigma$ the number $2$ lies at or below the floor of $H_x$, so $H_x(2,2)$ is
+undefined there. \vProof
+\end{proposition}
+
+\begin{proof}
+With $t = x - 1$: $\Flow_t^{-1}(2) = \tet(\sigma - t) = \tet u$. This is defined iff $\sigma - t > -2$, i.e.\ $x < 3+\sigma$. Then
+$H_x(2,2) = \Flow_t(2\tet u) = \tet(\slog(2\tet u) + t) = \tet(\sigma + \mu(u))$. Here $\Flow_t$ is defined at $2\tet u$: for $t\ge0$ it is
+defined everywhere, and for $t < 0$ we have $2\tet u > \tet u = \tet(\sigma - t) > \tet(-2-t)$, which is the condition $\slog(2\tet u) + t > -2$.
+
+For~\eqref{eq:G-square}, note $\slog(2\tet u) = \slog(e^{2\tet u}) - 1 = \slog(\tet(u+1)^{2}) - 1$. This holds for every $u > -2$, including
+$\tet u \le 0$, because $\slog(e^{z}) = \slog z + 1$ for all real $z$.
+
+Analyticity: $\tet$ is analytic on $(-2,\infty)$ and $\slog$ on $\R$, including at $0$, where $2\tet u$ passes through $0$ when $u = -1$.
+\end{proof}
+
+So $G$ is the doubling advance $\mu$, read backwards in the rank and pushed through $\tet$ from the base point $\sigma$. Every property
+below is a property of $\mu$. Two derived functions carry all the analysis:
+\[
+  m(y) = \slog(2y) - \slog(y)\quad (\text{so } \mu(u) = m(\tet u)), \qquad B(y) = y\,\slog'(y) = \frac{y}{\tet'(\slog y)} .
+\]
+For $y > 0$ one has $B(y) = 1/\tet'(\slog y - 1)$ (\cite{h15}, Lemma~6.8). This $B$ is the derivative of $\slog$ in the logarithmic
+variable: $\frac{d}{d\log y}\slog y = B(y)$, so $m(y) = \int_{0}^{\log 2}B(e^{\tau}y)\,d\tau$.
+
+% ============================================================================
+\section{Integer ranks}\label{sec:integers}
+
+\begin{proposition}\label{prop:integers}
+For every integer $n\le 3$,
+\[
+  G(n) = \exp^{\circ(n-1)}\bigl(2\cdot\log^{\circ(n-1)}2\bigr),
+\]
+with $\exp^{\circ(-k)} = \log^{\circ k}$. The integer $4$ is not in the domain, since $\log\log\log 2$ is undefined. \vProof
+\end{proposition}
+
+\begin{proof}
+$\Flow_{n-1} = \exp^{\circ(n-1)}$, so~\eqref{eq:ladder} gives $H_n(2,2) = \exp^{\circ(n-1)}(2\log^{\circ(n-1)}2)$.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+$n$ & $G(n)$ & value \\ \midrule
+$-2$ & $\log\log\log(2\,e^{e^{e^{2}}}) = 2 + \log\bigl(1 + \log(1 + \log 2/e^{e^{2}})/e^{2}\bigr)$ & $\gGmtwo$ \\
+$-1$ & $\log\log(2\,e^{e^{2}}) = \log(e^{2} + \log 2)$ & $\gGmone$ \\
+$0$ & $\log(2e^{2}) = 2 + \log 2$ & $\gGzero$ \\
+$1$ & $2 + 2$ & $4$ \\
+$2$ & $2\times 2$ & $4$ \\
+$3$ & $\exp(\log 2\cdot\log 2)$ & $\gGthree$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The closed forms agree with~\eqref{eq:G} to $\gchkint$ \vNum.
+
+% ============================================================================
+\section{Half-integer ranks: what $k = \tfrac12, \tfrac32, \tfrac52, \tfrac72$ means}\label{sec:half}
+
+\begin{proposition}[half a rank is one $\kappa$]\label{prop:half}
+Let $\kappa = \Flow_{1/2}$ be Kneser's half-exponential, $\kappa\circ\kappa = \exp$. For every rank $k$,
+\[
+  H_{k+1/2}(x,y) = \kappa\bigl(H_k(\kappa^{-1}x,\ \kappa^{-1}y)\bigr), \qquad\text{so}\qquad G(k+\tfrac12) = \kappa\bigl(H_k(c,c)\bigr),\quad c = \kappa^{-1}(2).
+\]
+The identity element of $H_k$ is $\tet(k-2)$ (when $k > 0$), and its floor is $\tet(k-3)$ (when $k > 1$). \vProof
+\end{proposition}
+
+\begin{proof}
+$\Flow_{t+1/2} = \Flow_t\circ\kappa = \kappa\circ\Flow_t$ (semiflow). Insert this in~\eqref{eq:ladder}. The identity is $\Flow_t(0) = \tet(t-1)$,
+and the floor is $\Flow_t(-\infty) = \tet(t-2)$, with $t = k-1$.
+\end{proof}
+
+So the half-integer ranks contain nothing beyond the integer ranks and the single function $\kappa$. Studying
+$H_{1/2}, H_{3/2}, H_{5/2}, H_{7/2},\dots$ \emph{is} studying $\kappa$ (the reference~\cite{hexp}). Concretely, with
+$\kappa^{-1} = \log\circ\kappa$:
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+rank & operation & identity & $G$ at this rank \\ \midrule
+$\tfrac12$ & $\kappa^{-1}(\kappa x + \kappa y)$ & $\log\kappa(0) = \gidA$ & $\kappa(c + \log 2) = \gHz$ \\
+$\tfrac32$ & $\kappa(\kappa^{-1}x + \kappa^{-1}y) = \kappa^{-1}(\kappa x\cdot\kappa y)$ & $\kappa(0) = \gidB$ & $\kappa(2c) = \gHo$ \\
+$\tfrac52$ & $\kappa(\kappa^{-1}x\cdot\kappa^{-1}y)$ & $\kappa(1) = \gidC$ & $\kappa(c^{2}) = \gHt$ \\
+$\tfrac72$ & $\kappa\bigl(\exp(\log\kappa^{-1}x\cdot\log\kappa^{-1}y)\bigr)$ & $e^{\kappa(1)} = \gidD$ & $\kappa(e^{(\log c)^{2}}) = \gHh$ \\
+$-\tfrac12$ & $\kappa\bigl(\log\log(e^{e^{\kappa^{-1}x}} + e^{e^{\kappa^{-1}y}})\bigr)$ & --- & $\kappa(\log(e^{c} + \log 2)) = \gHm$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The floors of $H_{3/2}, H_{5/2}, H_{7/2}$ are $\gflB$, $\gflC$, $\gflD$, i.e.\ the identity one half-rank down. The arguments of $\kappa$ in the
+last column are $H_k(c,c) = \gHkz$, $\gHko$, $\gHkt$, $\gHkh$, $\gHkm$. All values agree with~\eqref{eq:G} to $\gchkhalf$ \vNum.
+
+\begin{remark}[the same rule at every step]
+Half a rank is one $\kappa$; a whole rank is one $\exp$: $G(x+1) = \exp H_x(\log 2,\log 2)$. A rank $x + t$ in general is one $\Flow_t$.
+So the ladder is fixed by the semiflow $(\Flow_t)_{0\le t\le1}$, i.e.\ by $\tet$ on one unit interval. There is no separate ``theory of
+$k = \tfrac12, \tfrac32, \dots$''. Each half-integer value of $G$ is one value of $\kappa$, computed to $10^{-11}$ in~\cite{hexp}.
+\end{remark}
+
+% ============================================================================
+\section{The two special levels: $4$ and $2$}\label{sec:levels}
+
+\begin{theorem}[the level $4$]\label{thm:four}
+$G(x) = 4$ if and only if $x\in\{1,2\}$. Both zeros of $G - 4$ are simple:
+\[
+  G'(1) = \frac{4}{B(4)} - \frac{4}{B(2)} = \gGpone, \qquad G'(2) = \frac{4}{B(4)} - \frac{8}{B(2)} = \gGptwo,
+\]
+with $B(2) = \gBtwo$ and $B(4) = \gBfour$. $G > 4$ on $(1,2)$ and $G < 4$ elsewhere on $D$.
+\vProof\ from one certified input: $\tet$ has exactly one inflection point, at some $s_0\in[-0.5352,-0.5078]$ \vCert
+(\cite{h15}, Theorems~6.4 and~6.10, Lemma~6.7)
+\end{theorem}
+
+The certified input is the only place where numbers enter. The proof runs as follows. $G(x) = 4$ means $m(y) = m(2)$ with $y = \tet(\sigma+1-x)$. The
+single inflection of $\tet$ makes $B$ rise and then fall, which makes $m$ rise and then fall. A unimodal $m$ takes the value $m(2)$ only at
+$y = 2$ and at one other point, and that point is $y = \log 2$, because $m(\log 2) = \slog(\log 4) - \slog(\log 2) = m(2)$. These two
+values of $y$ are the ranks $x = 1$ and $x = 2$.
+
+\begin{theorem}[the level $2$]\label{thm:two}
+$G(x) > 2$ for $x < 2+\sigma$, $G(2+\sigma) = 2$, and $\log 2 < G(x) < 2$ for $2+\sigma < x < 3+\sigma$. \vProof\ (no numerics)
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:G}, $G(x) > 2 = \tet\sigma$ iff $\mu(u) > 0$ iff $\slog(2\tet u) > \slog(\tet u)$ iff $2\tet u > \tet u$ iff $\tet u > 0$ iff
+$u > -1$ iff $x < 2+\sigma$. The same chain gives equality iff $\tet u = 0$, and the reverse inequality iff $\tet u < 0$.
+
+For the lower bound, write $q = \tet(u+1) = e^{\tet u}\in(0,1)$ on the last piece. Then $\mu(u) = \slog(q^{2}) - \slog(q)$, and
+$\slog(q^{2}) > \slog(q) - 1$ iff $q^{2} > \log q$, which is true since $\log q < 0$. So $\mu > -1$ and $G > \tet(\sigma-1) = \log 2$.
+\end{proof}
+
+\begin{remark}[why $2$ at $2+\sigma$]
+The identity element of $H_x$ is $\tet(x-2)$ (Proposition~\ref{prop:half}). It equals $2$ exactly when $x = 2+\sigma$, so there
+$2\op2 = 2$. For $x < 2+\sigma$ the number $2$ lies above the identity of the ordered group $H_x$, so $2\op2 > 2$. Past $2+\sigma$ it lies
+below the identity, so $2\op2 < 2$. At $x = 3+\sigma$ the floor $\tet(x-3)$ reaches $2$. The domain of $G$ ends there.
+\end{remark}
+
+% ============================================================================
+\section{Derivative and shape}\label{sec:shape}
+
+\begin{proposition}[the derivative]\label{prop:derivative}
+With $y = \tet(\sigma+1-x)$,
+\[
+  G'(x) = \frac{G(x)}{B(G(x))}\Bigl(1 - \frac{B(2y)}{B(y)}\Bigr) .
+\]
+So the critical points of $G$ are the ranks where $B(2y) = B(y)$. At the two points where $G = 2$, the slopes are equal and opposite:
+\[
+  G'(2+\sigma) = -\frac{2}{B(2)} = -\tet'(\sigma) = -\gslope, \qquad \lim_{x\to3+\sigma}G'(x) = +\frac{2}{B(2)} .
+\]
+\vProof. The formula agrees with finite differences to $\gchkGp$ \vNum.
+\end{proposition}
+
+\begin{proof}
+By the chain rule, $G' = -\tet'(\sigma+\mu)\,\mu'(u)$. Here $\tet'(\slog G) = G/B(G)$, and
+$\mu'(u) = 2\tet'(u)\,\slog'(2y) - 1 = B(2y)/B(y) - 1$. At $x = 2+\sigma$ we have $y = 0$, and $B(2y)/B(y)\to 2$ because $B(y)\sim y\,\slog'(0)$.
+As $x\to 3+\sigma$, $y\to-\infty$ and $B(2y)/B(y) = 2B(q^{2})/B(q)\to 0$, with $q = e^{y}\to 0$.
+\end{proof}
+
+\begin{theorem}[shape]\label{thm:shape}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item On $(-\infty, 2+\sigma]$, $G$ has exactly one critical point. It is the maximum $x^{*} = \gzstar$, with $G(x^{*}) = \gGstar$ and
+      $y^{*} = \gystar$. $G$ is strictly increasing before $x^{*}$ and strictly decreasing after it.
+      \vProof\ from the certified input of Theorem~\ref{thm:four} (\cite{h15}, Lemma~6.8 and Theorem~6.10); values \vCert\ (Proposition~\ref{prop:extrema})
+\item On $[2+\sigma, 3+\sigma)$, $G$ has exactly one critical point. It is a minimum at $x^{**} = \gzss$, with $G(x^{**}) = \gGss$.
+      $G$ is strictly decreasing on $[2+\sigma, x^{**}]$ and strictly increasing on $[x^{**}, 3+\sigma)$.
+      \vProof\ from one certified input (Theorem~\ref{thm:min}, Lemma~\ref{lem:beta}); values \vCert\ (Proposition~\ref{prop:extrema})
+\item $G$ has exactly two inflection points, $x_1 = \ginflA$ and $x_2 = \ginflB$. It is strictly convex on $(-\infty, x_1)$, strictly
+      concave on $(x_1, x_2)$ and strictly convex on $(x_2, 3+\sigma)$.
+      \vProof\ from two certified inputs (Theorem~\ref{thm:infl}); locations \vNum, enclosed by the certificate
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[the extrema, certified]\label{prop:extrema}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & maximum & minimum \\ \midrule
+location & $x^{*}\in\cxstar$ & $x^{**}\in\cxss$ \\
+value & $G(x^{*})\in\cGstar$ & $G(x^{**})\in\cGss$ \\
+$y = \tet(\sigma+1-x)$ & $y^{*}\in\cystar$ & $y^{**}\in\cyss$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+So every digit of the six-decimal values quoted in this paper is correct: $x^{*} = \gzstar$, $G(x^{*}) = \gGstar$, $y^{*} = \gystar$,
+$x^{**} = \gzss$, $G(x^{**}) = \gGss$, $y^{**} = \gyss$. \vCert
+\end{proposition}
+
+\begin{proof}
+The script \code{code/cert\_extrema.py} ($157$\,s) evaluates $G$ and $G'$ at points with the certified routine of \S\ref{sec:table}.
+\begin{itemize}[nosep]
+\item \emph{Brackets.} Bisection keeps a bracket $[a,b]$ on which $G'(a)$ and $G'(b)$ have certified opposite signs. It stops when the sign
+      at the midpoint is no longer certified: after $25$ steps for the maximum and $28$ for the minimum. By Theorem~\ref{thm:shape}(i)--(ii),
+      $G'$ has only the one zero there, so $x^{*}$ and $x^{**}$ lie in the final brackets.
+\item \emph{Values.} The bracket for $x^{*}$ lies inside $(x_1,x_2)$, where $G$ is concave, and the bracket for $x^{**}$ lies inside
+      $(x_2, 3+\sigma)$, where $G$ is convex (Theorem~\ref{thm:infl}). For concave $G$ and any $m\in[a,b]$, the tangent line at $m$ gives
+      $G(m)\le G(x^{*})\le G(m) + \abs{G'(m)}(b-a)$. The convex case is symmetric.
+\item \emph{$y^{*}$, $y^{**}$.} $y = \tet(\sigma+1-x)$ is decreasing in $x$, so $y^{*}$ and $y^{**}$ are enclosed by $\tet$ at the bracket ends.
+\end{itemize}
+\end{proof}
+
+The maximum is not at rank $\tfrac32$: $G(\tfrac32) = \gHo < \gGstar = G(x^{*})$, both certified. Second derivatives at the integer ranks:
+$G''(1) = \gGppone$ and $G''(2) = \gGpptwo$ \vNum.
+
+\subsection*{The minimum is unique}
+
+On the last piece the analysis runs through the elasticity of $B$,
+\[
+  \beta(v) = \frac{vB'(v)}{B(v)} = 1 - \frac{\tet(s)\,\tet''(s)}{\tet'(s)^{2}}, \qquad s = \slog v,\quad 0 < v < 1 .
+\]
+The second form comes from differentiating $\log B(v) = \log v - \log\tet'(s)$ with $ds/dv = 1/\tet'(s)$. As $v$ runs over $(0,1)$,
+$s$ runs over $(-1,0)$.
+
+\begin{lemma}[elasticity bound]\label{lem:beta}
+For every $s\in[-1,0]$,
+\[
+  0.5435 \;\le\; 1 - \frac{\tet(s)\,\tet''(s)}{\tet'(s)^{2}} \;\le\; 1.0710 .
+\]
+In particular $\max\beta < 2\min\beta$ on $(0,1)$, with $2\min\beta - \max\beta\ge 0.016$. \vCert
+\end{lemma}
+
+\begin{proof}
+The script \code{code/cert\_lastpiece.py} cuts $[-1,0]$ into $1024$ cells. It encloses $\tet,\tet',\tet''$ on each cell in Arb with the
+evaluator of~\cite{h15}, Lemma~6.7. That evaluator uses the certified bound $\abs{\tet - u_0}\le 2.98\cdot10^{-12}$ near $[-\tfrac12,\tfrac12]$,
+Cauchy estimates on discs of radius $0.08$, and the functional equation on $[-1,-\tfrac12]$. On each cell the script evaluates
+$\beta = -(\tet''\tet - \tet'^{2})/\tet'^{2}$ in interval arithmetic. The union of the enclosures lies in $[0.543504, 1.07093]$
+(\code{code/cert\_lastpiece.out}, 200\,s). The lemma has the same status as Lemma~6.7 of~\cite{h15}: it is conditional on the
+certified evaluator, whose key lemma has been read by machines only.
+\end{proof}
+
+\begin{theorem}[one minimum]\label{thm:min}
+On $[2+\sigma, 3+\sigma)$ the derivative $G'$ has exactly one zero, at $x^{**}$. $G' < 0$ on $[2+\sigma, x^{**})$ and $G' > 0$ on
+$(x^{**}, 3+\sigma)$. So $G(x^{**})$ is the unique minimum of $G$ on $[2+\sigma,3+\sigma)$, and $G$ has no other critical point there.
+\vProof\ given Lemma~\ref{lem:beta} \vCert
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $G'$ in terms of one function.} Take $x\in(2+\sigma,3+\sigma)$, put $y = \tet(\sigma+1-x) < 0$, and let $q = e^{y}\in(0,1)$. As $x$
+increases through the interval, $\sigma+1-x$ decreases from $-1$ to $-2$. So $y$ decreases strictly from $0$ to $-\infty$, and $q$ decreases
+strictly from $1$ to $0$. Since $\slog y = \slog e^{y} - 1$ for all real $y$, we get $\slog'(y) = e^{y}\slog'(e^{y})$. Hence
+$B(y) = y\,B(q)$ and $B(2y) = 2y\,B(q^{2})$. Proposition~\ref{prop:derivative} becomes
+\[
+  G'(x) = \frac{G}{B(G)}\Bigl(1 - 2\,\frac{B(q^{2})}{B(q)}\Bigr) = \frac{G}{B(G)}\bigl(1 - 2e^{-h(q)}\bigr),
+  \qquad h(q) = \log B(q) - \log B(q^{2}) .
+\]
+$B(v) = v/\tet'(\slog v) > 0$ for $v > 0$, and $G\in(\log 2, 2)$ by Theorem~\ref{thm:two}. So $G/B(G) > 0$, and
+\[
+  \operatorname{sign} G'(x) = \operatorname{sign}\bigl(h(q) - \log 2\bigr).
+\]
+
+\emph{Step 2: $h$ is strictly decreasing on $(0,1)$.} We have $h'(q) = \beta(q)/q - 2q\,\beta(q^{2})/q^{2} = \bigl(\beta(q) - 2\beta(q^{2})\bigr)/q$.
+By Lemma~\ref{lem:beta}, $\beta(q)\le\max\beta < 2\min\beta\le 2\beta(q^{2})$. So $h' < 0$.
+
+\emph{Step 3: the ends of $h$.} As $q\to1$, $h(q)\to\log B(1) - \log B(1) = 0 < \log 2$. As $q\to 0$,
+\[
+  \frac{B(q)}{B(q^{2})} = \frac{1}{q}\cdot\frac{\tet'(\slog q^{2})}{\tet'(\slog q)}\ \longrightarrow\ \infty ,
+\]
+because both $\slog q$ and $\slog q^{2}$ tend to $-1$ and $\tet'(-1) = \tet'(0) > 0$. So $h(q)\to+\infty$.
+
+\emph{Step 4: conclusion.} By Steps 2 and 3, $h$ is continuous and strictly decreasing from $+\infty$ to $0$. It takes the value $\log 2$
+at exactly one $q^{**}\in(0,1)$, with $h > \log 2$ on $(0,q^{**})$ and $h < \log 2$ on $(q^{**},1)$. Small $q$ corresponds to $x$ near
+$3+\sigma$. So $G' > 0$ on $(x^{**},3+\sigma)$ and $G' < 0$ on $(2+\sigma,x^{**})$, where $x^{**} = \sigma+1-\slog\log q^{**}$. At the left
+end, $G'(2+\sigma) = -2/B(2) < 0$ (Proposition~\ref{prop:derivative}).
+\end{proof}
+
+Here $q^{**} = e^{y^{**}}$ with $y^{**} = \gyss$, so $x^{**} = \gzss$ and $G(x^{**}) = \gGss$ (Proposition~\ref{prop:extrema}) \vCert. The double-precision range of $\beta$
+on $(0,1)$ is $[\gbmin,\gbmax]$, inside the certified one. The finer condition $\beta(q) < 2\beta(q^{2})$, which is all the proof needs,
+holds with margin $\gbmargin$; the certificate uses the cruder $\max\beta < 2\min\beta$.
+
+\subsection*{The two inflection points}
+
+Two identities organise the proof. Put $\varphi(r) = \tet''(r)/\tet'(r)^{2}$ for $r > -2$.
+
+\begin{lemma}[two identities]\label{lem:phi-rec}
+For $r > -1$, $\varphi(r) = \bigl(1 + \varphi(r-1)\bigr)/\tet(r)$. For $s > -1$, the elasticity of $B$ is $\beta(\tet s) = -\varphi(s-1)$. \vProof
+\end{lemma}
+
+\begin{proof}
+From $\tet = e^{\tet(\cdot-1)}$: $\tet' = \tet\cdot\tet'(\cdot-1)$ and $\tet'' = \tet\cdot\bigl(\tet'(\cdot-1)^{2} + \tet''(\cdot-1)\bigr)$.
+Divide the second by the square of the first to get the recursion. Then $\tet\,\tet''/\tet'^{2} = 1 + \varphi(\cdot-1)$, and
+$\beta = 1 - \tet\,\tet''/\tet'^{2}$.
+\end{proof}
+
+\begin{lemma}[one unit interval]\label{lem:phi}
+On $[\tfrac58, \tfrac{13}{8}]$: $\tet'' > 0$ and $\tet'''\tet' - 2\tet''^{2} < 0$ (it is at most $-0.3563$). So $\varphi > 0$ there, and
+$\varphi$ is strictly decreasing there. \vCert
+\end{lemma}
+
+Script \code{code/cert\_inflections.py}, part (A), 512 cells, same evaluator as Lemma~\ref{lem:beta}. ($\varphi$ is not decreasing on all
+of $[0,1]$: it peaks near $0.55$. That is why the interval starts at $\tfrac58$.)
+
+\begin{corollary}\label{cor:phi}
+$\varphi$ is positive and strictly decreasing on $[\tfrac58,\infty)$. \vProof\ from Lemma~\ref{lem:phi}
+\end{corollary}
+
+\begin{proof}
+Suppose this holds on $[\tfrac58, \tfrac58 + n]$. On the next unit interval, $\varphi(r) = (1 + \varphi(r-1))/\tet(r)$. The numerator is
+positive and strictly decreasing; the denominator is positive and increasing. So $\varphi$ is positive and strictly decreasing there too.
+\end{proof}
+
+\begin{proposition}[the left part is convex]\label{prop:left-convex}
+$G'' > 0$ on $(-\infty, \sigma - \tfrac58]$. \vProof\ from Lemma~\ref{lem:phi}
+\end{proposition}
+
+\begin{proof}
+With $u = \sigma+1-x$, $y = \tet u$ and $z = \sigma + \mu(u)$, we have $G'' = \tet''(z)\,\mu'(u)^{2} + \tet'(z)\,\mu''(u)$. For $u > -1$,
+$\mu > 0$ (Theorem~\ref{thm:two}), so $z > \sigma > 0$ and $\tet''(z) > 0$: the inflection point of $\tet$ is negative. Next,
+$\mu'(u) = \rho(y) - 1$ with $\rho(y) = B(2y)/B(y) > 0$. So $\mu''(u) = \tet'(u)\,\rho'(y)$ with
+\[
+  \rho'(y) = \frac{\rho(y)}{y}\bigl(\beta(2y) - \beta(y)\bigr) = \frac{\rho(y)}{y}\bigl(\varphi(u-1) - \varphi(\slog(2y) - 1)\bigr)
+\]
+by Lemma~\ref{lem:phi-rec}. If $x\le\sigma - \tfrac58$, then $u - 1\ge\tfrac58$ and $\slog(2y) > u$. Corollary~\ref{cor:phi} then makes the
+bracket positive, so $\mu'' > 0$ and $G'' > 0$.
+\end{proof}
+
+For the rest of the domain, reflect: $p = \sigma + 2 - x$, so that $x\le 3+\sigma$ corresponds to $p\ge -1$. By~\eqref{eq:G-square},
+\[
+  G = \tet(z),\qquad z = \sigma + \nu(p),\quad \nu(p) = w(p) - p,\quad \tet\bigl(w(p)\bigr) = \tet(p)^{2} .
+\]
+A reflection does not change second derivatives, so $\frac{d^{2}G}{dx^{2}} = \frac{d^{2}G}{dp^{2}} = \tet'(z)\,Q(p)$ with
+\[
+  Q = \lambda(z)\,\nu'^{2} + \nu'' ,\qquad \lambda = \tet''/\tet' .
+\]
+The derivatives $w', w'', w'''$ come from differentiating $\tet(w) = \tet(p)^{2}$ three times. This needs $\tet$ up to the third
+derivative at $p$ and at $w$, and also at $z$ for $Q' = \lambda'(z)\nu'^{3} + 2\lambda(z)\nu'\nu'' + \nu'''$. Here $\tet'(z) > 0$.
+
+\begin{lemma}[the middle and the right part]\label{lem:Q}
+On $p\in[-1, \tfrac{21}{8}]$, that is $x\in[\sigma-\tfrac58, 3+\sigma]$, $Q$ has exactly two zeros, and $Q$ changes sign at both:
+one with $Q' < 0$ in $p\in[0.37196, 0.46847]$, one with $Q' > 0$ in $p\in[1.82967, 1.86822]$. $Q > 0$ at both ends. \vCert
+\end{lemma}
+
+Script \code{code/cert\_inflections.py}, part (B). It tiles $[-1, \tfrac{21}{8}]$ by $3560$ cells (bisection depth at most $6$; $2860$\,s) and gives each a certified tag: $Q > 0$,
+$Q < 0$, $Q' < 0$ or $Q' > 0$. Cells are bisected until one tag holds. Two inputs are certified by bracketing:
+$\sigma = \slog 2$, and the values $w = \slog(\tet(p)^{2})$ over each cell. A run of cells with $Q'$ of one strict sign holds at most one
+zero, and holds exactly one when its two neighbours have opposite signs. In increasing $p$ the tags run in blocks: $159$ cells with $Q>0$; one cell with $Q'<0$; $7$ with $Q>0$; $23$ with $Q'<0$; $486$ with $Q<0$; $33$ with $Q'>0$; $60$ with $Q<0$; $294$ with $Q'>0$; $2497$ with $Q>0$. The first and third monotone blocks sit between cells of equal sign, so they hold no zero. The second and fourth sit between opposite signs, so each holds exactly one.
+
+\begin{theorem}[exactly two inflection points]\label{thm:infl}
+$G''$ has exactly two zeros on $(-\infty, 3+\sigma)$, at $x_1\in[0.83332, 0.87188]$ and $x_2\in[2.23308, 2.32959]$. $G'' > 0$ on $(-\infty,x_1)$, $G'' < 0$ on
+$(x_1,x_2)$, and $G'' > 0$ on $(x_2, 3+\sigma)$. Numerically $x_1 = \ginflA$ and $x_2 = \ginflB$. \vProof\ from Lemmas~\ref{lem:phi}
+and~\ref{lem:Q} \vCert
+\end{theorem}
+
+\begin{proof}
+On $(-\infty,\sigma-\tfrac58]$, $G'' > 0$ by Proposition~\ref{prop:left-convex}. On $[\sigma-\tfrac58, 3+\sigma)$, $G''$ has the sign of $Q$,
+and Lemma~\ref{lem:Q} gives the two sign changes. The zero with $Q' < 0$ in $p$ has the larger $x$. As $x$ increases, $G''$ goes $+$, $-$, $+$.
+\end{proof}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\textwidth]{figures/Gp.pdf}
+\caption{$G'(x)$. It vanishes at $x^{*}$ and $x^{**}$ only. Red dots: $G'(1) > 0$, $G'(2) < 0$, and $G'(2+\sigma) = -2/B(2)$. \vNum}
+\label{fig:Gp}
+\end{figure}
+
+% ============================================================================
+\section{The two ends}\label{sec:ends}
+
+\begin{proposition}[the left end]\label{prop:left}
+As $x\to-\infty$,
+\[
+  G(x) - 2 \ \sim\ \log 2\cdot\frac{\tet'(\sigma)}{\tet'(\sigma - x)} ,
+\]
+with relative error $O(1/\tet(\sigma - x))$. At the integers this reads
+$G(-n) - 2\sim \log 2\big/\prod_{j=1}^{n}\exp^{\circ j}(2)$. \vProof
+\end{proposition}
+
+\begin{proof}
+Let $u = \sigma+1-x\to\infty$ and $y = \tet u$. Then $\mu(u) = m(y) = \int_0^{\log 2}B(e^{\tau}y)\,d\tau$ and $B(y) = 1/\tet'(u-1)$. The ratio
+$B(e^{\tau}y)/B(y) = \tet'(u-1)/\tet'(u-1+\delta)$, where $0\le\delta\le\mu(u)$. Differentiating
+$\log\tet'(r) = \tet(r-1) + \log\tet'(r-1)$ gives $(\log\tet')'(r) = \tet'(r-1) + (\log\tet')'(r-1)$. Since $\mu(u)\le\log2\,\max B$ on $[y,2y]$,
+we get $\delta\,(\log\tet')'(u-1) = O(1/\tet(u-1))$. So $\mu(u) = \log 2\,B(y)\,(1 + O(1/\tet(u-1)))$. Finally
+$G - 2 = \tet(\sigma+\mu) - \tet(\sigma) = \tet'(\sigma)\mu\,(1+O(\mu))$, and $u - 1 = \sigma - x$. At integers,
+$\tet'(\sigma+n) = \tet'(\sigma)\prod_{j=1}^{n}\tet(\sigma+j)$ with $\tet(\sigma+j) = \exp^{\circ j}(2)$.
+\end{proof}
+
+The ratio of the two sides is exactly $1$ at $x = 0$ (both are $\log 2$). It is $\gleftA$ at $x = -\tfrac12$, $\gleftB$ at $x = -1$ and
+$\gleftC$ at $x = -2$ \vNum. So $G$ approaches $2$ faster than any tower: $G(-2) = \gGmtwo$, and $G(-3) - 2\approx\log 2/(e^{2}e^{e^{2}}e^{e^{e^{2}}})$ is
+below $10^{-700}$.
+
+\begin{proposition}[the right end and beyond]\label{prop:right}
+As $x\to3+\sigma$, $G(x) = 2 - \frac{2}{B(2)}(3+\sigma-x) + O\bigl((3+\sigma-x)^{2}\bigr)$. Formula~\eqref{eq:G-square} continues $G$
+real-analytically to $(-\infty, 4+\sigma)$, and the continuation tends to $+\infty$ at $4+\sigma$. For $x\ge 3+\sigma$ the continuation is
+\emph{not} $H_x(2,2)$, which is undefined there. \vProof
+\end{proposition}
+
+\begin{proof}
+In~\eqref{eq:G-square}, $\tet(\sigma+2-x)$ is analytic for $x < 4+\sigma$ and vanishes at $x = 3+\sigma$. Its square is analytic and
+nonnegative, $\slog$ is analytic on $\R$, and the slope comes from Proposition~\ref{prop:derivative}. As $x\to4+\sigma$, the square tends
+to $+\infty$.
+\end{proof}
+
+The ratio $(G - 2)\big/\bigl(-\tfrac{2}{B(2)}(3+\sigma-x)\bigr)$ is $\grightA$ at distance $0.1$ and $\grightC$ at distance $10^{-3}$. The
+continuation takes the values $\gextA$ at $3.8$ and $\gextB$ at $4.2$ \vNum.
+
+% ============================================================================
+\section{Table of values}\label{sec:table}
+
+\begin{center}\small
+\gcerttable
+\end{center}
+Every printed digit is certified: the true value lies within one unit of the last printed place \vCert. The certificate is
+\code{code/cert\_table.py}, which writes the table itself, with output in \code{code/cert\_table.out} ($138$\,s). It uses the evaluator of
+Lemma~\ref{lem:beta}, through the following steps.
+\begin{itemize}[nosep]
+\item Each root of $\tet(w) = Y$ is enclosed by a certified bracket and then one interval Newton step. This applies to
+      $\sigma = \slog 2\in[0.70154560183\pm4.9\cdot10^{-12}]$ and to $w = \slog(\tet(p)^{2})$ in~\eqref{eq:G-square}.
+\item For $x < \sigma - \tfrac12$, the doubling advance is first reduced by logarithms,
+      $\log^{\circ k}(2\tet u) = \tet(u-k) + \varepsilon_k$ with $\varepsilon_1 = \log 2$ and $\varepsilon_{j+1} = \log(1+\varepsilon_j/\tet(u-j))$.
+      This keeps $\tet$ of size $10^{700}$ out of the computation.
+\item $G'$ comes from differentiating the same equations exactly. No difference quotients are used.
+\end{itemize}
+The certified balls have radius at most $5.2\cdot10^{-10}$ for $G$ and $5.2\cdot10^{-9}$ for $G'$. The balls at $x = -1, 0, 1, 2, 3$ contain the
+closed forms of Proposition~\ref{prop:integers}. The double-precision values of \code{code/g22\_numerics.py} agree with the certified ones to
+$4.6\cdot10^{-10}$ for $G$ and $4.2\cdot10^{-9}$ for $G'$. The grid contains every half-integer rank from $-\tfrac32$ to $\tfrac72$. So the values of
+$G(k+\tfrac12)$ in \S\ref{sec:half} are certified here to the digits shown in this table.
+
+% ============================================================================
+\section{Status}\label{sec:status}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.6\textwidth}p{0.33\textwidth}@{}}
+\toprule
+statement & status \\ \midrule
+canonical ladder $=$ Kneser's (Selection Theorem) & S1, S3 \vLean; S2 \vHand; assumed here \\
+formula~\eqref{eq:G}, \eqref{eq:G-square}; domain; analyticity (Prop.~\ref{prop:formula}) & \vProof \\
+integer and half-integer ranks (Props.~\ref{prop:integers}, \ref{prop:half}) & \vProof; values \vCert\ to 8 decimals (\S\ref{sec:table}) \\
+level $4$ only at $1, 2$, simple (Thm.~\ref{thm:four}) & \vProof\ + one \vCert\ input \\
+level $2$ only at $2+\sigma$; bounds (Thm.~\ref{thm:two}) & \vProof \\
+derivative formula, slopes $\mp 2/B(2)$ (Prop.~\ref{prop:derivative}) & \vProof \\
+one maximum on $(-\infty,2+\sigma]$ (Thm.~\ref{thm:shape}(i)) & \vProof\ + \vCert\ input \\
+one minimum on $[2+\sigma,3+\sigma)$ (Thm.~\ref{thm:min}) & \vProof\ + one \vCert\ input (Lemma~\ref{lem:beta}) \\
+exactly two inflection points (Thm.~\ref{thm:infl}) & \vProof\ + two \vCert\ inputs (Lemmas~\ref{lem:phi}, \ref{lem:Q}) \\
+the ends (Props.~\ref{prop:left}, \ref{prop:right}) & \vProof \\
+table of $G$ and $G'$ at $19$ ranks (\S\ref{sec:table}) & \vCert \\
+$x^{*}, x^{**}, G(x^{*}), G(x^{**}), y^{*}, y^{**}$ to six decimals (Prop.~\ref{prop:extrema}) & \vCert \\
+$x_1, x_2$ (Thm.~\ref{thm:infl}) & enclosed \vCert; four-digit values \vNum \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{What it all rests on.} Every \vCert\ item in this paper uses one certified $\tet$ evaluator (\cite{hexp}; \cite{h15}, \S6.3).
+Its key lemma has been read by machines only, and its transfer to height $2$ has not yet been read by a person. Reading those two
+pieces is the one remaining step before the whole paper is fully checked. Beyond that, the only uncertified numbers are
+illustrative: the four-digit values of $x_1, x_2$, the second derivatives $G''(1)$ and $G''(2)$, the double-precision range of $\beta$, and the
+ratios that illustrate the asymptotics in \S\ref{sec:ends}. No proof uses them.
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+\end{document}
