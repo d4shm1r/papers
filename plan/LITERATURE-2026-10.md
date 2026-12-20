@@ -1015,7 +1015,7 @@ title and abstract (68 hits, read by title; 10 abstracts read). Plus GitHub, Zen
   - *Theorem 12:* `max_{|z|=|L|}|p_n| > sⁿ` for some `s > 1` and all large n. No subsequence converges on the whole disc.
   - *Checked here.* The argument was followed line by line in §§2–10. Appendix A (the two charts) was read but its estimates were not recomputed.
     Numerically, n = 80 gives `κ(0) = 0.498563287941112` and `slog′(0) = 0.915946056499545`, which agree with the record. The Lean source
-    contains no `sorry` and no axiom outside an optional Schanuel library. **The Lean was not built here.** No human referee; AI-assisted (disclosed).
+    contains no `sorry` and no axiom outside an optional Schanuel library. **Lean built here 2026-12-20** (`~/lean-checks/finite-julia-tetration`, commit cb14abe, Lean 4.24.0, Mathlib f897ebc): all 362 modules built, no `sorry`; `#print axioms` gives only propext, Classical.choice, Quot.sound for `Preprint.geometry`, `julia_kneser_limits`, `finite_julia_tetration`, `finite_julia_angular_divergence` and six more; kernel replay: 5,237 declarations (4,407 theorems), project axioms none. Schanuel enters only as a hypothesis of the separate `Schanuel.*` lemmas. Logs in `logs/`. What Lean certifies is its own statements; that its `kneser` is Kneser's function is on paper (§3) and agrees numerically. No human referee; AI-assisted (disclosed).
   - **Bearing.** First unconditional convergence theorem for a truncated-matrix method for tetration. Its proof appears to transfer to
     Problem 7: see `MATRIX-SLOG.md`, last section. **Grade: CITE (P7, `intuitive`, `hexp`).**
 - **Transexponential o-minimality is claimed as solved** (the record lists it as open, with Fu's conditional result).

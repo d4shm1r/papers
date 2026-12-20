@@ -752,7 +752,7 @@ one enters from the top. Then the leading amplitude passes through zero, and r(N
   turning point. It has not been computed from them.
 - The "top rate 0.2266" oscillates too: 0.218–0.235 for N = 200–302.
 
-**4. Does the theory of discrete orthogonal polynomials apply? No, not as it stands (2026-12-21).**
+**4. Does the theory of discrete orthogonal polynomials apply? No, not as it stands (2026-12-20).**
 Read: Baik–Kriecherbauer–McLaughlin–Miller, arXiv:math/0310278, §1.1 (their standing assumptions). The factorisation in item 1 is their
 formula (11).
 - *Exact facts.* `R_N(z) = Σ s_k/(z − k) = q(z)/Π(z − k)`, so q is the numerator of the rational function already used in this file.
@@ -764,7 +764,58 @@ formula (11).
   1. They need orthogonality to low powers against given positive weights. Here no row vanishes: `Σ s_k kⁿ = n!·s_n`, with the unknown on the right.
   2. They need degree ≈ cN with a fixed c < 1. Here it is N − 1, i.e. c → 1. At that degree every vector with sum 1 has the form `q·w`, so
      the form alone contains no information.
-- **Corrects the version of 2026-12-20**, which inferred 0.57 zeros per node and said the bound of one zero per node is not
+- **Corrects an earlier version of the same day**, which inferred 0.57 zeros per node and said the bound of one zero per node is not
   active. The opposite holds: nearly every gap is filled, and the information is in the exponentially small distances, which are the s_k again.
 - *What the failure says.* The missing tool must handle a **self-referential** moment problem: the n-th moment is given by the n-th unknown.
   Items 1 and 2 above do not depend on this theory and stand.
+
+## Convergence by Unal's method (2026-12-20): HAND, unread, conditional on his Proposition 6
+
+Source: E. Unal, Zenodo 25332789 (`LITERATURE-2026-10.md` §20.1). He proves convergence for the truncated equation of `1/slog′` (weight 1). Below, the
+same argument is run for the slog system itself (weight 0). **The method and the geometry are his; only the changes are ours.**
+Notation is his: `E = exp`, charts `X` (inside) and `Y` (outside) of the unit circle, tips `u, ū`, `d(w) = |(w−u)(w−ū)|`, `𝕌 = X(𝔻) ∪ E(X(𝔻))`,
+`K = σ + iτ = 2πi/(1 − L/2πi) = 0.5113 + 7.9491i`, `D = K − 2πi`, `α = 1 − Im L/2π`.
+
+**Input used as a black box:** his Proposition 6 (existence and properties of `X, Y`). It does not mention the polynomials. Lean-checked here: **Lean built here 2026-12-20** (`~/lean-checks/finite-julia-tetration`, commit cb14abe, Lean 4.24.0, Mathlib f897ebc): all 362 modules built, no `sorry`; `#print axioms` gives only propext, Classical.choice, Quot.sound for `Preprint.geometry`, `julia_kneser_limits`, `finite_julia_tetration`, `finite_julia_angular_divergence` and six more; kernel replay: 5,237 declarations (4,407 theorems), project axioms none. Schanuel enters only as a hypothesis of the separate `Schanuel.*` lemmas. Logs in `logs/`.
+The Lean form gives `ChartContact` (either `Y = X` or `Y = E∘X`) at each regular circle point; which arc carries which is fixed by `corner_minus` (`Y = X` at −1) and `corner_plus` (`Y = E∘X` at 1) in `Tip/EdgePeak.lean`, which is all step 3 needs.
+
+**Claim T.** `M_N` is non-singular for every N, and `a_N → slog + 1` (Kneser) locally uniformly on a complex neighbourhood of `[0, 1]`. So `s_k^{(N)} → s_k` for each k.
+
+**Claim D.** There is `s > 1` with `max_{|z|=|L|}|a_N| > s^N` for all large N. So **(B) and (B\*) are false**.
+
+### Steps
+0. **Non-singular.** `M_N = V − S`, `V = (kⁿ/n!)` with nodes 1..N. `det V = 1`, all minors of V are ≥ 0, and each selected entry of `−S` sits one row below
+   its column index, so the signs cancel (his Lemma 3). Hence `det M_N ≥ 1`. (Exact for N ≤ 30: `weight0_multiplier_check.py`.)
+1. **Weight.** Fix `0 < γ < 1/2` and `B_N = max_{|w|≤1} d(w)^γ max(|a_N(X)|, |a_N(E∘X)|)`. Suppose `B_N → ∞` along a subsequence. Put `f = a_N/B_N`. Then
+   `f(Ez) − f(z) − 1/B_N = O(z^N)`: the inhomogeneous term tends to 0. (`slog` has only a logarithm at L, so any γ > 0 admits it. `1/B_N` is why no separate treatment is needed.)
+2. **Interior limit is 0.** A limit f on 𝕌 is real with `f∘E = f` and `d^γ|f∘X|` bounded. At the tip `f(Z_*(v))` is D-periodic and `O(e^{−γ Re v})`. Since
+   `Re(2πi/D) > 3 > γ`, it is bounded there. His maximum principle (Prop. 7, step 3) applies to `J = f∘X` itself, so f is constant, and `f(0) = 0`.
+3. **Regular arcs.** With `c = (f(X) − f(EX) + 1/B)/w^N` and `h = f(Y)/w^N`, the limits satisfy `c = h` through one arc and `c = −h` through the other. So `h²` and `c²`
+   glue to a function on the sphere, `O(|w−u|^{−2γ})`. As `2γ < 1` it is constant, and the two signs force 0.
+   *(This is where `slog′` would fail: for a 1-form the same step leaves a two-dimensional space. Weight 0 is the right choice.)*
+4. **Tip, `N·t` bounded.** The rescaled limit Q is entire, K-periodic, `O(e^{−γx})` on his two bands and bounded on the left. The multiplier `1/L` becomes 1.
+   With `F = e^{εv}Q`, `0 < ε < γ`, the rectangle identity gives `0 = ∫ |F̂₀(k)|² e^{−B} 2m(k) dk`, where
+   `m(k) = cos(πε)·cosh(εσ + k(τ−π)) − cosh(kπ)·cos(ε(τ−π) − kσ)`.
+   - `m > 0` for all k once ε is small. Near `k = 0`: `m ≈ ½(ε² + k²)(|K − iπ|² − π²)`, and `|K − iπ|² − π² = 13.50 > 0`. Away from 0: let ε → 0 and use `τ − π > π`.
+   - Numerically `m > 0` for every ε tested in `[0.01, 0.49]`. So `Q = 0`, a contradiction.
+5. **Tip, `N·t → ∞`.** `Q(v + D) = Q(v)` on a strip higher than `Im D`. His Lemma 11 needs `e^{iγ|D|²/Im D} ≠ 1`; here `γ|D|²/Im D = 1.823γ < 1`. Then
+   `V(v + 2πi) = −V(v)`, which needs `−e^{2πiγ} ≠ 1`, i.e. `γ ≠ 1/2`. Both hold, so the peak vanishes. Hence `sup_N B_N < ∞`.
+6. **Convergence.** `(a_N)` is locally bounded on 𝕌. Two subsequential limits differ by an f as in step 2, so they agree, and the whole sequence converges to some
+   `a_*` with `a_*(Ez) = a_*(z) + 1`.
+7. **The limit is Kneser's.** Let `P = A′(1)/A′` (his limit, holomorphic on 𝕌). `J = a_*′·P` has weight 0 and is invariant and real. At the tip
+   `a_*(Z_*(v)) − v/D` is D-periodic and bounded, so J is bounded. By step 2's maximum principle J is constant, and `∫₀¹a_*′ = 1` fixes it: `a_*′ = A′`. ∎ (T)
+8. **Claim D.** If D fails, then along a subsequence `a_N` is subexponential on `|z| < |L|`. By step 5 and his curve argument (§10.1) it is also subexponential near L. The
+   residual `r_N = a_N∘E − a_N − 1` is `O(z^N)` at 0, so three circles make it exponentially small near L. But **`r_N(L) = −1` exactly**. Contradiction. ∎ (D)
+   (Shorter than his proof for `p_n`.)
+
+### What this does to the rest of this file
+- **The target changes.** (B), (B\*) are false, so Theorem B is a true implication with a false hypothesis. The 2026-11-24 WKB section predicted exactly
+  this (growth about `e^{1.9·10⁻⁸N}`, invisible for N ≤ 10⁶). Two independent arguments agree.
+- **(B_δ) + (B_pt) are no longer needed** for convergence. (BW) and (RG), predicted false by the WKB, are not settled by Claim D.
+- **Still open:** the error law (Conjecture C) and any rate; the size of `s`; other bases and `eˣ + εe²ˣ` (his charts and constants are for base e).
+- Unaffected: Theorem A, Lemma D, R1, R2, the bordering and contour identities.
+
+### Before it is used
+1. A person reads steps 1–8 against his §§5–10. The steps most worth attacking are 3, 4 and 7.
+2. ~~His Proposition 6 is checked~~ done 2026-12-20: Lean built, axioms clean, kernel replay passed (see top of this section).
+3. ~~Rewrite `intuitive.tex`~~ done 2026-12-20: `intuitive/intuitive.tex` (9 pp) now proves Thm `thm:main` (convergence) and `thm:div` (divergence, (B) false), with Lemma `lem:mult`, `det M_N ≥ 1`, Thm A, bordering, numerics, Conj C; Thms B/S/R and the (BW) material dropped; old version in `intuitive/archive/intuitive-2026-11-24.*`. Still owed: book `kneser-chart.tex` sec:kneser-matrix and `remaining.tex` P7 wording (after the human reading).

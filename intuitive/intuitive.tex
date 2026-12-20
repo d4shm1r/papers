@@ -19,7 +19,7 @@
 \titleformat{\subsection}{\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{18pt}{8pt}\titlespacing*{\subsection}{0pt}{14pt}{6pt}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{quiet}The intuitive slog and Kneser's slog}\fancyhead[R]{\small\color{quiet}\nouppercase{\leftmark}}
+\fancyhead[L]{\small\color{quiet}The intuitive slog converges to Kneser's slog}\fancyhead[R]{\small\color{quiet}\nouppercase{\leftmark}}
 \fancyfoot[C]{\small\color{quiet}\thepage}\renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
 \newtcolorbox{keybox}[1][]{enhanced,colback=accent!4,colframe=accent!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
@@ -33,432 +33,414 @@
 \newcommand{\R}{\mathbb R}\newcommand{\Cx}{\mathbb C}\newcommand{\N}{\mathbb N}
 \newcommand{\Dd}{\Delta}
 \DeclareMathOperator{\Log}{Log}
+\newcommand{\Uu}{\mathbb U}\newcommand{\Dk}{\mathbb D}
 \begin{document}
 \thispagestyle{empty}
 \begin{center}
 {\color{accent}\rule{\linewidth}{0.8pt}}\\[16pt]
-{\LARGE\bfseries\color{ink} The intuitive slog and Kneser's slog}\\[8pt]
-{\Large\color{ink} Convergence of the matrix method, reduced to one a priori bound}\\[12pt]
+{\LARGE\bfseries\color{ink} The intuitive slog converges to Kneser's slog}\\[12pt]
 {\color{accent}\rule{\linewidth}{0.8pt}}\\[10pt]
 {\large Dashmir Mejdi}\\[2pt]
-{\color{quiet}23 November 2026 \quad(draft)}
+{\color{quiet}20 December 2026 \quad(draft; replaces the version of 23 November 2026)}
 \end{center}
 \vspace{4pt}
 
 \begin{keybox}[title={The question}]
 The \emph{intuitive} (matrix) super-logarithm of Walker~\cite{walker1991} and Robbins~\cite{robbins2005} approximates the Abel
-function of $e^x$ by the polynomial $a_N(x)=\sum_{k=1}^N s_k^{(N)}x^k$ whose coefficients solve the explicit $N\times N$ system
+function of $e^x$ by the polynomial $a_N(x)=\sum_{k=1}^N s_k^{(N)}x^k$ whose coefficients solve the $N\times N$ system
 \begin{equation}\label{eq:system}
   \sum_{k=1}^{N} s_k\Bigl(\frac{k^n}{n!}-[k=n]\Bigr) = [n=0],\qquad n=0,\dots,N-1,
 \end{equation}
-that is, $a_N(e^x)-a_N(x)-1 = O(x^N)$. Does $a_N$ converge, and is the limit Kneser's super-logarithm~\cite{kneser1950} (plus $1$)?
-Convergence is proved only for affine maps $f(x)=bx$, $0<b<1$~\cite{trappmann2010}; for $e^x$ it is called ``out of reach'' there,
-and the identification with Kneser's function has so far been an expectation~\cite{tetforum}.
+that is, $a_N(0)=0$ and $a_N(e^x)-a_N(x)-1 = O(x^N)$. Is the system always solvable? Does $a_N$ converge, and is the limit Kneser's
+super-logarithm~\cite{kneser1950} plus $1$? Convergence was known only for the affine maps $x\mapsto bx$, $0<b<1$~\cite{trappmann2010}.
 \end{keybox}
 
-\begin{keybox}[title={What this paper does}]
+\begin{keybox}[title={Results}]
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Selection by growth} (Theorem~\ref{thm:A}). A real solution of the Abel equation at $0$ whose Taylor coefficients are
-$O(k^c|L|^{-k})$ with $c<\kappa=2\pi\Im L/|L|^2-1=3.44695$ is Kneser's. The threshold is sharp.
-\item \textbf{Reduction} (Theorem~\ref{thm:B}). A uniform bound (B) on the truncated coefficients implies $a_N\to$ Kneser.
-\item \textbf{Bordering identity} (Proposition~\ref{prop:border}). $a_{N+1}=a_N-\lambda_NW_N$ exactly, where $W_N$ is the monic
-polynomial of degree $N+1$ that is invariant under $\exp$ to order $N$. This gives a telescoping series for Kneser's slog.
-\item \textbf{Shape rigidity} (Theorems~\ref{thm:S}, \ref{thm:R}). Normalised near-invariants converge to the first Fourier mode of
-Kneser's Abel function, and convergence of the method follows from one tightness bound (BW) on $W_N$ and a weak summability.
-\item \textbf{Numerics.} The error of the method is a single Fourier mode with amplitude $\sim N^{1-\bar\beta}$, $\beta=2\pi i/L$;
-the same law, with the same exponent rule, holds for a M\"obius rotation and for $e^x+\varepsilon e^{2x}$; (BW) holds with wide margins.
+\item \textbf{Solvability} (Lemma~\ref{lem:det}). $\det M_N\ge1$ for every $N$.
+\item \textbf{Convergence} (Theorem~\ref{thm:main}). $a_N\to\operatorname{slog}+1$ locally uniformly on a complex neighbourhood of $[0,1]$.
+  Every fixed coefficient converges, and the inverse functions give Kneser's tetration in the limit, uniformly on compact subsets of $(-2,\infty)$.
+\item \textbf{Divergence on the critical circle} (Theorem~\ref{thm:div}). $\max_{|x|=|L|}|a_N|$ grows exponentially. So no uniform
+  bound of polynomial size holds on the disc of convergence of the limit. The bound (B) to which the earlier version of this paper reduced the question is false.
+\item \textbf{Selection by growth} (Theorem~\ref{thm:A}). A real Abel function at $0$ whose coefficients are $O(k^c|L|^{-k})$ with
+  $c<\kappa=3.44695$ is Kneser's. The threshold is sharp.
+\item \textbf{Bordering} (Proposition~\ref{prop:border}). $a_{N+1}=a_N-\lambda_NW_N$ exactly, with $W_N$ the monic polynomial of
+  degree $N+1$ invariant under $\exp$ to order $N$.
+\item \textbf{Numerics} (\S\ref{sec:num}). The error is one Fourier mode, of size $N^{-\kappa}$. This is stated as Conjecture~\ref{conj:C}.
 \end{enumerate}
-The single unproved input is (BW), an a priori bound on one explicitly defined polynomial sequence.
 \end{keybox}
 
-\begin{notebox}[title={Status}]
-Proofs are by hand and have not been independently read. They rest on Kneser's chart as machine-checked in Lean~4 (the
-monograph~\cite{monograph}, Ch.~6: existence on its region, covering, orbit-closedness, the end asymptotics, and the transition
-construction). Numerical statements are marked \NUM; all linear algebra is done in ball arithmetic (Arb~\cite{arb}) at
-$3N$--$4N$ bits, so every coefficient is enclosed, but nothing is a certified proof of an infinite statement.
+\begin{notebox}[title={Credit and status}]
+The method of Theorems~\ref{thm:main} and~\ref{thm:div} is E.~Unal's~\cite{unal2026}, who proves the analogous statements for a different
+system: Paulsen's truncation~\cite{paulsen2016} of the equation of $1/\operatorname{slog}'$. Here his argument is run at weight~$0$
+instead of weight~$1$, and only the steps that change are written out. Some become simpler; one (the Fourier multiplier,
+Lemma~\ref{lem:mult}) is new.
+\begin{itemize}[leftmargin=*]
+\item The geometric input (Proposition~\ref{prop:geo}) is Unal's. It is formalised in Lean~4 (\texttt{FiniteJulia.Preprint.geometry}).
+  We rebuilt that development: all 362 modules compile; the theorem depends only on \texttt{propext}, \texttt{Classical.choice},
+  \texttt{Quot.sound}; a kernel replay of its 5{,}237 declarations passes.
+\item The proofs in \S\S\ref{sec:det}--\ref{sec:div} are by hand and have not been read by anyone else. They are not formalised.
+\item Theorem~\ref{thm:A} uses Kneser's chart as machine-checked in~\cite{monograph}, Ch.~6.
+\item Statements marked \NUM\ are numerical: ball arithmetic~\cite{arb} at $3N$--$4N$ bits, not proofs of infinite statements.
+\end{itemize}
 \end{notebox}
 
 \section{Setting}\label{sec:setting}
 
-Let $L=0.3181315052\ldots+1.3372357014\ldots i$ be the fixed point of $\exp$ in the upper half-plane, $|L|=e^{\Re L}=1.3745570107$,
-and put
+Write $E=\exp$. Let $L=a_L+ib_L=0.3181315052\ldots+1.3372357014\ldots i$ be the fixed point of $E$ with $0<b_L<\pi/2$, and $R=|L|=e^{a_L}=1.3745570107$.
+Let $A$ be Kneser's super-logarithm, normalised by $A(1)=0$. It is holomorphic on $D_R=\{|z|<R\}$ (Lemma~\ref{lem:D}), real on $(-R,R)$, and
+$A(Ez)=A(z)+1$ whenever $z\in D_R$ and $\Re z<a_L$. Put
 \[
-  \beta=\frac{2\pi i}{L},\qquad \kappa=\Re\beta-1=\frac{2\pi\Im L}{|L|^2}-1=3.44695\ldots,\qquad \Dd=\{|x|<|L|\}.
+  a=A+1\quad(a(0)=0,\ a(1)=1),\qquad P=\frac{A'(1)}{A'} ,\qquad r_N(z)=a_N(Ez)-a_N(z)-1 .
 \]
-Kneser's chart $\alpha$ is holomorphic and injective on $U=\Dd\setminus(-|L|,\tfrac12\Re L\,]$, real and increasing on
-$U\cap\R=(\tfrac12\Re L,|L|)$, satisfies $\alpha(e^z)=\alpha(z)+1$ whenever $z,e^z\in U$, its translates cover $\Cx$, $U$ is
-orbit-closed for it, and $\alpha-\log\chi/L$ is bounded near $L$, where $\chi$ is the Koenigs function at $L$ (\cite{monograph},
-Ch.~6: the existence theorem, uniqueness on the region with part (c), and orbit-closedness of the region). We write $a$ for Kneser's super-logarithm plus one, normalised by $a(0)=0$, so that $a(1)=1$.
-For $q(x)=\sum_{k\ge1}q_kx^k$ put
+System \eqref{eq:system} says exactly: $\deg a_N\le N$, $a_N(0)=0$ and $r_N(z)=O(z^N)$. Since $r_N(0)=0$, $a_N(1)=a_N(0)+1=1$.
+
+We use Unal's constants~\cite[(12)]{unal2026}:
 \[
-  \Delta q:=q\circ\exp-q,\qquad [x^n]\Delta q=\sum_k q_k\frac{k^n}{n!}-q_n,\qquad \|q\|_c:=\sup_k |q_k|\,|L|^k\,k^{-c}.
+  J_0=2\pi i,\quad \lambda=1-\frac L{J_0},\quad K=\frac{J_0}{\lambda}=\sigma+i\tau=0.51130+7.94908\,i,\]\[ D=K-J_0,\quad \alpha=\Re\lambda=1-\frac{b_L}{2\pi}=0.78717 .
 \]
-System \eqref{eq:system} says exactly: $a_N$ is the polynomial of degree $\le N$ with $a_N(0)=0$ and $\Delta a_N=1+O(x^N)$.
+Note $2\pi<\tau<3\pi$ and $e^{-\lambda J_0}=L$. For the slog itself we also use $\beta=2\pi i/L$ and $\kappa=\Re\beta-1=2\pi b_L/R^2-1=3.44695$.
 
-\section{Kneser's slog on the disc, and selection by growth}
+\section{The geometric input}\label{sec:geo}
 
-\begin{lemma}[Kneser's slog is holomorphic on $\Dd$]\label{lem:D}
-\PROVED $\alpha$ extends holomorphically to $\Dd$. In particular the Taylor series of $a$ at $0$ has radius exactly $|L|$.
+The following is~\cite[Proposition~6]{unal2026}, restated. It concerns only $E$ and $L$, not the polynomials.
+
+\begin{proposition}[two charts]\label{prop:geo}
+There are $0<\delta<\pi$, $u=e^{i\delta}$ and maps $X$ (on $|w|\le1$) and $Y$ (on $|w|\ge1$) with:
+\begin{enumerate}[label=(\alph*)]
+\item $X$, $Y$ are continuous, holomorphic with non-zero derivative on their open sides, and continue analytically across the circle
+  except at $u,\bar u$. $Y$ has a simple pole at $\infty$. Both commute with conjugation, and $X(u)=Y(u)=L$.
+\item $X(0)=0$. $X$ is increasing on $[-1,1]$, with $X(-1)\le-R$ and $a_L\le X(1)<R$. The set $\Uu=X(\Dk)\cup E(X(\Dk))$ is open and
+  connected and contains $[0,1]$. For $\Im w>0$, $|w|\le1$, $w\ne u$: $0<\Im X(w)<\pi$ and $X(w)\ne L$.
+\item On the arc of the circle through $-1$ (between $\bar u$ and $u$), $Y=X$ and $E(X(w))\in\Uu$. On the arc through $1$, $Y=E\circ X$ and $X(w)\in\Uu$.
+\item (\emph{returns}) There is an analytic branch $r=\log(X-L)$ on the closed upper half-disc minus $u$, and at every regular upper circle
+  point $w$ some $v\in\Dk\cap\mathbb H$ with $X(w_1)=E(X(w_0))$ and $r(w_0)=r(w_1)+\ell(X(w_1))$ for $(w_0,w_1)=(w,v)$ or $(v,w)$, where
+  $\ell(z)=\Log\frac{\Log z-L}{z-L}$.
+\item (\emph{tip}) With $W(w)=(\bar uw-1)/(w-\bar u)$ and $q=\log W(w)$, the two charts are the restrictions of one function $Z(q)$ on
+  $\Re q\le0$ to $0\le\Im q\le\pi$ (giving $X$) and $-\pi\le\Im q\le0$ (giving $Y$). Far to the left $Z(q)=\psi(e^{\lambda q}c(e^q))$ with
+  $\psi(0)=L$, $E(\psi(\xi))=\psi(L\xi)$, $\psi'(0)c(0)\ne0$. With $Z_*(v)=\psi(c(0)e^{\lambda v})$ one has $Z_*(v+K)=Z_*(v)$ and $Z_*(v+D)=E(Z_*(v))$.
+\end{enumerate}
+\end{proposition}
+
+In Lean the arc labels of (c) are not in the statement of \texttt{Preprint.geometry}, which gives one of the two identities at each regular
+point. They are proved at $w=-1$ and $w=1$ (\texttt{corner\_minus}, \texttt{corner\_plus}), and that is all that is used in
+Step~3 below. Put $d(w)=|(w-u)(w-\bar u)|$. Then $d(W(s))=|s|\,|W(s)-\bar u|^2$ and
+$|W(s)|^2-1=-4\sin\delta\,\Im s/|s-\bar u|^2$~\cite[(17)]{unal2026}.
+
+\section{Solvability}\label{sec:det}
+
+\begin{lemma}\label{lem:det}
+\PROVED Let $M_N=(k^n/n!-[k=n])$, $0\le n<N$, $1\le k\le N$. Then $\det M_N\ge1$.
 \end{lemma}
 \begin{proof}
-Let $N_s=\{z\in\Dd:e^z\in U\}$, an open set. It contains the slit: $\exp$ maps $(-|L|,\tfrac12\Re L\,]$ into
-$(0.2529,1.1724]\subset U\cap\R$. On $N_s$ put $\hat\alpha=\alpha\circ\exp-1$. On $N_s\cap U$ the Abel relation of the chart gives
-$\hat\alpha=\alpha$. Since $U\cup N_s=\Dd$, the two glue. The radius is not larger because $\alpha\sim\log(x-L)/L$ at $L\in\partial\Dd$.
+This is~\cite[Lemma~3]{unal2026} with the nodes $1,\dots,N$ in place of $0,\dots,n-1$. Write $M_N=V-S$, where $V=(k^n/n!)$ and $S$ has
+entries $1$ at $(n,k)=(k,k)$, $1\le k\le N-1$.
+\begin{itemize}
+\item $\det V=\prod_{j<k}(k-j)/\prod_n n!=1$.
+\item All minors of $V$ are $\ge0$: a generalised Vandermonde matrix with positive increasing nodes.
+\item Expand $\det(V-S)$ along the columns. Choosing the entry of $-S$ in column $k$ deletes row $k$, which lies one below the
+  diagonal position of that column. So the complementary minor has sign $(-1)^m$ when $m$ entries of $-S$ are chosen. This cancels
+  the sign of those entries. Every term is $\ge0$, and one of them is $\det V=1$.\qedhere
+\end{itemize}
+\end{proof}
+\NUM $\det M_N=1,2,\tfrac{13}{2},\tfrac{65}{2},\tfrac{2207}{9},\dots$, and $\ge1$ exactly for $N\le30$.
+
+\section{Convergence}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+\PROVED Let $U$ be the component of $\Uu\cap D_R$ containing $0$; it contains $[0,1]$. Then $a_N\to a$ locally uniformly on $U$, and
+$s_k^{(N)}\to a^{(k)}(0)/k!$ for each $k$. For large $N$, $a_N$ is an increasing bijection of $[0,1]$. The function $T_N$, equal to
+$a_N^{-1}(h+1)$ on $[-1,0]$ and extended by $T_N(h+1)=E(T_N(h))$ and $T_N(h)=\log T_N(h+1)$ on $(-2,-1)$, converges to Kneser's tetration uniformly on compact subsets of $(-2,\infty)$.
+\end{theorem}
+
+Fix $0<\gamma<\tfrac12$ throughout. The proof follows~\cite[\S\S5--10]{unal2026}; Steps 1--5 below replace his Proposition~7 and \S\S6--9.
+
+\subsection*{Step 1. Rigidity at weight 0}
+\begin{lemma}\label{lem:rigid}
+Let $f$ be holomorphic on $\Uu$, real at real points, with $f(Ez)=f(z)+\mu$ for $z\in X(\Dk)$ (a constant $\mu$) and
+$\sup_{w\in\Dk}d(w)^\gamma|f(X(w))|<\infty$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\mu=0$, $f$ is constant.
+\item If $\mu=1$ and $f(0)=0$, then $f=a$ on $U$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Let $G$ be the trace on the closed upper half-disc minus $u$: $G(w)=f(X(w))$ or $f(E(X(w)))$, whichever argument lies in $\Uu$ (Prop.~\ref{prop:geo}(c)).
+The two agree where both apply, because $\mu=0$. This is Unal's trace with the factor $e^{-X}$ removed.
+
+\emph{The tip.} Far to the left, on $\epsilon<\Im v<\pi-\epsilon$, $Z_*(v)\in X(\Dk)$, and $H(v)=f(Z_*(v))$ satisfies $H(v+D)=H(v)$ wherever both points
+lie in the strip. The weight gives $|H(v)|\le Ce^{-\gamma\Re v}$. Since $\Re(J_0/D)=2\pi b_L/R^2-1>3>\gamma$, $H$ descends to a punctured disc in
+$\zeta=e^{J_0v/D}$ with $|\zeta H|\to0$. So it extends across $\zeta=0$, and $G$ is bounded near $u$.
+
+\emph{The maximum principle.} Let $\Lambda$ be Unal's function~\cite[proof of Prop.~7, Step~2]{unal2026}. It does not depend on $f$, is holomorphic and
+non-zero on the open upper half-disc, tends to $0$ at $u$, has modulus tending to $1$ on the diameter, and takes equal values at the two
+representatives of each return. $G$ also takes equal values there, since $f\circ E=f$, and $G$ is real on the diameter. For real $t$,
+$|\Lambda e^{itG}|$ has boundary values $\le1$, and an interior maximum on an arc would recur inside by the returns. So
+$|\Lambda|e^{-t\Im G}\le1$ for all $t$, whence $\Im G=0$ and $G$ is constant. As $X(0)=0$ and $X'(0)\ne0$, $f$ is constant near $0$, hence on $\Uu$.
+
+(ii) By~\cite[Theorem~8 and \S10]{unal2026}, $P$ extends holomorphically to $\Uu$, with $P(Ez)=E(z)P(z)$ and
+$\sup d|P\circ X|^2<\infty$. Put $J=f'P$ on $\Uu$. Then $J(Ez)=f'(Ez)E(z)P(z)=J(z)$ on $X(\Dk)$, and $J$ is real on real points.
+\begin{itemize}
+\item At the tip, $f(Z_*(v))-v/D$ is $D$-periodic and $O(e^{-\gamma\Re v}+|v|)$. So it extends across $\zeta=0$ as before, and
+  $f'(Z_*)Z_*'$ is bounded.
+\item $P(Z_*)/Z_*'$ is bounded by~\cite[(23)]{unal2026}.
+\end{itemize}
+So $J$ is bounded at the tip, and the argument of (i) makes $J$ constant. Hence $f'=cA'$. Since $0\in X(\Dk)$,
+$f(1)=f(0)+1$, and $A(1)-A(0)=1$, so $c=1$ and $f=A+\mathrm{const}=a$ near $0$, hence on $U$.
+\end{proof}
+
+\subsection*{Step 2. Normalisation at a peak}
+Let
+\[
+  B_N=\max_{|w|\le1}d(w)^\gamma\max\bigl\{|a_N(X(w))|,\ |a_N(E(X(w)))|\bigr\}.
+\]
+\begin{proposition}\label{prop:bound}
+\PROVED $\sup_NB_N<\infty$.
+\end{proposition}
+Suppose not: $B_{N_i}\to\infty$. The maximum is attained on the circle, by the maximum principle for $((w-u)(w-\bar u))^\gamma a_N(X(w))$
+and its analogue for $E\circ X$; let $w_i$ be such a point. Put $f_i=a_{N_i}/B_{N_i}$ and
+\[
+  c_i(w)=\frac{f_i(X(w))-f_i(E(X(w)))+1/B_{N_i}}{w^{N_i}}=-\frac{r_{N_i}(X(w))}{B_{N_i}w^{N_i}},\qquad h_i(w)=\frac{f_i(Y(w))}{w^{N_i}} .
+\]
+$c_i$ is holomorphic on $|w|<1$, since $r_N=O(z^N)$ and $X(0)=0$. $h_i$ is holomorphic on $|w|>1$ including $\infty$, since $\deg a_N\le N$ and $Y$ has a simple pole there.
+The maximum principle, applied to $((w-u)(w-\bar u))^\gamma c_i$ inside and to $((1-u/w)(1-\bar u/w))^\gamma h_i$ outside, gives
+\[
+  d(w)^\gamma|c_i(w)|\le3\ (|w|\le1),\qquad d(w)^\gamma|h_i(w)|\le|w|^{2\gamma}\ (|w|\ge1).
+\]
+The $f_i$ are locally bounded on $\Uu$. By Montel a subsequence converges; the limit $f$ is real, satisfies $f\circ E=f$ on $X(\Dk)$
+(because $w^{N_i}c_i\to0$ inside and $1/B_{N_i}\to0$) and the weight bound, and has $f(0)=0$. By Lemma~\ref{lem:rigid}(i), $f=0$. So
+$f_i\to0$ locally uniformly on $\Uu$.
+
+\subsection*{Step 3. Regular arcs}
+Across the arc through $-1$, where $Y=X$, one has $c_i=h_i-(f_i(E\circ X)-1/B_{N_i})/w^{N_i}$. Across the arc through $1$, where $Y=E\circ X$,
+$c_i=(f_i\circ X+1/B_{N_i})/w^{N_i}-h_i$. In both cases the extra term tends to $0$ uniformly near the arc on $|w|\ge1$, because its
+argument lies in $\Uu$. So $c_i$ is locally bounded across each regular arc, and along a further subsequence the limits satisfy
+\[
+  c_\infty=h_\infty\ \text{through the arc containing }-1,\qquad c_\infty=-h_\infty\ \text{through the arc containing }1 .
+\]
+Hence $c_\infty^2$ (inside) and $h_\infty^2$ (outside) form one holomorphic function on the sphere minus $\{u,\bar u\}$. It is finite at $\infty$
+and $O(|w-u|^{-2\gamma})$ at the tips. As $2\gamma<1$ it is constant. A non-zero constant would make $c_\infty$ and $h_\infty$ non-zero
+constants on their connected sides, which is incompatible with both signs. So $c_\infty=h_\infty=0$.
+
+If $w_i$ tended to a regular point, one of $f_i(X(w_i))$, $f_i(E(X(w_i)))$ would tend to $0$ because $f_i\to0$ on $\Uu$. The other would then tend to $0$
+because $c_i(w_i)\to0$. This contradicts the normalisation, since $d>0$ there. By symmetry we may assume $w_i\to u$.
+
+\emph{Compared with weight~1:} for $1/\operatorname{slog}'$ the quotients are divided by $X'$, $Y'$; for $\operatorname{slog}'$ (weight $-1$) they would be multiplied, and the
+squared function could have simple poles at the tips. Then the step fails, leaving a two-dimensional space. Weight~$0$ is the case where it closes with room.
+
+\subsection*{Step 4. The tip at scale $1/N$}
+Let $t_i=|W(w_i)|\to0$, $a_i=\log t_i$, and for $v=x+iy$ put $q=a_i+v$, $s=t_ie^v$, $N_i(v)=W(s)^{N_i}$,
+\[
+  P_i(v)=t_i^\gamma f_i(Z(q)),\quad Q_i(v)=t_i^\gamma f_i(Z_*(q)),\]\[
+  C_i(v)=\frac{P_i(v)-P_i(v-J_0)+t_i^\gamma/B_{N_i}}{N_i(v)},\quad H_i(v)=\frac{P_i(v)}{N_i(v)} .
+\]
+Then $Q_i(v+K)=Q_i(v)$; $|P_i(v)|+|P_i(v-J_0)|+|C_i(v)|\le Ce^{-\gamma x}$ for $0\le y\le\pi$; $|H_i(v)|\le Ce^{-\gamma x}$ for
+$-\pi\le y\le0$; and at one $v_0\in\{0,i\pi\}$, $\max(|P_i(v_0)|,|P_i(v_0-J_0)|)=|w_i-\bar u|^{-2\gamma}\to|u-\bar u|^{-2\gamma}>0$. Since
+$N_i(v)\overline{N_i(\bar v)}=1$,
+\begin{equation}\label{eq:pair}
+  \bigl(P_i(v)-P_i(v-J_0)+t_i^\gamma/B_{N_i}\bigr)\,\overline{P_i(\bar v)}=C_i(v)\overline{H_i(\bar v)}=O(e^{-2\gamma x})\qquad(0\le y\le\pi).
+\end{equation}
+
+Suppose first that $N_it_i$ stays bounded. As in~\cite[\S8.1]{unal2026}, $Q_i$ and $P_i$ converge locally uniformly to an entire, $K$-periodic,
+non-zero $Q$, with $|Q|\le Ce^{-\gamma x}$ on the bands $0\le y\le\pi$ and $-2\pi\le y\le-\pi$. By the disc argument there, $Q(v)=G(e^{\lambda v})$
+far to the left, with $G$ holomorphic. As $e^{-\lambda J_0}=L$, $Q(v)-Q(v-J_0)=G(\xi)-G(L\xi)=O(e^{\alpha x})$ as $x\to-\infty$.
+
+Fix $0<\varepsilon<\gamma$ and put $F=e^{\varepsilon v}Q$, so $F(v+K)=e^{\varepsilon K}F(v)$. The limit of \eqref{eq:pair} times $e^{2\varepsilon v}$ is the entire function
+\[
+  \mathcal J(v)=\bigl(F(v)-e^{2\pi i\varepsilon}F(v-J_0)\bigr)\overline{F(\bar v)} .
+\]
+On $0\le y\le\pi$ it decays like $e^{2(\varepsilon-\gamma)x}$ on the right and like $e^{(2\varepsilon+\alpha)x}$ on the left. Integrate it round the rectangle
+between heights $0$ and $\pi$. Write $F_y(x)=F(x+iy)$, $\hat f(k)=\int f(x)e^{-ikx}dx$, $U=\hat F_0$. On $0\le y\le\tau-\pi$, contour translation
+gives $\hat F_y=e^{-ky}U$; the band $[0,\tau-\pi]$ is covered because the lower band moved up by $K$ overlaps $[0,\pi]$. Combined with $\hat F_{y+\tau}=e^{\varepsilon K-ik\sigma}\hat F_y$,
+\[
+  \hat F_{-\pi}=e^{-\varepsilon K+ik\sigma-k(\tau-\pi)}U,\qquad \hat F_{-2\pi}=e^{-\varepsilon K+ik\sigma-k(\tau-2\pi)}U,\qquad \hat F_\pi=e^{-k\pi}U .
+\]
+By Plancherel, after multiplying by $e^{-i\pi\varepsilon}$ and taking real parts,
+\begin{equation}\label{eq:mult}
+  0=\frac1\pi\int_{\R}|U(k)|^2e^{-B(k)}m(k)\,dk,\qquad
+  m(k)=\cos(\pi\varepsilon)\cosh B(k)-\cosh(k\pi)\cos\bigl(\varepsilon(\tau-\pi)-k\sigma\bigr),
+\end{equation}
+where $B(k)=\varepsilon\sigma+k(\tau-\pi)$.
+
+\begin{lemma}[the multiplier]\label{lem:mult}
+\PROVED There is $\varepsilon_0>0$ such that $m(k)>0$ for all real $k$ when $0<\varepsilon<\varepsilon_0$.
+\end{lemma}
+\begin{proof}
+Let $\varepsilon\le\tfrac14$.
+\begin{itemize}
+\item \emph{$|k|\ge1$.} $\cosh B\ge\tfrac12e^{|k|(\tau-\pi)-\varepsilon\sigma}$ and $\cosh(k\pi)\le e^{|k|\pi}$. So
+  $\cosh(k\pi)/\cosh B\le2e^{-(\tau-2\pi)+\sigma/4}<0.44<\cos(\pi/4)$, using $\tau-2\pi>1.66$.
+\item \emph{$|k|\le1$, near $0$.} Expand: $m=\tfrac12(B^2+\theta^2-\pi^2\varepsilon^2-\pi^2k^2)+O((\varepsilon^2+k^2)^2)$ with $\theta=\varepsilon(\tau-\pi)-k\sigma$.
+  The cross terms of $B^2+\theta^2$ cancel, so $B^2+\theta^2=(\varepsilon^2+k^2)|K-i\pi|^2$. Hence
+  $m=\tfrac12(\varepsilon^2+k^2)\bigl(|K-i\pi|^2-\pi^2\bigr)+O((\varepsilon^2+k^2)^2)$, and $|K-i\pi|^2-\pi^2=13.50>0$.
+  So $m>0$ on $0<\varepsilon^2+k^2<r_0^2$ for some $r_0>0$.
+\item \emph{$r_0\le|k|\le1$.} At $\varepsilon=0$, $m=\cosh(k(\tau-\pi))-\cosh(k\pi)\cos(k\sigma)>0$, since $\tau-\pi>\pi$. By continuity and
+  compactness, $m>0$ there for small $\varepsilon$.\qedhere
+\end{itemize}
+\end{proof}
+\NUM $\min_km>0$ for every $\varepsilon\in\{0.01,0.05,0.1,0.2,0.25,0.3,0.4,0.45,0.49\}$; script \texttt{plan/\allowbreak weight0\_\allowbreak multiplier\_\allowbreak check.py}.
+
+So \eqref{eq:mult} forces $U=0$, hence $F_0=0$ and $Q=0$, a contradiction. Unal's multiplier~\cite[Lemma~10]{unal2026} is the case of
+weight~$1$, where the normalisation is $e^{(1-\lambda)v}$ and no $\varepsilon$ is needed. At weight~$0$ the shift by $J_0$ has
+multiplier $1$, $Q$ does not decay on the left, and the factor $e^{\varepsilon v}$ supplies the decay.
+
+\subsection*{Step 5. The tip at larger scales}
+Suppose $N_it_i\to\infty$. Then $N_i\to0$ on $0<y<\pi$ and $1/N_i\to0$ on $-\pi<y<0$. As in~\cite[\S9.1]{unal2026}, a limit $Q$ of $P_i,Q_i$ exists on
+$S=\{0<y<\tau-\pi\}$ with $|Q|\le Ce^{-\gamma x}$, and \eqref{eq:pair} gives $Q(v+D)=Q(v)$ on $S$. We need~\cite[Lemma~11]{unal2026} with $e^{-\gamma\Re v}$ in place of $e^{-\Re v/2}$.
+The same proof applies with $h=\gamma+i(\log|m|+\gamma s)/t$ for $d=s+it$. Here $(d,m)=(D,1)$ and $e^{hd}=e^{i\gamma|D|^2/\Im D}$, with
+$|D|^2/\Im D=1.8228$. Since $0<\gamma|D|^2/\Im D<2\pi$, the multiplier is not $1$, and $Q=0$.
+
+Then, as in~\cite[\S9.2]{unal2026}, the limits $C_*$ of $C_i$ and $H_*$ of $H_i$ glue to $V$ on $-\pi<y<\pi+\epsilon$ with $V(v+J_0)=-V(v)$ and $|V|\le Ce^{-\gamma x}$.
+Here $(d,m)=(J_0,-1)$, and the unit multiplier $-e^{2\pi i\gamma}$ is not $1$ because $\gamma\ne\frac12$. So $V=0$, and both entries at $v_0$ tend
+to $0$. This is the final contradiction, and Proposition~\ref{prop:bound} is proved.
+
+\subsection*{Step 6. Conclusion}
+By Proposition~\ref{prop:bound} the $a_N$ are locally bounded on $\Uu$. A subsequential limit $f$ satisfies Lemma~\ref{lem:rigid}(ii)
+($f(0)=0$; $f\circ E=f+1$ on $X(\Dk)$ since $r_N=O(z^N)$; weight bound). So $f=a$ on $U$, and by Montel the whole sequence converges on
+$U$. Cauchy's formula gives the coefficients. Uniform convergence of $a_N'$ on $[0,1]$, where $a'>0$, makes $a_N$ increasing there for large $N$, with
+$a_N(0)=0$ and $a_N(1)=1$. The statement on $T_N$ follows as in~\cite[\S2]{unal2026}. \qed
+
+\section{Divergence on the critical circle}\label{sec:div}
+
+\begin{theorem}\label{thm:div}
+\PROVED There is $s>1$ such that $\max_{|z|=R}|a_N(z)|>s^N$ for all large $N$.
+\end{theorem}
+\begin{proof}
+Otherwise, by diagonal extraction and the maximum principle, there is a subsequence along which $a_N$ is subexponential on $D_R$:
+$\sup_{D_R}|a_N|=O_\eta(e^{\eta N})$ for every $\eta>0$.
+
+Near $L$: by~\cite[\S10.1]{unal2026} some small closed curve around $L$ has its part outside $D_R$ inside a compact subset of $\Uu$.
+There Proposition~\ref{prop:bound} bounds $a_N$ uniformly. So $a_N$ is subexponential on a neighbourhood $G_L$ of $L$ as well.
+
+The residual $r_N$ is then subexponential on the component of $\{z:z,Ez\in D_R\cup G_L\}$ containing $0$. This component contains the
+segment $[0,L]$ and a neighbourhood of $L$. Since $r_N=O(z^N)$, Schwarz's lemma makes it exponentially small near $0$. The three circles theorem
+along a chain of discs then makes it exponentially small near $L$. But $r_N(L)=a_N(L)-a_N(L)-1=-1$.
+\end{proof}
+
+The residual at the fixed point is identically $-1$, which makes this shorter than Unal's proof of the analogous statement~\cite[Theorem~12]{unal2026}.
+
+\begin{corollary}\label{cor:noB}
+\PROVED No bound $\max_{|z|=R}|a_N|=e^{o(N)}$ holds. In particular these are false:
+\begin{itemize}
+\item the coefficient bound $\sup_N\max_k|s_k^{(N)}|k^{-c}R^k<\infty$ (for any $c$);
+\item the logarithmic bound $|a_N(x)|\le C(1+\log\frac1{1-|x|/R})$.
+\end{itemize}
+The first is the hypothesis (B) to which the version of 23 November reduced convergence. That reduction is correct, but its hypothesis fails.
+\end{corollary}
+
+\begin{remark}[consistency with the numerics]
+\NUM For $N\le600$, $\max_{|z|=R}|a_N|$ is attained at $L,\bar L$ and equals $(\log N)/R+O(1)$, and $\max_k|s_k^{(N)}|R^k=1.2590$, attained at $k=1$.
+No growth is visible. A formal WKB analysis of the coefficients (\S\ref{sec:num}) predicted the failure at a rate near $e^{1.9\cdot10^{-8}N}$, too small to see for $N\le10^6$.
+Theorem~\ref{thm:div} proves that some rate $s>1$ exists, but gives no value.
+\end{remark}
+
+\section{Selection by growth}\label{sec:A}
+
+This section is independent of \S\S\ref{sec:geo}--\ref{sec:div}. Let $\alpha_K$ be Kneser's chart on $U_K=D_R\setminus(-R,\tfrac12a_L]$, as in~\cite{monograph},
+Ch.~6: holomorphic and injective, real and increasing on $(\tfrac12a_L,R)$, $\alpha_K(e^z)=\alpha_K(z)+1$ whenever $z,e^z\in U_K$, covering,
+orbit-closed, and $\alpha_K-\log\chi/L$ bounded near $L$, with $\chi$ the Koenigs function at $L$.
+
+\begin{lemma}\label{lem:D}
+\PROVED $\alpha_K$ extends holomorphically to $D_R$, so the Taylor series of $a$ at $0$ has radius exactly $R$.
+\end{lemma}
+\begin{proof}
+$N_s=\{z\in D_R:e^z\in U_K\}$ is open and contains the slit, since $\exp$ maps $(-R,\tfrac12a_L]$ into $(0.2529,1.1724]\subset U_K$. Then
+$\alpha_K\circ\exp-1$ on $N_s$ agrees with $\alpha_K$ on $N_s\cap U_K$, and $U_K\cup N_s=D_R$. The radius is not larger, because $\alpha_K\sim\log(z-L)/L$.
 \end{proof}
 
 \begin{theorem}[selection by coefficient growth]\label{thm:A}
-\PROVED Let $b(x)=\sum_{k\ge1}b_kx^k$ have real coefficients with $|b_k|\le Ck^c|L|^{-k}$ for some $c<\kappa$, and suppose
-$b(e^x)=b(x)+1$ near $0$. Then $b=a$.
+\PROVED Let $b(x)=\sum_{k\ge1}b_kx^k$ have real coefficients with $|b_k|\le Ck^cR^{-k}$ for some $c<\kappa$, and $b(e^x)=b(x)+1$ near $0$. Then $b=a$.
+The threshold is sharp: $a+\varepsilon\Re(e^{2\pi ia}-1)$ has coefficients of exact order $k^\kappa R^{-k}$.
 \end{theorem}
 \begin{proof}
-\emph{Abel relation on $U$.} $b$ is holomorphic on $\Dd$; $W=\Dd\cap\{\Re x<\Re L\}=\{x\in\Dd:e^x\in\Dd\}$ is convex and contains
-$0$, so $b(e^x)-b(x)-1$ vanishes on $W$, hence whenever $z,e^z\in U$.
+$b$ is holomorphic on $D_R$, and $b(e^x)-b(x)-1$ vanishes on the convex set $D_R\cap\{\Re x<a_L\}$, so the Abel relation holds on $U_K$.
+The transition construction of~\cite{monograph} (\texttt{exists\_tkTransition}) uses of $b$ only this. It gives $b=Q\circ\alpha_K$ with $p=Q-\mathrm{id}$ entire, $1$-periodic and real.
 
-\emph{Transition.} The construction of the transition (\cite{monograph}, proof of uniqueness on the region; in Lean,
-\texttt{exists\_\allowbreak tkTransition})
-uses, of the second function, only holomorphy on $U$ and the Abel relation; injectivity, covering and orbit-closedness are needed of
-$\alpha$ only. It yields $Q$ entire with $Q(w+1)=Q(w)+1$ and $b=Q\circ\alpha$ on $U$. Put $p=Q-\mathrm{id}$, entire and $1$-periodic;
-$p$ is real on $\R$ because $\alpha(U\cap\R)$ has length $>1$ and $b,\alpha$ are real there.
-
-\emph{A sector at $L$.} Let $y=\Im L=\arg L$ and $\Sigma_\rho=\{L+re^{i\phi}:0<r<\rho,\ |\phi-\arg(-L)|\le y/2+\delta\}$. As
-$y/2+\delta<\pi/2$, $\Sigma_\rho\subset U$ is non-tangential: $|L|-|z|\ge c_1|z-L|$. Every $w$ with large $\Im w$ is $\equiv\alpha(z)
-\pmod 1$ for some $z\in\Sigma_\rho$: by covering and end-properness $w=\alpha(z_0)+k$ with $z_0$ near $L$; under $\log$ the angle
-$\arg(z-L)$ decreases by $y+o(1)$ per step while $\alpha$ decreases by $1$, so an iterate enters the sector, whose width exceeds $y$.
-
-\emph{Estimates.} On $\Sigma_\rho$: $|b(z)|\le C(1-|z|/|L|)^{-c-1}\le C'|z-L|^{-c-1}$; $|\alpha(z)|=O(\log(1/|z-L|))$; and
-$\Im\alpha(z)=-(\Im L/|L|^2)\log|z-L|+O(1)$ because $\arg\chi$ is bounded on the sector. Hence for $w\equiv\alpha(z)$,
-\[
-  |p(w)|=|b(z)-\alpha(z)|\le C\exp\bigl(2\pi\gamma\Im w\bigr),\qquad \gamma=\frac{c+1}{\kappa+1}<1 .
-\]
-\emph{Fourier.} $p(w)=\sum_mp_me^{2\pi imw}$ with $|p_m|\le Ce^{2\pi(\gamma+m)t}$ for all $t$, so $p_m=0$ for $m\le-1$; reality gives
-$p_{-m}=\overline{p_m}$, so $p$ is constant. Finally $b(1)=b(e^0)=b(0)+1=1=a(1)$.
+Every $w$ with $\Im w$ large is $\equiv\alpha_K(z)\pmod1$ for some $z$ in a sector $\Sigma$ at $L$ of opening $b_L+2\delta<\pi$. This sector is non-tangential to the circle, so on it:
+\begin{itemize}
+\item $|b(z)|\le C|z-L|^{-c-1}$;
+\item $\Im\alpha_K(z)=-(b_L/R^2)\log|z-L|+O(1)$.
+\end{itemize}
+Hence $|p(w)|\le Ce^{2\pi\gamma'\Im w}$ with $\gamma'=(c+1)/(\kappa+1)<1$. The Fourier coefficients $p_m$ with $m\le-1$ vanish, reality removes $m\ge1$, and $b(1)=1$ fixes the constant.
 \end{proof}
 
-\begin{remark}
-The threshold is sharp: $a+\varepsilon\Re(e^{2\pi ia}-1)$ is a real solution whose coefficients are of exact order $k^\kappa|L|^{-k}$,
-since $e^{-2\pi ia}$ behaves like $(x-L)^{-\beta}$ at $L$. The same argument, with $\gamma<2$, is used in Lemma~\ref{lem:R2}.
-\end{remark}
-
-\begin{theorem}[reduction]\label{thm:B}
-\PROVED Suppose
-\[
-  \text{\textup{(B)}}\qquad \sup_N\ \max_{1\le k\le N}\ |s_k^{(N)}|\,k^{-c}|L|^k<\infty\quad\text{for some } c<\kappa.
-\]
-Then $s_k^{(N)}\to s_k$ for every $k$, and $a_N\to a$ locally uniformly on $\Dd$.
-\end{theorem}
-\begin{proof}
-By (B) and a diagonal argument every subsequence has a further subsequence with $s_k^{(N)}\to b_k$ for all $k$,
-$|b_k|\le Ck^c|L|^{-k}$. In row $n$ the terms are dominated by $Ck^{c+n}|L|^{-k}/n!$, which is summable, so
-$\sum_kb_kk^n/n!-b_n=[n=0]$ for every $n$: these are the Taylor coefficients of $b(e^x)-b(x)-1$, which converges for $\Re x<\Re L$.
-By Theorem~\ref{thm:A} $b=a$. Uniform convergence follows from domination of the tails.
-\end{proof}
+Theorem~\ref{thm:A} with Lemma~\ref{lem:det} and Corollary~\ref{cor:noB} shows the subtlety of Theorem~\ref{thm:main}. The coefficients
+of the limit lie below the threshold, and every fixed coefficient converges. But the coefficients of $a_N$ with index comparable to $N$
+are not controlled uniformly, so the selection cannot be read off from a uniform coefficient bound.
 
 \section{The bordering identity}
 
-\begin{proposition}[bordering]\label{prop:border}
-\PROVED Assume the systems of size $N$ and $N+1$ are non-singular. (They are for $N\le200$: $D_N=\det[k^n-n![k=n]]\neq0$, computed exactly; Arb certifies invertibility for the larger $N$
-used in \S\ref{sec:num}. In general this is a standing hypothesis.) Let $W_N$ be the unique monic polynomial of degree $N+1$ with
-$W_N(0)=0$ and $\Delta W_N=\sigma_Nx^N+O(x^{N+1})$, and let $\rho_N=[x^N]\Delta a_N$. Then
+\begin{proposition}\label{prop:border}
+\PROVED Let $W_N$ be the monic polynomial of degree $N+1$ with $W_N(0)=0$ and $W_N(e^x)-W_N(x)=\sigma_Nx^N+O(x^{N+1})$. Let $\rho_N=[x^N](a_N\circ\exp-a_N)$. Then
 \[
-  a_{N+1}=a_N-\lambda_NW_N,\qquad \lambda_N=\frac{\rho_N}{\sigma_N}=-s^{(N+1)}_{N+1},\qquad \sigma_N=\frac{\det M_{N+1}}{\det M_N},
+  a_{N+1}=a_N-\lambda_NW_N,\qquad\lambda_N=\frac{\rho_N}{\sigma_N}=-s^{(N+1)}_{N+1},\qquad\sigma_N=\frac{\det M_{N+1}}{\det M_N}>0,
 \]
-where $M_N$ is the matrix of \eqref{eq:system}. Since $a_1=a_2=x$,
-\[
-  a_N=x-\sum_{n=2}^{N-1}\lambda_nW_n,
-\]
-and whenever this series converges in $\|\cdot\|_c$ with $c<\kappa$, its sum is Kneser's slog plus one.
+and $a_N=x-\sum_{n=2}^{N-1}\lambda_nW_n$.
 \end{proposition}
 \begin{proof}
-$a_N-\lambda_NW_N$ has degree $\le N+1$, vanishes at $0$, and its defect is $1+\rho_Nx^N-\lambda_N\sigma_Nx^N+O(x^{N+1})=1+O(x^{N+1})$;
-by uniqueness it is $a_{N+1}$. $W_N=x^{N+1}-V_N$ with $M_Nv=c_N$, $(c_N)_n=(N+1)^n/n!$, so $W_N$ exists and is unique, and
-$\sigma_N=(N+1)^N/N!-r_N^{\mathsf T}M_N^{-1}c_N$ is the Schur complement of $M_N$ in $M_{N+1}$.
+$a_N-\lambda_NW_N$ has degree $\le N+1$, vanishes at $0$, and has defect $1+O(x^{N+1})$. By Lemma~\ref{lem:det} the system of size $N+1$ is
+uniquely solvable, so this polynomial is $a_{N+1}$. $W_N$ exists and is unique for the same reason. $\sigma_N$ is the Schur complement of $M_N$ in $M_{N+1}$, and Lemma~\ref{lem:det} makes it positive.
 \end{proof}
 
-\begin{remark}[no finite recurrence]
-\NUM The determinants $D_N=\det[k^n-n![k=n]]$ have large prime factors ($D_5=2^5\cdot2207$, $D_8=2^{11}3^35\cdot23\cdot22895697863$),
-$W_{N+1}$ is not in the $\mathbb Q$-span of $x^a\theta^bW_{N-j}$ ($\theta=x\,d/dx$; tested exactly), and neither $D_N$ nor $\sigma_N$
-satisfies a polynomial-coefficient recurrence of order $\le4$, degree $\le5$. Structurally, $W_N$ is biorthogonal for
-$\langle\varphi,q\rangle=(\varphi(\theta)q)(1)-(\varphi(\partial)q)(0)$, which has no displacement structure:
-$\langle\varphi,\theta q\rangle=\langle s\varphi,q\rangle-(\varphi(\partial)[(x-1)q'])(0)$. Trappmann's affine case closes precisely because
-polynomials of degree $N$ are preserved by affine substitution.
-\end{remark}
+By Theorem~\ref{thm:main} the telescoping series converges to $a$ near $[0,1]$. \NUM There is no short recurrence: $\det M_N$ has
+large prime factors, and neither $\det M_N$ nor $\sigma_N$ satisfies a polynomial recurrence of order $\le4$ and degree $\le5$.
+Structurally, $W_N$ is biorthogonal for $\langle\varphi,q\rangle=(\varphi(\theta)q)(1)-(\varphi(\partial)q)(0)$, $\theta=x\,d/dx$, which has no displacement structure.
 
-\section{Near-invariants and shape rigidity}
+\section{Numerical evidence and the error law}\label{sec:num}
 
-$[0,1]$ is one period of $a$. Define the \emph{mode functional} on $C([0,1])$ by
-\[
-  C(q)=2\int_0^1q\bigl(a^{-1}(u)\bigr)e^{-2\pi iu}\,du,\qquad\text{so } C\bigl(\Re(\gamma(e^{2\pi ia}-1))\bigr)=\gamma,
-\]
-and put $C_N=C(W_N)$, $c_N=C(a_N-a)$. Then exactly $c_{N+1}-c_N=-\lambda_NC_N$.
+The reference for $a$ is the glued chart of~\cite{selection}, which is independent of the matrix method and reproduces
+$\varphi(0)=0.4985632879411$ to $4\cdot10^{-13}$.
 
-\begin{lemma}[limits of near-invariants]\label{lem:R1}
-\PROVED If $q_j$ are polynomials with $q_j(0)=0$, $\|q_j\|_c\le1$ and $\Delta q_j=O(x^{N_j})$, $N_j\to\infty$, a subsequence converges
-coefficientwise and locally uniformly on $\Dd$ to some $q$ with $\|q\|_c\le1$ and $\Delta q\equiv0$ near $0$.
-\end{lemma}
-\begin{proof}
-As in Theorem~\ref{thm:B}: diagonal extraction, domination of tails, and row-wise dominated convergence of the defect coefficients.
-\end{proof}
-
-\begin{lemma}[invariants of controlled growth]\label{lem:R2}
-\PROVED Let $q$ be holomorphic on $\Dd$, real on $\R$, $q(0)=0$, $\|q\|_c<\infty$ with $c<2\kappa+1$, and $\Delta q\equiv0$ near $0$.
-Then $q=\Re\bigl(\gamma(e^{2\pi ia}-1)\bigr)$ with $\gamma=C(q)$; if $c<\kappa$ then $q=0$.
-\end{lemma}
-\begin{proof}
-Apply the proof of Theorem~\ref{thm:A} to $b=\alpha+q$: $q=p\circ\alpha$ on $U$ (and on $\Dd$ by Lemma~\ref{lem:D}) with $p$ entire,
-$1$-periodic, real, and $|p(w)|\le Ce^{2\pi\gamma\Im w}$, $\gamma=(c+1)/(\kappa+1)<2$. Hence $p_m=0$ for $|m|\ge2$, and $q(0)=0$
-fixes the constant. For $c<\kappa$ also $p_{\pm1}=0$.
-\end{proof}
-
-\begin{theorem}[shape rigidity]\label{thm:S}
-\PROVED Assume
-\[
-  \text{\textup{(BW$_c$)}}\qquad \sup_N\ \|W_N\|_c/|C_N|<\infty\quad\text{for some } c<2\kappa+1.
-\]
-Then $W_N=\Re\bigl(C_N(e^{2\pi ia}-1)\bigr)+o(|C_N|)$ uniformly on compact subsets of $\Dd$. Conversely, if (BW$_c$) fails for every
-$c<2\kappa+1$, then $W_N/\|W_N\|_c\to0$ on compacts along a subsequence (mass escapes to high frequencies).
-\end{theorem}
-\begin{proof}
-Otherwise there are a compact $K$, $\varepsilon>0$ and a subsequence with $\|W_N/|C_N|-\Re(e^{i\phi_N}(e^{2\pi ia}-1))\|_K\ge\varepsilon$.
-By Lemma~\ref{lem:R1} a further subsequence of $W_N/|C_N|$ converges on compacts to a real invariant, which lies in the first-mode
-space by Lemma~\ref{lem:R2}; continuity of $C$ on $[0,1]\subset\Dd$ identifies it as $\Re(e^{i\phi}(e^{2\pi ia}-1))$ with
-$e^{i\phi}=\lim e^{i\phi_N}$, a contradiction. The converse is the same argument with the normalisation $\|W_N\|_c$.
-\end{proof}
-
-\begin{theorem}[convergence from tightness]\label{thm:R}
-\PROVED Assume (BW$_{c'}$) for some $c'\in[\kappa,2\kappa+1)$ and $\sum_N|c_{N+1}-c_N|\,N^{c'-\kappa+\varepsilon}<\infty$ for some
-$\varepsilon\in(0,\kappa)$. Then (B) holds with $c=\kappa-\varepsilon$, and $a_N\to a$.
-\end{theorem}
-\begin{proof}
-$\|W_N\|_{\kappa-\varepsilon}\le(N+1)^{c'-\kappa+\varepsilon}\|W_N\|_{c'}\le B(N+1)^{c'-\kappa+\varepsilon}|C_N|$ and
-$|\lambda_NC_N|=|c_{N+1}-c_N|$; telescope Proposition~\ref{prop:border} and apply Theorem~\ref{thm:B}.
-\end{proof}
-
-\section{Numerical evidence}\label{sec:num}
-
-The reference for $a$ is the glued fundamental-arc chart of~\cite{selection} (independent of the matrix method; it reproduces
-Trappmann--Kouznetsov's $\varphi(0)=0.4985632879411$ to $4\cdot10^{-13}$), or the matrix slog at $N=480$ where noted.
-
-\paragraph{The error law.} \NUM On $[0,1]$, $a_N-a=\Re\bigl(c_N(e^{2\pi ia}-1)\bigr)$ to a residual of $4.5\cdot10^{-14}$ (the
-reference's noise) for every $N\ge120$; the second mode is at noise level.
+\paragraph{One mode.} \NUM On $[0,1]$, $a_N-a=\Re\bigl(c_N(e^{2\pi ia}-1)\bigr)$ to $4.5\cdot10^{-14}$ for $N\ge120$.
 \begin{center}\small
 \begin{tabular}{@{}lccccccc@{}}\toprule
 $N$ & 40 & 80 & 120 & 160 & 240 & 320 & 480\\\midrule
 $\max_{[0,1]}|a_N-a|$ & $7.9\!\cdot\!10^{-7}$ & $4.9\!\cdot\!10^{-8}$ & $1.1\!\cdot\!10^{-8}$ & $5.1\!\cdot\!10^{-9}$ & $1.5\!\cdot\!10^{-9}$ & $6.3\!\cdot\!10^{-10}$ & $1.6\!\cdot\!10^{-10}$\\
 \bottomrule\end{tabular}
 \end{center}
-The amplitude decays like $N^{-3.4466}$ (prediction $-\kappa=-3.4470$), its phase drifts by $-1.033$ per $\log N$
-($\Im\beta=1.058$), and $c_N/N^{1-\bar\beta}\to-0.1368+0.0352i$, steady to $10^{-3}$ over $N=120..480$.
+The amplitude decays like $N^{-3.4466}$ against $-\kappa=-3.4470$; its phase drifts by $-1.033$ per $\log N$ against $\Im\beta=1.058$; and
+$c_N/N^{1-\bar\beta}\to-0.1368+0.0352i$, steady to $10^{-3}$ over $N=120$--$480$.
 
 \begin{conjecture}[error law]\label{conj:C}
-$a_N=a+\Re\bigl(c_N(e^{2\pi ia}-1)\bigr)+o(N^{-\kappa})$ locally uniformly on $\Dd$, with $c_N=C\,N^{1-\bar\beta}(1+o(1))$.
+$a_N=a+\Re\bigl(c_N(e^{2\pi ia}-1)\bigr)+o(N^{-\kappa})$ locally uniformly near $[0,1]$, with $c_N=C\,N^{1-\bar\beta}(1+o(1))$.
 \end{conjecture}
+The exponent is the threshold of Theorem~\ref{thm:A}. The slowest non-Kneser real Abel function, $a+\varepsilon\Re(e^{2\pi ia}-1)$, is the one the truncation cannot exclude, and it is paid for with amplitude $N^{-\kappa}$.
 
-\paragraph{Bound (B) and the critical circle.} \NUM $\max_k|s_k^{(N)}||L|^k=1.2590$ for $N=60..360$, attained at $k=1$ (so (B)
-holds with $c=0$); the top coefficients are strongly damped ($\lambda_N|L|^{N+1}=1.3\cdot10^{-23}$ at $N=200$). On $|x|=|L|$ the
-maximum of $|a_N|$ is attained at $L,\bar L$ and equals $(\log N)/|L|+\delta_N$ with $\delta_N=0.33,0.21,0.15,0.10,0.03$ for
-$N=60,120,180,240,360$: Kneser's singularity $\log(x-L)/L$ cut off at distance $1/N$.
-
-\paragraph{Shape of $W_N$.} \NUM On $[0,1]$, $W_N=c_0+\Re(C_Ne^{2\pi ia})+\Re(C_{2,N}e^{4\pi ia})$ with relative residual
-$1.7\cdot10^{-13}$ at $N=240$ and $|C_{2,N}/C_N|\approx N^{-3.4}$. Continued to complex $z$ through $e^{\pm2\pi ia(z)}$:
+\paragraph{Universality.} \NUM The same rate rule ($\kappa=\Re(\text{end exponent})-1$) and the one-mode error hold for
 \begin{center}\small
-\begin{tabular}{@{}lcccc@{}}\toprule
-radius & 0.6 & 0.9 & 1.1 & 1.25\\\midrule
-rel.\ error, $N=40$ & $7\cdot10^{-5}$ & $0.16$ & $3\cdot10^{2}$ & $4\cdot10^{4}$\\
-rel.\ error, $N=240$ & $8\cdot10^{-8}$ & $2\cdot10^{-5}$ & $2\cdot10^{-2}$ & $2\cdot10^{-2}$\\\bottomrule
-\end{tabular}
-\end{center}
-The mode increments $|c_{N+1}-c_N|=|\lambda_NC_N|$ are of size $\kappa|c_N|/N\sim N^{-\kappa-1}$, alternating in phase with the
-parity of $N$.
-
-\paragraph{Tightness (BW).} \NUM For $c\in[\kappa,7]$, $\|W_N\|_c/|C_N|\in[2.2,7.8]$ for $N=40..240$, attained at $k\le2$; the
-shape law predicts $\le2\pi s_1|L|=7.91$ there. For $c\le2$ the maximum moves to $k\approx0.6N$ and grows slowly.
-At larger $N$ ($280,320,400$; reference $N=560$) the bound stays at $1.3$--$6.5$, still attained at $k\le2$ for every
-$c\in[\kappa,2\kappa]$, and the high-frequency part $\max_{k>N/2}|[x^k]W_N||L|^kk^{-\kappa}/|C_N|$ \emph{decreases}:
-$0.46,0.39,0.28$. For $e^x$ there is no growing bulge at $c=\kappa$ (compare the M\"obius model below).
-
-\paragraph{Universality.} \NUM The same three facts --- rate $\kappa=\Re(\text{end exponent})-1$, one-mode error, (BW) bounded with the
-maximum at $k\le2$ --- hold for two further maps:
-\begin{center}\small
-\begin{tabular}{@{}lccl@{}}\toprule
-map & $\kappa$ & measured rate & (BW), max at $k\le2$ \\\midrule
-$e^x$ & 3.447 & 3.4466 & 1.3--7.8, $c\in[\kappa,2\kappa]$, $N\le400$\\
-M\"obius, $\theta=\pi/5$ & 4 & 4.007 & $\le3.0$, $c\in[5,8]$\\
-M\"obius, $\theta=\pi/6$ & 5 & 5.009 & \\
-M\"obius, $\theta=\pi/7.5$ & 6.5 & 6.53 & \\
-$e^x+0.05\,e^{2x}$ & 3.204 & 3.23--3.26 & 0.5--3.1\\
-$e^x+0.1\,e^{2x}$ & 3.002 & 2.94--3.18 & 2.0--7.3\\
-$e^x+0.2\,e^{2x}$ & 2.706 & 2.67--2.78 & 0.7--6.7\\
+\begin{tabular}{@{}lccc@{}}\toprule
+map & $\kappa$ & measured rate\\\midrule
+$e^x$ & 3.447 & 3.4466\\
+M\"obius $(x+\tan\theta)/(1-x\tan\theta)$, $\theta=\pi/5,\ \pi/6,\ \pi/7.5$ & 4,\ 5,\ 6.5 & 4.007,\ 5.009,\ 6.53\\
+$e^x+\varepsilon e^{2x}$, $\varepsilon=0.05,\ 0.1,\ 0.2$ & 3.204,\ 3.002,\ 2.706 & 3.23,\ 2.94--3.18,\ 2.67--2.78\\
 \bottomrule\end{tabular}
 \end{center}
-M\"obius means $(x+\tan\theta)/(1-x\tan\theta)$; at $\theta=\pi/5$ and $c=\kappa$ exactly, (BW) grows like $0.9\ln N$ (the
-coefficient form of the critical-circle law), and is bounded from $c=\kappa+1$. For $e^x+\varepsilon e^{2x}$ the rates are
-local rates for $N=60..160$, against a reference at $N=480$; the one-mode residual is $2\cdot10^{-7}$--$1.4\cdot10^{-6}$ relative.
-The method needs $f(0)=1+\varepsilon<|q_\varepsilon|$, i.e.\ $\varepsilon\lesssim0.24$.
-For the M\"obius rotation the exact Abel function is $\arctan(x)/\theta$ and the modes are $((1+ix)/(1-ix))^{m\pi/\theta}$; for
-$e^x+\varepsilon e^{2x}$ the end is the Denjoy--Wolff point $q_\varepsilon$ of the inverse branch, $\ell=\Log f'(q_\varepsilon)$, and the
-glued chart exists for every $\varepsilon\ge0$ \cite{selection}.
+Theorem~\ref{thm:main} is proved only for $e^x$: Proposition~\ref{prop:geo} and the constants in Lemma~\ref{lem:mult} and Step~5 are specific to it.
 
-\paragraph{Why linear algebra cannot prove (B).} \NUM In matched analytic norms (trial radius $r<$ singular radius, residual radius
-$f^{-1}(r)$) the singular values of $M_N$ decay geometrically, by a factor $15$--$25$ per index, with no gap (M\"obius, $N=50$,
-$r=0.9$: $4.4\cdot10^{-41},8.7\cdot10^{-40},1.5\cdot10^{-38},\dots$); the smallest lies far below the truncation error. The method
-converges by a cancellation specific to its right-hand side.
+\paragraph{The layer at $L$.} \NUM The error stops being small at the complex scale $\xi_N=N^{1/\beta-1}$, $|\xi_N|=N^{-\alpha}$. Accordingly
+$a_N(L)=(\frac1{2\pi i}-\frac1L)\log N+O(1)$; measured slopes $-0.1683+0.5498i$ at $N=400$, against $-0.1684+0.5486i$. In $z=L-L\eta\xi_N$
+the defect $a_N\circ\exp-a_N$ converges to a universal switch $S(\eta)$, with $S(0)=0$ and $S(4)=0.9998+0.0009i$. The coefficients have the WKB form
+$s_k\approx2\Re[-e^{-kL}e^{-N\varphi(k/N)}/(Lk)]$, where $\varphi=bx^\beta+\dots$ solves an explicit Legendre-type eikonal and $b\approx0.1208i$. To first order
+$\Re\varphi$ changes sign on $(0,1]$, which predicted Theorem~\ref{thm:div} before it was proved.
 
-\section{The open input}
-
-\begin{notebox}[title={Open problem (tightness of near-invariants)}]
-Let $W_N$ be the monic polynomial of degree $N+1$ with $W_N(0)=0$ and $W_N(e^x)-W_N(x)=O(x^N)$. Prove that for some
-$c<2\kappa+1$,
-\[
-  |[x^k]W_N|\ \le\ B\,|C(W_N)|\,k^{c}|L|^{-k}\qquad(1\le k\le N+1,\ N\ge1).
-\]
-\end{notebox}
-Together with the weak summability $\sum_N|c_{N+1}-c_N|N^{c-\kappa+\varepsilon}<\infty$ (measured decay $N^{-\kappa-1}$, so a margin
-of about $\kappa-(c-\kappa)$), this proves that the intuitive slog converges to Kneser's slog (Theorem~\ref{thm:R}).
-
-\begin{remark}[radial form]
-\PROVED Put $R=|L|$. If $\max_{|z|=r}|W_N(z)|\le A|C_N|(1-r/R)^{-\sigma}$ for $0\le r<R$ and all $N$, then Cauchy's estimate at
-$r=Rk/(k+1)$ gives $|[x^k]W_N|\le e\,2^\sigma A|C_N|k^\sigma R^{-k}$, i.e.\ (BW) with $c=\sigma$; conversely (BW) with $c$ gives the
-radial bound with $\sigma=c+1$. So the open problem may be attacked as a growth bound with any $\sigma<2\kappa+1$.
-\NUM The radial bound holds with $\sigma=\kappa+1$: $\sup_r\max_{|z|=r}|W_N|(1-r/R)^{\kappa+1}/|C_N|=3.67,4.33,4.81,4.98,5.23$ for
-$N=60,100,160,240,320$, increasing towards the value for the limiting mode function from below. With $\sigma=\kappa+1$ the
-summability in Theorem~\ref{thm:R} needs only $\kappa>1$.
-\end{remark}
-
-\begin{proposition}[the defect determines $W_N$]\label{prop:contour}
-\PROVED Let $X=a^{-1}$ be Kneser's tetration (holomorphic on $0\le\Re u\le1$, tending to $L,\bar L$ as $\Im u\to\pm\infty$),
-$F_N=W_N\circ X$ and $D_N(u)=F_N(u+1)-F_N(u)=(\Delta W_N)(X(u))$. Then $F_N^{(j)}(1)=F_N^{(j)}(0)$ for $j<N$,
-\[
-  \widehat{F_N}(m)=i\int_0^\infty D_N(-is)\,e^{-2\pi ms}\,ds\quad(m\ge1),\qquad C_N=2\widehat{F_N}(1),
-\]
-and for $0<\Re u<1$
-\[
-  W_N(X(u))=\Re W_N(L)+\frac1{2i}\int_{-i\infty}^{i\infty}D_N(v)\cot\pi(v-u)\,dv .
-\]
-\end{proposition}
-\begin{proof}
-Integrate $F_Ne^{-2\pi imu}$, respectively $F_N(t)\,\pi\cot\pi(t-u)$, around the rectangle $[0,1]\times[-T,0]$, respectively
-$[0,1]\times[-T,T]$. The vertical sides combine by periodicity of the kernel into an integral of $D_N$; the horizontal sides tend to
-$0$, respectively to $\tfrac12W_N(L)+\tfrac12W_N(\bar L)$; $D_N\to\Delta W_N(L)=0$ exponentially at $\pm i\infty$.
-\end{proof}
-For $f(x)=x+1$ this recovers the Fourier series of the Bernoulli polynomials $B_{N+1}(x)-B_{N+1}(0)$, which are the near-invariants
-of the translation. In general $W_N$ is the defect $D_N=\sigma_Nx^N+\dots$ on the single curve $X(i\mathbb R)$ from $\bar L$ through
-$0$ to $L$, propagated by the cotangent kernel. Against $e^{-2\pi s}$ the factor $|X(-is)|^N$ puts the relevant part of the curve at
-$s\approx(\ln N)/\Im L$, i.e.\ at distance $\asymp1/N$ from the fixed point, so (BW) is a statement about the defect there.
-
-\paragraph{What the boundary layer is not.} \NUM The natural guess is that $W_N/\overline{C_N}$ cuts off the singularity
-$(1-z/L)^{-\beta}$ like its Taylor truncation at degree $N$, i.e.\ $W_N(L(1-\zeta/N))\approx A\overline{C_N}N^{\beta}\Gamma(\beta)^{-1}
-\int_0^1e^{-t\zeta}t^{\beta-1}dt$. This is false: $|W_N(L)|/(|C_N|N^\kappa)=1.175,1.148,1.136,1.129$ ($N=50,100,200,400$), one power of
-$N$ below the truncation, and the ratio to the truncation profile depends on $\zeta$. The coefficients
-$|[x^k]W_N|k^{-\kappa}|L|^k/|C_N|$ follow the plateau $\approx1.25$ of the limiting mode up to a soft cutoff $K_N=o(N)$ (half-plateau at
-$K_N/N=0.75,0.52,0.43$ for $N=100,200,400$) and then fall far below it; the top coefficient is $\approx e^{-0.14N}$ below the plateau.
-So coefficient mass does not escape towards the critical circle; it is suppressed there, and (BW) holds with $c=\kappa$, $B\approx8$
-for $N\le400$. In the M\"obius model the analogous ratio is $\approx1$ for $k/N\lesssim0.35$ and has an oscillating bulge around
-$k\approx0.8N$ (growing like $0.9\ln N$ in the weight $c=\kappa$, harmless for $c>\kappa$).
-
-\paragraph{The layer law.} The layer sits where the one-mode error stops being small: with $c_N\approx c_\infty N^{1-\bar\beta}$
-and $e^{-2\pi ia}\approx A(z-L)^{-\beta}$, the condition $\overline{c_N}\,\xi^{-\beta}\asymp1$ gives the complex scale
-\[
-  \xi_N=N^{1/\beta-1},\qquad|\xi_N|=N^{-(1-\Im L/2\pi)}=N^{-0.787\ldots}.
-\]
-\NUM Three predictions follow, and all three hold:
-\begin{enumerate}
-\item $a_N(L)=\bigl(\tfrac1{2\pi i}-\tfrac1L\bigr)\log N+O(1)$, i.e.\ $a_N(L)\approx a(L+\xi_N)$. The measured slopes are
-  $-0.1643+0.5362i$, $-0.1680+0.5507i$, $-0.1683+0.5498i$ ($N=50\to400$), against $-0.1684+0.5486i$.
-\item By bordering, exactly, $W_N(L)/C_N=(a_{N+1}(L)-a_N(L))/(c_{N+1}-c_N)$. Hence $|W_N(L)|/(|C_N|N^\kappa)\to
-  |\tfrac1{2\pi i}-\tfrac1L|/(|c_\infty||1-\bar\beta|)=1.126$; the measured values are $1.175$, $1.148$, $1.136$, $1.129$.
-\item In $z=L-L\eta\xi_N$ the profiles collapse:
-  \begin{itemize}
-  \item the switch $S_N(\eta)=(\Delta a_N)(z)$ converges to four digits by $N=200$ ($S(0)=0$, $S(1)=0.7907+0.0823i$,
-    $S(4)=0.9998+0.0009i$);
-  \item $W_N(z)/(\overline{C_N}N^{\beta-1})$ converges more slowly: it follows the outer mode $\eta^{-\kappa-1}$ for $\eta\gg1$
-    and is capped for $\eta\lesssim1$.
-  \end{itemize}
+\section{Open problems}
+\begin{enumerate}[leftmargin=*]
+\item Prove Conjecture~\ref{conj:C}, or any rate of convergence. The proof of Theorem~\ref{thm:main} is by compactness and gives none.
+\item Find the largest domain of convergence inside $D_R$, and the rate $s$ in Theorem~\ref{thm:div}.
+\item Extend Theorem~\ref{thm:main} to $b^x$, $b>e^{1/e}$, and to the maps $e^x+\varepsilon e^{2x}$, where the numerics behave the same way. This needs the charts of Proposition~\ref{prop:geo} and new constants.
 \end{enumerate}
-In particular, the cutoff is $K_N\asymp|\xi_N|^{-1}$. Since $(1-\eta\xi_N)^k\approx e^{-k\xi_N\eta}$, the inner limit is the
-Laplace transform of the scaled coefficient profile. Write $s_k=2\Re(P_kL^{-k})$ with $P_k$ slowly varying; then
-$h_N(k)=-LkP_k$, as a function of $\tau=k|\xi_N|$, is $1$ (the logarithm) up to $\tau\approx1$ and has a smooth edge at
-$\tau\approx1.37$ of width about $0.4$, with a Gaussian-like tail. At $N=600$: $h(1)=0.843-0.028i$, $h(1.5)=0.341-0.234i$,
-$h(2)=-0.077$, $h(3)=-8\cdot10^{-5}$. For $e^x+\varepsilon e^{2x}$ ($\varepsilon=0.05,0.1,0.2$, with $q,\ell$ in place of $L$) the
-slope of $a_N(q)$ is $\tfrac1{2\pi i}-\tfrac1\ell$ to two or three digits. Its profile $h$ has the same form as for $\exp$ (below), with the map's own $\beta$
-and a map-dependent amplitude.
-
-\begin{remark}[WKB form and the eikonal]
-\NUM On the window $\tau\in[0.6,2]$, $-\log h_N(k)/(k\xi_N)^\beta$ is constant to a few per cent. Since $\xi_N^\beta=N^{1-\beta}$,
-this says
-\[
-  s_k\approx2\Re\Bigl[-\frac{e^{-kL}}{Lk}\,e^{-N\varphi(k/N)}\Bigr],\qquad \varphi(x)=bx^\beta+\frac{b^2\beta^2}{2(L-1)}x^{2\beta-1}+\dots,
-\]
-with $b=-0.0086+0.1221i$ for $\exp$; for $e^x+\varepsilon e^{2x}$, $b\approx0.144i,0.162i,0.19i$. The switch computed from this
-profile, $S(\eta)=-\frac1L\int e^{-bt^\beta}(e^{-tL\eta}-e^{-t\eta})\,\frac{dt}t$ over the window, agrees with the measured one to
-about $10^{-3}$.
-
-\emph{Formally:} put the ansatz into row $n$ of \eqref{eq:system} with $k=Nx$, $n=Ny$, and evaluate the sum over $k$ by its
-saddle point. This gives
-\[
-  \max_x\bigl[y\log(x/y)+y-xL-\varphi(x)\bigr]=-yL-\varphi(y),\qquad\text{i.e.}\quad \psi(x\psi'(x))=\psi(x)+x\psi'(x)(\log\psi'(x)-1),
-\]
-with $\psi(x)=Lx+\varphi(x)$.
-\begin{itemize}
-\item $\varphi\equiv0$ is a solution, because $\log L=L$.
-\item The linearisation $\varphi(Lx)=\varphi(x)$ forces $\varphi=\sum b_mx^{m\beta}$. This yields the exponent $\beta$, the
-  layer scale $\xi_N$ and the error-law exponent $c_N\propto N^{1-\bar\beta}$ together.
-\item The second-order term above is then forced. It reproduces the drift of the effective $b$ across the window: in the
-  imaginary part, to within $3\%$ up to $x=0.85$.
-\end{itemize}
-The amplitude $b$ is not fixed by the eikonal. The saddles only reach $x\le1/|L|$, and $b$ is a boundary constant of the
-truncation at $k=N$. In this language the open bound becomes the condition $\Re\varphi\ge-O(1/N)$ on $(0,1]$, and a proof
-would perturb around this explicit approximant.
-\end{remark}
-
-\begin{remark}[the amplitude, and a caveat for the uniform bounds]
-\NUM The amplitude converges to $b_\infty\approx0.1208\,i$ ($\Re b\approx-0.195/\sqrt N$). To first order the WKB form is the
-error law: with $A_L=\lim_{z\to L}(1-z/L)^\beta e^{-2\pi ia(z)}=-1.104-11.786i$ one has $\overline{c_\infty}=2b\Gamma(\beta)/(LA_L)$.
-This predicts $c_\infty=-0.1354+0.0410i$, against the measured $-0.1368+0.0352i$. The amplitude is fixed by the truncation. Writing $\psi=x(L+G(w))$ with $w=bx^{\beta-1}$ removes $b$ from the eikonal and leaves
-one universal series $G=w-(0.0308+6.960i)w^2-(85.08-0.70i)w^3+\dots$, which has radius $\approx0.032$. Its singularity is not at
-$b$. Near $k=N$ the coefficients form a real alternating layer $s_{N-j}\approx s_N(-\nu N)^j/j!$ with $\nu\approx0.52$ and
-$|s_N|\approx|L|^{-N}e^{-0.2266N}/N$. The rows show cancellations of about $290$ digits between $k\in(0.73N,0.9N]$ and
-$(0.9N,N]$. So $b$ is fixed by a collective equilibrium problem on $(1/|L|,1]$, which we have not solved.
-
-\emph{Formally}, the first-order term has $\Re\varphi(x)=|b|x^{\kappa+1}\cos(\arg b+\Im\beta\log x)$. This changes sign as
-$\log x$ varies, so no $b\neq0$ keeps $\Re\varphi\ge0$ on $(0,1]$. For $b\approx0.12i$ one gets $\Re\varphi<0$ on
-$x\in(0.0026,0.051)$, where $|e^{-N\varphi}|$ reaches $e^{1.9\cdot10^{-8}N}$.
-\begin{itemize}
-\item This is invisible at accessible $N$, but it predicts that the uniform bounds (B), (BW) and the radial bound fail once
-  $N\gtrsim5\cdot10^7$.
-\item Convergence on $|x|<|L|e^{-\delta_0}$, $\delta_0\approx4.8\cdot10^{-7}$, is unaffected.
-\item The proof of Theorem~\ref{thm:B} goes through unchanged under the two weaker hypotheses below; they give convergence on
-  $|x|<|L|e^{-\delta}$, and they are the realistic target:
-  \begin{itemize}
-  \item[(B$_\delta$)] $|s_k^{(N)}|\le C_\delta k^c|L|^{-k}e^{\delta k}$ with $\delta<\log|L|$; this dominates the rows;
-  \item[(B$_{\mathrm{pt}}$)] $\limsup_N|s_k^{(N)}|k^{-c}|L|^k\le C$ for each $k$; this feeds Theorem~\ref{thm:A}.
-  \end{itemize}
-\end{itemize}
-\end{remark}
-
-Since $\Delta q(L)=0$ for every polynomial, telescoping along the principal-logarithm orbit gives, exactly,
-\[
-  q(z)=q(L)+\sum_{j\ge1}(\Delta q)(\log^{\circ j}z)
-\]
-on the basin of $L$. For $q=a_N$ the summand is the switch: it is $\approx1$ outside the layer and vanishes at $L$, and this is
-what regularises the logarithmic singularity. A proof of the radial bound can therefore be organised in three steps:
-\begin{itemize}
-\item an outer step: the one-mode law, uniformly for $|z-L|\ge M|\xi_N|$;
-\item an inner step: $|S_N|\le B$ for $|\eta|\le M$, which caps $a_N$ and, by bordering, $W_N$ at $\asymp|C_N|N^\kappa$;
-\item a matching step at $|\xi_N|$.
-\end{itemize}
-Inside the layer the cap is below $|C_N||z-L|^{-\kappa-1}$, so the radial bound has room there. The missing step is to identify
-the scaling limit $S(\eta)$ of the defect $1+R_N$ at $L$; it is the local parametrix.
 
 \begin{thebibliography}{9}\small
 \bibitem{arb} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans.\ Comput.\ 66 (2017).
 \bibitem{kneser1950} H.~Kneser, Reelle analytische L\"osungen der Gleichung $\varphi(\varphi(x))=e^x$ und verwandter Funktionalgleichungen,
   J.\ reine angew.\ Math.\ 187 (1950), 56--67.
 \bibitem{monograph} D.~Mejdi, \emph{Fractional Iteration and Hyperoperations} (monograph, 2026), Ch.~6: Kneser's chart, machine-checked.
-\bibitem{selection} D.~Mejdi, \emph{The Selection Theorem: a progress report} (2026), \S\S existence and the glued chart; and
-  \texttt{plan/LEMMA-P-GATE.md} \S\S9--12.
+\bibitem{paulsen2016} W.~Paulsen, Finding the natural solution to $f(f(x))=\exp(x)$, Korean J.\ Math.\ 24 (2016), 81--106.
 \bibitem{robbins2005} A.~Robbins, Solving for the analytic piecewise extension of tetration and the super-logarithm (2005).
-\bibitem{tetforum} Tetration Forum, threads 358, 1203, 1292 (2009--2021).
+\bibitem{selection} D.~Mejdi, \emph{The Selection Theorem: a progress report} (2026).
 \bibitem{trappmann2010} H.~Trappmann, The intuitive logarithm, arXiv:1008.1409 (2010, rev.\ 2011).
+\bibitem{unal2026} E.~Unal, \emph{Kneser's tetration from finite Julia systems}, preprint, 17 December 2026, doi:10.5281/zenodo.25332789;
+  Lean~4 formalisation at \texttt{github.com/enesunal/finite-julia-tetration}.
 \bibitem{walker1991} P.~L.~Walker, Infinitely differentiable generalized logarithmic and exponential functions, Math.\ Comp.\ 57 (1991), 723--733.
 \end{thebibliography}
 \end{document}
