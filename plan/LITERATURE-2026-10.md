@@ -998,3 +998,70 @@ Question: is `κₙ ~ 2Re(C L^{−n} n^{−α})`, `α = 2 + 2πi/L`, with its co
   `4.4470 + 1.0579i`. Qualitative; no exponent for κ and no coefficients. CITE as background. tid 863, 791, 1738: no coefficient asymptotics.
 - Web (six extended queries: half-exponential coefficients, slog coefficients, fractional iterates with singularity analysis, MathOverflow): nothing else.
   General method classical (Darboux; Flajolet–Odlyzko 1990). Not searched: MathSciNet, zbMATH.
+
+## 20. Pass 2026-12-20: whole arXiv categories since 20 November, and the large outside releases
+
+**Why a different method.** arXiv is now past 29,000 papers by the 17th of a month, and the results that matter most here were not on
+arXiv. So: all 2,660 papers of math.CV, DS, CA, LO, NA, SP, GM, HO and cs.LO submitted 11-20 to 12-20 were downloaded and filtered locally on
+title and abstract (68 hits, read by title; 10 abstracts read). Plus GitHub, Zenodo, the forum feed, and the titles of `openai/math` (756 manuscripts).
+
+### 20.1 Two results that change the record
+- **Enes Unal, *Kneser's Tetration from Finite Julia Systems*, Zenodo 10.5281/zenodo.25332789 (2026-12-17, 23 pp; Lean at
+  `github.com/enesunal/finite-julia-tetration`). Read in full.**
+  - *System* (Paulsen 2016, p. 87): `deg p_n ≤ n`, `p_n(0) = 1`, `e^{−z}p_n(e^z) − p_n(z) = O(zⁿ)`. This truncates the equation of `1/slog′`.
+    It is **not** the Walker–Robbins system of Problem 7, and he says so.
+  - *Theorem 1:* `p_n → A′(1)/A′` (A = Kneser's slog) locally uniformly near `[0, 1]`, so every fixed coefficient converges. *Theorem 2:* the tetration
+    rebuilt from `p_n` converges to Kneser's on compacts of `(−2, ∞)`. No rate.
+  - *Theorem 12:* `max_{|z|=|L|}|p_n| > sⁿ` for some `s > 1` and all large n. No subsequence converges on the whole disc.
+  - *Checked here.* The argument was followed line by line in §§2–10. Appendix A (the two charts) was read but its estimates were not recomputed.
+    Numerically, n = 80 gives `κ(0) = 0.498563287941112` and `slog′(0) = 0.915946056499545`, which agree with the record. The Lean source
+    contains no `sorry` and no axiom outside an optional Schanuel library. **The Lean was not built here.** No human referee; AI-assisted (disclosed).
+  - **Bearing.** First unconditional convergence theorem for a truncated-matrix method for tetration. Its proof appears to transfer to
+    Problem 7: see `MATRIX-SLOG.md`, last section. **Grade: CITE (P7, `intuitive`, `hexp`).**
+- **Transexponential o-minimality is claimed as solved** (the record lists it as open, with Fu's conditional result).
+  - Chernikov–Kaplan–Padgett, *A transexponential o-minimal structure*: ℝ with `A(1+x²)`, A an analytic Abel function of `eˣ − 1`. Manuscript
+    private; Lean at `github.com/archernikov/abel-formalization` (September 2026).
+  - Gerko, *O-minimality of ℝ_{an,exp} with Kneser's tetration*, `github.com/agerko1729/o-minimality`, `papers/kneser` (2026-12-18/19). Lean
+    statement read; not built here. No human referee.
+  - **Gerko's Theorem 1.2 holds for every solution T that is analytic with `T′ > 0` on `[0, 1]`, not only Kneser's.** So o-minimality does **not**
+    select. This turns "presumably o-minimal" in §2 into a (claimed) theorem, and it supports the record's conclusion that no condition at +∞ selects.
+  - His Theorem 1.3 also gives existence and uniqueness of the normalised Abel map on Kneser's closed region, in Lean, by an integral equation.
+    This is an independent construction beside `ocac_2`.
+  - **Text now out of date:** `book/monograph/chapters/programme.tex` (the item on Fu) and `strategy-tree2/chapters/l-selection.tex` ("the deepest problem it touches").
+
+### 20.2 Background only
+- Hieronymi, arXiv:2612.16939: every transcendental *entire* function defines ℤ over the real field. No conflict with the above: there tet is used only on a real interval.
+- Geyer, arXiv:2612.29380: Brjuno condition optimal for structurally finite entire functions. Irrational rotation numbers only, so no bearing on P2.
+- Betsakos–Zarvalis, arXiv:2612.27108 (orbits of holomorphic semigroups): as §15.2.
+- Forum tid 1836 (tommy1729, 12-19), a helper function with six exponentials: claims "thus equals Kneser" with no proof, and he withdraws condition 7 in the thread. Real fixed point 0, so outside P1.
+- `FerencBrickner/Kneser-tetration-…` and others: numerics only.
+
+### 20.3 Checked and not relevant
+- arXiv:2612.18057, *The Tandelbrot set*: about the **tangent** family, not tetration.
+- `openai/math`: no title in the catalogue is about iteration, tetration, Abel functions or Julia/Fatou theory. Only titles and summaries
+  were searched, and the proofs of nearby items (Koebe, Brennan) were not read. Nothing there is used.
+
+**P1–P6, P8–P10: nothing new found.** Keys owed: `unal2026`, `paulsen2016`, `ckp2026`, `gerko2026`.
+
+## 20. Pass 2026-12-21 (cont.): the other claims of `hexp` against tetration-graph and the web
+Repository read at 8a479f7 (2026-11-23, no newer commits): 654 entries searched by title and statement, plus the folder
+`forschung/runde_2026_10_25/24_halbe_exponentialfunktion` (scripts only, round stopped, no report). Their scripts were read, **not run**.
+
+| hexp | verdict | source |
+|---|---|---|
+| `thm:convex` (CV, 2026-12-02) | **CONCURRENT, theirs earlier (script)** | `s1_konvex_zert.py`, 2026-10-25: Arb enclosure of x\* with f′(x\*) = 1 and f″ > 0 on [x\*, e^{x\*}]. "Satz K2" is named but never stated. The step window ⇒ ℝ is proved in hexp, new Prop `slope-one`. This log flagged it on 10-30 ("C1, watch for priority"); the 12-02 entry did not follow it up |
+| `thm:logconcave` (LC) | no prior found | they have f‴ > 0 on ℝ, numerical only (`s4_dritte_ableitung.py`); nothing on (log f′)″ |
+| `prop:bands`, `cv-reduction`, `lc-reduction` | no prior found | — |
+| `thm:coeff-asym` | KNOWN (leading term) | §19 |
+| `thm:taylor-cert` | superseded in range | `kn.satz.kneser_e_zertifiziert` (κ₀…κ₆₄₀, 2026-10-12; their proof not checked) |
+| `thm:growth` | classical in substance | as in §4.2; theirs `kn.satz.halbe_exp_wachstum` |
+| `thm:domain` | (iv), (v) known numerically | forum tid 544 (2010): singularities at tet(−5/2) = −0.36237 + iπ and at L; (i)–(iii), (vi) and Ω_v: no prior found |
+| `thm:half-turn` | no prior found | searched half-turn, involution, rotation (also in German) |
+| `rem:lambert` | not searched, curiosity | — |
+| h15 `lem:inflection` | KNOWN (conditional) | `gr.satz.ein_wendepunkt_e2`, 2026-10-15: bases e and 2, x_w = −0.52176479262…, under assumption H. Credit added in h15; g22 cites h15 |
+
+- Wikipedia (*Half-exponential function*) gives a piecewise C¹ solution with f″ ≥ 0: convex half-exponentials are classical. The claim is about κ.
+- Web: convexity or log-concavity of Kneser's half-iterate, convex iterative roots (Zdun and others): nothing on exp. The 2017 *Aequationes* paper
+  10.1007/s00010-017-0483-x (convex iterative roots) could not be opened. **Read owed.** Not searched: MathSciNet, zbMATH.
+- Bib: `tetrationgraph2026` now carries the author named in the repository's licence (J. Justus).
+

@@ -44,8 +44,8 @@ results of the series paper \emph{Half-exp} (frozen 22 October 2026) and of the 
 what the record has established since, and states the verification level of every claim:
 \vLean\ machine-checked in Lean~4 (sorry-free, standard axioms only), \vProof\ proved on paper, \vCert\ certified by
 interval arithmetic, \vNum\ numerical without a certified error bound, \vLit\ from the literature, \vOpen\ open.
-Convexity and log-concavity of $\kappa'$, open in \emph{Half-exp}, are proved here by certified computation
-(Theorems~\ref{thm:convex} and~\ref{thm:logconcave}). The Taylor coefficients $\kappa_0, \dots, \kappa_{\tcertN}$ are
+Convexity of $\kappa$ and log-concavity of $\kappa'$, open in \emph{Half-exp}, are proved here by certified computation
+(Theorems~\ref{thm:convex} and~\ref{thm:logconcave}); for convexity, \cite{tetrationgraph2026} has an earlier certificate script. The Taylor coefficients $\kappa_0, \dots, \kappa_{\tcertN}$ are
 certified to $\tcertrad$ (Theorem~\ref{thm:taylor-cert}).
 They satisfy $\kappa_n \sim 2\Re(C L^{-n}n^{-\alpha})$, $\alpha = 2+2\pi i/L$ (known, \cite{tetrationgraph2026}), proved here
 with a second term and with $C$ certified to 8 digits (Theorem~\ref{thm:coeff-asym}).
@@ -365,7 +365,30 @@ Proposition~\ref{prop:cv-reduction}\,(iii) gives $k > 0$ on $\R$. Then $Q = \kap
 $k = 1 - Q\circ\kappa < 1$ by part (i). Script: \code{\textasciitilde/book/numerics/c0\_extract\_cv.py} (Arb, 30 seconds).
 \end{proof}
 
-The same enclosure gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. A tighter
+\emph{Concurrent work.} An independent certificate is older than this one. A script of 25 October 2026 in the tetration-graph
+repository~\cite{tetrationgraph2026} (\code{s1\_konvex\_zert.py}, from a round that was stopped before its report) sets out to
+certify, in interval arithmetic, the point $x_*$ with $\kappa'(x_*) = 1$ and $\kappa'' > 0$ on $[x_*, e^{x_*}]$, $x_* \approx 0.2412$. It was
+read here, not run. No argument from this window to all of $\R$ was found in the repository; the next proposition supplies one. It
+is also a shorter route than Proposition~\ref{prop:cv-reduction}.
+
+\begin{proposition}[convexity from the window at slope one]\label{prop:slope-one}
+Let $f$ be a $C^{2}$ half-iterate of $\exp$ with $f'(x_*) = 1$ and $f'' > 0$ on $[x_*, e^{x_*}]$. Then $f'' > 0$ on $\R$. \vProof
+\end{proposition}
+
+\begin{proof}
+Differentiating $f(e^{x}) = e^{f(x)}$ twice gives
+\[
+  e^{2x} f''(e^{x}) = e^{f(x)}\bigl[f''(x) + f'(x)\,(f'(x) - 1)\bigr].
+\]
+\emph{Right of $x_*$.} On $[x_*, e^{x_*}]$ we have $f' \ge 1$, so the identity gives $f'' > 0$ on $[e^{x_*}, \exp(e^{x_*})]$, and $f' \ge 1$ there.
+By induction $f'' > 0$ on $[x_*, \infty)$.
+
+\emph{Left of $x_*$.} Suppose $f'' > 0$ fails somewhere on $(-\infty, x_*)$, and let $s$ be the largest point with $f''(s) = 0$. Then
+$f'' > 0$ on $(s, \infty)$, so $0 < f'(s) < 1$, and $f''(e^{s}) > 0$ because $e^{s} > s$. The identity at $s$ gives
+$0 = f''(s) = e^{2s - f(s)} f''(e^{s}) + f'(s)\,(1 - f'(s)) > 0$, a contradiction.
+\end{proof}
+
+The enclosure in the proof of Theorem~\ref{thm:convex} also gives $\kappa_0 \in \certkappa$, $a \in \certa$ and $\kappa_1 \in \certkone$ \vCert. A tighter
 evaluator gives ten digits (Theorem~\ref{thm:taylor-cert}).
 
 \begin{proposition}[log-concavity from one interval]\label{prop:lc-reduction}
@@ -681,7 +704,8 @@ Consequently the vertical star of $\kappa$ (the points reached from $\R$ along v
 \]
 \end{theorem}
 
-The proof is in the book chapter; its inputs (the chart, its sign, the seam, attraction of $\log$-orbits, the complex
+The branch points at $\ln\abs a \pm \pi i = \tet(-\tfrac52)$ and at $L$, $\bar L$ were described on the Tetration Forum in December 2010
+(thread 544, numerically). The proof is in the book chapter; its inputs (the chart, its sign, the seam, attraction of $\log$-orbits, the complex
 $\tet$) and parts (i)--(iii), (vi) are machine-checked (\code{exists\_kneser\_vertical\_star}). Numerically the
 continuation agrees with the vertical-segment construction to $10^{-16}$, and the only jump around $L$ is at the chord,
 of size $2\pi i/L$ \vNum.
@@ -793,7 +817,8 @@ and Corollary~\ref{cor:coeff-real}, which come from \code{code/darboux\_numbers.
       of $\kappa$ at $L$ (exponents $1 + n\gamma + j$, no logarithms) and the leading asymptotics of the Taylor coefficients,
       before Theorems~\ref{thm:analytic}\,(iv) and~\ref{thm:coeff-asym}. It also reports a computer-assisted proof of values of
       $\tet$ to about $10^{-168}$ and of $\kappa_0,\dots,\kappa_{640}$, far beyond Theorem~\ref{thm:taylor-cert}; that proof has
-      not been checked here. \vLit
+      not been checked here. It also contains an earlier certificate script for convexity (see after Theorem~\ref{thm:convex}). For
+      log-concavity no earlier statement was found. \vLit
 \item Li~\cite{li2026} separates Kneser-type tetration from regular iteration for $1 < b < e^{1/e}$ (preprint). \vLit
 \item A claim that $\kappa'$ is exponentially convex and that this singles out Kneser's solution (Zenodo record
       23590891, 2026) bears directly on Theorems~\ref{thm:convex} and~\ref{thm:logconcave}; only code and logs are public, not the manuscripts,
