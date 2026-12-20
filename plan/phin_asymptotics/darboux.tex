@@ -1,0 +1,410 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{inp}{Input}
+\renewcommand{\theinp}{(I\arabic{inp})}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Hh}{\mathbb{H}}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\tet}{\operatorname{tet}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\title{Darboux asymptotics for the Taylor coefficients\\ of Kneser's half-exponential}
+\author{Working note, \texttt{plan/phin\_asymptotics} (final form, 2026-12-15)}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\kappa(z)=\sum_n\kappa_n z^n$ be Kneser's half-exponential at $0$, and $L$ the fixed point of $\exp$ in the upper
+half-plane. We prove that
+\[
+  \kappa_n = 2\Re\Bigl[C\,e^{-nL}n^{-\alpha}\Bigl(1+\frac{k_1}{n}\Bigr)\Bigr] + o\bigl(e^{-n\Re L}n^{-8}\bigr),
+  \qquad \alpha = 2+\frac{2\pi i}{L}.
+\]
+Here $k_1$ is elementary in $L$, and $C$ is given by an intrinsic formula: two Fourier coefficients of Kneser's tetration
+at $i\infty$, and one limit of Kneser's Abel function at $L$. No branch choice enters. The proof is Darboux's method. It
+uses three results of the record: holomorphy of $\kappa$ near the closed disc minus $\{L,\bar L\}$, the Fourier form of
+the tetration, and the end condition at $L$.
+
+\emph{Priority.} The leading term, with the same method and the same constant, was published in October 2026 by the
+tetration-graph project (\texttt{github.com/Lightrunnerwastaken/tetration-graph}, entry
+\texttt{kn.satz.halbexp\_singularitaet\_L}). Added here: a complete proof from stated inputs with an error term, the closed form of
+$k_1$, and certified constants.
+\end{abstract}
+
+\section{Notation and statement}
+
+$L = 0.3181315052\ldots + 1.3372357014\ldots i$ is the fixed point of $\exp$ with $\Im L>0$. So $e^{L}=L$, and
+therefore $L^{n}=e^{nL}$ for integers $n$, $|L| = e^{\Re L}$ and $\arg L = \Im L$. Put
+\[
+  \beta = \frac{2\pi i}{L},\qquad \gamma = 1+\beta,\qquad \alpha = 2+\beta, \qquad
+  \Re\beta = \frac{2\pi\Im L}{|L|^{2}} = 4.44695\ldots,\quad \Im\beta = \frac{2\pi\Re L}{|L|^{2}} = 1.05794\ldots
+\]
+Also put $D = \{|z|<|L|\}$ and $u = u(z) = 1 - z/L$. $\Log$ is the principal logarithm, $x^{s} := e^{s\Log x}$, and
+$n^{s} = e^{s\ln n}$.
+
+On $\bar D\setminus\{L\}$ we have $\Re u>0$, since $|z|\le|L|$ gives $\Re(z/L)\le1$ with equality only at $z=L$. So
+$u^{s}$ is holomorphic on a neighbourhood of $\bar D\setminus\{L\}$, and $|\arg u|<\pi/2$ there.
+
+$P$ denotes the Poincar\'e function at $L$: the entire function with $P(0)=L$, $P'(0)=1$, $P(L\zeta)=e^{P(\zeta)}$.
+The recursion for its coefficients gives $P''(0) = 1/(L-1)$. Its local inverse at $L$ is the Koenigs function $\chi$, with
+$\chi(L)=0$ and $\chi'(L)=1$.
+
+$A$ denotes Kneser's Abel function (the superlogarithm) and $\tet = A^{-1}$ Kneser's tetration, so that
+$\kappa = \tet\circ(A+\tfrac12)$.
+
+\begin{theorem}\label{thm:main}
+Assume \ref{in:domain}--\ref{in:end} of \S\ref{sec:inputs}. Let $\Pi(q)=\pi_0+\pi_1q+\dots$ be the function in
+\ref{in:fourier}, and put $\theta_1=\pi_1/\pi_0$. Then:
+\begin{enumerate}
+\item The limit
+\[
+  \tau := \lim_{z\to L,\ z\in D}\ e^{2\pi i A(z)}\,(1-z/L)^{-2\pi i/L}
+\]
+exists and is non-zero.
+\item As $n\to\infty$,
+\[
+  \kappa_n = 2\Re\Bigl[C\,L^{-n}n^{-\alpha}\Bigl(1+\frac{k_1}{n}\Bigr)\Bigr] + o\bigl(|L|^{-n}n^{-8}\bigr),
+\]
+where
+\[
+  C = \frac{2L\,e^{L/2}\,\theta_1\,\tau}{\Gamma(-1-2\pi i/L)},\qquad
+  k_1 = \frac{\gamma(\gamma+1)}{2} - (\gamma+1)\,\frac{L\,(\gamma/2 - e^{L/2})}{L-1}.
+\]
+In particular $\kappa_n = 2\Re(C L^{-n}n^{-\alpha}) + O(|L|^{-n}n^{-\Re\alpha-1})$, with $\Re\alpha = 6.44695\ldots$
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Normalisation.} Changing the additive normalisation $A\mapsto A+c$ ($c$ real) multiplies $\tau$ by
+$e^{2\pi ic}$ and $\theta_1$ by $e^{-2\pi ic}$. So $\theta_1\tau$, and with it $C$, is intrinsic to $\kappa$. Every
+factor in $C$ is either elementary in $L$ or defined by a convergent limit; there is no choice of logarithm.
+
+\begin{corollary}[real form]\label{cor:real}
+Write $C=|C|e^{i\vartheta}$ and $k_1=|k_1|e^{i\varepsilon}$, and put $\Theta_n = n\Im L + \Im\alpha\ln n - \vartheta$. Then
+\[
+  \kappa_n = 2|C|\,e^{-n\Re L}\,n^{-\Re\alpha}\Bigl[\cos\Theta_n + \frac{|k_1|}{n}\cos(\Theta_n-\varepsilon)\Bigr]
+           + o\bigl(e^{-n\Re L}n^{-8}\bigr).
+\]
+Numerically, $2|C| = 71.5702$, $\vartheta = -0.744580$, $\Re\alpha = 6.446951$, $\Im\alpha = 1.057940$,
+$|k_1| = 15.3559$ and $\varepsilon = 0.994433$.
+\end{corollary}
+
+\begin{proof}
+$L^{-n}n^{-\alpha} = e^{-nL-\alpha\ln n}$, whose argument is $-n\Im L - \Im\alpha\ln n$.
+\end{proof}
+
+\section{Inputs}\label{sec:inputs}
+
+\begin{inp}[domain]\label{in:domain}
+$\kappa$ is holomorphic on a neighbourhood of $\bar D\setminus\{L,\bar L\}$, and $\kappa(\bar z)=\overline{\kappa(z)}$.
+\end{inp}
+\noindent\emph{Source.} \texttt{hexp}, Theorem \emph{domain}: $\kappa$ is holomorphic on the vertical star
+$\Omega_v = \C\setminus(\{\Re L+it:|t|\ge\Im L\}\cup\{\ln|a|+it:|t|\ge\pi\})$.
+\begin{itemize}
+\item The first set meets the circle $|z|=|L|$ only at $L$ and $\bar L$.
+\item On the line $\Re z=\ln|a|=-0.3624\ldots$, the circle has $|\Im z|=1.326\ldots<\pi$, so the second set misses it.
+\item The open disc and the regions $\Re z<\ln|a|$, $\ln|a|<\Re z<\Re L$ and $\Re z>\Re L$ are Lean (parts (i), (ii),
+  (iii), (vi)). The two circle points on $\Re z=\ln|a|$ need $\Omega_v$ itself, which is proved in the book
+  (\texttt{record/PHI-DOMAIN.md}, Theorems 1--4).
+\end{itemize}
+
+\begin{inp}[Fourier form]\label{in:fourier}
+$\tet$ is holomorphic on $\Hh=\{\Im w>0\}$, and
+\[
+  \tet(w) = P\bigl(e^{Lw}\,\Pi(e^{2\pi i w})\bigr)\qquad(w\in\Hh),
+\]
+with $\Pi$ holomorphic on $\D$ and $\Pi(0)=\pi_0\neq0$.
+\end{inp}
+\noindent\emph{Source.} \texttt{plan/KNESER-SERIES.md} \S1 and \texttt{hexp}, Theorem \emph{half-turn}, where
+$\Pi(q)=(\Phi^{-1}(q)/q)^{L/2\pi i}$ and $\Phi$ is the Riemann map of Kneser's quotient domain. Proved, given book Ch.~6.
+
+\begin{inp}[end]\label{in:end}
+$A$ is holomorphic on $D$, and $A(z)-\tfrac1L\log\chi(z)$ is bounded as $z\to L$ in $D$ (the end condition (T3)).
+\end{inp}
+\noindent\emph{Source.} Kneser's chart (book Ch.~6; Lemma D of \texttt{plan/MATRIX-SLOG.md}). (T3) is the defining end
+condition of the Selection Theorem. Since $\arg\chi$ stays bounded for $z\in D$ near $L$, it gives
+$\Im A(z)\to+\infty$ and $|e^{LA(z)}|=O(|\chi(z)|)$.
+
+\begin{remark}[on the earlier branch hypothesis]
+An earlier version wrote $C$ with $(-L/\pi_0)^{\beta}$, using principal logarithms. That needed an extra hypothesis:
+an integer $m$ with $\tau = (-L/\pi_0)^{\beta}e^{2\pi i m\beta}$ had to vanish. Theorem~\ref{thm:main} uses $\tau$ itself,
+so that hypothesis is gone. That $m=0$ is now a statement about the \emph{value} of $\tau$ (\S\ref{sec:numbers}), on the
+same footing as the values of $\pi_0$ and $\pi_1$.
+\end{remark}
+
+\section{The local structure at \texorpdfstring{$L$}{L}}
+
+\begin{lemma}[local representation]\label{lem:local}
+There are a disc $U=\{|z-L|<r\}$, with $V = U\setminus\{L+is: s\ge0\}$, and the following objects:
+\begin{itemize}
+\item a holomorphic logarithm $\lambda$ of $\Pi$ on a disc $|q|<\rho$;
+\item a holomorphic branch $\Lambda$ of $\log u$ on $V$ with $\Lambda=\Log u$ on $D\cap U$ and $|\Im\Lambda|<5\pi/2$.
+\end{itemize}
+Put $u^{s}:=e^{s\Lambda}$ on $V$, $e(z)=\chi(z)/(z-L)$, $t(z)=(-L)^{\beta}e(z)^{\beta}u^{\beta}$ (principal powers of
+$-L$ and $e$), and
+\[
+  \Psi(\zeta,t)=P\bigl(e^{L/2}\zeta R(Q(t))\bigr),
+\]
+where $R(q)=\Pi(-q)/\Pi(q)$ and $Q$ is the local inverse of $M(q)=q\,e^{\beta\lambda(q)}$. Then:
+\begin{enumerate}
+\item $\kappa(z) = \Psi(\chi(z),t(z))$ for $z\in V$;
+\item the limit $\tau$ of Theorem~\ref{thm:main} exists and equals $(-L)^{\beta}e^{-\beta\lambda(0)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the representation on $D\cap U$.} Let $z\in D\cap U$, $w=A(z)$ and $q=e^{2\pi iw}$. By \ref{in:end}, $q\to0$
+as $r\to0$. By \ref{in:fourier}, $z=\tet(w)=P(s)$ with $s=e^{Lw}\Pi(q)$, and $|s|=O(|\chi(z)|)$ by \ref{in:end}. Since $P$
+is injective near $0$, $s=\chi(z)$:
+\begin{equation}\label{eq:chi}
+  \chi(z)=e^{Lw}\Pi(q).
+\end{equation}
+Since $e^{2\pi i(w+1/2)}=-q$,
+\begin{equation}\label{eq:kappa}
+  \kappa(z)=\tet(w+\tfrac12)=P\bigl(e^{L/2}e^{Lw}\Pi(-q)\bigr)=P\bigl(e^{L/2}\chi(z)R(q)\bigr).
+\end{equation}
+
+\emph{Step 2: the logarithms.} Put $\ell(z)=\Log(-L)+\Log u+\Log e(z)$. Since $(-L)u=z-L$, this is a holomorphic logarithm
+of $\chi$ on the convex set $D\cap U$ (for $r$ small, $e$ is close to $1$). By \eqref{eq:chi}, $\tilde\lambda:=\ell-LA$
+satisfies $e^{\tilde\lambda}=\Pi(q(z))$.
+
+Let $\rho$ be such that $\Pi\neq0$ on $|q|<\rho$, and let $\lambda_0$ be any holomorphic logarithm of $\Pi$ there. Then
+$\tilde\lambda-\lambda_0\circ q$ is continuous with values in $2\pi i\mathbb Z$ on the connected set $D\cap U$, hence
+constant. Put $\lambda=\lambda_0+{}$that constant. Then
+\begin{equation}\label{eq:ell}
+  \ell(z) = LA(z)+\lambda(q(z))\qquad(z\in D\cap U).
+\end{equation}
+
+\emph{Step 3: $\tau$.} On $D\cap U$, by \eqref{eq:ell},
+\[
+  e^{2\pi iA}u^{-\beta}=e^{\beta(LA-\Log u)}=\exp\bigl(\beta(\Log(-L)+\Log e(z)-\lambda(q))\bigr).
+\]
+As $z\to L$ we have $e\to1$ and $q\to0$, so this tends to $(-L)^{\beta}e^{-\beta\lambda(0)}\neq0$. This proves (2).
+
+\emph{Step 4: $q$ in terms of $t$.} By \eqref{eq:ell} and $\beta L=2\pi i$,
+\[
+  e^{\beta\ell}=e^{2\pi iA}e^{\beta\lambda(q)}=M(q),
+\]
+and $e^{\beta\ell}=t(z)$ by the definition of $\ell$. Now $M(0)=0$ and $M'(0)=e^{\beta\lambda(0)}\neq0$, so for small $r$,
+$q=Q(t(z))$. With \eqref{eq:kappa} this gives (1) on $D\cap U$.
+
+\emph{Step 5: continuation to $V$.} $V$ is simply connected and $u\ne0$ on $V$, so $\Log u$ continues to a branch $\Lambda$
+on $V$. In the variable $u$, the removed ray has argument $-\pi/2-\Im L \pmod{2\pi}$, which lies outside
+$[-\pi/2,\pi/2]$. Hence $\Im\Lambda$ lies in an interval of length $2\pi$ that contains $(-\pi/2,\pi/2)$, so
+$|\Im\Lambda|<5\pi/2$ and $|t|\le c_1|u|^{\Re\beta}$ on $V$.
+
+Both sides of (1) are holomorphic on the connected set $V$: $\kappa$ by \ref{in:domain}, since $V\subset\Omega_v$ for
+$r<2\Im L$. They agree on $D\cap U$, so they agree on $V$.
+\end{proof}
+
+\paragraph{Derivatives of $\Psi$.} $\Psi(\zeta,0)=P(e^{L/2}\zeta)$ and $\Psi(0,t)\equiv L$, so $\partial_t\Psi(0,0)=0$.
+Since $R'(0)=-2\theta_1$ and $Q'(0)=e^{-\beta\lambda(0)}$,
+\[
+  \partial_t\Psi(\zeta,0) = -2e^{L/2}\theta_1e^{-\beta\lambda(0)}\,\zeta P'(e^{L/2}\zeta).
+\]
+
+\begin{lemma}[expansion]\label{lem:expansion}
+Shrinking $U$ if necessary, on $V$
+\[
+  \kappa(z) = H_0(z) + \sum_{j=1}^{3} g_j\,u^{j+\beta} + R(z),\qquad |R(z)|\le c_2\,|u|^{\Re\beta+4},
+\]
+where $H_0=P(e^{L/2}\chi)$ is holomorphic on $U$, $g_1 = 2Le^{L/2}\theta_1\tau$ and $g_2/g_1=L(\gamma/2-e^{L/2})/(L-1)$.
+\end{lemma}
+
+\begin{proof}
+\emph{The splitting.} Write $\Psi(\zeta,t)=\Psi(\zeta,0)+t\,\partial_t\Psi(\zeta,0)+T(\zeta,t)$, with $|T|\le c_3|t|^2$ on a
+smaller bidisc. Put $G=(-L)^{\beta}e^{\beta}\,\partial_t\Psi(\chi,0)$; this is holomorphic on $U$ with $G(L)=0$. By
+Lemma~\ref{lem:local}, $\kappa=H_0+u^{\beta}G+T(\chi,t)$. With $G=\sum_{j\ge1}g_ju^{j}$, the remainder
+$R=u^{\beta}(G-\sum_{j\le3}g_ju^j)+T(\chi,t)$ satisfies $|R|\le c(|u|^{\Re\beta+4}+|u|^{2\Re\beta})$, and
+$2\Re\beta>\Re\beta+4$.
+
+\emph{The coefficients.} With $\chi=-Lu\,e$ and Lemma~\ref{lem:local}(2),
+\[
+  G=2Le^{L/2}\theta_1\tau\cdot u\,e^{1+\beta}P'(e^{L/2}\chi).
+\]
+To first order, $e=1-\tfrac12\chi''(L)Lu+O(u^2)$ with $\chi''(L)=-P''(0)=-1/(L-1)$, and
+$P'(e^{L/2}\chi)=1-P''(0)e^{L/2}Lu+O(u^2)$. Collecting the coefficient of $u^2$ gives $g_2/g_1$.
+\end{proof}
+
+\begin{lemma}[derivative bounds]\label{lem:cauchy}
+There are $r'>0$ and constants $c_k$ such that, for $z\in\bar D$ with $0<|z-L|<r'$ and $0\le k\le8$,
+\[
+  |R^{(k)}(z)|\le c_k|z-L|^{\Re\beta+4-k}.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{The ball lies in $V$.} Put $v=z-L$. Then $\Re(v\bar L)=\Re(z\bar L)-|L|^2\le0$, while $\Re(is\bar L)=s\Im L>0$ for
+$s>0$. So $z$ and the ray $\{L+is: s\ge0\}$ lie on opposite sides of the line $\Re(x\bar L)=0$. The ray makes the angle
+$\arg L=1.337\ldots$ with that line, so
+\[
+  \operatorname{dist}(z,\text{ray})\ge|v|\sin(\arg L)=0.973|v|.
+\]
+Hence for $r'\le r/3$ the ball $B=B(z,|v|/2)$ lies in $V$.
+
+\emph{Cauchy's estimate.} On $B$, $|u|\le\tfrac32|v|/|L|$, so $\sup_B|R|\le c|v|^{\Re\beta+4}$, and Cauchy's estimate
+gives $|R^{(k)}(z)|\le k!\sup_B|R|\,(|v|/2)^{-k}$.
+\end{proof}
+
+\section{Darboux's method}
+
+\begin{lemma}[transfer]\label{lem:transfer}
+Let $H$ be holomorphic on $|z|<\rho$, and suppose that $H,\dots,H^{(m)}$ extend continuously to $|z|\le\rho$. Then
+$[z^n]H=o(\rho^{-n}n^{-m})$.
+\end{lemma}
+
+\begin{proof}
+\emph{Boundary values.} Put $h_r(\theta)=H(re^{i\theta})$. Its derivatives are
+$\partial_\theta^kh_r=\sum_{j\le k}s_{kj}(re^{i\theta})^jH^{(j)}(re^{i\theta})$ with constant coefficients $s_{kj}$. As
+$r\to\rho$ these converge uniformly, so $h=h_\rho$ is $C^m$, and Cauchy's coefficient formula holds on $|z|=\rho$.
+
+\emph{Integration by parts.} Integrating by parts $m$ times (the boundary terms cancel by periodicity),
+$\rho^n[z^n]H=(2\pi)^{-1}(in)^{-m}\int_0^{2\pi}h^{(m)}e^{-in\theta}d\theta$, which is $o(n^{-m})$ by the
+Riemann--Lebesgue lemma.
+\end{proof}
+
+\begin{lemma}[power functions]\label{lem:binomial}
+For $\rho\notin\{0,1,2,\dots\}$,
+\[
+  [z^n](1-z/L)^{\rho}=\frac{\Gamma(n-\rho)}{\Gamma(-\rho)\Gamma(n+1)}L^{-n}
+  =\frac{L^{-n}n^{-\rho-1}}{\Gamma(-\rho)}\Bigl(1+\frac{\rho(\rho+1)}{2n}+O(n^{-2})\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+This is the binomial series together with $\Gamma(n+a)/\Gamma(n+b)=n^{a-b}(1+(a-b)(a+b-1)/(2n)+O(n^{-2}))$
+(Tricomi--Erd\'elyi), applied with $a=-\rho$ and $b=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part (1) is Lemma~\ref{lem:local}(2).
+
+\emph{The splitting.} Put $u_*=1-z/\bar L$,
+\[
+  S=\sum_{j=1}^3\bigl(g_ju^{j+\beta}+\bar g_ju_*^{\,j+\bar\beta}\bigr)\quad\text{(principal powers)},\qquad H=\kappa-S.
+\]
+
+\emph{Claim: $H^{(k)}$ ($k\le8$) extends continuously to $\bar D$.}
+\begin{itemize}
+\item Near a point of the circle other than $L,\bar L$, both $\kappa$ (by \ref{in:domain}) and $S$ are holomorphic.
+\item Near $L$: by Lemma~\ref{lem:expansion}, $H=H_0+R-\sum_j\bar g_ju_*^{\,j+\bar\beta}$, with $H_0$ and the $u_*$-terms
+  holomorphic on $U$.
+
+  On the convex set $\{\Re u>0\}\cap U$, which lies in $V$ and contains $D\cap U$, we have $\Lambda=\Log u$. So $R$ is
+  holomorphic near each point of $\bar D\cap U$ other than $L$, and by Lemma~\ref{lem:cauchy} each $R^{(k)}$ extends
+  continuously to $L$ with value $0$, since $\Re\beta+4-8>0$.
+\item Near $\bar L$: since $\kappa(\bar z)=\overline{\kappa(z)}$ and $\overline{u(\bar z)^s}=u_*(z)^{\bar s}$, the
+  expansion there is the conjugate one, and the same argument applies.
+\end{itemize}
+
+\emph{Transfer.} By Lemma~\ref{lem:transfer} with $m=8$, $[z^n]H=o(|L|^{-n}n^{-8})$. The coefficients of $S$ come in
+conjugate pairs, so $\kappa_n=2\Re\sum_{j\le3}g_j[z^n]u^{j+\beta}+o(|L|^{-n}n^{-8})$.
+
+\emph{Collecting terms.} By Lemma~\ref{lem:binomial}:
+\begin{itemize}
+\item the $j=3$ term and the $O(n^{-2})$ parts are $O(|L|^{-n}n^{-\Re\alpha-2})$, and $\Re\alpha+2>8$;
+\item the $n^{-\alpha-1}$ terms come from $j=1$ and $j=2$. Since $\Gamma(-\gamma)=(-\gamma-1)\Gamma(-\gamma-1)$, they
+  combine to $C k_1L^{-n}n^{-\alpha-1}$ with $C=g_1/\Gamma(-\gamma)$ and $k_1=\gamma(\gamma+1)/2-(\gamma+1)g_2/g_1$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}[full expansion]
+More terms of $G$ and $T$ give a complete asymptotic expansion in the powers $n^{-\alpha-j}$, and from
+$\Re(2+2\beta)=10.89$ on also $n^{-(1+a+b\beta)}$ with $b\ge2$.
+\end{remark}
+
+\section{Values}\label{sec:numbers}
+
+\subsection*{Certified values (\texttt{cert\_pi.py}, Arb, 8 minutes)}
+The only numerical input is the record's certified evaluator CE at interface $H=2$ (\texttt{plan/C0-SPEC.md} \S\S19--20),
+used through the record's own modules, unchanged. It gives $|\tet-u_0|\le E=2.98\cdot10^{-12}$ on
+$[-0.58,0.58]\times[-2.3,2.3]$ and the cap representation above $\Im w=2$. The Koenigs series of $\chi$ comes with the
+record's certified coefficient bounds. Normalisation $\tet(0)=1$.
+
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+quantity & certified ball\\\midrule
+$\pi_0$ & $1.7176401959\pm6.6\cdot10^{-11}\ -\ (2.3844430117\pm5.3\cdot10^{-11})\,i$\\
+$\pi_1$ & $0.15370355\pm1.7\cdot10^{-9}\ -\ (0.33233427\pm2.7\cdot10^{-9})\,i$\\
+$\theta_1$ & $0.122331763\pm6.8\cdot10^{-10}\ -\ (0.02366104\pm1.2\cdot10^{-9})\,i$\\
+$m$ & $0\pm1.2\cdot10^{-11}$, so $m=0$\\
+$\tau$ & $-0.00791708943\pm9.3\cdot10^{-12}\ +\ (0.08409395332\pm6.0\cdot10^{-12})\,i$\\
+$C$ & $26.315385\pm4.2\cdot10^{-7}\ -\ (24.250230\pm6.3\cdot10^{-7})\,i$\\
+$|C|,\ \arg C$ & $35.785097\pm6.8\cdot10^{-7}$,\quad $-0.7445798\pm5.1\cdot10^{-8}$\\
+$k_1$ & $8.36863612218197 + 12.8751488799769\,i$ (elementary in $L$)\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Method.}
+\begin{enumerate}
+\item \emph{The function.} $\Pi(\xi):=\chi(\tet(z))e^{-Lz}$, where $\chi(v)=L^k\chi(\Log^k v)$ for $v$ in the upper
+  half-plane: $\Log$ maps $\Hh$ into $\Hh$ and its orbits tend to $L$.
+\item \emph{Its domain.} 1628 cells show $0<\Im\tet<\pi$ on $[-0.55,0.55]\times[0.37,4.06]$. Above $\Im z=4$ the cap
+  puts $\tet$ in $B(L,0.1)$. So $\Pi$ is a well-defined holomorphic function on $|\xi|\le e^{-0.74\pi}$. ($\Im\tet<\pi$
+  makes $\Log(\exp v)=v$, which is what the 1-periodic gluing needs.) Near $0$ it is the $\Pi$ of \ref{in:fourier}.
+\item \emph{The coefficients.} Take 64 point values on $|\xi|=e^{-1.2\pi}$, in mean-value form (radius
+  $\le2.8\cdot10^{-11}$), and apply the trapezoid rule. The aliasing ($\le10^{-33}$) is bounded by $\sup|\Pi|\le3.28$ on
+  $|\xi|=e^{-0.8\pi}$.
+\item \emph{The branch integer.} Put $z_1=1.15e^{1.25i}$. The segment $[z_1,L)$ lies in $\operatorname{int}H\cap\Hh$,
+  where $\Im A>0$ (Lean \texttt{kneserChart\_im\_sign}). So $\chi=e^{LA}\Pi(q)$ along it, using \ref{in:fourier}, and
+  the integer $m$ of the earlier version is constant there. Its value is evaluated at $z_1$:
+  \begin{itemize}
+  \item $A(z_1)=-0.7334385301+1.6055406231i$ ($\pm2.2\cdot10^{-11}$), branch-certified by the record's arc-cell
+    continuation from the real axis (500 cells on $|z|=1.15$);
+  \item $\Re e>0.973$ on all of $[z_1,L]$ (400 cells), so $\Log e(z_1)$ is the continuous branch;
+  \item $|\Pi(q)/\pi_0-1|\le5.8\cdot10^{-4}$ on $[0,q_1]$.
+  \end{itemize}
+  This gives $m=0\pm1.2\cdot10^{-11}$.
+\end{enumerate}
+The float values of the earlier sections, from the independent Cauchy solver, lie in every ball.
+
+\paragraph{Independent float checks of $\tau$.}
+\begin{itemize}
+\item \emph{Through $\pi_0$.} By Lemma~\ref{lem:local}(2), $\tau=(-L)^\beta e^{-\beta\lambda(0)}$ with $e^{\lambda(0)}=\pi_0$.
+  So $\tau=(-L/\pi_0)^\beta e^{2\pi im\beta}$ for an integer $m$, and the alternatives differ in modulus by the factor
+  $e^{2\pi\Im\beta}=771$. The principal value $m=0$ gives $|\tau|=0.0845$; $m=\pm1$ would give $1.1\cdot10^{-4}$ or
+  $65.1$.
+\item \emph{Directly from the limit} (\texttt{tau.py}), with no use of $\chi$, $P$ or $\Pi$. Evaluate
+  $e^{2\pi iA(z)}u^{-\beta}$ at $z=L(1-\epsilon e^{i\phi})$ for $\epsilon=0.16,\dots,0.01$ and $\phi\in\{0,\pm0.6\}$.
+  The relative error is $\approx2.1\epsilon$, as the first-order factor $e(z)^\beta\approx1-\pi i(z-L)/(L-1)$
+  predicts. Linear extrapolation gives $\tau$ to $6\cdot10^{-4}$ from all three directions. Even the crudest point
+  ($\epsilon=0.16$, modulus $0.115$) excludes $m=\pm1$.
+\end{itemize}
+
+\paragraph{Against the coefficients} ($\kappa_n$ for $n\le110$, from FFTs on $|z|=1.32$ and $1.35$):
+\begin{itemize}
+\item A free fit gives $\alpha=6.43$--$6.46+1.02$--$1.08i$, $C=26.37-24.19i$ and $K_1/K_0=8.24$--$8.40+12.78$--$12.92i$.
+\item With $C$ fixed at the derived value, the remaining corrections fit to $4$--$9\cdot10^{-5}$ relative.
+\item The two-term real form of Corollary~\ref{cor:real} alone is off by $9\%$ ($n=40$), $2.6\%$ ($n=70$) and $0.9\%$
+  ($n=100$). This is the $n^{-2}$ term, with $|K_2/K_0|\approx180$.
+\end{itemize}
+
+\section{Status}
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:main}: proved given \ref{in:domain}--\ref{in:end}} (record results: Lean in part, the rest
+  proved in the book). There is no numerical hypothesis.
+\item \textbf{The constants are certified}: $C$ to 8 digits, $\tau$ and $\pi_0$ to 10, $\pi_1$ to 8 (\S\ref{sec:numbers}).
+  The certificate rests on:
+  \begin{itemize}
+  \item CE's own conditions: C0-SPEC \S\S15, 18 (read by a machine session only), the \S19.4 transfer (unread), and
+    TK Theorems 1 and 5;
+  \item the Lean sign lemma \texttt{kneserChart\_im\_sign} and \ref{in:fourier};
+  \item the arguments in \texttt{cert\_pi.py}'s docstring (domain, gluing, mean-value form, branch); these are new and
+    unread.
+  \end{itemize}
+\item \textbf{Novelty} (checked 2026-12-21, \texttt{plan/LITERATURE-2026-10.md} \S19): \textbf{the leading asymptotics are known}
+  (tetration-graph, October 2026). Their $D_1=-0.0320032879622-0.0112440505021i$ is our $g_1$, and their tabulated
+  $e_{1,1}=0.6631957864+1.010512463i$ equals $-(\gamma/2-e^{L/2})/(L-1)$, which is $g_2/g_1$ in the variable $z-L$. An earlier version of
+  this note said that the literature log held no prior statement. That was wrong: the log had recorded it since October.
+\end{itemize}
+
+\end{document}

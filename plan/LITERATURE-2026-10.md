@@ -926,3 +926,75 @@ Earlier passes: §3 (checked, not useful), §7 (re-read for the end exponent), �
   release format (a minimal `Statement.lean` that imports only Mathlib, a proofs folder, `DEVIATIONS.md` giving the paper ↔ Lean
   differences item by item, and an axiom print) is a good template for publishing the Selection Theorem's Lean
   (`ocac_base`, `AxiomAudit`).
+
+### 17. Real-rank no-go / counterexample pass for `existence/existence.tex` (2026-12-11)
+Web + arXiv API (`hyperoperation(s)`, `"fractional rank"`, `pentation`, `superfunction`, since 2025-06: nothing on real rank) + Tetration Forum.
+**No proved no-go theorem or counterexample about real/continuous rank was found anywhere.** Everything below is background or priority.
+- **Trappmann (bo198214), forum tid 157, 2008-05-02**, "non-natural operation ranks": real rank = non-integer iterate of the operator
+  E(f)(t) = f^{∘t}(1). Priority for the rank-operator formulation (record's 𝒮). No existence, no obstruction ("unclear how to express such operators").
+- **Nixon (JmsNxn), tid 708, 2011**, "meta-superfunctions": laws F^m{F^n f} = F^{m+n} f asserted; tommy1729 shows the "diamond law" inconsistent
+  (conceded); non-uniqueness via x + θ(x) asserted. No proof.
+- **MphLee, "Introduction to the non-integer ranks problem", forum attachment aid=1536, 2015-01-06**: S_β superfunction map, Conjecture 1
+  S^{∘σ}[H_{b,2}] = H_{b,2+σ} (semiflow from rank 2, consistent with Thm norankflow), Question 1 = uniqueness of real iterates of S ("unknown").
+  = record's Problem `prob:canonical`. CITE.
+- **tommy1729, tid 520, 2010-09-25**: a[r]b = exp^{[r]}(exp^{[-r]}a + exp^{[-r]}b) — the commutative real-rank family of h15/g22 (construction idea,
+  no proof, iterate of exp unspecified). MphLee 2014: base-independence only at r = 0, 1 (plots); post #10 "proof" garbled. CITE as prior for
+  `thm:commutative`.
+- **Nixon, tid 1386, 2022**, "holomorphic semi operators": x<s>ω = exp^{∘(s+θ)}(log^{∘(s+θ)}x + ω), θ 1-periodic; holomorphy for |s−1| < δ(y),
+  bases with attracting/neutral fixed point (b < η), via IFT (non-degeneracy unchecked) — asserted. MphLee: semi-operators "ramify" across bases
+  for ranks ≠ 0, 1 (asserted). Only pages 1 (of 8) read.
+- **tid 1234 (2019–22), tid 1654 "What are ranks?" (2022–24)**: opinions only ("extremely difficult", "no nice property"); bo198214 2022:
+  "Maybe there is no obstacle, it is more about how to define this smoothness". Page 3 of tid 1654 not read.
+- **Tony Ip (Nottingham), slides "Between Addition, Multiplication and Beyond: Hyperoperations of Non-integral Ranks", PDF 2026-06-15**
+  (r-libre.teluq.ca/4152): wishes H_r(2,2) = 4, neutral element ε_r, mean relation H_{r+1}(m_r(a,b),2) = H_r(a,b); H_{3/2}(a,b) =
+  (√a + √b − √ε)², ε = (2√2−2)² ≈ 0.6863 (power mean µ_{1/2}); H_{5/2} by recursion. No theorem. Note: H_r(2,2) = 4 is automatic in Goodstein
+  ladders at base 2 (existence Cor `cor:forced`(i)) but false in the Kneser–Bennett family (g22: = 4 only at 1, 2). Background.
+- **Heiber arXiv:2611.27510 (2026-11-20)**: integer levels m ∈ ℤ of f^{(−m)}(f^{(m)}x + f^{(m)}y), f = (1/a) ln; no real rank, no Kneser. Not relevant.
+Grades: the six no-go items N1–N6 of `existence.tex` have no prior statement found (record's own); the constructions of Part I are not claimed new.
+- **Same day, E3:** `existence.tex` Thm `thm:smooth` (C^∞ ladder in (z,x) for every a > 2: regular-iteration strip [2,3], gluing piece
+  (1−ψ)a^u + ψ H_{w−1}(a^{u−1}), flat clock). No prior construction of a ladder smooth in rank was found in the sources of this section.
+  Grade: no prior found (forum claims of holomorphy in rank are for b < η, unproved).
+- **Same day, base 2:** `existence.tex` Thm `thm:smooth2` extends the C^∞ ladder to a = 2 (slow linear left shape, uniform slope bound;
+  no rank order claimed, (L4) holds with equality). Grade: no prior found.
+
+## 18. Pass 2026-12-12: claims check of `newIdeaOperations.md` (outside AI text on "new languages for iteration")
+Web (standard + extended): Écalle quote, the cited 2026 "obstruction theorem / minimal Markov extension" preprint, the titles
+"Categorical Meta-Operational Mathematics" and "Transcendental Operational Mathematics", abc ↔ dynamics. **Nothing closes or moves a register problem.**
+- **Écalle, *WEB Scale*** (imo.universite-paris-saclay.fr/~ecalle/fichiersweb/WEB_Scale.pdf): the quote "seemingly unsurmountable
+  indeterminacy inherent in the choice of transfinite exponential iterates" is genuine. It concerns ω-th and higher iterates of exp
+  (ultra-/meta-exponential scales), i.e. the choice of a superfunction of exp: the transfinite form of our selection problem (Problem 4,
+  `prob:canonical`). Left unresolved there. Not previously cited in the record. **Grade: CITE** (next to `ecalle1981`; bib entry owed).
+- **Resurgence "sees and controls" the 10⁻²⁴ gap (Problem 2)**: half true. The gap between the two Koenigs charts of √2ˣ is
+  exponentially small as the fixed points merge, the Écalle–Voronin near-parabolic regime, so resurgence is the right language
+  (already R9; Dudko–Sauzin §15(b); Halfstep "verdict gap = Mather invariant"; h15 Stokes remark). It describes the ambiguity
+  (Stokes constants / horn map) and does not remove it: a nontrivial horn map is the obstruction to a canonical flow. Consistent with
+  Problem 2's expected answer "no". No change.
+- **"2026 preprint: obstruction theorem for deterministic fractional iteration + unique minimal Markov extension"**: not found
+  (two extended searches). Nearest in this log: Liu, Zenodo 19372608 (§13, "no theorem to check"). Classical background: every map embeds
+  in the suspension flow (not canonical, so "unique minimal" would need proof); on a finite state space a non-identity deterministic
+  matrix is not the time-1 map of a continuous Markov semigroup. Grade: unverifiable, ignored.
+- **"Categorical Meta-Operational Mathematics", "Transcendental Operational Mathematics"**: no such records found. Nearest: T. O.
+  "Operatiology" philosophy records (PhilArchive OCTACA; Zenodo 20470946). No theorems. Not relevant.
+- **Model theory "proves existence and uniqueness of fractional/complex iterates"**: false as stated. Nonstandard iteration counts are
+  hyperintegers; f^{[t/ε]} gives a flow only for f infinitesimally near the identity (not exp). No uniqueness from logic.
+- **abc "bounds torsion on elliptic curves via dynamics"**: confused. Torsion bounds (Mazur, Merel) are unconditional; the real link is
+  abc (abcd for degree 2–4) ⇒ uniform boundedness of preperiodic points of unicritical polynomials (Looper arXiv:1901.04385; Doyle–Hindes
+  arXiv:2408.14657). Arithmetic dynamics, not relevant. "Classification of non-abelian groups" does not exist (finite *simple* groups).
+
+## 19. Pass 2026-12-21: Taylor-coefficient asymptotics of κ (`hexp` Thm `coeff-asym`, `plan/phin_asymptotics/darboux.tex`)
+Question: is `κₙ ~ 2Re(C L^{−n} n^{−α})`, `α = 2 + 2πi/L`, with its constant, already known? **Yes.**
+- **tetration-graph, `kn.satz.halbexp_singularitaet_L`** (files public 2026-10-11, entry 10-12; repository read at 8a479f7). Same local form,
+  `f_K = φ(√L·Ψ·e^{Lε(Ψ^γ)})`, exponents `1 + nγ + j`, no logarithms, and
+  `a_k = 2Re[D₁ L^{−k} Γ(k−1−γ)/(Γ(−1−γ) k!)](1 + O(1/k))`, envelope `71.57 k^{−6.447}|L|^{−k}`.
+  - `D₁ = −0.032003287962207982 − 0.011244050502060257i`. It gives C = 26.3153849163 − 24.2502302932i, inside our certified ball.
+  - Further terms `d_n, e_{n,j}` are tabulated; `e_{1,1} = 0.6631957864 + 1.010512463i` is the number behind our `k₁`.
+  - Their own status: derivation from Kneser's structure by Flajolet–Odlyzko, constants numerical, checked by a second AI pass, no human reading recorded.
+  - This log already had the entry (§4.1(b): "`|a_k| ≲ 71.6 k^{−6.45}|L|^{−k}`"). It was missed on 2026-12-14, when the search of the record used other words.
+- **Grade: KNOWN; dashed box (new proof or role).** Our part: proof from stated inputs with remainder `o(|L|^{−n}n^{−8})`, the closed forms
+  `e_{1,1} = −(γ/2 − e^{L/2})/(L−1)` and `k₁`, the limit formula for τ, and certified enclosures. No prior statement found for these four.
+- **Also theirs, so do not claim:** tet at 0, `c_n = (−1)^{n+1}/(n2ⁿ) + O(ρ^{−n})`, ρ < 3 (`kn.satz.taylor_darboux`, 10-18); slog near L
+  (`kn.kor.slog_bei_L`, 10-18); certified `κ₀…κ₆₄₀` and tet to ~1e-168 (`kn.satz.kneser_e_zertifiziert`; proof not checked here).
+- **Tetration Forum, tid 544 (Dec 2010).** sheldonison: the half-iterate has a mild singularity at L, with `exp^{1/2}(L) = L`, and notes the period
+  `4.4470 + 1.0579i`. Qualitative; no exponent for κ and no coefficients. CITE as background. tid 863, 791, 1738: no coefficient asymptotics.
+- Web (six extended queries: half-exponential coefficients, slog coefficients, fractional iterates with singularity analysis, MathOverflow): nothing else.
+  General method classical (Darboux; Flajolet–Odlyzko 1990). Not searched: MathSciNet, zbMATH.

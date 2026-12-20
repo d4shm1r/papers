@@ -1448,3 +1448,71 @@ attainable set, AH, existence (E′) on `𝒦_DW` beyond the exponential family 
   - Three exponentials: proved on part of the family; holds in every case computed; open for large `c₂` and near the edge of the proved region.
   - Open in general for four or more terms.
   - "What would unlock it" is now a computer-assisted check plus large-`c₂` asymptotics, then an argument that does not depend on the number of terms.
+- 2026-12-06 (cont. 9) — **Quadratic family `x² + c`: two ends, started** (`plan/quadratic_ends.py`, NUM).
+  - Proposal studied: go `x² → x² + c → eˣ` to find what makes global fractional iteration hard.
+  - For `c > 1/4`, `g(w) = √(w − c)` maps ℍ into ℍ and has Denjoy–Wolff point `q = ½ + i√(c − ¼)`. That end gives a Kneser-type chart; `∞` gives Böttcher's.
+    Both are real and univalent on `(0, ∞)`, and they differ for every `c` in `[0.28, 10]`, by `10⁻⁹` to `6·10⁻⁵`. `c = 3/4` reproduces the fn paper's `F₂`.
+  - Reading: univalence plus real normalisation does not single out an end. The selection is the end, and the conformal type of its quotient (Böttcher:
+    a strip of height `π/ln 2`; `q`: a punctured disc). `x²` is degenerate: `log x` is one global coordinate linearising every end.
+  - Open: the solver for `c ≥ 30` and for `c → 1/4` (the parabolic limit, the analogue of `b → η`, Problem 2); real ends for `c < 1/4`; exact agreement at
+    `c = 0, −2`.
+- 2026-12-06 (cont. 10) — **Problem 1 beyond K = 3** (`plan/LEMMA-P-GATE.md` §22; `plan/kgen_check.py`, `plan/band_general_check.py`).
+  - For real-rooted `P′`, every `K`: Theorems M, AS3, A1/A2 and S generalise (`π/6 → α_K = π/2 − 2 arctan(1/√K)`).
+  - H1's band step reduces to "no fixed point at `Im z = π/2`". Proved for `K ≤ 4` (`K ≤ 3` in two lines; `K = 4` by Maclaurin). False for `K ≥ 5` for fixed
+    points outside `B₀`, while the DW point stays at `Im q ≤ 0.62·π/2` (NUM).
+  - **NUM (48 maps, `K = 4–8`).** H1, `y < π`, and the segment with `x* ∈ {0.05, 0.3}|q|` are separated in all 48. Theorem M's hand range is non-empty in only 15.
+    Clustered roots give `y > π` from `K = 9` on, so spiral ends are needed often.
+  - **Next, highest leverage.** A scale-separated proof of Lemma M (and of `arg M < β`) for `Re q ≪ 0`, uniform in `K`.
+- 2026-12-07 — **Corner arcs** (`plan/LEMMA-P-GATE.md` §23; `plan/corner_arc_check.py`).
+  - For `Re q < 0`, take Γ = up `ε` at `x*`, left at height `ε` to `Re q`, then up to `q` (`0 < x* < f(Re q)`).
+  - **HAND for every `K`** (real-rooted `P′`, given H1 and `y < π`): AS1 and AS3 on all legs. On the vertical leg `d/dy arg f′ = Re M > 0`, which removes Theorem M's range
+    restriction. Also `f(Γ)` lies right of `Re z = Re q` or of `x*`.
+  - **NUM.** Separated in 32/32 maps with `Re q < 0` (`K = 3` with `c₂ ≤ 10⁵`, and `K = 4–8`), for `x* ≤ f(Re q)/2`.
+  - **Open.** A separation lemma (cross-cut). The vertical ray works in 27/32 and misses by `≤ 4.3·10⁻³` in 5; a bent cross-cut is needed.
+- 2026-12-07 (cont.) — **Corner arcs with a Koenigs end** (`plan/LEMMA-P-GATE.md` §24; `plan/tilted_corner_check.py`, `plan/corner_spiral_check.py`).
+  - **Diagnosis.** §23's 5 cross-cut failures are the maps with `y` nearest π (3.007–3.114). The vertical leg is not straight in Koenigs coordinates, and with a gap of
+    `2(π − y)` at `q` no straight cross-cut separates. Tilting does not help.
+  - **Remedy.** End the corner arc with a ray in `log χ` (`V = y`, or `V < π` by spiralling). NUM: 18/18 cases separated (global grid and ~10⁶-point local grid), `K = 6, 8`.
+  - **Proof status (every `K`, real-rooted `P′`).** Hand for the legs (AS1, AS3, `fΓ` on the right) and for the Koenigs end (Theorem S bands).
+  - **Open.** Lemma D (`arg χ` drift of the legs vs `π − V`); the middle-zone cross-cut; H1 for `K ≥ 5`.
+- 2026-12-07 (cont. 2) — **H1 for every `K` (real-rooted `P′`)** (`plan/LEMMA-P-GATE.md` §25).
+  - **Lemma B′ (HAND, every `K`).** The image `γ(t) = P(it)` of the imaginary axis is a left-turning convex spiral with increasing radius of curvature. So on `i(0, y*)` a
+    root of `Im P(ir) = π/2` has `Φ ≤ π/2`, hence `r > 1`, hence `Re P(ir) < 0 < ln r`. No fixed point has `Im z = π/2` with `e^z` on that segment.
+  - **Lemma T (NUM).** `U₀ ∩ iℝ₊ = i(0, y*)`: exact membership 0/72, restricted flood fill 0/932.
+  - **H1 for all `K`** follows by the §15 continuity argument, modulo Lemma T and the compactness bounds. Lemma B′ replaces Lemma B (§15) and the `K = 4` Maclaurin argument.
+- 2026-12-07 (cont. 3) — **Lemma T proved; H1 for every `K` modulo compactness** (`plan/LEMMA-P-GATE.md` §26; `plan/polar_angle_check.py`).
+  - **Lemma P.** `γ(t) = P(it)` has strictly increasing polar angle: `D = R∫ w sin` with `w` decreasing, because the radius of curvature `ρ_c = R/Φ′` increases.
+  - **Lemma T.** `U₀ ∩ iℝ₊ = i(0, y*)`. Each later positive stretch of `Im γ` starts on the positive real axis, so `U(γ(t)) → U(x_a) > 0`. That is incompatible with
+    `U(γ(t)) = it`.
+  - **H1 (every `K`)** now rests only on compactness bounds.
+  - **Open (real-rooted `P′`).** Compactness, Lemma D, the middle-zone cross-cut.
+- 2026-12-08 — **Koenigs arcs; Theorem K** (`plan/LEMMA-P-GATE.md` §27; `plan/koenigs_arc_check.py`).
+  - `χ` is univalent on all of ℍ (limit of univalent maps), so `log χ` is a global coordinate on `ℍ ∖ {q}`.
+  - **Theorem K (HAND).** The `χ`-preimage of one straight `log χ`-ray with `V < π` is a separated fundamental arc if it lands at `x* > 0` (L), lies in `B₀` (B), and the
+    real segment `[g x*, x*]` maps into the strip between `c − ℓ` and `c` (S). This makes Lemma D and the middle-zone cross-cut unnecessary.
+  - **NUM.** All 20 maps (`K = 3` including the `y > π` window, `K = 4–8`) have a ray satisfying (L, B, S), and all such rays are separated, with no contradictions.
+    The good rays are those landing just right of 0.
+  - **Open.** The Koenigs-ray conjecture: existence of such a ray, via continuity in the offset near the ray landing at 0. Also compactness for H1.
+- 2026-12-09 — **Open-problem lists: Problems 2 and 3 updated after the Problem 1 work** (`open-problems-formal.tex`, book, rev 12-09, 4 pp; `remaining/remaining.tex`, 1 p; both rebuilt).
+  - Problem 2 (**TE**): "nobody controls Kneser's chart through the merger" was out of date. Just above `η` the chart is the near-parabolic (Douady–Lavaurs–Shishikura)
+    Fatou coordinate on the gate (`LEMMA-P-GATE.md` §2 item 3, §6 Cor 6.4; HAND, unread; (G) for complex `α`: reference owed; `b_par` not explicit). Open = the
+    crossing and the side below `η`; "what would unlock it" is now the parabolic unfolding (MRR 2004, Glutsyuk) applied to Kneser's chart from above and the real pair from below.
+  - Problem 3 (**AG** (a)): the fundamental-arc method (separated curve, glue, Riemann map; Thms 9.1, 9.3, 10.1) named as a second, **untried** route to existence of the
+    complex-fixed-point pentation; the curve must also miss the branch cut of `tet`. No Problem 1 theorem applies to `tet` directly (branch cut, real fixed point `q₄`, `tet(ℍ) ⊄ ℍ`).
+  - Checked the same day and logged nowhere else: Alpöge's 41-file statements-only Lean package (abc, Vojta, effective Mordell/Faltings, …; every proof `sorry`).
+    Ackermann appears only as integer-rank effective bounds (`ack 6` … `ack 32`, Mathlib `ack`); nothing on fractional ranks or analytic iteration; closes no register item.
+- 2026-12-09 (cont.) — **HR / Problem 4: Kneser's tetration at rank 4 of the lab ladder** (`~/book/lab/mejdi.tex` §10, `mejdi_kneser.py`, `.log`; lab sheet, nothing in the series depends on it).
+  - Pieces `g_w(1+t) = a e^{E_w(t)}`; `E_4 = (tet_a − 1) ln a` puts Kneser's `tet_a` (glued-arc solver, validated at e) at rank 4; rank 3→4 interpolates `E` with weight `λ(s)` fixed by the seam; ranks ≥ 4 reuse Kneser's profile `φ* = (tet_a − 1)/(a − 1)` (rank 5 not canonical: AG).
+  - **Threshold** `a_K = 2.3468900308` (NUM): `tet_a′(0) = 1`. `tet_a ≥ aˣ` on `[1,2]` ⇔ `tet_a(t) ≥ 1+t` on `[0,1]` (THM) ⇔ `a ≥ a_K` (NUM: `tet_a` convex on `[0,1]`, `tet_a′(0)` increasing, tested `a ∈ [2,20]`). So below `a_K` no ladder with Kneser's rank 4 is rank-ordered on `[1,∞)`.
+  - **Existence with Kneser at rank 4** (THM given (K_a), i.e. `a ≥ a_K`): M0–M4 and the full rank order of Thm 7.3; proof = Thm 7.3 plus (K_a). Below `a_K` (2, 2.2, 2.3): M0–M4 still hold NUM, order on `[a,∞)` and `[2,a]` holds, on `[1,2]` fails (forced).
+  - `H_{7/2}(2)` unchanged (ranks ≤ 3); first new value `H_{9/2}(2) = H_{7/2}(e) = 137.4024109671` (standard ladder: 220.8723744821). Indeterminacy and "rank has no clock" unchanged: selection as open as before.
+  - Inherited remark: for `s > 0`, `H_{2+s}` grows like `(1+(a−1)s)^x`, so `H_{3+s}` is tower-like (`H_{3.025}(7) > 10^{300}` at e); rank continuity pointwise only.
+- 2026-12-09 (cont. 2) — **The five-level paper** `~/papers/realrank/realrank.pdf` (13 pp, clean; numbers from `code/realrank_numerics.py`, cert `code/cert_kneser_condition.py`).
+  - Level 1 (PROOF, in the paper): **interpolation theorem** — every ordered integer ladder (`H_n ≤ H_{n+1}` on `[1,2]`, n ≥ 3) fills in to a real-rank ladder with recursion at every z ≥ 1 (rank strip `[0,1]` added: `H_s = x+1+(a−1)s`), pivot, **joint continuity on `[0,∞)²`** (new), full rank order, (L4); standard ladder = geometric pieces, a ≥ 2. Completeness: **rank clock** `z ↦ z+p(z)` (p 1-periodic, p(0)=0) preserves (L0)–(L4) and any regularity, incl. real-analytic ⇒ no rank-blind condition (regularity, pointwise properties, integer-distance relations) selects; same torsor as `α ↦ α+p∘α` at Level 0. Remark: continuity in rank steep (one-sided quotients at (3,7): 3.5e3 / 5.9e5, NUM).
+  - **Level 2 at base e: CERT** (conditional on the CE lemma, like every CE consequence): `tet′ ≥ 1.091762 > 1` on `[0,1]` ⇒ (K_e) ⇒ real-rank ladder through `x+1, e+x, ex, eˣ, tet` (Kneser). General a: THM given (K_a); threshold `a_K` NUM (HR row).
+  - Levels 3–5 reformulated (no new claims): rank semiflow + end condition in rank (RS), half rank (HR), "end of 𝒮" (Level 3 = fractional iteration of the superfunction operator; successor useless by Hyperoperations); pentation, hyperbolicity, coherence, (K_n) at every rung (AG, HB, CR); accessibility principle, uniqueness of the hierarchy, base dependence (TE). Commutative (Bennett) ladder cited as Level 3 solved (h15, g22).
+  - `refs.bib`: added `compendium`.
+- 2026-12-20 — **Matrix slog: the top layer oscillates in N** (`MATRIX-SLOG.md` last section, `plan/matrix_dual.py`; NUM).
+  - Correction: the recorded `ν` = .621, .550, .535, .526 is not a decreasing sequence; `q(N−1)/q(N) ≈ 0.523 − 0.013 cot(π(0.469N + 0.11))`, held-out test N = 171–302.
+  - Exact step: `s_k = q(k)·(−1)^{N−k}/((k−1)!(N−k)!)` explains the alternating Poisson law. The open bound is unchanged.
+- 2026-12-21 — **Matrix slog: the discrete-orthogonal-polynomial route is ruled out as it stands** (Baik et al. §1.1 read). No orthogonality (`Σ s_k kⁿ = n!·s_n`), and degree N − 1 instead of cN with c < 1. Zeros of `R_N` are pinned to the nodes (certified for all but 3 nodes, N ≤ 160).

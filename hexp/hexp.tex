@@ -23,6 +23,8 @@
 \newcommand{\vCert}{\tg{tagC}{cert}}      % certified by interval arithmetic (Arb), conditions stated where used
 \newcommand{\vOpen}{\tg{tagO}{open}}
 \input{tables}
+\input{lambert}
+\input{darbouxnum}
 \setlength{\emergencystretch}{3em}
 
 \title{\bfseries The half-exponential function\\[3pt]
@@ -45,6 +47,8 @@ interval arithmetic, \vNum\ numerical without a certified error bound, \vLit\ fr
 Convexity and log-concavity of $\kappa'$, open in \emph{Half-exp}, are proved here by certified computation
 (Theorems~\ref{thm:convex} and~\ref{thm:logconcave}). The Taylor coefficients $\kappa_0, \dots, \kappa_{\tcertN}$ are
 certified to $\tcertrad$ (Theorem~\ref{thm:taylor-cert}).
+They satisfy $\kappa_n \sim 2\Re(C L^{-n}n^{-\alpha})$, $\alpha = 2+2\pi i/L$ (known, \cite{tetrationgraph2026}), proved here
+with a second term and with $C$ certified to 8 digits (Theorem~\ref{thm:coeff-asym}).
 Terminology follows \texttt{plan/TERMINOLOGY.md}; problem codes (CV, LC, CD) are those of the problem register.}}
 \end{center}
 
@@ -207,13 +211,16 @@ Relation (iii) carries the values of $\kappa$ on one interval to the whole line,
         $\kappa$ at $0$ has radius of convergence exactly $\abs{L} = \Labs\ldots$ \vLean\ (holomorphy), \vProof\ (the branch point)
   \item $\kappa$ is holomorphic on the half-plane $\Re z > \Re L$. \vLean
   \item At $L$ the singular part of $\kappa$ behaves like $\chi^{\,1 + 2\pi i/L}$ in the Koenigs coordinate $\chi$; its
-        exponent has real part $5.447$, so $\kappa$ continues to $L$ as a $C^{5}$ function but not $C^{6}$. \vNum
+        exponent has real part $5.447$, so $\kappa$ continues to $L$ as a $C^{5}$ function but not $C^{6}$.
+        \vProof\ (the expansion in the proof of Theorem~\ref{thm:coeff-asym}), \vCert\ (its leading coefficient
+        $g_1 \neq 0$)
 \end{enumerate}
 \end{theorem}
 
-Parts (i)--(iii) are Theorem~\ref{thm:domain} below; (iv) is the record's series computation
-(\code{plan/kneser\_series.py}) and agrees with the exponents $1 + n\gamma + j$ found independently
-in~\cite{tetrationgraph2026}.
+Parts (i)--(iii) are Theorem~\ref{thm:domain} below. Part (iv) follows from the local expansion behind
+Theorem~\ref{thm:coeff-asym}. The exponents $1 + n\gamma + j$ ($\gamma = 2\pi i/L$ there) and the local expansion were published first
+in~\cite{tetrationgraph2026} (October 2026); the record's series computation (\code{plan/kneser\_series.py}, November)
+found the exponent independently.
 
 % ============================================================================
 \section{Monotonicity and bounds}\label{sec:bounds}
@@ -501,6 +508,90 @@ All the balls contain the values in the table above, which come from an independ
 \code{\textasciitilde/book/numerics/c0\_kappa\_taylor.py} (Arb, twelve minutes).
 \end{proof}
 
+\begin{theorem}[asymptotics of the Taylor coefficients]\label{thm:coeff-asym}
+Let $\chi$ and $P$ be as in Theorem~\ref{thm:half-turn}. Put $\Pi(q) = \chi(\tet(w))\,e^{-Lw}$ with $q = e^{2\pi i w}$:
+a holomorphic function of $q$, equal to $(\Phi^{-1}(q)/q)^{L/2\pi i}$, with $\tet(w) = P(e^{Lw}\Pi(e^{2\pi iw}))$ on
+$\Im w > 0$. Write $\Pi(q)=\pi_0+\pi_1q+\cdots$, $\theta_1=\pi_1/\pi_0$, $\beta = 2\pi i/L$, $\gamma = 1+\beta$ and
+$\alpha = 2+\beta$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item the limit $\tau = \lim_{z\to L,\ \abs z<\abs L} e^{2\pi i\slog z}\,(1-z/L)^{-\beta}$ exists and is non-zero;
+\item as $n\to\infty$,
+\[
+  \kappa_n = 2\Re\Bigl[C\,L^{-n}n^{-\alpha}\Bigl(1+\frac{k_1}{n}\Bigr)\Bigr] + o\bigl(\abs L^{-n}n^{-8}\bigr),
+\]
+where
+\[
+  C = \frac{2L\,e^{L/2}\,\theta_1\,\tau}{\Gamma(-\gamma)},\qquad
+  k_1 = \frac{\gamma(\gamma+1)}{2} - (\gamma+1)\frac{L(\gamma/2-e^{L/2})}{L-1}.
+\]
+\end{enumerate}
+In particular $\kappa_n = 2\Re(C\,L^{-n}n^{-\alpha}) + O(\abs L^{-n}n^{-\Re\alpha-1})$, with $\Re\alpha = \dbRealpha$.
+\vProof\ (given Theorems~\ref{thm:domain} and~\ref{thm:half-turn} and the end condition of Kneser's chart at $L$),
+\vCert\ (the constants, normalisation $\tet(0)=1$):
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+$\pi_0$ & $\dbpizero$\\
+$\pi_1$ & $\dbpione$\\
+$\tau$ & $\dbtau$\\
+$C$ & $\dbC$\\
+$\abs C$, $\arg C$ & $\dbCabs$,\quad $\dbCarg$\\
+$k_1$ & $\dbkone$ (elementary in $L$)\\\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+The product $\theta_1\tau$, and so $C$, does not depend on the normalisation of $\slog$: adding $c$ to $\slog$ multiplies $\tau$
+by $e^{2\pi ic}$ and $\theta_1$ by $e^{-2\pi ic}$.
+
+\emph{Priority.} The leading asymptotics in~(ii) are not new. The tetration-graph
+project~\cite{tetrationgraph2026} published them in October 2026 (entry \code{kn.satz.halbexp\_singularitaet\_L}), with the same
+method and the same constant: its coefficient $D_1$ is $g_1$ below, and $D_1/\Gamma(-\gamma)$ lies in the ball for $C$. It also
+tabulates the further coefficients numerically, including the one behind $k_1$. What is added here is a proof written
+out from stated inputs with an error term, the closed form of $k_1$, and certified enclosures of the constants.
+
+\begin{proof}[Proof (sketch)]
+Darboux's method. The full proof is in \code{plan/phin\_asymptotics/darboux.pdf}; write $u=1-z/L$.
+
+\emph{The local form.} By the Fourier form and the end condition, near $L$
+\[
+  \kappa(z)=\Psi\bigl(\chi(z),t(z)\bigr),\qquad \Psi(\zeta,t)=P\bigl(e^{L/2}\zeta R(Q(t))\bigr),
+\]
+with $t=(-L)^\beta(\chi/(z-L))^\beta u^\beta$, $R(q)=\Pi(-q)/\Pi(q)$, and $Q$ the local inverse of $q\,\Pi(q)^\beta$.
+The branch of $\Pi^\beta$ is the one fixed by~(i).
+
+\emph{The expansion.} Expanding $\Psi$ in $t$ gives
+$\kappa = P(e^{L/2}\chi) + \sum_{j\le3}g_ju^{j+\beta} + R$, with $|R| = O(|u|^{\Re\beta+4})$,
+$g_1 = 2Le^{L/2}\theta_1\tau$ and $g_2/g_1 = L(\gamma/2-e^{L/2})/(L-1)$.
+
+\emph{The remainder.} Cauchy estimates on discs of radius $|z-L|/2$ avoid the cut of Theorem~\ref{thm:domain}, which leaves
+the closed disc at the angle $\arg L$. They give $R^{(k)}(z) = O(|z-L|^{\Re\beta-4})$ for $k\le8$ on $\abs z\le\abs L$.
+
+\emph{Transfer.} Subtract these terms at $L$ and their conjugates at $\bar L$. By Theorem~\ref{thm:domain}, what remains
+has eight derivatives continuous on $\abs z\le\abs L$, so its coefficients are $o(\abs L^{-n}n^{-8})$. The binomial
+coefficients of $u^{j+\beta}$ give the main terms.
+
+\emph{The constants.} \code{plan/phin\_asymptotics/cert\_pi.py} (Arb, 8 minutes) uses the certified evaluator of
+Theorem~\ref{thm:taylor-cert}. $\Pi$ is evaluated at 64 points of $|q|=e^{-1.2\pi}$ as $\chi(v)=L^k\chi(\Log^kv)$, after
+1628 cells show $0<\Im\tet<\pi$ on the half-strip above $\Im w=0.37$. The branch that defines $\tau$ is fixed at
+$z_1=1.15\,e^{1.25i}$, where $\Im\slog>0$ by \code{kneserChart\_im\_sign}.
+\end{proof}
+
+\begin{corollary}[real form]\label{cor:coeff-real}
+With $\Theta_n = n\Im L + \Im\alpha\,\ln n - \arg C$,
+\[
+  \kappa_n = 2\abs C\,e^{-n\Re L}\,n^{-\Re\alpha}\Bigl[\cos\Theta_n + \frac{\abs{k_1}}{n}\cos(\Theta_n-\arg k_1)\Bigr]
+  + o\bigl(e^{-n\Re L}n^{-8}\bigr),
+\]
+where $2\abs C = \dbtwoCabs$, $\Re\alpha = \dbRealpha$, $\Im\alpha = \dbImalpha$, $\arg C = \dbCarggmid$,
+$\abs{k_1} = \dbkoneabs$ and $\arg k_1 = \dbkonearg$. \vProof\ (from Theorem~\ref{thm:coeff-asym}, since
+$L^{-n} = e^{-nL}$)
+\end{corollary}
+
+\begin{center}\small\dbchecktable\\[2pt]
+{\footnotesize Coefficients from a discrete Fourier transform on $\abs z = 1.35$ (independent Cauchy solver) against the
+two-term formula; ``scale'' is $2\abs C e^{-n\Re L}n^{-\Re\alpha}$. The remaining difference is the $n^{-2}$ term,
+whose coefficient is about $180$ in modulus. \vNum}\end{center}
+
 \emph{Companion series} \vNum. $\tet(w) = \sum t_n w^{n}$ at $0$ with radius $2$ (the logarithmic singularity at $-2$:
 $t_n 2^{n} \to (-1)^{n+1}/n$); $\slog(x) = -1 + \sum s_n x^{n}$ at $0$ with radius $\abs{L}$ (branch points $L$, $\bar L$),
 $s_1 = 0.9159460564995$, $s_2 = 0.2493545986722$, $s_3 = -0.1104647597964$. The Walker--Robbins matrix superlogarithm
@@ -526,6 +617,33 @@ Proposition~\ref{prop:relations}\,(ii). Analyticity: the inverse function theore
 \end{proof}
 
 \begin{center}\small\invtable\end{center}
+
+\begin{remark}[a Lambert-type inverse]\label{rem:lambert}
+Lambert's $W$ inverts $w\,e^{w}$. Replacing $\exp$ by its half-iterate gives $G(w) = w\,\kappa(w)$. More generally, with
+$A_t = \tet\circ(\slog + t)$, the functions $w\,A_t(w)$ interpolate between $w^{2}$ ($t=0$), $w\,\kappa(w)$
+($t=\tfrac12$) and $w\,e^{w}$ ($t=1$).
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Near $0$.} $G'(0)=\kappa_0\neq0$, so $G$ has a holomorphic inverse $W_\kappa$ near $0$, with
+  $W_\kappa(z)=\sum_{n\ge1}c_nz^n$ and $c_n=\frac1n[w^{n-1}]\,\kappa(w)^{-n}$ (Lagrange inversion) \vProof.
+  Numerically $W_\kappa(z)=\lamcone\,z\lamctwo\,z^{2}+\lamcthree\,z^{3}\lamcfour\,z^{4}+\cdots$, with
+  $c_1=1/\kappa_0$; the signs alternate \vNum.
+\item \emph{On $\R$.} $G$ vanishes exactly at $a$ and $0$, and is negative exactly on $(a,0)$ (Proposition~\ref{prop:range}).
+  Since $G'=\kappa+w\kappa'$ and $\kappa'>0$, $G$ is strictly decreasing on $(-\infty,a)$ and strictly increasing on
+  $(0,\infty)$ \vProof. On $(a,0)$ it has a single minimum, at $w_c=\lamwc$, with value $z_c=\lamzc$ \vNum. This is a
+  square-root branch point of $W_\kappa$, the analogue of $(-1,-1/e)$ for $W$. The ratios $\abs{c_n/c_{n+1}}$
+  ($\lamratio$ at $n=30$) decrease towards $\abs{z_c}$, consistent with radius of convergence $\abs{z_c}$ \vNum.
+\item \emph{Two real roots for $z>0$.} Since $\kappa(w)\to a<0$ as $w\to-\infty$, $G(w)\sim a\,w\to+\infty$. So for
+  every $z>0$ the equation $G(w)=z$ has exactly two real roots: one positive, and one below $a$ that is asymptotic to
+  $z/a$ \vProof. For $z=1$ they are $\lamrootpos$ and $\lamrootneg$ \vNum. Lambert's $W$ has only one real root for
+  $z>0$.
+\item \emph{Large $z$.} The positive branch satisfies $W_\kappa(z)=\kappa^{-1}\bigl(z/W_\kappa(z)\bigr)$, the analogue of
+  $W=\log z-\log W$. The ratio $W_\kappa(z)/\kappa^{-1}(z)$ is $\lamratA$, $\lamratB$, $\lamratC$ at $z=10^{3}$,
+  $10^{12}$, $10^{100}$ \vNum. Whether it tends to $1$ (as $W(z)/\log z$ does) is not settled here.
+\end{enumerate}
+All of this follows from the properties of $\kappa$ above by standard inverse-function theory. No problem outside this
+subject is known to lead to $w\,\kappa(w)=z$, so $W_\kappa$ is recorded as a curiosity. Script:
+\code{code/lambert\_analogue.py}.
+\end{remark}
 
 % ============================================================================
 \section{The complex plane}\label{sec:complex}
@@ -654,7 +772,9 @@ So analyticity alone does not select; the selection is complex-analytic (Theorem
       $\kappa_0, \dots, \kappa_{\tcertN}$ to $\tcertrad$. The certified evaluator of $\tet$ also proves convexity and
       log-concavity (Theorems~\ref{thm:convex}, \ref{thm:logconcave}).
 \end{itemize}
-Script: \code{code/hexp\_numerics.py}; every number in this document is generated by it.
+Script: \code{code/hexp\_numerics.py}; every number in this document is generated by it, except those of
+Remark~\ref{rem:lambert}, which come from \code{code/lambert\_analogue.py}, and those of Theorem~\ref{thm:coeff-asym}
+and Corollary~\ref{cor:coeff-real}, which come from \code{code/darboux\_numbers.py}.
 
 % ============================================================================
 \section{Recent literature (2025--2026)}\label{sec:literature}
@@ -669,8 +789,11 @@ Script: \code{code/hexp\_numerics.py}; every number in this document is generate
 \item Bagayoko~\cite{bagayoko2025} (ordered groups of formal series, a conjugacy problem) and
       Padgett~\cite{padgett2022} (sublogarithmic--transexponential series) work with formal series on the same growth
       scale; they are the formal counterpart of the questions here, not results about $\kappa$. \vLit
-\item The tetration-graph project~\cite{tetrationgraph2026} computes the singular exponents of $\kappa$ at $L$
-      ($1 + n\gamma + j$, no logarithms), in agreement with Theorem~\ref{thm:analytic}\,(iv). \vLit
+\item The tetration-graph project~\cite{tetrationgraph2026} (AI-assisted, public since October 2026) has the local expansion
+      of $\kappa$ at $L$ (exponents $1 + n\gamma + j$, no logarithms) and the leading asymptotics of the Taylor coefficients,
+      before Theorems~\ref{thm:analytic}\,(iv) and~\ref{thm:coeff-asym}. It also reports a computer-assisted proof of values of
+      $\tet$ to about $10^{-168}$ and of $\kappa_0,\dots,\kappa_{640}$, far beyond Theorem~\ref{thm:taylor-cert}; that proof has
+      not been checked here. \vLit
 \item Li~\cite{li2026} separates Kneser-type tetration from regular iteration for $1 < b < e^{1/e}$ (preprint). \vLit
 \item A claim that $\kappa'$ is exponentially convex and that this singles out Kneser's solution (Zenodo record
       23590891, 2026) bears directly on Theorems~\ref{thm:convex} and~\ref{thm:logconcave}; only code and logs are public, not the manuscripts,

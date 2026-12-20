@@ -709,6 +709,7 @@ The proof: a diagonal subsequence; the limit bound from (B_pt), then Theorem A; 
 **3. Top layer (NUM).**
 - Near k = N the coefficients are real and alternating, with **`s_{N−j} ≈ s_N(−λ)^j/j!`**, `λ = νN`.
   - `ν` = .621, .550, .535, .526 at N = 200 … 600, decreasing, limit ≈ 0.51–0.52.
+    **Corrected 2026-12-20:** not a monotone sequence but samples of an oscillation in N; see "The top layer oscillates".
   - The top coefficient has `|s_N| ≈ |L|^{−N}e^{−0.2266N}/N`, stable to 3 digits from N = 200 on.
 - The two complex branches (phase `±Im L` per step) give way to one real branch (phase π). A turning point lies near x ≈ 0.9.
 
@@ -727,3 +728,43 @@ The proof: a diagonal subsequence; the limit bound from (B_pt), then Theorem A; 
   for the moment problem with nodes `k/N` on `(1/|L|, 1]`.
 - The coefficients cached at 110 digits cannot resolve the row cancellations (≈ 290 digits needed). A numerical study of the
   top needs `str(400)`-digit caches.
+
+## The top layer oscillates (2026-12-20; `matrix_dual.py`): NUM, with one exact step
+
+**1. The factorisation (exact, elementary).** On the nodes `k = 1..N` write `s_k = q(k)·w_k` with the Lagrange weights
+`w_k = (−1)^{N−k}/((k−1)!(N−k)!)`. This is the form used for polynomials orthogonal on discrete nodes. Near the top
+`w_{N−j}/w_N ≈ (−N)^j/j!`. So the alternating Poisson law of item 3 above is the weight. What was measured as `ν` is the slow factor
+`r(N) = q(N−1)/q(N)`.
+
+**2. `r(N)` does not converge monotonically (NUM, exact rational solutions).** Examples: 0.604, 0.519, 0.549 at N = 200, 201, 202, and
+0.862 at N = 232. Fitted on N = 110–160 only:
+
+    r(N) ≈ ν + a·cot(π(cN + δ)),   ν = 0.523, a = −0.013, c = 0.4691, δ = 0.11.
+
+- Held out (15 values, N = 171–302): median error 0.0043, against 0.0114 for a constant. It is poor close to the poles (N = 232, 245).
+- It gives 0.547, 0.536, 0.526 at N = 300, 400, 600, against the recorded .550, .535, .526. N = 200 lies next to a pole.
+- `c` agrees with an independent count: q gains 0.4698 sign changes per unit of N.
+
+**3. Reading (not proved).** The *sign changes* of q on the nodes occur at about 0.57 per node up to x ≈ 0.9, which is
+`1 − Im L/π`, as the bulk form `s_k ~ Re e^{−kL}` requires. Above that there are normally none. When `cN + δ` passes an integer, a new
+one enters from the top. Then the leading amplitude passes through zero, and r(N) spikes. (Sign changes are not a count of zeros: see 4.)
+- So `c` is the total phase of the oscillating region divided by π. It is one real equation between the bulk (G, b) and the
+  turning point. It has not been computed from them.
+- The "top rate 0.2266" oscillates too: 0.218–0.235 for N = 200–302.
+
+**4. Does the theory of discrete orthogonal polynomials apply? No, not as it stands (2026-12-21).**
+Read: Baik–Kriecherbauer–McLaughlin–Miller, arXiv:math/0310278, §1.1 (their standing assumptions). The factorisation in item 1 is their
+formula (11).
+- *Exact facts.* `R_N(z) = Σ s_k/(z − k) = q(z)/Π(z − k)`, so q is the numerator of the rational function already used in this file.
+  Since `Σ s_k = 1` (row n = 0), **q is monic of degree exactly N − 1**, and the sum of its zeros is `N(N+1)/2 − s_1` (row n = 1).
+- *Zeros* (`matrix_dual.py --zeros`, ball arithmetic). One real zero is certified beside the node k for all k = 2..N except k = 2, 4, 6,
+  at N = 30, 60, 100, 160. First-order distance `|s_k/R_reg(k)|`: about 10⁻¹¹ at mid-range and 10⁻³⁷ at the top for N = 160. At N = 30, 60, 100 a
+  root finder gives all N − 1 zeros real.
+- *Their assumptions fail.*
+  1. They need orthogonality to low powers against given positive weights. Here no row vanishes: `Σ s_k kⁿ = n!·s_n`, with the unknown on the right.
+  2. They need degree ≈ cN with a fixed c < 1. Here it is N − 1, i.e. c → 1. At that degree every vector with sum 1 has the form `q·w`, so
+     the form alone contains no information.
+- **Corrects the version of 2026-12-20**, which inferred 0.57 zeros per node and said the bound of one zero per node is not
+  active. The opposite holds: nearly every gap is filled, and the information is in the exponentially small distances, which are the s_k again.
+- *What the failure says.* The missing tool must handle a **self-referential** moment problem: the n-th moment is given by the n-th unknown.
+  Items 1 and 2 above do not depend on this theory and stand.
