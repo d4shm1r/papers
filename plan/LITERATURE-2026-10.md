@@ -981,7 +981,7 @@ Web (standard + extended): Écalle quote, the cited 2026 "obstruction theorem / 
   abc (abcd for degree 2–4) ⇒ uniform boundedness of preperiodic points of unicritical polynomials (Looper arXiv:1901.04385; Doyle–Hindes
   arXiv:2408.14657). Arithmetic dynamics, not relevant. "Classification of non-abelian groups" does not exist (finite *simple* groups).
 
-## 19. Pass 2026-12-21: Taylor-coefficient asymptotics of κ (`hexp` Thm `coeff-asym`, `plan/phin_asymptotics/darboux.tex`)
+## 19. Pass 2026-12-20: Taylor-coefficient asymptotics of κ (`hexp` Thm `coeff-asym`, `plan/phin_asymptotics/darboux.tex`)
 Question: is `κₙ ~ 2Re(C L^{−n} n^{−α})`, `α = 2 + 2πi/L`, with its constant, already known? **Yes.**
 - **tetration-graph, `kn.satz.halbexp_singularitaet_L`** (files public 2026-10-11, entry 10-12; repository read at 8a479f7). Same local form,
   `f_K = φ(√L·Ψ·e^{Lε(Ψ^γ)})`, exponents `1 + nγ + j`, no logarithms, and
@@ -1043,7 +1043,7 @@ title and abstract (68 hits, read by title; 10 abstracts read). Plus GitHub, Zen
 
 **P1–P6, P8–P10: nothing new found.** Keys owed: `unal2026`, `paulsen2016`, `ckp2026`, `gerko2026`.
 
-## 20. Pass 2026-12-21 (cont.): the other claims of `hexp` against tetration-graph and the web
+## 21. Pass 2026-12-20 (cont.): the other claims of `hexp` against tetration-graph and the web
 Repository read at 8a479f7 (2026-11-23, no newer commits): 654 entries searched by title and statement, plus the folder
 `forschung/runde_2026_10_25/24_halbe_exponentialfunktion` (scripts only, round stopped, no report). Their scripts were read, **not run**.
 

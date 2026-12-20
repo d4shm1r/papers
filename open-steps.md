@@ -142,12 +142,16 @@ first step, s_k = q(k)·w_k with Lagrange weights w_k, had two results:
 2. it exposed a mistake in the notes: a ratio recorded as slowly decreasing in fact oscillates with N (held-out test in
    `plan/matrix_dual.py`).
 
-**The outcome: the theory does not apply** (21 December, after reading its assumptions in Baik et al.). It needs orthogonality against weights
+**The outcome: the theory does not apply** (20 December, after reading its assumptions in Baik et al.). It needs orthogonality against weights
 given in advance, and a degree well below the number of nodes. Here the right-hand sides contain the unknowns, and the degree is N − 1.
 
 The failure adds a line to the specification: *the tool must handle equations whose n-th right-hand side is the n-th unknown.* This is
 the loop the method is for: specify, find a candidate, check its hypotheses, sharpen the specification. So far it has produced one explanation,
 one correction and one excluded route, and no progress on the bound itself.
+
+Outside help did arrive the same day, by another road: a literature search found E. Unal's convergence proof for a neighbouring system
+(Zenodo 25332789). Its method appears to carry over to the matrix slog (`plan/MATRIX-SLOG.md`, last section: by hand, not yet read
+by a person, resting on one of his propositions). If that holds, the bound in the "deliver" row was the wrong thing to ask for.
 
 In this trial the "separate" row lists failed methods, not counterexamples, so it is a guide and Proposition 4 does not apply to it.
 

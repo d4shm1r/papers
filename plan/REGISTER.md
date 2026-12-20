@@ -1515,10 +1515,10 @@ attainable set, AH, existence (E′) on `𝒦_DW` beyond the exponential family 
 - 2026-12-20 — **Matrix slog: the top layer oscillates in N** (`MATRIX-SLOG.md` last section, `plan/matrix_dual.py`; NUM).
   - Correction: the recorded `ν` = .621, .550, .535, .526 is not a decreasing sequence; `q(N−1)/q(N) ≈ 0.523 − 0.013 cot(π(0.469N + 0.11))`, held-out test N = 171–302.
   - Exact step: `s_k = q(k)·(−1)^{N−k}/((k−1)!(N−k)!)` explains the alternating Poisson law. The open bound is unchanged.
-- 2026-12-21 — **Matrix slog: the discrete-orthogonal-polynomial route is ruled out as it stands** (Baik et al. §1.1 read). No orthogonality (`Σ s_k kⁿ = n!·s_n`), and degree N − 1 instead of cN with c < 1. Zeros of `R_N` are pinned to the nodes (certified for all but 3 nodes, N ≤ 160).
+- 2026-12-20 (cont.) — **Matrix slog: the discrete-orthogonal-polynomial route is ruled out as it stands** (Baik et al. §1.1 read). No orthogonality (`Σ s_k kⁿ = n!·s_n`), and degree N − 1 instead of cN with c < 1. Zeros of `R_N` are pinned to the nodes (certified for all but 3 nodes, N ≤ 160).
 - 2026-12-20 (lit.) — **Matrix slog: convergence by transfer of Unal's method** (`MATRIX-SLOG.md` last section; `LITERATURE-2026-10.md` §20; `plan/weight0_multiplier_check.py`).
   HAND, unread, conditional on Prop. 6 of Zenodo 25332789 (Lean per its author, not built here).
   - Claim T: `a_N → slog + 1` near `[0, 1]`, and `det M_N ≥ 1` for every N. Claim D: `(B)` and `(B*)` are **false** (exponential growth on `|z| = |L|`), as the WKB of 11-24 predicted.
   - Problem 7 stays **open** in the lists until a person has read it. Error law and rate: open either way.
   - Same pass: o-minimality of `(ℝ_an,exp, tet)` is claimed (Gerko; Chernikov–Kaplan–Padgett), for every analytic increasing solution, so it does not select.
-- 2026-12-21 (cont.) — **CV: an earlier certificate exists** (tetration-graph `s1_konvex_zert.py`, 2026-10-25, script only; LITERATURE §20). Our 2026-12-02 result stands and is independent, but is not first. New: hexp Prop `slope-one` (f′(x\*) = 1 and f″ > 0 on [x\*, e^{x\*}] ⇒ f″ > 0 on ℝ, HAND). LC: no prior found.
+- 2026-12-20 (cont.) — **CV: an earlier certificate exists** (tetration-graph `s1_konvex_zert.py`, 2026-10-25, script only; LITERATURE §21). Our 2026-12-02 result stands and is independent, but is not first. New: hexp Prop `slope-one` (f′(x\*) = 1 and f″ > 0 on [x\*, e^{x\*}] ⇒ f″ > 0 on ℝ, HAND). LC: no prior found.

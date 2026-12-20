@@ -61,7 +61,7 @@ Here tet(w) = P(e^{Lw} Π(e^{2πiw})), with Π = π₀ + π₁q + … and P the 
   π₁ = 0.15370355 − 0.33233427i (±3e-9), m = 0 ± 1.2e-11, τ = −0.00791708943 + 0.08409395332i (±1e-11),
   **C = 26.315385 − 24.250230i (±6e-7)**. Input: the record's CE at H = 2 (C0-SPEC §§19–20) via its own modules, plus the Lean
   sign lemma kneserChart_im_sign (branch) and I2. The new arguments in cert_pi.py's docstring are unread.
-- **Literature check 2026-12-21 (LITERATURE §19): the leading term and its constant are KNOWN** (tetration-graph, public 11–12 Oct 2026,
+- **Literature check 2026-12-20 (LITERATURE §19): the leading term and its constant are KNOWN** (tetration-graph, public 11–12 Oct 2026,
   `kn.satz.halbexp_singularitaet_L`, envelope 71.57 k^{−6.447}|L|^{−k}). Ours: written proof with error term, closed k₁, certified constants.
 - Owed: a human reading (CE provisos plus cert_pi's arguments).
 - Folded into hexp (2026-12-15): Theorem 11.3 `thm:coeff-asym` + Corollary 11.4; numbers via hexp/code/darboux_numbers.py (reads cert_pi.json).
