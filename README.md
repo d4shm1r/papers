@@ -1,4 +1,50 @@
-# Fractional Iteration and Hyperoperations — the papers
+# Fractional iteration and hyperoperations
+
+Research papers on fractional iteration of the exponential function and of related maps, the Abel and Julia
+equations, Kneser's tetration, and the hyperoperation hierarchy of real rank. One folder per paper; every paper
+builds from LaTeX with `./build.sh <name>`.
+
+## Where things stand (21 December 2026)
+
+- **Central result.** For $e^x$, and for $b^x$ at every base $b > e^{1/e}$, Kneser's fractional iteration exists,
+  is unique, and is the only rule of its kind. Two of its three clauses are machine-checked in Lean in separate
+  projects that are not part of this repository; the third is a hand proof that still needs an independent
+  reader. Report: [`selection/selection.pdf`](selection/selection.pdf).
+- **Open problems.** Ten, listed in [`remaining/remaining.pdf`](remaining/remaining.pdf); a status board with the
+  phase of each problem and what was tried is [`remaining/overview.html`](remaining/overview.html).
+- **Recent papers.**
+  - [`intuitive/`](intuitive/intuitive.pdf): the matrix ("intuitive") super-logarithm converges to Kneser's,
+    by E. Unal's method (preprint, doi:10.5281/zenodo.25332789) run at weight 0.
+  - [`consequences/`](consequences/consequences.pdf): what follows if every open problem is resolved.
+  - [`quasi/`](quasi/quasi.pdf): quasi-fractional iteration and the embedding defect, a measure of how far a map
+    is from being the time-one map of a flow.
+  - [`hexp/`](hexp/hexp.pdf): a reference document on the half-exponential, with certified values.
+
+## How to read the claims
+
+Every paper marks the status of each statement. The tags mean:
+**Lean** machine-checked (in projects not included here); **certified** interval arithmetic; **hand** a written
+proof that nobody else has read; **numerical** evidence only; **open** no proof. Hand proofs have not been
+refereed. Please treat them as preprints and report errors through the issue tracker.
+
+The work was carried out with AI assistance (Claude, by Anthropic); commits made with it carry a
+`Co-Authored-By` line.
+
+## Building
+
+Requires a TeX distribution with `pdflatex` and `bibtex`. `./build.sh` builds every paper in the collection,
+`./build.sh <name>` one of them. Numerical scripts are in each paper's `code/` folder (Python 3 with
+`mpmath`; some use `numpy` or `python-flint`). Paths such as `~/book/...` in the notes refer to a companion
+monograph and Lean projects that are not public.
+
+## Licence
+
+Not yet chosen; until one is added, all rights are reserved.
+
+---
+
+## Series details (as of 21 October 2026)
+
 
 *The Abel equation, iterative roots, and the hyperoperation hierarchy of real rank.* One series, one
 folder per paper, every folder the same shape. Renamed on 2026-09-28 from the working title
