@@ -51,7 +51,7 @@ Across papers, and **within one paper** where marked ◆.
 | symbol | meanings |
 |---|---|
 | `\sigma` | seed (Ab); **successor** `x+1` (Hy, Ba, Li, Fr); involution swapping orbits (HE) |
-| `\Omega` | orbit space `\Omega_f` (Ab); domain of holomorphy of the canonical half-iterate (HE, Hy, Fr hypothesis (H)) |
+| `\Omega` | orbit space `\Omega_f` (Ab); domain of holomorphy of the canonical half-iterate (HE, Hy, Fr hypothesis HD) |
 | `\delta` | ◆Ab: `2\pi i/\ell` **and** the operator `\delta_f W = W - W\circ f`; ◆Un: difference function in a proof, variation `\delta h`, `2\pi i/\ell`; small constants (HE, Ba); variation `\delta Y` (Li) |
 | `p` | periodic function (Ab, Un, Fr); range floor `p_z` (Hy); ◆Un also range floor `(p,\infty)`; generic point (HE); lower fixed point `p < P` (Fr); an exponent `p = 2/\ln 2` (Fr) |
 | `P` | group element `\id + p` (Ab, Un); fixed point of `\tet` (Hy, Un); ◆Un both; limit value (Fr) |
@@ -81,7 +81,7 @@ Across papers, and **within one paper** where marked ◆.
 | `a` | **base** (Hy, Ba, Un, Li, Fr); ◆HE: the seed endpoint `a = \log f_{1/2}(0) < 0`; left end of a strip `V` (Ab) |
 | `A` | Abel function (HE, Un §8, Ab Thm 5.1); `A(z)`, `A_z` coefficients (Li); addition `A_a` (Fr) |
 | `K` | Kneser (`A_K`, `\pent_K`); bracket `K_z` (Hy); class `\Kcl`; compact set `K` |
-| `\mathbb H` | upper half-plane (HE); hypothesis name (H), (HI) (Hy, Fr) |
+| `\mathbb H` | upper half-plane (HE); hypothesis name HD, (HI) (Hy, Fr) |
 
 ## 3. One object, several symbols (synonyms)
 
@@ -230,7 +230,7 @@ v1 (§7) predates the Fraktur pass of 16 October. v2 supersedes it wherever they
 | **`𝔊`** | its generator, `𝔊 = 1/𝔄'`. It satisfies `∂_t 𝔉_t = 𝔊∘𝔉_t` and Julia's equation `𝔊∘f = f'·𝔊` | **accepted 2026-10-17** (letter) |
 | `𝔄_⋄`, `𝔓_⋄ = 𝔄_⋄⁻¹`, `𝔉^⋄_t`, `𝔊_⋄` | the objects selected by `⋄` (were `A_⋄`, `T_⋄`, `F_{⋄,t}`, `v_⋄`) | proposed (diamond sheet converted) |
 | `𝔄_𝔎 = log𝔎/ℓ` | the regular chart (rule label `𝔎`) | proposed |
-| `𝒦_TK ⊂ 𝒦_end` | the classes where (T3), resp. (T3_end), can be stated (were `𝒞_TK`, `𝒞_end`) | proposed |
+| `𝒦_TK ⊂ 𝒦_end` | the classes where FC3, resp. FC3a, can be stated (were `𝒞_TK`, `𝒞_end`) | proposed |
 | `p`, `id + p ∈ 𝒵` | periodic freedom (v1). Near `L`, `𝔄_⋄ = (id + p)∘𝔄_𝔎 + c`, with `p = Σ θ_n e^{2πinu}`; this replaces `Θ` | proposed |
 | `U_⋄`, `Ω_⋄ = 𝔄_⋄(U_⋄)` | domain and image of a ⋄-datum (`D_⋄ → U_⋄`) | proposed |
 | `Σ`, `Λ` | strip, tract (proof-local) | proposed |
@@ -240,12 +240,12 @@ v1 (§7) predates the Fraktur pass of 16 October. v2 supersedes it wherever they
 | proposal | series object | comment |
 |---|---|---|
 | `𝒜(f)`, the set of charts | inverses of the lift space `𝔏(f)` (a `𝒵`-torsor) | — |
-| `ℛ`, regular iteration | rule `𝔎`: `𝔄_𝔎 = log𝔎/ℓ`, `𝔉^𝔎_t` | `λ^t` hides the branch choice `ℓ`. At `L` the regular half-iterates are not real (`certify_regular_nonreal.py`). At a real point it is the P2 rule (pentation at `q₄`) |
+| `ℛ`, regular iteration | rule `𝔎`: `𝔄_𝔎 = log𝔎/ℓ`, `𝔉^𝔎_t` | `λ^t` hides the branch choice `ℓ`. At `L` the regular half-iterates are not real (`certify_regular_nonreal.py`). At a real point it is the PT2 rule (pentation at `q₄`) |
 | `𝒞`, another selection | any rule, i.e. a section of `𝔇` (`⋄_α`, `⋄_β` at rank 5) | — |
-| `𝒢`, generator | `𝔊` | already proved: `𝔊 = 1/𝔄'`, Julia's equation (G2, Lean). `𝔊` is not a selection, since `𝔊[(id + p)∘𝔄] = 𝔊/(1 + p'∘𝔄)`. New corollary: `𝔊_⋄[f_t] = t·𝔊_⋄[𝔈]` for `0 < t ≤ 4` |
-| `𝒩`, normalisation | (T4); the translations `T_c ⊂ 𝒵` | it removes only the constant part of `𝒵` |
-| `𝒮`, symmetry transport | `▷` | `𝒮` is taken (superfunction correspondence). The naturality `𝔄_⋄[h⁻¹fh] = 𝔄_⋄[f]∘h − const` is LEAN for `h ∈ Aff⁺(ℝ)` (O2). It fails for general real-analytic `h` (*Abel* no-go). The largest group is open (O3) |
-| `𝔓`, the operator that chooses the rule | clash: `𝔓` is the selected promotion | A rule chosen case by case is again a section of `𝔇`, so it is not a new level. The content is the case criterion: the series' rule fields over parameters, with `𝖳` and `𝔒` (B.2), R8, and the rank-5 split. The proposal's two cases are disjoint by *Abel* Cor 6.3: a real end with `λ > 0` never satisfies (T2)+(T3) |
+| `𝒢`, generator | `𝔊` | already proved: `𝔊 = 1/𝔄'`, Julia's equation (GR2, Lean). `𝔊` is not a selection, since `𝔊[(id + p)∘𝔄] = 𝔊/(1 + p'∘𝔄)`. New corollary: `𝔊_⋄[f_t] = t·𝔊_⋄[𝔈]` for `0 < t ≤ 4` |
+| `𝒩`, normalisation | FC4; the translations `T_c ⊂ 𝒵` | it removes only the constant part of `𝒵` |
+| `𝒮`, symmetry transport | `▷` | `𝒮` is taken (superfunction correspondence). The naturality `𝔄_⋄[h⁻¹fh] = 𝔄_⋄[f]∘h − const` is LEAN for `h ∈ Aff⁺(ℝ)` (NT2). It fails for general real-analytic `h` (*Abel* no-go). The largest group is open (NT3) |
+| `𝔓`, the operator that chooses the rule | clash: `𝔓` is the selected promotion | A rule chosen case by case is again a section of `𝔇`, so it is not a new level. The content is the case criterion: the series' rule fields over parameters, with `𝖳` and `𝔒` (B.2), TE, and the rank-5 split. The proposal's two cases are disjoint by *Abel* Cor 6.3: a real end with `λ > 0` never satisfies FC2+FC3 |
 
 **Applied so far (2026-10-17).**
 - *Framework*: three notation rows, in green. The pending App. B block is converted (`𝔄`, `p`, `𝒦_TK`, `𝒦_end`, `Σ`, `Λ`).

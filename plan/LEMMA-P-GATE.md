@@ -1670,3 +1670,983 @@ with `δ` small gives it away from `q`, and Step 4 gives it near `q`.
 1. A human reading of Theorem S, together with §10 and Thm 9.1 Steps 3–7.
 2. The compendium and REGISTER restatements, by the author.
 3. A numerical construction of the glued chart at one window map (optional).
+
+## 22. Beyond K = 3: real-rooted `P′`, every `K` (2026-12-06, added)
+
+**Family.** `f = P(e^z)` with `P(0) = 0` and `P′(u) = Π_{i<K}(1 + u/ρ_i)`, all `ρ_i > 0`. By §13's Riemann–Hurwitz argument these maps are in the class for every `K`;
+`K = 3` with `c₂² ≥ 3c₃` is the case `ρ_{1,2} = (1 ± √(1−s))/(sc₂)`.
+
+**What generalises verbatim (HAND).**
+- **Lemma M1.** `h′ = Σ_i Im(d(1/(K−1) + m_i))`, with weights `1/(K−1)`.
+- **Lemma M2.** Each term is positive iff the angle subtended at `u_t` by `[−ρ_i, −ρ_i/K]` is `< β`.
+- **Lemma M3.** In the right half-plane that angle is `≤ α_K = π/2 − 2 arctan(1/√K)`, attained at `|u| = ρ_i/√K`. So `α_3 = π/6`.
+- **Theorem M.** Given H1 and `y < π`, the monotonicity of `arg f′` holds for `0 < x* ≤ Re q + θ cot α_K`, where `cot α_K = 2√K/(K−1)`.
+- **Theorem AS3** (unimodality) and **Lemma A1/A2** (first crossing for AS2, with `α_K` in place of `π/6`) carry over unchanged.
+- **Theorem S** (spiral ends) does not depend on `K`.
+- What is `K`-specific: H1, `y < π`, and the location bounds (Lemmas R, L).
+
+**H1, the band step, simplified and extended (HAND).** The continuity proof of §15 only needs one fact: no fixed point of any map in the family has
+`Im z = π/2` exactly. Lemma B's band `[π/2, 2π/3]` is more than needed. At `Im z = π/2`, with `u = ir`,
+`q = ∫₀^r i P′(iy) dy`. Write `e_k` for the elementary symmetric functions of the `1/ρ_i`.
+- **`K ≤ 3`.** `Im P′(iy) > 0` and `Re P′(iy) ≤ 1`. So `Re q < 0`, hence `r < 1`, and then `Im q ≤ r < π/2`. Contradiction. This is a two-line replacement for Lemma B.
+- **`K = 4`.** `Im q = r − e₂r³/3` and `Re q = −e₁r²/2 + e₃r⁴/4`.
+  1. If `Im q = π/2`, put `s² = 1 − π/(2r) ∈ (0,1)`. Then `e₂r² = 3s²` (and `r > π/2`).
+  2. By Maclaurin, `e₁ ≥ √(3e₂)` and `e₃ ≤ (e₂/3)^{3/2}`.
+  3. So `Re q ≤ sr(s²/4 − 3/2) < 0`, hence `r < 1`. Contradiction.
+
+  So H1 holds for every `K = 4` real-rooted map, given the compactness step. Lemma R has to be redone for `K = 4`: a lower bound on `|P(u)/u|` on the first quadrant (owed).
+- **`K ≥ 5`: the band step fails** (`plan/band_general_check.py`: 151 464 roots, `K ≤ 15`). Fixed points with `Im z = π/2` do occur. But at those configurations the
+  Denjoy–Wolff point has `Im q ≤ 0.62·π/2` (checked `K = 5–13`), so those fixed points lie outside `B₀`. A general-`K` H1 must use membership in `B₀`, not a band.
+  Lemma A3 (`Im g(w) ≤ arg w`) gives H1 at once when `Re q ≥ 0`: there `θ = Im g(q) ≤ arg q ≤ π/2`. The case `Re q < 0` is open.
+
+**Numerics** (`plan/kgen_check.py`; 48 random maps, `K ∈ {4, 5, 6, 8}`, `log₁₀ρ_i` uniform in `[−3, 3]`):
+- H1 holds in 48/48 (`θ ∈ [0.73, 1.31]`), and `y < π` in 48/48 (max 3.110).
+- The straight segment with `x* ∈ {0.05, 0.3}|q|` passes the line criterion, AS1–AS3 and max `H < π` in 48/48. The grid test (`f(C) ∩ C = ∅`, `C ⊂ B₀`) passes in 48/48.
+- `x* = |q|` fails in 3/48 (`K = 8`), the large-`x*` effect of §13.
+- **The hand route shrinks with `K`.** Theorem M's range `x* ≤ Re q + θ cot α_K` is non-empty in only 15/48: for larger `K`, `Re q` is more negative and `cot α_K` smaller.
+- **`y > π` becomes common at large `K`.** With clustered roots, `y/π = 1.009, 1.031, 1.047` at `K = 9, 11, 13`. So spiral ends (§§20–21) are needed routinely there,
+  not in a thin window.
+
+**Where Problem 1 stands for the general class.** Numerically, the arc "segment from a small `x*`, with a spiral end where `y ≥ π`" works for every map tried.
+The hand proofs cover:
+- H1 for `K ≤ 4` (plus Lemma R at `K = 4`, owed);
+- the region `Re q > −θ cot α_K` given `y < π`.
+
+The missing pieces, in order of leverage:
+1. **A scale-separated proof of monotonicity (Lemma M) for `Re q ≪ 0`.** Along the segment `|u_t|` runs through the scales `ρ_i` one at a time, and at the scale `ρ_i` the terms
+   `m_j` with `ρ_j ≪ |u|` are ≈ 1 and help. Making this quantitative would replace (M★), the CAP and the asymptotics at once, for every `K`.
+2. **H1 for `K ≥ 5`** from membership in `B₀`.
+3. **The first-crossing input `arg M < β` for `Re q ≪ 0`**, the same scale-separation as item 1.
+
+## 23. Corner arcs: AS1 and AS3 for every `K`, with no condition on where `q` is (2026-12-07, added)
+
+**Why.** §22 left Lemma M open for `Re q ≪ 0`. The straight segment's `h′` changes sign by an amount that depends on where `q` sits relative to the `ρ_i`, so a
+proof must use the fixed-point equation. The fix is to change the arc so that the two motions, turning in `arg` and passing through the scales `|u| ~ ρ_i`,
+happen on different legs.
+
+**The arc.** For `Re q < 0`: Γ = `[x*, x* + iε] ∪ [x* + iε, Re q + iε] ∪ [Re q + iε, q]`, with `0 < x* < f(Re q)` and `ε` small.
+
+**What is now proved for every `K` (real-rooted `P′`), given H1 and `y < π` (HAND).**
+- **Horizontal leg.** `Im f′(x + iε) = ε f″(x) + O(ε³) > 0` and `Im f(x + iε) = ε f′(x) + O(ε³) > 0`, uniformly on the compact leg, because `f′, f″ > 0` on ℝ. So AS1 and AS3 hold.
+- **Vertical leg.** Here `d = i`, so `d/dy arg f′ = Re M(u) = 1 + Σ Re(u/(u + ρ_i)) > 0` whenever `Re u ≥ 0`, which is H1. So `arg f′` increases from `O(ε)` to `y < π`,
+  and AS1 holds. No hypothesis on `Re q` or on the `ρ_i` is needed: this replaces Theorem M's range `x* ≤ Re q + θ cot α_K`.
+- **AS3 on the vertical leg.** It follows from the unimodality argument of §18, with `arg d = π/2`.
+- **`f(Γ)` lies to the right.** On the vertical leg, `d/dy Re f = −Im f′ < 0`, so `Re f > Re q` there. On the horizontal and short legs, `Re f ≈ f(x) ≥ f(Re q) > x*`.
+  So `f(Γ) ⊂ H₁ := {Re z > Re q, Im z > ε} ∪ {Re z > x*}`.
+
+**Numerics** (`plan/corner_arc_check.py`, `.out`; 32 maps with `Re q < 0`: the K = 3 family with `c₂` up to `10⁵` and `s` down to `10⁻³`, and random `K = 4–8`):
+- **Separation.** With `x* = f(Re q)/2` and `x* = f(Re q)/5` the corner arc is separated in all 32 maps: J is simple, `f(C) ∩ C = ∅`, `C ⊂ B₀`. `x* = 0.8 f(Re q)` fails twice.
+- **Pointwise AS2 fails on every map** (max `Θ(g(w))` between 3.1 and 4.1), because `g` sends the leg over `x < 0` close to `∂B₀`. It is not what separates; Lemma G′'s
+  route does not apply to corner arcs.
+- **The vertical-ray cross-cut nearly works.** With `H₀ = {Re z < Re q} ∪ {Re q ≤ Re z < x*, 0 < Im z < ε}`, `gΓ ⊂ H₀` and `fΓ ⊂ H₁` hold in 27 of 32 maps. In the other 5,
+  `Re g` exceeds `Re q` on the vertical leg by up to `4.3·10⁻³`, while the arc is still separated.
+
+**Open: a separation lemma for corner arcs.** What is needed is a cross-cut from `q` to `∞` (or to `∂ℍ`) that has `gΓ` on one side and `fΓ` on the other. `fΓ` is to
+the right of `Re z = Re q` (proved). The vertical ray is the natural choice and fails by a hair in 5/32. A ray bent slightly to the right, or the curve
+`{w : Re g(w) = Re q}` itself, is the candidate. The needed inequality is then of the form `|U(w)| < |U(q)|` on the legs, with `U = e^g`.
+
+If that lemma holds, the corner arc gives a separated fundamental arc for every real-rooted `P′` with H1 and `y < π`. Combined with spiral ends (§§20–21) when
+`y ≥ π`, that is Problem 1 for this whole family, by hand, with H1 for `K ≥ 5` the remaining gap.
+
+## 24. Corner arcs with a Koenigs end: the arc for the real-rooted family (2026-12-07, added)
+
+**Diagnosis of §23's cross-cut failures** (`plan/tilted_corner_check.py`).
+- **Where they occur.** The 5 failing maps are exactly those with `y` closest to π (`3.007 ≤ y ≤ 3.114`). The offending points are `g` of the *lower* vertical leg, landing
+  within ≈ 0.05 of `q`, at most `4·10⁻³` to the right of the line.
+- **Why.** Near `q`, in Koenigs coordinates, Γ arrives from below, `fΓ` at angle `y − π/2`, and `gΓ` at `3π/2 − y`. The gap between them around the upward direction is
+  only `2(π − y)`.
+- **Tilting does not help.** Tilting the top leg (any `λ`) leaves the same 5 maps failing.
+- **The true cause.** The vertical leg is straight in `z` but not in `χ`: its `χ`-argument drifts by ≈ 0.1 along the leg. That is comparable to `2π − 2y`, so the images
+  `χ(gΓ) = χ(Γ)/μ` and `χ(fΓ) = μχ(Γ)` cannot be split by a straight cross-cut. Relative `χ`-arguments of `gΓ` reach 3.087 < π.
+
+**The arc.** For `Re q < 0`:
+- **Legs.** Go up `ε` at `x*` (with `0 < x* ≤ f(Re q)/2`), left at height `ε` to `Re q`, and up to `z₁ = Re q + i a θ` (here `a = 0.6`).
+- **The end.** From `z₁`, follow the **Koenigs end** `Ψ(exp(log χ(z₁) + sδ))`, `δ = ℓ(k + i)`. This is a straight ray in `log χ`, and `k` sets its width:
+  - `V = y` (radial in `log χ`) when `y < π` with room;
+  - `V < π`, by spiralling, when `y` is close to or above π (§§20–21).
+- **Re q ≥ 0.** Use the vertical segment instead.
+
+**Numerics** (`plan/corner_spiral_check.py`). On the 6 maps with `y ≥ 2.95` (`K = 6, 8`), with `V ∈ {y, 0.9π, 0.75π}`, all 18 cases pass:
+- J is simple;
+- there is no f-hit on the global grid or on a local polar grid around `q` (0.9–1.2·10⁶ points);
+- `C ⊂ B₀`.
+
+Together with §23 (32/32 maps), every real-rooted map tried, `K ≤ 8`, has a separated corner arc with a Koenigs end.
+
+**Proof status for this arc (every `K`, real-rooted `P′`).**
+- **HAND.** AS1 and AS3 on all legs (§23). `f(Γ)` lies right of `Re z = Re q` or of `x*` (§23). Near `q`, on the Koenigs end, separation and KT1 hold by Theorem S's band
+  argument in `log χ`: there the curves are exact rays, and the condition is `V < π`. (The end is a ray in `log χ` from `z₁`, so Theorem S applies on the whole end, as far as
+  `χ` is injective there.)
+- **Open, Lemma D (drift).** The `g`- and `f`-images of the *legs* that land in the Koenigs region of `q` must fall in the correct bands. In `log χ` this is a bound on the
+  drift of `arg χ` along the legs relative to the end's direction, with room `π − V` on each side. The spiral choice `V ≤ 0.9π` gives a margin of at least `0.1π` whatever
+  `y` is. That is why the Koenigs end cures the `y ≈ π` cases.
+- **Open, the middle zone.** Outside the Koenigs region, a cross-cut statement for the legs. The data suggest the vertical ray works there: all §23 failures were inside the
+  Koenigs region.
+- **Open, still.** H1 for `K ≥ 5` (§22) and the `K = 4` compactness lemma.
+
+**Where Problem 1 stands for real-rooted `P′`.** The arc is now canonical in shape: legs that stay low until `|u|` reaches `|u_q|`, then a Koenigs ray. Everything is proved
+by hand except three items: one drift inequality (Lemma D), the middle-zone cross-cut, and H1 for `K ≥ 5`. The numerics support all three. Beyond real-rooted `P′`, the
+class has maps whose critical points are not all real, and there the inverse branch must be checked separately (§13's Riemann–Hurwitz argument needs real roots).
+
+## 25. H1 for every `K`: the band lemma on the axis segment (2026-12-07, added)
+
+Setting of §22: `P(0) = 0`, `P′(u) = Π_j(1 + u/ρ_j)`, `ρ_j > 0`. Write `γ(t) = P(it)` for `t ≥ 0`, `R(t) = |P′(it)| = Π√(1 + t²/ρ_j²)` and
+`Φ(t) = Σ arctan(t/ρ_j)`. Then `γ′(t) = R e^{i(π/2 + Φ)}`: `γ` starts at 0 heading straight up, and its tangent angle `ψ = π/2 + Φ` increases. So `γ` is convex
+and turns left. Its radius of curvature `ρ_c = R/Φ′` is increasing, because `R` increases and `Φ′ = Σ (1/ρ_j)/(1 + t²/ρ_j²)` decreases. Let `y*` be the first zero of
+`Im γ` on `(0, ∞)`.
+
+**Lemma B′ (HAND, every `K`).** If `0 < r ≤ y*` and `Im P(ir) = π/2`, then `Re P(ir) < ln r`. Hence no fixed point `z` of `f = P(e^z)` has `Im z = π/2` and
+`e^z ∈ i(0, y*)`.
+
+*Proof.*
+1. **The first root comes before `Φ = π/2`.** Let `t₀` be the point where `Φ(t₀) = π/2` (if any). By `dIm γ = sin ψ · ρ_c dψ` and the monotonicity of `ρ_c`:
+   - the first ascent satisfies `Im γ(t₀) ≤ ρ_c(t₀)∫_{π/2}^{π} sin ψ dψ = ρ_c(t₀)`;
+   - the following descent (over `ψ ∈ [π, 2π]`) is at least `2ρ_c(t₀)`.
+
+   So `Im γ` reaches 0 before it can rise again. Equivalently, while `γ` stays in ℍ, it gains height only while `Φ ≤ π/2`. Hence the first root `r ≤ y*` of
+   `Im γ = π/2` has `Φ ≤ π/2` on `[0, r]`.
+2. **The height bound.** On that range `R cos Φ = cos(Σ φ_j)/Π cos φ_j ≤ 1`, by induction from `cos(a + b) ≤ cos a cos b` for `a, b ≥ 0`, `a + b ≤ π/2`. So
+   `π/2 = Im γ(r) = ∫₀^r R cos Φ ≤ r`, hence `r > 1` and `ln r > 0`.
+3. **Conclusion.** `Re γ(r) = −∫₀^r R sin Φ ≤ 0 < ln r`. ∎
+
+(This replaces Lemma B of §15 and the `K ≤ 4` argument of §22: no Maclaurin inequalities or class bounds are needed. NUM: 25 478 roots on the segment, `K ≤ 20`,
+normalised margin ≤ −0.31, and case (b) never occurs, as the proof says. `plan/band_first_root_check.py`.)
+
+**Lemma T (NUM; proof owed).** `U₀ ∩ iℝ₊ = i(0, y*)`: the imaginary axis does not re-enter `U₀` after `y*`.
+- `plan/axis_U0_check.py`: flood fill on a log-polar grid. Off the negative axis, 0 of 932 configurations re-enter. The unrestricted fill shows grid merges at
+  clustered critical points.
+- `plan/axis_U0_exact.py`: exact membership by continuing the `U₀`-branch. 0 of 72 points from the flagged clustered cases (`K ≤ 15`) lie in `U₀`.
+- Proof idea. Along the axis, `arg γ` increases, since `γ` is a convex spiral from 0: it passes π at `y*`, and any later positive stretch has `arg ∈ (2π, 3π)`. Inside
+  `U₀` the continuous `arg P` lies in `(0, π)`. Comparing the two paths gives a winding condition around zeros of `P`, which has to be ruled out.
+
+**Theorem H1 for every `K` (HAND modulo Lemma T and compactness).** For every real-rooted `P′`, the Denjoy–Wolff point `q` exists and `0 < Im q < π/2`.
+
+*Proof.* As in §15: continuity in the parameters from `e^z`. Openness holds by Schwarz–Pick and Rouché. For closedness: if `Im q` reached π/2, then `u_q = e^q ∈ U₀ ∩ iℝ₊`, which
+is `i(0, y*)` by Lemma T, and Lemma B′ excludes it. Owed: a priori bounds keeping `q` in a compact set of ℍ along convergent parameter sequences. These are §15's
+Lemma R/L for `K = 3`; for general `K` the upper bound on `|u_q|` needs a lower bound on `|P(u)|` on the first quadrant that is uniform near degenerations (`ρ_j → ∞`). ∎
+
+**Effect on Problem 1 (real-rooted `P′`).** H1 no longer depends on `K`. Lemma T is the remaining topological input, supported by exact numerics.
+What remains open for the corner-arc route (§24):
+1. Lemma T;
+2. the compactness bounds;
+3. Lemma D (the drift of `arg χ` along the legs);
+4. the middle-zone cross-cut.
+
+## 26. Lemma T proved; H1 for every `K` modulo compactness (2026-12-07, added)
+
+Setting and notation of §25. Here `U : ℍ → U₀` is the inverse of `P|_{U₀}`; by (D3) it extends continuously to `(0, ∞)`, with `U(x)` the positive root of
+`P(u) = x`.
+
+**Lemma P (polar angle; HAND).** For `t > 0`, `D(t) := Im(γ′(t)·conj γ(t)) > 0`. Hence `γ(t) ≠ 0`, and `arg γ(t)` is continuous and strictly increasing, from `π/2` at `t = 0⁺`.
+
+*Proof.* Write `γ′ = R e^{iψ}` with `ψ = π/2 + Φ`. Then `D(t) = ∫₀^t R(t)R(s) sin(ψ(t) − ψ(s)) ds`.
+- **Change of variable.** Put `φ = ψ(s)`. Then `R(s) ds = ρ_c dφ`, where `ρ_c = R/Φ′` is the radius of curvature, strictly increasing in `s` (§25). So
+  `D(t) = R(t)∫₀^{Φ(t)} w(x) sin x dx`, with `w(x) = ρ_c(ψ(t) − x)` positive and strictly decreasing.
+- **Alternating pieces.** Split `[0, Φ(t)]` at multiples of π. The pieces `I_k = ∫_{kπ}^{(k+1)π} w sin` alternate in sign, start positive, and satisfy `|I_{k+1}| < |I_k|`
+  because `w` decreases. A final partial piece is bounded the same way.
+- **Conclusion.** So the integral is `> 0`. ∎
+
+**Lemma T (HAND, every `K`).** `U₀ ∩ iℝ₊ = i(0, y*)`.
+
+*Proof.*
+1. **The first stretch.** On `(0, y*)`, `Im γ > 0`, and `it ∈ U₀` for small `t`, since `P(u) ≈ u` near 0. The set `{t : it ∈ U₀} ∩ (0, y*)` is open; it is also closed,
+   because `it ∈ U₀ ⟺ U(γ(t)) = it` and both sides are continuous. So it is all of `(0, y*)`.
+2. **Later stretches start on the positive axis.** Let `(a, b)` be a later maximal interval with `Im γ > 0` (`a ≥ y*`). By Lemma P, `arg γ` increases, so on `(a, b)` it lies
+   in `(2πm, 2πm + π)` for some `m ≥ 1`, and `arg γ(a) = 2πm`. That is, `γ(a) = x_a > 0`.
+3. **Each later stretch is all in or all out.** By the same open-and-closed argument, either every `t ∈ (a, b)` has `it ∈ U₀`, or none does.
+4. **"All in" is impossible.** Then `U(γ(t)) = it → ia` as `t → a⁺`. But `γ(t) → x_a` from inside ℍ, so `U(γ(t)) → U(x_a) > 0` by (D3). Since `ia` is not real, this is
+   impossible.
+5. **The endpoint and the negative stretches.** At `t = y*`, `γ(y*)` is real and negative (`arg = π`), so `iy* ∉ U₀`. On stretches with `Im γ ≤ 0`, `it ∉ U₀`, because
+   `P(U₀) = ℍ`. ∎
+
+NUM check (`plan/polar_angle_check.py`): `min sin(ψ − arg γ) = 5·10⁻⁴ > 0` over 5700 configurations (`K ≤ 20`), attained near `t = 0`; and 12 000 of 12 000 later
+positive stretches start on the positive real axis. The earlier numerics (`axis_U0_exact.py`, 0/72) agree.
+
+**Theorem H1 (every `K`, real-rooted `P′`; HAND modulo compactness).** The Denjoy–Wolff point exists and `0 < Im q < π/2`. This is Lemma B′ (§25) and Lemma T,
+combined in the §15 continuity argument. The one owed input is the a priori bounds keeping `q` in a compact set of ℍ along convergent parameter sequences. Those
+need upper and lower bounds on `|u_q|`, uniform near degenerations `ρ_j → ∞`. Lemmas R and L give them for `K = 3`.
+
+**Remark: the convex-spiral picture.** `γ = P(iℝ₊)` is an expanding convex spiral about 0. Its polar angle increases (Lemma P) and its radius of curvature
+increases. Lemma B′ (one ascent before the first descent) and Lemma T (`U₀` meets the axis once) are two consequences of that picture. The same picture may
+help with Lemma D, the drift of `arg χ` along the corner legs.
+
+**Open for real-rooted `P′`** (corner arc with a Koenigs end, §24):
+1. compactness for H1;
+2. Lemma D;
+3. the middle-zone cross-cut.
+
+## 27. Koenigs arcs: separation without legs, and Lemma D made unnecessary (2026-12-08, added)
+
+**Key fact (classical).** The Koenigs function `χ = lim μⁿ(gⁿ − q)` of the inverse branch is **univalent on all of ℍ**. Each `μⁿ(gⁿ − q)` is univalent on ℍ (`g` is
+univalent), and a non-constant locally uniform limit of univalent maps is univalent (Hurwitz). So `ζ = log χ`, taken mod `2πi`, is a global coordinate on
+`ℍ ∖ {q}`. In it, `g` is the translation by `−ℓ` on ℍ, and `f` is the translation by `+ℓ` on `B₀`. The inverse `Ψ = χ⁻¹`, defined on `χ(ℍ)`, is the restriction of the
+entire Poincaré function `Ψ(t) = lim fⁿ(q + t/μⁿ)`.
+
+**Koenigs arcs.** Fix a direction `δ = ℓ(k + i)` with `Re δ < 0` and end width `V = |ℓ|²/(y − k Re ℓ) < π` (§20), and an offset `Y₀ ∈ [0, 2π)`. Let `c` be the line in `ζ`
+of direction `δ` through `log r₀ + iY₀`. Trace `Γ = Ψ(exp(c))` from `q` outward, until it first meets ℝ at a point `x*`. Write `κ = ζ([g x*, x*])` for a continuous
+branch along the segment, anchored at `x*` to the branch of `c`.
+
+**Theorem K (HAND).** Suppose:
+- (L) `x* > 0`;
+- (B) `Γ ⊂ B₀`; it suffices that `Im f > 0` along `Γ ∖ {x*}` (AS3 ⇒ AS4, §16);
+- (S) `κ` lies in the closed strip `S₁` between `c − ℓ` and `c`.
+
+Then Γ is a separated fundamental arc with end width `V`. So `f` has a Kneser chart (Thm 10.1, class version, with Theorem S at the end) when `ℓ` is admissible.
+
+*Proof.*
+1. **Branches.** `C` is simply connected and misses `q`, so a branch of `ζ` is continuous on `C̄ ∖ {q}`. By injectivity of `χ` on ℍ, it is injective on `C`.
+2. **The strip.** Along `∂C` it follows `κ`, then `c`, then a translate of `c − ℓ`. By (S), `κ` ends on the lower edge of `S₁`, and `S₁` has vertical width `V < 2π`, so that
+   translate is `c − ℓ` itself. Hence `ζ(C) ⊂ S₁`, the region between `c − ℓ`, `c` and `κ`.
+3. **The image.** By (B) and §16, `C ⊂ B₀`. There `χ∘f = μχ`, so `ζ(f(C)) = ζ(C) + ℓ ⊂ S₂`, the strip between `c` and `c + ℓ`.
+4. **No overlap.** `S₁ ∪ S₂` is a strip of vertical width `2V < 2π`, so `S₁` and `S₂ + 2πim` are disjoint for every `m`. Since `χ` is injective on ℍ and `f(C) ⊂ ℍ`, we get
+   `f(C) ∩ C = ∅`. Also `Γ ∩ gΓ = {q}`, because `c` and `c − ℓ` are distinct parallel lines modulo `2πi`. ∎
+
+So a separated fundamental arc follows from three explicit, checkable conditions on a single ray in Koenigs coordinates. There are no legs, no AS2, and no
+drift estimate: **Lemma D (§24) and the middle-zone cross-cut (§§23–24) are no longer needed** on this route.
+
+**Numerics** (`plan/koenigs_arc_check.py`, `.out`; 20 maps with `Re q < 0`: the K = 3 family including the `y > π` window map `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`, and
+random `K = 4–8` including the six with `y ≥ 3.0`; `V = y`, or `0.9π` if `y ≥ 0.97π`; 16 offsets `Y₀` each):
+- (L) holds for 7–10 of the 16 offsets; (L), (B) and (S) together hold for 1–5 offsets, and for at least one offset in **every** map.
+- **Every** offset satisfying (L, B, S) gives a separated arc (grid test: J simple, no f-hits). There are **no contradictions** to Theorem K.
+- Separation holds for more offsets (4–7) than (L, B, S) certify. The conditions are sufficient, not necessary.
+- The failures are informative. Rays that land far out (`x*` ≫ 1) fail (B): the Koenigs ray stays in ℍ but leaves `B₀`, and then the grid shows overlap. So (B) is a
+  genuine condition.
+
+**Where Problem 1 stands for real-rooted `P′`** (every `K`).
+- **Uniqueness.** It needs only a fundamental arc, which every separated Koenigs arc is.
+- **Existence.** It is reduced, by hand, to the **Koenigs-ray conjecture**: some Koenigs ray with `V < π` satisfies (L), (B) and (S). This holds numerically in every map
+  tried.
+- **H1.** It is proved for every `K` modulo compactness (§26).
+- **Proof idea for the Koenigs-ray conjecture.** Vary the offset `Y₀`. The landing point `x*(Y₀)` moves continuously along ℝ and passes from negative to positive values,
+  so (L) holds on an arc of offsets. (B) and (S) hold for the offsets whose landing point is moderate. A continuity argument in `Y₀`, using the convex-spiral picture of
+  `χ(iℝ₊)`, is the next thing to try.
+
+**Addendum (2026-12-08): which rays work.** In all 20 maps, the offsets satisfying (L, B, S) are the rays that land **just to the right of 0**. As `Y₀` increases,
+the landing point `x*(Y₀)` crosses from negative values through 0 to very large ones (up to `7·10⁵`). The good offsets are the first one or two past the
+crossing, with `x* ∈ [10⁻³, 2]`; far landings always fail (B). This sharpens the conjecture:
+
+**Koenigs-ray conjecture (sharp form).** For `V < π` fixed, let `Y₀⁰` be the offset at which the landing point passes through 0. Then for `Y₀` slightly beyond `Y₀⁰` the
+ray satisfies (L), (B) and (S).
+
+**Proof strategy.**
+- At `Y₀⁰` the ray lands at `a = 0`, the critical value `inf f`. Its `g`-image starts at `g(0⁺) = −∞`.
+- (B) should then follow from the ray staying close to the boundary ray of `χ(B₀)` that ends at `χ(0)`.
+- (S) should follow from the behaviour of `κ` as `x* → 0⁺`.
+
+This is the next item to work out.
+
+**Correction (2026-12-14).** Condition (S) never holds literally, and the "(S) holds" counts above are sampling artefacts. Theorem K is replaced by
+Theorem K′ of §28, which needs no condition on `κ`. The separation grid tests above stand.
+
+## 28. Koenigs rays revisited: (S) is not needed, and the conjecture is one landing statement (2026-12-14, added)
+
+**Setting.** `f ∈ 𝒟` with (D4), `a = inf f`, `P = {fⁿ(a) : n ≥ 0}`, `μ = f′(q) = e^ℓ`, `ℓ = ρ + iy`.
+- `χ` is the Koenigs function of `g`, univalent on ℍ (§27), and `Ω = χ(ℍ) ⊃ D(0, r₀)`.
+- `Λ = exp⁻¹(Ω ∖ {0})` is simply connected (it is the universal cover of `Ω ∖ {0}`), `2πi`-periodic, and contains a left half-plane.
+- `Λ − ℓ = ζ(B₀) ⊂ Λ`.
+- Real *fingers*: `F₀ = (−∞, a)` and `F_n = (f^{n−1}(a), f^n(a))` for `n ≥ 1`.
+- For a width `0 < V < π` (direction `δ = ℓ(k + i)` of §27), `L_Y` is the line of that direction at sheared height (*offset*) `Y`. Then
+  `L_Y + ℓ = L_{Y+V}` and `L_Y + 2πi = L_{Y+2π}`.
+- `E(Y) ∈ ∂Λ` is the first point where `L_Y`, traced outward from `Re ζ = −∞`, leaves Λ, and `X(Y)` is the real point with `ζ(X(Y)) = E(Y)`.
+  This is the landing point of §27.
+
+### 28.1 The flaw in (S)
+
+`[g x*, x*]` is a fundamental interval. For `x* ∈ F_n` (`n ≥ 1`) it contains exactly one point of `P`, namely `p = f^{n−1}(a)`. At points of `P`, `χ → ∞`:
+there `∂Λ` has a thin channel running to `Re ζ = +∞`, asymptotically in direction `ℓ`. So `κ = ζ([g x*, x*])` is unbounded. The direction `δ` is never
+parallel to `ℓ`, so `κ` lies in no strip of direction `δ`, and **(S) never holds**.
+
+- **Evidence (exp, mpmath, `μ = L`).** `ζ(±e^{−e^k})` = `1.74 − 2.30i` (`k = 4.6`), `2.13 − 2.10i` (`k = 9.2`), `2.41 − 1.25i` (`k = 115`),
+  `2.51 − 0.99i` (`k = 2302`): both sides of 0 merge, and each extra tower level adds about `ℓ`.
+- **K = 3, s = ½, c₂ = 30.** The same growth from `x = 10⁻¹` to `10⁻⁸`. The helper `zeta_of` saturates below that, because of its `10⁻⁷` offset.
+- **Rigorous part.** `Re ζ ≥ nρ + log r₀` on `F_n`, since `|χ| ≥ r₀` on `∂Ω`. So `ζ` is unbounded along ℝ. The blow-up at each `p ∈ P` is NUM.
+- **Why §27 missed it.** `koenigs_arc_check.py` sampled `κ` at 118 points and never entered the channel.
+
+### 28.2 The landing map (HAND)
+
+**Lemma M (monotone).** On Λ, `Y ↦ E(Y)` is non-decreasing in the prime-end order of `∂Λ`, and `E(Y + 2π) = E(Y) + 2πi`. So
+`X : ℝ/2πℤ → ℝ̂` is monotone of degree one: it increases, and passes through `∞` once per turn.
+
+*Proof.* The initial segments of distinct lines are disjoint paths in the simply connected Λ, all starting in the left half-plane. Their endpoints on `∂Λ`
+come in the order of the offsets. For the orientation: ℝ is traversed upwards in `ζ`, because ℍ lies to the left of increasing ℝ and `χ` preserves
+orientation. ∎
+
+**Jumps.** `X` skips a boundary arc exactly where a line touches `∂Λ` from inside, at a point `A`, and continues to its exit `B`.
+- The segment `[A, B]` of that line is a *lid*: a crosscut of Λ that cuts off a *pocket*. The pocket's boundary arc is the skipped part of `∂Λ`.
+- `X` jumps over every point of `P ∪ {∞}`, where the channels are.
+
+**Lemma T (transfer).** If `X(Y) > a`, then `X(Y − V) = g(X(Y))`.
+
+*Proof.* The initial segment of `L_Y` lies in Λ and ends at `ζ(X(Y))`. Translated by `−ℓ`, it lies in `Λ − ℓ ⊂ Λ`, on `L_{Y−V}`, and ends at
+`ζ(X(Y)) − ℓ = ζ(g X(Y))`. That point is in `∂Λ` because `g X(Y)` is real. ∎
+
+**Corollary B.** (B) holds at `Y` (i.e. `Γ_Y ⊂ B₀`) if and only if `X(Y + V) > a`, and then `X(Y + V) = f(X(Y))`.
+- (⇒) `fΓ_Y ⊂ ℍ` is the initial segment of `L_{Y+V}` up to `ζ(f x*) ∈ ∂Λ`.
+- (⇐) By Lemma T at `Y + V`, the initial segment of `L_Y` lies in `Λ − ℓ = ζ(B₀)`. ∎
+
+Hence **(L) and (B) at `Y₀` together are equivalent to `X(Y₀ + V) ∈ (f(a), ∞)`.**
+
+### 28.3 Theorem K′ (HAND)
+
+**Theorem K′.** Let `f ∈ 𝒟` with (D4) and `0 < V < π`. Suppose the Koenigs ray at offset `Y₀` satisfies
+- (L) `x* = X(Y₀) > a`,
+- (B) `X(Y₀ + V) > a`,
+- and crosses ℝ transversally at `x*`.
+
+Then Γ is a separated fundamental arc with end width `V`. No condition on `κ` is needed.
+
+*Proof.*
+1. **Setup.** `Γ ∩ gΓ = {q}`, because `c` and `c − ℓ` are distinct parallel lines modulo `2πi`. `C ⊂ B₀` by (B), as in §16. By Lemma T,
+   `X(Y₀ − V) = g x*`. By Lemma M, the offsets `[Y₀ − V, Y₀]` land monotonically on the boundary arc over `[g x*, x*]`; this arc does not pass `∞`,
+   because `g x* < x*`. Transversality at `x*`, and hence at `g x*`, rules out jumps at the two end offsets.
+2. **Lids.** Each jump of `X` at an offset `Y_j ∈ (Y₀ − V, Y₀)` has a lid on `L_{Y_j}` and a pocket. Its preimage `C_j ⊂ C` is bounded by
+   `χ⁻¹(lid)` and the skipped real interval `I_j ⊂ (g x*, x*)`; the channel at `p` lies in one of these.
+   - The core `C₀ = C ∖ ∪ C̄_j` has `ζ`-boundary made of `c`, `c − ℓ`, visible landing points and lids, all on lines with offsets in `[Y₀ − V, Y₀]`.
+   - So `ζ(C₀)` and the lids lie in the open strip `S₁` of offsets `(Y₀ − V, Y₀)`.
+3. **Core.** `ζ(f C₀) = ζ(C₀) + ℓ` lies in the strip `S₂` of offsets `(Y₀, Y₀ + V)`. For every `m`, `S₁` and `S₂ + 2πim` are disjoint, since `V ≤ π`.
+   `χ` is injective on ℍ, so `C₀ ∩ f(C₀) = ∅`.
+4. **Pockets against `f(C)`.** `f(C)` is open and connected, with `∂f(C) = Γ ∪ fΓ ∪ [x*, f x*]`; its closure meets ℝ only in `[x*, f x*]`.
+   - Suppose `C_j ∩ f(C) ≠ ∅`. Then either `C_j ⊂ f(C)`, which is impossible because `C̄_j ⊃ I_j ⊂ (g x*, x*)`, or `fΓ` meets `C_j`.
+   - In `ζ`, `fΓ` is the initial segment of `L_{Y₀+V}`. It lies in Λ and starts in the left half-plane.
+   - It never crosses `lid + 2πim`, which lies on `L_{Y_j}`, because `Y_j ≢ Y₀ + V` (mod 2π) when `V < π`. So it never enters the pocket.
+5. **`f(C_j)` against `C`.** The same argument applies.
+   - The closure of `f(C_j)` contains `f(I_j) ⊂ (x*, f x*)`, which lies outside `C̄`.
+   - `f(C_j)` is cut off in `Λ ⊂ Λ + ℓ` by `lid + ℓ`, which lies on `L_{Y_j + V}`.
+   - The lines `c` and `c − ℓ` are not that line, since `Y_j + V ∈ (Y₀, Y₀ + V)`, and `V < π` rules out a coincidence mod 2π.
+6. **Conclusion.** `C ∩ f(C) = ∅`. The closures are handled as in §27, using `V < π`. ∎
+
+The §27 conclusions carry over unchanged:
+- uniqueness from the fundamental arc;
+- existence through Thm 10.1 (class version) and Theorem S, when `ℓ` is admissible.
+
+### 28.4 The arcs of the landing map (HAND)
+
+Let `O_n = {Y : X(Y) ∈ F_n}` and let `W_n` be its length.
+- **Consecutive arcs.** By Lemma M, `O₀, O₁, O₂, …` are consecutive arcs, in that order.
+- **Shift.** By Lemma T, `O_n − V ⊂ O_{n−1}` for `n ≥ 1`.
+- **Inequalities.** Containment of consecutive arcs gives `W_n ≤ V ≤ W_{n−1}` whenever `O_n ≠ ∅`.
+
+Hence, with `N = max{n : O_n ≠ ∅}`:
+`W₁ = … = W_{N−1} = V`, `W_N ≤ V`, and `W₀ ≥ V`.
+
+### 28.5 The conjecture reduced (HAND)
+
+The good offsets of Theorem K′ are exactly `O_{≥2} − V`: the offsets whose rays land on visible points of `(a, g(X_max))`, where `X_max` is the
+largest finite landing value. So:
+
+**Koenigs-ray conjecture for width `V` ⟺ (R_V): `O₂ ≠ ∅`.** That is, some Koenigs ray of width `V` lands on ℝ beyond `f(a)`. Equivalently, some ray
+that lands in `F₁ = (a, f(a))` stays in `B₀`.
+
+**Sufficient condition (the sharp form of §27).** Suppose the rays just past the jump over `a` satisfy (B). Then the lid at that jump, translated by
+`ℓ`, is the lid at the jump over `f(a)`, and the rays just past `Y_a + V` land in `F₂`.
+
+This explains the addendum to §27:
+- The good rays come first after the jump over `a`.
+- Far landings fail (B): they lie within `V` of the jump over `∞`.
+- "Just right of 0" holds only when the jump over `a` skips little. At `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`, `V = 0.3π`, the jump skips all of `(0, 3.13)`, and the
+  rays past it are not in `B₀`.
+
+### 28.6 Numerics
+
+Sources: `koenigs_landing_check.py` (`.out`) and `koenigs_zoom_check.py` (`.out`).
+- **Maps.** Five maps: K = 3 with `(s, c₂) = (½, 30), (1, 10³), (3·10⁻⁵, 5.6·10⁸)`, and random K = 4 and K = 6.
+- **Widths.** `V = y` or `0.9π`. On the first map also `V/π = 0.03, 0.1, 0.3, 0.6, 0.95`; on the third, `V/π = 0.1, 0.3`.
+- **Resolution.** 360 offsets per run, each traced three times (at `Y − V`, `Y`, `Y + V`), with a trace cap of `10¹⁶`.
+
+Results:
+- **(M)** One descent per turn, in every run.
+- **(T)** Holds to `≤ 7·10⁻³` relative accuracy, and to `≤ 7·10⁻⁵` on the moderate maps, except the one offset on the third map at `V = 0.3π`
+  (see below).
+- **Corollary B** 0 mismatches, except one offset on the third map at `V = 0.3π` (see below).
+- **28.4** `W₁ = V` to within two grid steps whenever `O₂` is resolved (it is, with `W₂ > 0`, in all five maps at the §27 width), and `W₀ ≥ V`
+  throughout.
+- **(R_V)** Holds for the `V` of §27 in all five maps. In the zoom, the first map's rays at `Y_a + 10⁻¹⁴ … 10⁻²` land at `x* = 6·10⁻¹¹ … 4·10⁻⁷`,
+  stay in `B₀`, and their partners land just above `f(0) = 181`. The remaining "good versus `X(Y + V) > f(0)`" mismatches come from landings above the
+  trace cap, or within rounding of `f(0)`.
+- **Good range on the first map.** `x* ∈ [0.34, 6.5]` at `V = 0.3π`; `[1.7·10⁻², 2.05]` at `0.6π`; `[2·10⁻⁶, 0.41]` at `0.87π`;
+  `[7.8·10⁻⁵, 9.4·10⁻²]` at `0.95π`.
+- **Inconclusive.** The third map at `V ≤ 0.3π`. No good offset is resolved there; any partner landing would lie beyond `f(3.13) ≈ 4·10¹⁶`, outside
+  double precision. One offset there violates Lemma T numerically. That is a tracing error, since Lemma T has a three-line proof. (R_V) is not
+  claimed there.
+
+### 28.7 Where Problem 1 stands
+
+- **Class level.** §§28.2–28.5 use only `f ∈ 𝒟` with (D4): `χ` univalent on ℍ, Λ simply connected, and `g : (a, ∞) → ℝ` a bijection. So for every such `f`
+  with admissible `ℓ`, **existence and uniqueness reduce (HAND) to (R_V) for one `V ∈ (0, π)`**.
+- **Certifiable.** K′'s hypotheses concern two rays (offsets `Y₀` and `Y₀ + V`) and their landings. This suits certified computation, for the
+  three-exponential parameter boxes and for any single map.
+- **Open: a proof of (R_V).** The combinatorics of 28.4 allow `O₂ = ∅` (then `W₀ + W₁ = 2π` and `W₁ ≤ V`), so a proof needs geometric input.
+  The sufficient condition of 28.5 (the ray at the jump over `a` avoids `Σ = g(F₀)`) holds on every moderate map, but fails at the extreme map for small `V`.
+- **Still owed from §26.** H1 compactness for every K, and Lemma R for `K = 4`.
+- **Superseded.** Theorem K of §27, and the `(S)` column of `koenigs_arc_check.py`, are replaced by K′.
+
+## 29. (R_V) as a statement about one curve (2026-12-14, added)
+
+### 29.1 Setting
+
+Notation of §28.
+- **Coordinates.** Write `ζ = αℓ + β·2πi`, with `α, β` real. Then `β = Im(ζ/ℓ)/Im τ`, and β is f-invariant (`β∘f = β` on `B₀`).
+  In Kneser's coordinate `u = ζ/ℓ`, β is the normalised height `Im u/Im τ`.
+- **Offset.** The offset of a point is `off_V = Vα + 2πβ`.
+- **Along a line.** On every line of width `V`, `dβ/dα = −V/2π`, so β strictly decreases outward.
+- **Boundary.** `∂Λ = ∪_{n ≥ 0, j ∈ ℤ} (κ₀ + nℓ + 2πij)`, with `κ₀ = ζ(F₀) = ζ(Σ) + ℓ`. In these coordinates, finger `(n, j)` is `κ₀` shifted by
+  `(α, β) ↦ (α + n, β + j)`.
+
+### 29.2 Lemma E (exact envelope criterion; HAND)
+
+For `θ ∈ ℝ` put `b(θ) = max{β(ζ) + j : ζ ∈ κ₀, off_V(ζ) + 2πj = θ}`. This is the highest point of the finger-0 family (all `2πi`-copies of `κ₀`) on the line at
+offset `θ`; the maximum is attained.
+
+**Lemma E.**
+- (i) The line at offset `h` leaves Λ at the highest finger point on it. Its landing index is `argmax_{n ≥ 0} b(h − nV)`.
+- (ii) `(R_V)` holds if and only if there is a `θ` with `b(θ) > b(θ + V)` and `b(θ) > b(θ + 2V)`.
+- (iii) In that case, let `Z ∈ κ₀` be the point attaining `b(θ)`, at real `x_Z ∈ F₀`. The ray through `Z + ℓ` is good: it lands at `x* = f(x_Z)`, and its
+  partner lands at `f²(x_Z)`.
+
+*Proof.*
+- (i) The initial segment of the line lies in Λ. The boundary points on the line are finger points, and β decreases outward, so the first one met is the
+  highest. Finger `n` is the finger-0 family shifted by `nℓ`, which shifts offsets by `nV` and leaves β unchanged.
+- (ii) (⇐) Put `h = θ + 2V`. Then finger 2 beats fingers 0 and 1, so the landing index is at least 2.
+  (⇒) Suppose the landing at `h` has index `n ≥ 2`. Let `m ≥ 2` be the least index attaining `max_k b(h − kV)`. Then `θ = h − mV` works.
+- (iii) The line through `Z + 2ℓ` has offset `θ + 2V`, and by (ii) it leaves Λ there, with index 2. Then use Lemma T and Corollary B of §28. ∎
+
+So, for a given `V`, Problem 1 (existence and uniqueness, given admissible `ℓ`) is equivalent to an inequality about the single curve `κ₀ = log χ(F₀)`: its
+`β`-envelope `b` must drop below some value at both `θ + V` and `θ + 2V`. Note that `b(θ + 2π) = b(θ) + 1`.
+
+### 29.3 Corollary (the β-maximum; HAND)
+
+Let `Z_M = ζ(x_M)` be a point of `κ₀` where β is largest (`β_M`), at offset `s_M`, and let `m₀ = min off_V` over `κ₀`.
+- **(C_V)** If `s_M − m₀ < 2π − 2V`, then `θ = s_M` satisfies Lemma E. The good ray lands at `x* = f(x_M)`.
+  - Copy 0 is lower at `s_M + kV`, since the maximum is unique.
+  - Copies `j ≥ 1` do not reach those offsets.
+  - Copies `j ≤ −1` have `β ≤ β_M − 1`.
+- **(C′_V)** More generally it suffices that `E(s_M + kV − 2π) < β_M − 1` for `k = 1, 2`, where `E` is the upper β-envelope of `κ₀` alone.
+- **Small V.** If `osc_{F₀} β < 1`, then `(C_V)` holds for every sufficiently small `V`, because `α` is bounded below on `κ₀`.
+
+### 29.4 Numerics
+
+Sources: `koenigs_beta_check.py` (`.out`), `koenigs_envelope_check.py` (`.out`). `κ₀` is sampled at 700 points, `x ∈ [−10⁶, −10⁻⁵]`.
+
+**The β-maximum test.**
+
+| map | `osc β` | `(C_V)` | the predicted ray |
+|---|---|---|---|
+| `s = ½, c₂ = 30` | `0.955` | holds for `V ≤ 0.3π` | good in every case (below) |
+| random K = 4 | `0.965` | holds for every `V` tested | good in every case (below) |
+| `c₂ = 10³` | `1.07` | fails for every `V` | not good |
+| random K = 6 | `1.10` | fails for every `V` | not good |
+
+Where (C_V) holds, the traced ray through `ζ(f(x_M))` lands at `f(x_M)` to 3–4 digits, satisfies `Γ ⊂ B₀`, and its partner lands at
+`f²(x_M) > f(0)`. Where it fails, (R_V) still holds (§28) through other rays.
+
+**Lemma E from samples.** Where the sampled criterion fires, the predicted ray is good in 4 of 5 cases. The fifth (K = 6, `V = 0.6π`, traced landing
+`−2.08`) fails because the sample truncates the arms of `κ₀`: offsets reached only by far arm points read as `b = −∞`. For the same reason the sampled
+criterion cannot see the good rays at `V ≈ y`.
+- Mechanism seen in the `c₂ = 10³` map at `V = 0.93π`: the good `Z` sits near the bottom of the body of `κ₀` (offset `m₀ + 0.11`). Then `θ + V` and
+  `θ + 2V` fall in the offset gap where only the far arms are present, and these have low β.
+
+**Withdrawn.** On the extreme map `s = 3·10⁻⁵`, `c₂ = 5.6·10⁸`, `zeta_of` (`koenigs_arc_check.py`) alternates between two branches for
+`x ∈ [−5.4·10³, −3·10³]`. The first inverse step is correct there (checked), so the slip comes later in the iteration. Its `κ₀`-based numbers (β-spread,
+`u*`, envelope) are withdrawn. The traced rays, which use forward iteration only, are unaffected. The other four maps sample cleanly (no alternating jumps;
+`max |Δζ| ≤ 0.13`).
+
+### 29.5 What a proof of (R_V) now needs
+
+By Lemma E, a statement about the shape of `κ₀ = log χ(Σ) + ℓ`, the image in Koenigs coordinates of the upper edge of `B₀`.
+- **Easy case.** `osc β < 1` on `F₀` gives (R_V) at every small `V` (Corollary). It holds in 2 of the 4 reliable maps.
+- **General case.** The data point to two inputs:
+  - (a) the arms of `κ₀` descend monotonically to `β_∞` (NUM for exp: towers to `e^{−e^{2302}}`, §28.1);
+  - (b) an offset gap longer than `V` in which only arms occur, placed so that `θ + V` and `θ + 2V` both fall in it.
+
+  Neither is proved.
+
+**Tools owed.**
+- A reliable sampler of `κ₀`: fix the branch slip in `zeta_of`, and reach the far arms, for example in mpmath, or via `κ₀ = ζ(Σ) + ℓ` evaluated on interior
+  points of `Σ`.
+- With it, Lemma E can be checked, and its hypothesis certified, map by map.
+
+## 30. Which width V: small V fails, V near π works (2026-12-14, added)
+
+### 30.1 Small V (HAND)
+
+Coordinates of §29. Let `A_j` be the leftmost `α` at which `κ₀` reaches height `β_M − j`, with `A_j = ∞` if it never does.
+
+**Proposition.** If `A_j > α_M + 2` for every `j ≥ 1`, then `(R_V)` holds for every sufficiently small `V > 0`, with good ray `x* = f(x_M)`.
+
+*Proof.* Apply Lemma E at `θ = off_V(Z_M)`. On the lines through `Z_M + kℓ` (`k = 1, 2`), β rises backwards with slope `V/2π`.
+- Copy 0 stays below `β_M` there.
+- Copy `j` would need a point at height `β_M − j + O(V)` with `α ≤ α_M + 2`. This is excluded for small `V`.
+∎
+
+The condition is sharp as `V → 0`. There the landing index at height `h` is the minimiser of `n + α*(h − nV/2π)`, where `α*` is the front (leftmost point) of
+the finger-0 family at height `h`. An index `≥ 2` needs a drop of `α*` larger than 2 at some height. The `(C_V)` case (`β`-spread below 1) is
+`A₁ = ∞`.
+
+**Measured.** `A₁ − α_M = 1.448` (`c₂ = 10³`) and `1.419` (random K = 6), both below 2. The landing scan (`koenigs_smallV_check.out`) confirms the failure:
+for `c₂ = 10³`, `(R_V)` fails at `V = 0.05π` and `0.1π` (`W₂ = 0`, no good ray), and holds at `0.3π`, `0.6π` and `0.93π`.
+**So `(R_V)` is not true for every `V`.** The Koenigs-ray conjecture must read "for some `V ∈ (0, π)`", and small `V` is not a general route.
+
+### 30.2 V near π (NUM, then a reduction)
+
+`koenigs_nearpi_check.out`: `(R_V)` holds at `V = 0.97π` and `0.99π` in all five maps, the extreme one included. The measures follow
+`W₀ ≈ W₁ ≈ V` and `W₂ ≈ 2π − 2V`: the good arc has width about `2(π − V)`, so it shrinks but persists.
+
+**At `V = π` exactly (HAND).** `W₂ = 0`.
+- Lines are invariant under `σ = 2ℓ − 2πi`, which maps finger `(n, j)` to `(n + 2, j − 1)` further along the same line.
+- So a first hit at index `n ≥ 2` would have an earlier `σ⁻¹`-image at index `n − 2 ≥ 0`. Hence landing indices are `0` and `1` only.
+- This matches `V < π` being needed.
+
+**Reduction (HAND).** `O₀ ∩ {(B)} = O₁ − V` (Lemma T and Corollary B), so `|O₀ ∩ {(B)}| = W₁`. Hence the following are equivalent:
+- `W₀ = V`;
+- (N_V): every ray of width `V` that lands on `(−∞, a)` stays in `B₀`, i.e. never crosses `Σ = g(F₀)` first.
+
+If (N_V) holds, then `W₀ = W₁ = V` and `W_{≥2} = 2π − 2V > 0`, which is `(R_V)`.
+In the envelope form (Lemma E), (N_V) reads: whenever `b(θ) ≥ b(θ − nV)` for all `n ≥ 1`, also `b(θ) > b(θ + V)`. The term `b(θ + V)` is the ghost family
+`κ₀ − ℓ`.
+
+**Target.** (N_V) for `V` close to `π`: near `V = π`, a ray that lands on the negative axis never leaves `B₀` through its upper edge. It holds in all five maps at
+`0.97π` and `0.99π` (`W₀ − V` within one grid step). It fails at small `V`, for example `c₂ = 10³` at `V = 0.1π`, where `W₀ = 5.97`.
+
+**Proof idea, not yet carried out.** At `V = π` each line is `σ`-invariant, so its hits come in `σ`-orbits of fixed parity of `n`. (N_π) says that the earliest
+representative with `n ≥ −1` is never odd while the earliest with `n ≥ 0` is even. A perturbation from `V = π` would then need (N_π) together with
+semicontinuity of `W₀` in `V`.
+
+## 31. The tip criterion (2026-12-14, added)
+
+### 31.1 Proposition T
+
+Notation of §29. For `0 < V < π`, let `Z_T = ζ(x_T)` be the point of `κ₀` where `off_V` is smallest: the *tip*, at offset `m₀`, assumed unique. Write
+`β_T = β(Z_T)` and `β_M = max_{κ₀} β`.
+
+**Proposition T (HAND).** Suppose
+- (T₀) `β_T > β_M − 1`;
+- (T₁) every point of `κ₀` at offset `m₀ + V` has `β < β_T`;
+- (T₂) every point of `κ₀` at offset `m₀ + 2V` has `β < β_T`.
+
+Then `(R_V)` holds, and the Koenigs ray through `ζ(f(x_T))` is good: it lands at `x* = f(x_T)`.
+
+*Proof.* Lemma E at `θ = m₀`. Recall `b(θ) = max{β(ζ) + j : off_V(ζ) + 2πj = θ}`.
+1. **`b(m₀) = β_T`, attained only at `Z_T`.**
+   - `j ≥ 1` would need offset `< m₀`: impossible.
+   - `j ≤ −1` gives at most `β_M − 1 < β_T`, by (T₀).
+   - `j = 0`: only `Z_T` sits at offset `m₀`.
+2. **`b(m₀ + V) < β_T`.**
+   - `j ≥ 1` would need offset `m₀ + V − 2πj < m₀`: impossible.
+   - `j = 0` is (T₁).
+   - `j ≤ −1` is bounded as in step 1.
+3. **`b(m₀ + 2V) < β_T`.**
+   - `j = 1` would need offset `m₀ + 2V − 2π`, which is `< m₀` **exactly because `V < π`**. This is the only place `V < π` enters.
+   - `j ≥ 2` is impossible as before.
+   - `j = 0` is (T₂).
+   - `j ≤ −1` is bounded as in step 1.
+
+So `b(m₀) > b(m₀ + V)` and `b(m₀) > b(m₀ + 2V)`, and Lemma E(iii) gives the good ray. ∎
+
+**Why `V` near `π`.** At `V = π` the line through `Z_T + 2ℓ` passes through `Z_T + 2πi`: the next sheet's tip, which comes earlier on the line. For any `V < π` it
+misses it. At small `V`, (T₁) fails near the tip itself. The line is tangent to `κ₀` at `Z_T`, so on one side the curve rises in β and reaches offset `m₀ + V`
+above `β_T`. That is the failure seen in §30.1.
+
+### 31.2 Numerics
+
+Source: `koenigs_tip_check.py` (`.out`). `κ₀` is sampled at `x ∈ [−10⁸, −10⁻⁸]` (1299 points); the four reliable maps sample cleanly.
+
+| map | tip `x_T` (at `V = π`) | `β_T` | `β_M` | (T₀) | (T₁), (T₂) |
+|---|---|---|---|---|---|
+| `s = ½, c₂ = 30` | `−8.15` | `−0.830` | `−0.317` | holds | hold vacuously |
+| `c₂ = 10³` | `−28.3` | `−0.919` | `−0.229` | holds | hold vacuously |
+| random K = 6 | `−43.9` | `−0.968` | `−0.223` | holds | hold vacuously |
+| random K = 4 | `−1.29` | `0.148` | `0.178` | holds | hold (β at those offsets ≤ `−0.048`, `−0.405`) |
+
+"Vacuously": the sampled `κ₀` has no point at offset `m₀ + π` or `m₀ + 2π`, because its `off_π`-range is shorter than `π`.
+
+**Traced rays.** At `V = 0.95π`, `0.97π` and `0.99π`, the ray through `ζ(f(x_T(V)))` is good in all four maps: `Γ ⊂ B₀`, and the partner lands beyond
+`f(0)` (at `181`, `3.34·10⁵`, `1.35`, `9.6·10⁵` respectively). The landing matches `f(x_T)` up to the sampling of `x_T`.
+
+**Where the tip sits.** On the `x → −∞` arm of `κ₀`, beyond the β-maximum, where the arm's slope is `dβ/dα = −V/2π`. It moves outward as `V` decreases
+(`c₂ = 10³`: `x_T = −33`, `−49`, `−82` at `V/π = 0.99`, `0.97`, `0.95`). So `x* = f(x_T)` is tiny, which explains "good rays land just right of 0".
+
+### 31.3 What is left for Problem 1 by hand
+
+`(R_V)` for one `V` close to `π` follows from (T). In terms of the curve, at `V = π`, with `λ = α + 2β`:
+
+- **(W)** The part of `κ₀` at or above the tip's height, `{β ≥ β_T}`, lies in the slanted strip `λ ∈ [λ_T, λ_T + 1)`.
+  - In Kneser's coordinate `u = ζ/ℓ`, `λ` is the real-linear functional with `λ(1) = 1` and `λ(τ) = 2`. The strip is parallel to `2 − τ`.
+  - (W) gives (T₁) and (T₂) at `V = π`, and by continuity for `V` just below `π`.
+- **(T₀)** The tip lies less than one unit of β below the top.
+- **Tail.** Beyond the tip, the `x → −∞` arm keeps descending in β. This is the arm-descent property (a) of §29.5. It makes the far tail harmless.
+
+All three are statements about `χ` on `(−∞, a)` (equivalently on `Σ`), and none is proved. They hold in the four reliable maps. Until a better sampler
+exists, the extreme map has no reliable `κ₀` data (§29.4); the rays traced there near `π` are good (§30.2).
+
+**Correction (2026-12-14, §32).** Two statements in 31.3 are false as worded:
+- (W) fails globally, because far copies of the body on the arms have `β ≥ β_T` at large `λ`.
+- The "Tail" (arm descent) fails, because the far arms shadow translates `κ₀ + nℓ`.
+
+Only offsets in `[m₀ + V, m₀ + 2π)` matter, and (T)_π is not universal: it fails on the extreme map. See §32.
+
+## 32. The shape of κ₀: arms, pairing, and the limit V → π (2026-12-14, added)
+
+Notation of §§28–31; `f = P(eᶻ)` as in the K-family, so `a = 0`.
+- `E_V(φ) = max{β(ζ) : ζ ∈ κ₀, off_V(ζ) = φ}` is the upper envelope of copy 0 alone.
+- `β* = sup_{κ₀} β`. The sup is over the whole curve, not only the body.
+- `m₀ = min off_V`, attained at the tip `Z_T`.
+
+### 32.1 A reliable sampler
+
+`plan/kappa0_sampler.py`; mpmath, 34 digits.
+- **Method.** `κ₀(x) = ℓ + ζ(g x)` for `x = −e^p`. `g` is evaluated by continuing the root of `P(U) = w` along the arc `|w|e^{iφ}`, `φ: 0 → arg w`. The closed upper half-plane holds no critical value of `P`, so the continuation is unambiguous.
+- **Extremes.** For `|log|w|| > 25`, Newton on `log P(e^v) = log w`. This reaches `|p| ≤ 1.6·10¹⁵`.
+- **Near `q`.** Newton for `f(z) = w`, then `ζ = nℓ + log(h + a₂h²)` at `|h| < 10⁻¹⁴`.
+- **Sampling.** Adaptive in `p`, with steps `|Δα| + |Δβ| ≤ 0.04`; β is lifted continuously.
+
+**Validation.**
+- `g` agrees with the path-continued `FamP.g` to `≤ 2·10⁻¹⁵` at 40 random points per map.
+- `κ₀` agrees with `zeta_of` to `≤ 3·10⁻⁵` where `zeta_of` is sound.
+- `zeta_of` has two faults:
+  - its fixed `10⁻⁷` offset is wrong for `|x| ≲ 10⁻⁴`;
+  - on the extreme map at `x = −4·10³` it is off by `0.96` (the §29.4 slip, now confirmed).
+- **Root selection must be by continuation.** The rule "smallest argument" picks a root of another component near the critical values: the random K = 4 map at `x = −0.5` gave `4.88 + 2.95i` instead of `−0.684 + πi`.
+
+Six maps: `exp`, the three K = 3 maps, random K = 4 and random K = 6. Run: `kappa0_shape_run.py`, data in `kappa0_shape.npz`.
+
+### 32.2 The arms (HAND)
+
+**Lemma A1 (ends).** `α → +∞` at both ends of `κ₀`.
+
+*Proof.*
+1. Let `N = Ψ(D(0, r₀))`. Outside `N`, `|χ| ≥ r₀`, so `|χ(w)| ≥ r₀|μ|^{n(w) − 1}`, where `n(w)` is the entrance time of `w` into `N` under `g`.
+2. For `|w|` large, `|g(w)| ≥ (1/K) log|w| − C`, because `P(U) ~ cU^K`. So `n(w) → ∞` as `|w| → ∞` in ℍ.
+3. Both ends of `Σ = g(F₀)` go to `∞`. The left end is `−S + iπ` as `x → 0⁻`, since `U = e^{gx}` is the real root in `(−r_min, 0)`. The right end is `≈ (1/K) log(S/c) + iπ/K` as `x = −S → −∞`. ∎
+
+**Lemma A2 (pairing: the channel at `a` closes).** As `S → ∞`,
+
+  `κ₀(P(−e^{−S})) = κ₀(−S) + ℓ + O(1/S)`.
+
+The far left arm (`x → 0⁻`) is the right arm (`x → −∞`) translated by `ℓ`, with the parameter changed from `S` to `log S`.
+
+*Proof.*
+1. **Reduction.** Put `x = P(−e^{−S}) = f(−S + iπ)`. Then `g x = −S + iπ ∈ Σ`, so `κ₀(x) = 2ℓ + ζ(v)` with `v = g(−S + iπ)`. Also `κ₀(−S) = ℓ + ζ(u)` with `u = g(−S) ∈ Σ`. So the defect is `ζ(v) − ζ(u)`.
+2. **The two points are hyperbolically close.** `P(e^v) − P(e^u) = iπ`. Both points lie near `Im = π/K`, with `|e^u| ~ (S/c)^{1/K}`. So `|v − u| ≈ π/(KS)`, and the hyperbolic distance in ℍ is `d_ℍ(u, v) ≈ 1/S`.
+3. **Lipschitz bound.** `ζ` is a conformal map of the universal cover of `ℍ ∖ {q}` onto the simply connected Λ. Koebe gives `|ζ′| ≤ 4 dist(ζ, ∂Λ) λ_{ℍ∖q}`, and `λ_{ℍ∖q} ≤ C λ_ℍ` away from `q`.
+4. **Distance to the boundary.** `dist(ζ(u), ∂Λ) ≤ |ℓ|`, because `ζ(u) + ℓ = κ₀(−S) ∈ ∂Λ`.
+5. **Conclusion.** Grönwall along the geodesic from `u` to `v` gives `|ζ(v) − ζ(u)| ≤ 4C|ℓ|/S · (1 + o(1))`. ∎
+
+Equivalently, the cross-cut `ζ({a + e^{−S}e^{iφ}})` of the channel at `a` has length `O(1/S)`. "Both sides of 0 merge" (§28.1) is now proved.
+
+**Numerics** (`d = κ₀(−e^{−S}) − κ₀(−S) − ℓ`):
+
+| map | `S = 20` | `S = 100` | `S = 10⁴` | `S = 10⁸` |
+|---|---|---|---|---|
+| exp | `3.6·10⁻²` | `4.5·10⁻³` | `2.1·10⁻⁵` | `1.1·10⁻⁹` |
+| `s = ½` | `7.5·10⁻²` | `9.7·10⁻³` | `3.3·10⁻⁵` | `1.0·10⁻⁹` |
+| `c₂ = 10³` | `1.0·10⁻¹` | `1.1·10⁻²` | `6.3·10⁻⁵` | `2.0·10⁻⁹` |
+| extreme | `1.3·10⁻¹` | `1.3·10⁻²` | `4.9·10⁻⁵` | `3.1·10⁻⁹` |
+| K = 4 | `4.5·10⁻²` | `2.7·10⁻³` | `9.3·10⁻⁶` | `4.5·10⁻¹⁰` |
+| K = 6 | `9.6·10⁻²` | `1.1·10⁻²` | `5.8·10⁻⁵` | `2.2·10⁻⁹` |
+
+- In β the defect is negative in 41 of 42 entries (the exception is K = 4 at `S = 20`). The left arm lies just below the translated right arm.
+- This is the bank order of the channel at `a`, which is HAND by orientation:
+  - fingers are U-shaped curves opening east, with the right arm (`x → −∞`) as the lower branch and Λ outside;
+  - `κ₀`'s `a⁻` arm is the lower bank of the channel at `a`;
+  - `κ₁`'s `a⁺` arm, which is `κ₀`'s right arm `+ ℓ`, is the upper bank.
+
+**Lemma A3 (far arms shadow translates; HAND, qualitative).** For `x = −S → −∞`,
+- `κ₀(x) = 2ℓ + ζ(s + iε)`, with `s = Re g(g x) → +∞` and `ε ≈ π/(K f′(s)) → 0`;
+- `ζ` is continuous up to `(a, ∞) ∖ P`;
+- so, away from `P`, `κ₀(x) = κ₀(g^m s) + (m + 2)ℓ + o(1)` with `s ∈ F_m`.
+
+Hence, as `s` sweeps `F_m` (`m ≥ 1` eventually), the right arm traverses a near-copy of `κ₀ + (m + 2)ℓ`. Between copies it passes through the channel at `f^m(a)`. Consequences:
+- **Arm descent (§29.5(a), §31.3 Tail) is false.** The far arms come back near `β*` once per level.
+- **The copies are harmless at small offsets.** *(False as stated: the copy carries a winding, see §34.1.)* They lie at offsets `≥ m₀ + 3V − o(1)`. For `V > 2π/3` they affect Lemma E only through `j ≤ −1`, i.e. through (T₀) with `β*` the sup over the whole curve.
+
+### 32.3 The tip criterion is not universal
+
+Tip conditions on the full curve (margins `β_T − max β` at `m₀ + V`; positive = holds):
+
+| map | `(T₁)` margin at `V/π = 0.95, 0.99, 1` | `(T₀)` at `V = π` |
+|---|---|---|
+| exp | `+0.185, +0.180, +0.179` | `+0.966` |
+| `s = ½` | `+0.135, +0.157, +0.163` | `+0.480` |
+| `c₂ = 10³` | `+0.056, +0.087, +0.097` | `+0.312` |
+| **extreme** (`ℓ = 3.073 + 3.148i`) | **`−0.822, −0.435, −0.349`** | `+0.172` |
+| K = 4 | `+0.196, +0.198, +0.197` | `+0.970` |
+| K = 6 | `+0.034, +0.068, +0.078` | `+0.257` |
+
+(T₂) holds in every case.
+
+**Why (T₁) fails on the extreme map.** Its tip lies far out on the right arm (`x_T = −e^{5.64}`). The curve from the β-maximum to the tip runs almost along the tangent line: `off_π − m₀ ≤ 0.002` already at `x = −e⁵`. The left arm stretch `x ∈ [−e^{−5}, −e^{−20}]` hovers at offset `m₀ + π ± 0.015`, with `β = 0.16 … 0.31 > β_T = −0.072`. By Lemma A2, that stretch is a lowered `ℓ`-translate of the body.
+
+**Lemma E on the full curve** (exact; `θ`-grid `2π/1500`). The good set of `θ − m₀`:
+
+| map | `0.9π` | `0.97π` | `0.99π` | `0.995π` | `0.998π` | `0.999π` |
+|---|---|---|---|---|---|---|
+| exp | `[0, 0.624]` | `[0, 0.184]` | `[0, 0.059]` | `[0, 0.029]` | `[0, 0.013]` | `[0, 0.004]` |
+| `s = ½` | `[0, 0.624]` | `[0, 0.188]` | `[0, 0.059]` | `[0, 0.029]` | `[0, 0.008]` | `[0, 0.004]` |
+| `c₂ = 10³` | `[0.075, 0.624]` | `[0, 0.188]` | `[0, 0.059]` | `[0, 0.029]` | `[0, 0.013]` | `[0, 0.004]` |
+| **extreme** | `[0.331, 0.628]` | `[0.075, 0.188]` | `[0.034, 0.059]` | `[0.025, 0.029]` | **none** | **none** |
+| K = 4 | `[0, 0.628]` | `[0, 0.184]` | `[0, 0.063]` | `[0, 0.029]` | `[0, 0.013]` | `[0, 0.004]` |
+| K = 6 | `[0.121, 0.624]` | `[0, 0.188]` | `[0, 0.059]` | `[0, 0.029]` | `[0, 0.008]` | `[0, 0.004]` |
+
+- **Upper end.** It is `2π − 2V` in every case (`0.628, 0.188, 0.063, 0.031, 0.013, 0.006`): the `j = 1` copy of the tip enters at `θ + 2V − 2π = m₀`. So `W₂ = 2π − 2V − δ_V`, and the measured `δ_V` is 0 unless (T₁) fails at that `V`.
+- **Traced rays, extreme map** (`koenigs_landing_check.landing`, 331 offsets around the predicted ray, forward iteration only, independent of the sampler):
+  - good rays at `[0.075, 0.188]` (`0.97π`), `[0.032, 0.062]` (`0.99π`) and `[0.023, 0.031]` (`0.995π`);
+  - **none** at `0.998π` or `0.999π`.
+
+  This matches Lemma E to the grid. The landings are `x* ≈ f(x_T) ~ 10⁻²⁰⁰ … 10⁻¹⁵⁷`.
+- **Caveat.** For `V ≤ 0.85π` and the K = 3 maps, the sample covers offsets only up to `m₀ + 2 … 4.8`. There the windows that end at the coverage limit are truncation artefacts (§29.4). Example: `c₂ = 10³` at `0.05π` and `0.1π` reads "holds", while traced rays show that it fails (§30.1).
+
+### 32.4 Proposition L: the limit `V → π` (HAND)
+
+Assume general position at `V = π`:
+- (G1) the tip is unique, and `κ₀` is not tangent to the line `off_π = m₀ + π` at its top point `Z*` there;
+- (G2) apart from the tip, every upward jump of `E_π` on `(m₀, m₀ + 2π]` is `< 1`, and `osc E_π < 2` on `[m₀, m₀ + 4π]`.
+
+Write (T)_π for (T₀), (T₁) and (T₂) at `V = π`, with strict inequalities and `β*` in (T₀).
+
+**Proposition L.**
+- (a) If (T)_π holds, then `(R_V)` holds for every `V ∈ (π − ε₀, π)`.
+- (b) If `β(Z*) > max(β_T, β* − 1)` (strict failure of (T₁) at `π`), then `(R_V)` fails for every `V ∈ (π − ε₀, π)`.
+
+*Proof.*
+1. **(a).** `m₀(V)` and the tip move continuously (G1), and `off_V → ∞` on both arms (Lemma A1, with β bounded on compacts). The `κ₀`-points at offsets `m₀(V) + V` and `m₀(V) + 2V` converge to those at `m₀ + π` and `m₀ + 2π`. So (T₀), (T₁) and (T₂) hold at `V` near `π`, and Proposition T applies.
+2. **(b), the window.** Let `ε = π − V`. For `θ ∈ [m₀, m₀ + 2ε)`, `b(θ) ≤ max(sup{β : off_V ≤ m₀ + 2ε}, β* − 1) → max(β_T, β* − 1)` as `ε → 0`, while `b(θ + V) ≥ β(Z*) − o(1)` by (G1). So Lemma E fails.
+3. **(b), outside the window.** For `θ ∈ [m₀ + 2ε, m₀ + 2π)`, `b(θ + 2V) ≥ E(θ − 2ε) + 1`, from the `j = 1` copy at offset `θ − 2ε ≥ m₀`. Since `b(θ) = max_{j ≤ 0}(E(θ + 2π|j|) − |j|)`, Lemma E would need an upward jump `> 1` of `E` within `2ε`, or a rise `> 2` over `2π`. (G2) excludes both. ∎
+
+So the near-`π` route works **exactly** when (T)_π holds:
+- it holds in five of the six maps (exp included);
+- it fails on the extreme map. There, traced rays find good rays at `V/π = 0.9, 0.97, 0.99, 0.995` (§28.6 and 32.3) and none at `0.998` or `0.999`. The good widths reach up to between `0.995π` and `0.998π`; the lower end is unresolved (§28.6: `V ≤ 0.3π` inconclusive).
+
+The "V close to π" target of §§30–31 is therefore withdrawn as a class statement. The conjecture stays "for some `V ∈ (0, π)`".
+
+### 32.5 Where the shape question stands
+
+- **HAND.**
+  - Lemma A1 (ends), Lemma A2 (pairing; the channel at `a` closes like `O(1/S)`), Lemma A3 (far copies, qualitative), Proposition L.
+  - The reduction of Lemma E on the window to copy 0: for `θ ∈ [m₀, m₀ + 2π − 2V)`, `(R_V)` at `θ` ⟺ `E(θ) > max(E(θ + V), E(θ + 2V))`, and `E(θ) > b`'s `j ≤ −1` terms (`≤ β* − 1`).
+- **Mechanism, as the data show it.**
+  - The competitor at offset `θ + V` is the left arm, which by A2 is the right part of `κ₀` translated by `ℓ` and lowered.
+  - So `E(θ) > E(θ + V)` is decided at bounded `|log|x||` when the top point at offset `θ` is the body, and by the `O(1/S)` defect when it lies far out on the right arm.
+  - The extreme map is the second case at the tip, and the first case just above it. That gives `δ_V > 0`.
+- **Open.**
+  - A hand proof that some `θ ∈ [m₀, m₀ + 2π − 2V)` has its top point on the body, above the lowered translate. Equivalently `W₂ > 0` for one `V`.
+  - The class-level obstruction is a pair of competing curves (body versus `ℓ`-translated arm), not one curve. A quantitative A2 (the sign and size of `dβ`) is the next ingredient.
+  - Per map, Lemma E on the sampler output is a finite check. It needs an enclosure of the far arms (A3) for offsets in `[m₀ + 2, m₀ + 2π]` on the K = 3 maps.
+
+## 33. Scans over the K-family (2026-12-14): (T)_π against y, then Lemma E below π
+
+Both scans are numerical (NUM). Nothing in this section is a proof.
+
+### 33.1 (T)_π is not implied by `y < π`
+
+`tpi_scan.py` (output in `tpi_scan.out` / `.npy`; summary from `tpi_scan_analyse.py`) covers 723 maps `f = P(eᶻ)`:
+- 400 K = 3 maps with `s ∈ [10⁻⁵, 1]`, `c₂ ∈ [1, 10¹⁰]`;
+- 120 maps from the §17 window, `s ∈ [10⁻⁶, 10^{−3.5}]`, `c₂ ∈ [10⁷, 10¹¹]`;
+- 200 random maps with K = 4…8;
+- the three reference maps of §32.
+
+The sampler settings are `tol 0.04`, `r ∈ [−45, 45]`, with a band of 0.03 against missed tangencies.
+
+| `y/π` | maps | (T)_π holds |
+|---|---|---|
+| `< 0.8` | 104 | 104 |
+| `0.8–0.9` | 152 | 152 |
+| `0.9–0.95` | 136 | 104 |
+| `0.95–0.98` | 201 | 24 |
+| `0.98–1` | 94 | 0 |
+| `≥ 1` | 30 | 0 |
+
+- Every failure is a failure of (T₁). (T₀) never fails. (T₂) is mostly untested, because the arms seldom reach `m₀ + 2π`.
+- 40 maps from the window have `y < π` (`y/π` from 0.938 to 0.998) and fail (T)_π. So the claim "(T)_π ⇒ ∃!, hence Problem 1 whenever `y < π`" is **false as a reduction**.
+- **The tip decides, not `y`.** (T)_π holds iff the tip lies at `x_T > −e^{p*}` with `p* ≈ 3.95`, i.e. `|x_T| ≲ 52`. The rule is the same in every family K = 3…8. It misclassifies 4 maps, all at the sampler's resolution in `p` (0.087). A split on `y` misclassifies 51. This is the mechanism of §32.3 (the tip far out on the right arm), now across the class. The reason for a universal `p*` is unknown.
+
+### 33.2 (R_V) for some `V < π` on every map where (T)_π fails
+
+`lemmaE_fine.py` (output in `lemmaE_fine.out` / `.npy`; summary from `lemmaE_fine_analyse.py`) checks the 332 failures plus the 3 reference maps.
+
+Sampling:
+- the §32 sampler, with `tol 0.03` and `r ∈ [−55, 55]`;
+- the arms are extended by single evaluations at `p = ±10^k`, `k ≤ 4000`, refined adaptively in `log k`;
+- Lemma E is tested on `θ ∈ [m₀, m₀ + 2π)` with 2000 points, at `V/π ∈ {0.5, 0.7, 0.8, 0.9, 0.95, 0.97, 0.99, 0.995}`.
+
+There are three readings:
+- **plain.** Sampled crossings only; this is the §32 method. It reproduces the traced rays on the extreme map: `[0.330, 0.628]` at 0.9π, `[0.075, 0.188]` at 0.97π, `[0.035, 0.060]` at 0.99π, `[0.025, 0.028]` at 0.995π.
+- **model.** `b(θ)` is a lower bound from crossings. `b(θ+V)` and `b(θ+2V)` are upper bounds that also count sample points within 0.03 of the level.
+  - Beyond the arms' reach (`cover`), copy `j = 0` is taken at the arm's tail β, plus 0.02.
+  - Levels with `j ≤ −1` are taken at `bM + j`.
+  - This relies on Lemma A3: the copies `κ₀ + (m+2)ℓ` lie at offsets `≥ m₀ + 3V > m₀ + 2π` once `V > 2π/3`. So the model reading is used only for `V ≥ 0.7π`.
+- **strict.** The bound `bM + j` is used at every level beyond `cover`. Offsets grow only like `log log log |x|`, so `cover` stays at about `m₀ + 4…6 < m₀ + 2π` even at `|p| = 10⁴⁰⁰⁰`. Strict therefore holds on 1 map out of 335 and says nothing.
+
+Results:
+
+| `V/π` | 0.7 | 0.8 | 0.9 | 0.95 | 0.97 | 0.99 | 0.995 |
+|---|---|---|---|---|---|---|---|
+| model holds | 330 | **335** | **335** | **335** | 333 | 230 | 2 |
+| plain holds | 335 | 335 | 335 | 335 | 335 | 325 | 291 |
+
+- **Every map has (R_V) at `V = 0.8π`, `0.9π` and `0.95π` under the model reading.**
+- At `0.9π` the windows have width ≥ 0.144 in `θ − m₀` (median 0.23). That is 50 times the grid step and about 5 times the band.
+- Near π the windows shrink as §32.4 predicts. The upper end of the range of good `V` lies between `0.97π` and `0.995π`.
+- The maps where (T)_π holds have (R_V) near π by Proposition L(a). So **all 723 maps of the scan have (R_V) for some `V < π`**, and `V = 0.9π` works for each of the 335 maps tested here.
+
+Caveats:
+- 29 maps have unresolved spikes on the far arms. These are sharp excursions at `|p| ≈ 10^{230…240}` on s = ½, consistent with an A3 channel passage, and refinement in `log k` cannot resolve them to `10⁻⁷`. Their windows at 0.9π (0.13–0.6) are as wide as the others, but crossings inside the spikes are not seen.
+- The model reading assumes the unsampled arm, between `cover` and the first copy, keeps its tail β. That is A3 read quantitatively, which is not proved.
+- **Superseded (§34.1).** A3's "copies at `≥ m₀ + 3V`" is wrong: the far arm carries the copy `κ₀ + 3ℓ − 2πi` at offsets `≥ m₀ + 3V − 2π`. So the model counts above count as the plain reading only, until the certificate of §34.6 is run.
+
+### 33.3 Consequences
+
+- Route 1 has to be stated with (R_V), not (T)_π: "Problem 1 holds for every map with (R_V) for some `V < π`", which is Theorem K′ plus Lemma E as they stand. The scan supports the Koenigs-ray conjecture across the K-family. On these maps it does **not** support any condition stated in terms of `y` or of the tip alone.
+- A uniform `V` looks plausible. `V = 0.9π` works for all 335 maps tested here. Whether it also works for the 390 maps where (T)_π holds was not tested at `0.9π`; Proposition L gives those only `V` near π.
+- What would make 33.2 a proof for a given map: an enclosure of the far arms (A3, quantitative) over offsets `[cover, m₀ + 2π]`, the same item as in §32.5.
+
+## 34. A3 made quantitative: an enclosure of the far arms (2026-12-14, added)
+
+Goal: replace the assumption in §33.2 ("beyond the sampled reach the arm keeps its tail β") by a theorem. The theorem should say where every unsampled point of `κ₀` lies, with an explicit error.
+
+**Class.** `f = P(eᶻ)` with `P(u) = ∫₀ᵘ ∏(1 + τ/r_i) dτ`, `r_i > 0`, and `a = inf f = P(0) = 0`. As in §28: `F₀ = (−∞, a)`, `F_m = (f^{m−1}(a), f^m(a))`, `P = {fⁿ(a)}`, `κ₀ = ζ(F₀)`.
+
+Notation:
+- `C₀ = {P(−r_i)} ∩ F₀` is the set of critical values on `F₀`; it is finite and may be empty (it is empty for `exp`).
+- For `t ∈ F₀ ∖ C₀`, the *Koebe radius* is `r₀(t) = min{a − t, dist(t, C₀), |t − q|}`.
+- `σ₁ = Σ 1/r_i` and `ν₀ = log(3/2)/σ₁`, with `ν₀ = ∞` for `exp`.
+- `ε(ρ) = 4|ℓ| ρ/(1 − ρ)²` for `0 ≤ ρ < 1`.
+- Statements about `ζ` hold modulo `2πiℤ`. This is harmless: `b(θ)` of Lemma E runs over all `2πi`-copies, so winding never matters.
+
+### 34.1 Correction to Lemma A3 of §32.2
+
+A3 said that the far right arm shadows `κ₀ + (m + 2)ℓ` with `m ≥ 1` eventually, so that the copies lie at offsets `≥ m₀ + 3V`. Both parts are wrong as stated.
+
+- **The index.** `s = Re g(g x)` may lie in `F₀`. For example, on the extreme map at `p = 10⁶`, `g(g x) = −5.36 + 1.1·10⁻⁶ i`. So the copy `κ₀ + 2ℓ` (`m = 0`) occurs, partly.
+- **The winding.** On the lifted curve the copy is `κ₀ + (m + 2)ℓ − 2πi w` with `w ≥ 0`. Measured from the lifted samples at the sampler's end (`p = 1.59·10¹⁵`):
+
+| map | `m` at the end | `Δα` | `Δβ` | copy |
+|---|---|---|---|---|
+| exp | 4 | 5.996 | −0.998 | `κ₀ + 6ℓ − 2πi` |
+| extreme | 1 | 3.001 | −1.001 | `κ₀ + 3ℓ − 2πi` |
+| `s = ½` | 1 | 3.008 | −1.002 | `κ₀ + 3ℓ − 2πi` |
+
+  The pointwise defect `|κ₀(x) − κ₀(t) − (m + 2)ℓ|` (mod `2πi`) is `3·10⁻⁷` at `p = 10⁶` and `2·10⁻¹⁶` at `p = 10¹⁵`.
+- **Consequence.** The copy `(3, −1)` sits at offsets `≥ m₀ + 3V − 2π`. At `V = 0.9π` that is `m₀ + 2.2`, inside the Lemma E range `[m₀, m₀ + 2π)`.
+  - The claim "the copies are harmless at small offsets" (§32.2) is therefore false.
+  - The premise of the §33.2 *model* reading fails with it. That reading took the tail β for copy `j = 0` beyond `cover`, but there the curve carries the copy's body, with `β` up to `β* − 1`.
+  - On the extreme map this happens to be harmless: the tail bound is `−0.223` and `β* − 1 = −0.244`. In general it is unjustified.
+  - **§33.2's "model" counts are hereby downgraded to the plain reading** until the certificate of 34.6 is run.
+
+### 34.2 Three Koebe lemmas (HAND)
+
+Koebe's theorems for a univalent map `φ` on a disk `D(z₀, r)` are used in this form:
+- (1/4) `φ(D) ⊃ D(φ(z₀), r|φ′(z₀)|/4)`;
+- (growth) `|φ(z) − φ(z₀)| ≤ r|φ′(z₀)| ρ/(1 − ρ)²` for `|z − z₀| = ρr`.
+
+**Lemma Q (boundary Koebe on `F₀`).** Let `t ∈ F₀ ∖ C₀`, `w ∈ ℍ`, and `|w − t| ≤ ρ r₀(t)` with `ρ < 1`. Then `|ζ(w) − κ₀(t)| ≤ ε(ρ)`.
+
+*Proof.*
+1. **`g` continues across `F₀`.** Let `D = D(t, r₀(t))`. Then `D ⊂ ℂ ∖ [a, ∞)` and `D` contains no critical value of `f`. So the branch `g` (from `D ∩ ℍ`) continues to a univalent map `g̃` on `D`, an inverse branch of `f`.
+2. **`g̃(D)` stays in ℍ.** Write `g̃ = log U`, where `P(U(w)) = w`. For `w ∉ [0, ∞)`, `U(w) ∉ [0, ∞)`, because `P` maps `[0, ∞)` onto `[0, ∞)`. So the branch of `log` with `Im ∈ (0, 2π)` is continuous along the continuation. Hence `g̃(D) ⊂ {0 < Im z < 2π} ⊂ ℍ`.
+3. **`g̃(D)` misses `q`.** `g̃(w) = q` would force `w = f(q) = q ∉ D`.
+4. **The map `ζ̂ = ζ∘g̃ + ℓ`.** `g̃(D)` is a simply connected subset of `ℍ ∖ {q}`, so `ζ` has a univalent branch on it. Hence `ζ̂` is univalent on `D`, with `ζ̂(D) ⊂ Λ + ℓ`.
+5. **Values of `ζ̂`.** On `D ∩ ℍ`, `ζ̂(w) = ζ(g w) + ℓ = ζ(w)`. At the real point, `ζ̂(t) = κ₀(t)`.
+6. **Distance to the boundary.** `κ₀(t) ∈ ∂Λ`, so `κ₀(t) + ℓ ∈ ∂(Λ + ℓ)`. Hence `dist(κ₀(t), ∂(Λ + ℓ)) ≤ |ℓ|`.
+7. **Conclusion.** Koebe 1/4 gives `r₀(t)|ζ̂′(t)| ≤ 4|ℓ|`. The growth theorem then gives the claim. ∎
+
+**Lemma Q′ (at a critical value).** Let `c ∈ C₀`, `ϱ_c² = min{a − c, dist(c, C₀ ∖ {c}), |c − q|}`, and `Φ(τ) = ζ̂(c + τ²)`, which is univalent on `|τ| < ϱ_c`.
+- `τ ↦ g̃(c + τ²)` unfolds the square-root branch point. It is univalent on the τ-disk, with values in `{0 < Im < 2π} ∖ {q}` as in step 2.
+- So for `t ∈ F₀`, `w ∈ ℍ` near `c`, with the matching square roots `τ_t`, `τ_w`:
+  `|ζ(w) − κ₀(t)| ≤ ε(|τ_w − τ_t| / (ϱ_c − |τ_t|))`, with `|τ_w − τ_t| ≤ min(|w − t|^{1/2}, |w − t|/|τ_t|)`.
+- Off `C₀`, Lemma Q applies with `r₀(t) ≥ dist(t, C₀)`. Together these bound the error near a corner by `≤ ε(2|w − t|^{1/2}/ϱ_c)`.
+
+**Lemma G (`g` near `(a, ∞)`).** `g` is univalent on `ℂ ∖ (−∞, a]`: it is the inverse of `f` on `B₀ ∪ ℝ ∪ B̄₀`, by reflection. So for `s > a` and `|w − s| ≤ ρ(s − a)`:
+`|g(w) − g(s)| ≤ g′(s)|w − s|/(1 − ρ)²`.
+
+**Lemma N (`g` near `a`).** For `w ∈ ℍ` with `|w − a| < ν₀/2`: `Re g(w) ≤ log(2|w − a|)` and `0 < Im g(w) ≤ π`.
+
+*Proof.*
+1. On `|U| ≤ ν₀`: `|P′(U) − 1| ≤ e^{|U|σ₁} − 1 ≤ 1/2`. So `P` is univalent there (Noshiro–Warschawski), `|P(U)| ≥ |U|/2`, and `P(D(0, ν₀)) ⊃ D(0, ν₀/2)`.
+2. The preimage of `ℍ ∩ D(0, ν₀/2)` in `D(0, ν₀)` is connected and abuts `(0, ν₀)`, so it is the `U₀`-branch. Hence `|U| ≤ 2|w − a|`.
+3. `Im g ≤ arg w ≤ π` is §16 Lemma A3. Its maximum-principle proof needs only `U₀ ⊂ ℍ_u`, which holds for the class: `U₀` is connected, contains no real point, and abuts `(0, ∞)`. ∎
+
+**Corollary A2-Q (quantitative pairing).** For `S` with `e^{−S} < min r_i` and `r₀(−S) > π`:
+`|κ₀(P(−e^{−S})) − κ₀(−S) − ℓ| ≤ ε(π/r₀(−S))`, and `r₀(−S) = S − O(1)`.
+
+*Proof.* `g(P(−e^{−S})) = −S + iπ ∈ Σ`, because `U = −e^{−S}` is the `U₀`-root. So the left side is `|ζ(−S + iπ) − κ₀(−S)|`. Apply Lemma Q with `|w − t| = π`. ∎
+
+- The constant is `4π|ℓ|`. On the extreme map at `S = 100` the bound is `0.59` against an observed `0.013`; at `S = 10⁴` it is `5.5·10⁻³` against `4.9·10⁻⁵`. It is valid but pessimistic by a factor of 50–100.
+- This replaces the hyperbolic-metric proof of §32.2 A2 by one with explicit constants.
+
+### 34.3 The shadow chain (HAND)
+
+**Proposition S.** Let `u ∈ ℍ` with `R = Re u > a` and `e₀ = Im u ≤ π`.
+- Let `s₀ = R` and `s_{k+1} = g(s_k)`. Since `f(x) > x` on ℝ, there is a unique `m ≥ 1` with `s_0, …, s_{m−1} > a` and `t = s_m ∈ F₀`. Then `R ∈ F_m`.
+- Put `e_{k+1} = g′(s_k) e_k (1 − e_k/(s_k − a))⁻²`, as long as `e_k < s_k − a`. Then `|g^k(u) − s_k| ≤ e_k` for `k ≤ m`, by induction on Lemma G.
+
+There are three ways to locate `ζ(u)`:
+- **(chain)** If `t ∉ C₀` and `ρ = e_m/r₀(t) < 1`, then `ζ(u) ∈ κ₀(t) + mℓ + D(0, ε(ρ))`. This is Lemma Q at `w = g^m(u)`, using `ζ(u) = ζ(g^m u) + mℓ`.
+- **(end of a copy)** Suppose `δ := (a − t) + e_m < ν₀/2`. Let `w′ = g^{m+1}(u)` and `t′ = Re w′`. By Lemma N, `t′ ≤ log 2δ` and `|w′ − t′| ≤ π`. If `r₀(t′) > π`, then
+  `ζ(u) ∈ κ₀(t′) + (m + 1)ℓ + D(0, ε(π/r₀(t′)))`, with `t′ ≤ log 2δ`.
+- **(start of a copy)** Suppose `δ := (s_{m−1} − a) + e_{m−1} < ν₀/2`. Then the same statement holds with `g^m(u)`, index `m`, and `t′ ≤ log 2δ`.
+
+In words, `ζ(u)` is close to a point of the copy `κ₀ + mℓ`. In the passage regimes that point lies far out on the copy's right arm (`t′ ≪ 0`). The passage between two copies is the channel cross-cut of A2-Q, and its length is `O(1/|log δ|)`.
+
+**Real-variable facts used below (HAND).**
+- **(F1) `f′ ≥ f` on ℝ.** `f′(y) = U P′(U) ≥ P(U)` with `U = e^y`, because `P′` is non-decreasing on `[0, ∞)`.
+- **(F2) `f` is increasing and convex.** Hence every `f^k` is increasing and convex, and `(f^k)′` is increasing.
+- **(F3)** `(g^m)′(R) = 1/(f^m)′(t)`, and `(f^m)′(t) ≥ f′(t) · f′(f^{m−1}t) ≥ f′(t) R` for `m ≥ 2`, using (F1) at `f^{m−1}t = g(R)`. For `m = 1`, `(f)′(t) ≥ R` directly.
+- **(F4)** Hence `e_m ≤ π e^{3Σ_k ρ_k}/(f′(t) R)`, where `ρ_k = e_k/(s_k − a)` and `(1 − ρ)⁻² ≤ e^{3ρ}` for `ρ ≤ 1/3`.
+- **(F5) Monotonicity inside a copy.** On `F_m`, `t(R) = g^m(R)` increases with `R`. So `(g^m)′(R)` decreases, and every `ρ_k` decreases because `s_k − a` increases. The chain bound is therefore largest at the start of the copy, apart from the factor `1/r₀(t)`.
+
+### 34.4 Theorem A3-Q (uniform enclosure of a far half-strip; HAND)
+
+Let `R₁ > a`, with `R₁ ∈ F_{m₁}`, and let `t₁ = g^{m₁}(R₁)`. Put `H(R₁) = {u ∈ ℍ : Re u ≥ R₁, Im u ≤ π}`. Then every `u ∈ H(R₁)` satisfies
+
+  `ζ(u) ∈ (κ₀([t₁, a)) + m₁ℓ) ∪ ⋃_{n > m₁} (κ₀ + nℓ)` + `2πiℤ` + `D(0, η)`,
+
+with `η = max(η_A, η_B, η_C)`. The three terms are:
+- **(A) chain on the rest of the first copy.** `η_A = ε(ρ_A)` with `ρ_A = π e^{3Σρ_k(R₁)} / (f′(t₁) R₁ · δ_A)`. Here `δ_A > 0` is free, and `t ∈ [t₁, a − δ_A]` is kept at distance `≥ δ_A` from `C₀`.
+- **(B) every passage after `R₁`.** `η_B = ε(π/(log(1/(2δ_B)) − c₀))`, where `δ_B = δ_A + π/(f′(a − δ_A) · f^{m₁}(a − δ_A))` and `c₀` absorbs `max|C₀|` and `|q|`.
+  - The first passage is at the next point of `P` after `R₁`, namely `f^{m₁}(a)`, and it dominates: later ones are sharper, since `log f^{n}(a)` grows tower-fast.
+  - To leading order, `η_B ≈ 8π|ℓ|/log f^{m₁}(a)` when `δ_A` is chosen `≈ (f^{m₁}(a))^{−1/2}`.
+- **(C) corners.** `η_C = ε(2 e_max^{1/2}/min ϱ_c)`, from Lemma Q′, where `e_max` is the largest chain error in a `C₀`-neighbourhood.
+
+*Proof.* Fix `u ∈ H(R₁)` with `R = Re u ∈ F_m`, `m ≥ m₁`.
+1. **The first copy (`m = m₁`).** `t(R) ≥ t₁` by (F5).
+   - For `t ≤ a − δ_A` away from `C₀`: (chain) applies, and `ρ ≤ ρ_A` by (F4) and (F5).
+   - Near `C₀`: Lemma Q′ applies.
+   - For `t > a − δ_A`: (end of a copy) applies. `e_m ≤ π/(f′(t) R)` by (F4), with `t ≥ a − δ_A` and `R = f^{m₁}(t) ≥ f^{m₁}(a − δ_A)`. So `δ ≤ δ_B`, and the point lies near `κ₀(t′) + (m₁ + 1)ℓ`, a point of the next copy.
+2. **Later copies (`m > m₁`).** `R ≥ f^{m−1}(a) ≥ f^{m₁}(a)`. Split at `t_c` with `f′(t_c) = R^{−1/2}`.
+   - For `t ≥ t_c`: chain, with `ρ ≤ π R^{−1/2}/r₀(t)`.
+   - For `t < t_c`: (start of a copy), with `δ ≤ f(t) + e ≤ f′(t) + π/R ≤ 2R^{−1/2}` by (F1).
+   - Both bounds are `≤ η_B`, since `R ≥ f^{m₁}(a)`.
+3. **The disk around the passage.** In every passage the comparison point `κ₀(t′)` lies on the copy, so the enclosure is again a disk around a copy point. ∎
+
+**Corollary (both far arms).** Let the sample cover `x = −e^p` for `|p| ≤ p₁`. Then:
+- **Right arm.** For `p > p₁`, `κ₀(x) = ℓ + ζ(u)` with `u = g(x) ∈ H(R_r)`, where `R_r = log P⁻¹(e^{p₁})`. The bound uses `S ≤ |P(U)| ≤ P(|U|)`, valid because `P` has positive coefficients, together with `Im g ≤ π`.
+  The unsampled right arm therefore lies within `η` of the copies `n ≥ m₁ + 1`, the first one restricted to `t ≥ t₁`.
+- **Left arm.** For `p < −p₁`, A2-Q gives `κ₀(x) = κ₀(−S′) + ℓ ± ε(π/r₀(−S′))`, with `S′ = −log|U₁| ≥ |p| − log 2` by Lemma N. So the unsampled left arm is the right arm beyond `p ≈ log p₁`, translated by `ℓ`:
+  - the stretch `[log p₁ − 1, p₁]` of the right arm is sampled, and its translate is finger family `n = 1` restricted to that stretch;
+  - beyond `p₁` the right arm is enclosed as above, so its translate lies in the copies `n ≥ m₁ + 2`.
+
+**Size of η at the sampler's end** (`p₁ = 1.59·10¹⁵`; estimates from the quantities in 34.1, to be certified in 34.6):
+- **exp.** `m₁ = 5` and the next point of `P` is `e^{3.8·10⁶}`, so `η_B ≈ 8π·1.37/3.8·10⁶ ≈ 9·10⁻⁶`. `η_A ≈ 10⁻¹⁵`.
+- **extreme.** `m₁ = 2` and the next point of `P` is `f²(a)`, with `log ≈ 9·10¹²`, so `η_B ≈ 10⁻¹¹`. `η_A ≈ 10⁻¹⁶`. This matches the measured `2·10⁻¹⁶` at the end.
+- **General map.** `η_B` is small exactly when the next point of `P` after `R₁` is not close to `R₁` on a logarithmic scale. If it is close, push `p₁` through that passage, as the extension to `|p| = 10⁴⁰⁰⁰` does. After that the next point of `P` is at least `e^{R₁}`.
+
+### 34.5 What this replaces, and what it does not
+
+- **Replaced.** The tail-β assumption of §33.2. No assumption about the unsampled arms remains: they are enclosed, to within `η`, by translated copies of `κ₀`. Only the first copy is partial (`t ≥ t₁`), and the left arm is the `ℓ`-translate of the right arm.
+- **Consequence for Lemma E.** `b` satisfies the closed inequality
+
+  `b(L) ≤ max{ b_S(L), b_{RA[log p₁−1, p₁]}(L − V), b_{κ₀[t ≥ t₁]}(L − (m₁+1)V), sup_{n ≥ m₁+2} b(L − nV) } + (band η)`,
+
+  where `b_S` is `b` of the sampled curve and `b_X` is `b` of the part `X`.
+  - Its least solution `B̄` is a computable upper bound for `b`.
+  - The recursion terminates: `b(L − 2π) = b(L) − 1`, and each step shifts by `nV ≥ 2V`, so `β` drops by about `nV/2π` per step.
+- **Not replaced.**
+  - The sampled part is still evaluated in floating point (34 digits). It is not interval arithmetic.
+  - Crossings of the sampled curve are found up to the sampler's step, with the 0.03 band. A rigorous version needs a Lipschitz bound for `κ₀` in `p` on the sampled range, which Lemma Q also provides (`|ζ′| ≤ 4|ℓ|/r`).
+- **The `n = 1` term is the A2 competitor of §32.** If `B0(θ)` is attained on the far right arm (`p ≥ log p₁`), the certificate needs the bank-order sign `dβ < 0`, which is open as a quantitative statement. On every window found so far, `B0` is attained on the body.
+
+### 34.6 Next step
+
+1. Implement `B̄`: value iteration on a θ-grid, with the copy structure read off the sample: `m₁` and `t₁` from the right arm's end, and `p₁`.
+2. Re-run Lemma E with `B0` taken from sampled crossings and `B1`, `B2` taken from `B̄`.
+3. Do this first on the three reference maps, to settle whether the §33.2 counts survive under a proved enclosure.
