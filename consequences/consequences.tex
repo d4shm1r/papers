@@ -1,0 +1,389 @@
+% ============================================================================
+%  consequences.tex  —  What follows if the theory of fractional iteration is complete (2026-12-21)
+%  Each open problem of remaining/remaining.tex is turned into a hypothesis H0-H10 (its expected resolution);
+%  for each, the consequences are listed with a grade: proved here, derived from cited theorems, or expected.
+%  Sources: remaining/remaining.tex, book/sources/ocac-paper/paper/open-problems-formal.tex, plan/REGISTER.md,
+%  plan/LITERATURE-2026-10.md sections 2, 15-20, papers hexp, intuitive, g22, existence, twoends.
+%  Build:  ../build.sh consequences
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\Rae}{\mathbb{R}_{\mathrm{an},\exp}}
+\newcommand{\gr}[1]{{\small\sffamily\bfseries[#1]}}
+\newcommand{\GP}{\gr{proved here}}
+\newcommand{\GD}{\gr{derived}}
+\newcommand{\GE}{\gr{expected}}
+
+\title{\bfseries Consequences\\[4pt]
+       \large\normalfont\itshape what follows if the theory of fractional iteration is complete}
+\author{}
+\date{21 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The theory of fractional iteration that this series develops has one central theorem and ten open problems. This paper
+asks what would follow if all of them were resolved as expected. Each problem is turned into a hypothesis, stated as its
+expected resolution, with its present status. For each hypothesis we list what it implies: inside the theory (canonical
+flows, generators, complex time, growth, the hyperoperation ladder, analytic structure) and outside it (o-minimality and
+Hardy fields, the embedding problem in dynamics, renormalisation flows in physics, computation and complexity). Each
+consequence is graded: proved here from the hypothesis, derived by a short argument from cited theorems, or expected.
+Several consequences hold already. Two are new here: Kneser's fractional iterates form a strictly ordered real family in
+which every member of time $0<s<1$ is unbounded by any polynomial yet below $e^x$; and, by a theorem of Marker and Miller,
+no half-exponential at all is definable in $\Rae$. We also list what does \emph{not} follow, since some expected
+consequences are false or independent of the choice.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================================
+\section{How to read this paper}\label{sec:read}
+
+\paragraph{Hypotheses.} The open problems are those of the one-page list \texttt{remaining/\allowbreak remaining.tex},
+explained in the plain-terms list \texttt{open-problems-formal.tex}, with the same numbering. Each becomes a hypothesis $\mathrm{H}_i$: the resolution the record expects.
+$\mathrm{H}_0$ is the central theorem, which is complete except for readings. $\mathrm{M}$ is an outside result we use. Table~\ref{tab:hyp}
+gives the status of each.
+
+\paragraph{Grades.} Every consequence carries one of three marks.
+\begin{itemize}[nosep]
+\item \GP: a complete proof is given here, from the named hypotheses.
+\item \GD: a short argument from the hypotheses and theorems in the literature, which are cited.
+\item \GE: what the record expects, with the evidence; not a theorem even given the hypotheses.
+\end{itemize}
+
+\paragraph{Notation.} $\Exp=\exp$. $A\colon\R\to(-2,\infty)$ is Kneser's real Abel function of $\exp$~\cite{kneser1950}: real-analytic,
+$A'>0$, $A(e^x)=A(x)+1$, normalised by $A(1)=0$. Its inverse is tetration, $\tet=A^{-1}\colon(-2,\infty)\to\R$, which extends
+holomorphically to $\C\setminus(-\infty,-2]$. $L=0.3181\ldots+1.3372\ldots i$ is the fixed point of $\exp$ in the upper half-plane.
+
+\begin{table}[ht]\centering\small
+\caption{The hypotheses and where they stand (21 December 2026).}\label{tab:hyp}
+\begin{tabular}{@{}p{0.8cm}p{6.3cm}p{6.7cm}@{}}
+\toprule
+& expected resolution & status \\ \midrule
+$\mathrm{H}_0$ & Kneser's chart for $\exp$ and for $b^x$, $b>e^{1/e}$, exists, is unique, and is the only rule of its kind & two clauses machine-checked; one hand proof unread~\cite{selectionreport} \\
+$\mathrm{H}_1$ & every map of the class $\Kcl$ (below) has exactly one Kneser chart & proved for $b^x$ and $e^z+\varepsilon e^{2z}$; reduced to one landing statement for real-rooted three- and more-term maps \\
+$\mathrm{H}_2$ & below $e^{1/e}$ there is no canonical choice across the two real fixed points; tetration is not analytic in the base at $e^{1/e}$ & no $C^1$ half-iterate is natural at both ends (proved~\cite{twoends}); crossing open \\
+$\mathrm{H}_3$ & the complex-fixed-point pentation exists, and a principle chooses one pentation & existence open \\
+$\mathrm{H}_4$ & a uniqueness principle in the rank selects one operation at each real rank & existence proved~\cite{existence2026}; no candidate principle \\
+$\mathrm{H}_5$ & the set $T$ of times $t$ for which $\Flow_t$ has a Kneser chart is determined & $(0,2]\subset T$; $(4.45,5.03)$ and $(8.32,\infty)$ disjoint from $T$ \\
+$\mathrm{H}_6$ & the singularities of $\kappa$ are mapped on all sheets & known along vertical lines \\
+$\mathrm{H}_7$ & the matrix slog converges to Kneser's & proved by hand, unread~\cite{intuitive2026} \\
+$\mathrm{H}_8$ & the critical bases are computed, and tend to $2$ & needs $\mathrm{H}_3$, $\mathrm{H}_4$ \\
+$\mathrm{H}_9$ & Kneser half-iterates of the Taylor polynomials of $e^x$ converge to $\kappa$ & numerical only \\
+$\mathrm{H}_{10}$ & (a) maps with no fixed point have a natural iterate when they have a parabolic end; (b) $\kappa$ is resurgent & (a) classical where an end exists; (b) no candidate series \\
+$\mathrm{M}$ & $(\Rae,\tet)$ is o-minimal & claimed with Lean proofs~\cite{gerko2026,ckp2026}; not refereed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{The central theorem and its direct consequences}\label{sec:core}
+
+\begin{definition}[Kneser's flow]
+For real $t$ put $\Flow_t(x)=\tet\bigl(A(x)+t\bigr)$, defined for all $x\in\R$ when $t\ge0$ and for $x>\tet(-2-t)$ when $t<0$.
+Write $\kappa=\Flow_{1/2}$ for the half-exponential and $\Gen=1/A'$ for the generator.
+\end{definition}
+
+Under $\mathrm{H}_0$, $\Flow$ is not one choice among many: it is the unique family of fractional iterates of $\exp$
+given by a chart with Kneser's end property, and the only rule of its kind. Everything in this section is therefore a
+property of \emph{the} fractional iteration of $\exp$.
+
+\begin{proposition}[flow]\label{prop:flow}
+\GP\ Assume $\mathrm{H}_0$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\Flow_0=\id$, $\Flow_1=\exp$, $\Flow_{-1}=\log$ on $(0,\infty)$, and $\Flow_s\circ\Flow_t=\Flow_{s+t}$ wherever both sides are defined.
+\item $(t,x)\mapsto\Flow_t(x)$ is real-analytic, strictly increasing in $x$ and in $t$, and $\Flow_t(x)>x$ for $t>0$.
+\item $\partial_t\Flow_t(x)=\Gen(\Flow_t(x))$, so $\exp$ is the time-one map of the real-analytic vector field $\Gen>0$, and
+      $\Gen(e^x)=e^x\Gen(x)$ (Julia's equation).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) $A(\Flow_t(x))=A(x)+t$, and $A\circ\exp=A+1$ gives $\Flow_1=\exp$. (ii) $A$ is real-analytic with $A'>0$, so $\tet$ is
+real-analytic and increasing; $t\mapsto A(x)+t$ increases. (iii) Differentiate $A(\Flow_t(x))=A(x)+t$ in $t$; differentiate
+$A(e^x)=A(x)+1$ in $x$.
+\end{proof}
+
+\begin{proposition}[complex time]\label{prop:ctime}
+\GP\ Assume $\mathrm{H}_0$. For fixed real $x$, $t\mapsto\Flow_t(x)$ extends holomorphically to $\{t\in\C: A(x)+t\notin(-\infty,-2]\}$,
+and the group law $\Flow_s\circ\Flow_t=\Flow_{s+t}$ holds for complex $s,t$ wherever the right-hand side is defined by
+continuation from real values.
+\end{proposition}
+\begin{proof}
+$\tet$ is holomorphic on $\C\setminus(-\infty,-2]$, and $\Flow_t(x)=\tet(A(x)+t)$. The group law is an identity between holomorphic
+functions that holds for real $s,t$.
+\end{proof}
+
+\begin{proposition}[growth, without extra hypotheses]\label{prop:growth}
+\GP\ Assume $\mathrm{H}_0$ and let $0<s<1$. Then $\Flow_s(x)<e^x$ for all $x$, and $\Flow_s$ is not bounded by any polynomial:
+for every $k$ there are arbitrarily large $x$ with $\Flow_s(x)>x^k$.
+\end{proposition}
+\begin{proof}
+The upper bound is the monotonicity in $t$. Suppose $\Flow_s(x)\le x^k$ for all $x\ge X$, with $k\ge1$ and $X\ge1$. Since
+$\Flow_s(x)>x$, the iterates stay in $[X,\infty)$, so $\Flow_{ns}(x)=\Flow_s^{\circ n}(x)\le x^{k^n}$ for $x\ge X$. Take $n$ with $ns\ge1$:
+then $e^x=\Flow_1(x)\le\Flow_{ns}(x)\le x^{k^n}$ for all $x\ge X$, which is false.
+\end{proof}
+
+Under $\mathrm{M}$ the conclusion becomes ``eventually exceeds every polynomial'' (Corollary~\ref{cor:hardy}).
+
+\begin{proposition}[established properties of $\kappa$]\label{prop:kappa}
+\GD\ Assume $\mathrm{H}_0$. The canonical half-exponential satisfies:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $0<(\log\kappa')'<1$ on $\R$, so $\kappa$ is convex, and $\kappa'$ is log-concave (certified~\cite{hexp}; an earlier
+      certificate of convexity is due to~\cite{tetrationgraph2026});
+\item its Taylor series at $0$ has radius $|L|$, and the coefficients satisfy
+      $\varphi_n\sim2\Re\bigl(C\,L^{-n}n^{-\alpha}\bigr)$ with $\alpha=2+2\pi i/L$ and an explicit $C$~\cite{hexp};
+\item $\kappa(0)=0.498563287941\pm1.4\cdot10^{-11}$ (certified~\cite{hexp}).
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[new constants]
+Under $\mathrm{H}_0$, numbers such as $\kappa(0)$, $\kappa(1)=e^{\kappa(0)}$, and $A'(0)=0.9159460564995\ldots$ are canonical constants of analysis, not artefacts of a construction. Questions such as their irrationality or
+transcendence become meaningful. Nothing is known about them; Unal records that, under Schanuel's conjecture, certain
+exponents attached to $L$ are transcendental~\cite{unal2026}.
+\end{remark}
+
+% ============================================================================
+\section{Model theory and orders of infinity}\label{sec:omin}
+
+Hardy~\cite{hardy1910} built his ``orders of infinity'' from the exp-log functions. A half-exponential does not belong to them.
+The model theory of the real exponential field makes this precise, and the recent o-minimality results place Kneser's flow
+exactly where Hardy's scale has a gap.
+
+\begin{proposition}[no definable half-exponential]\label{prop:nodef}
+\GD\ No function $g$ with $g\circ g=\exp$ on a neighbourhood of $+\infty$ is definable in $\Rae$. In particular no
+half-exponential is an exp-log function, or a composition of $\exp$, $\log$, field operations and restricted analytic functions.
+\end{proposition}
+\begin{proof}
+$\Rae$ is levelled~\cite[Theorem]{markermiller1997}: every definable, ultimately strictly increasing, unbounded unary function
+has an integer level, and levels add under composition~\cite[Proposition~(5)]{markermiller1997}. Since $\exp$ has level $1$, a
+definable $g$ with $g\circ g=\exp$ would have level $\tfrac12$. Marker and Miller make this remark themselves for the
+half-iterates of Boshernitzan~\cite{boshernitzan1986}.
+\end{proof}
+
+This is unconditional. It shows that the canonical half-exponential, if it lies in any tame structure, lies in a strictly larger one.
+
+\begin{proposition}[definability of the flow]\label{prop:defflow}
+\GD\ Assume $\mathrm{H}_0$ and $\mathrm{M}$. Then $A$, $\tet$ (on $(-2,\infty)$), $\kappa$, and the whole family $(t,x)\mapsto\Flow_t(x)$
+are definable in the o-minimal structure $(\Rae,\tet)$.
+\end{proposition}
+\begin{proof}
+$A$ is the compositional inverse of $\tet$, hence definable. $\Flow_t(x)=\tet(A(x)+t)$ is then definable with $t$ as a variable.
+\end{proof}
+
+\begin{corollary}[Hardy field and comparability]\label{cor:hardy}
+\GD\ Assume $\mathrm{H}_0$ and $\mathrm{M}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item The germs at $+\infty$ of all $\Flow_t$, of $A$, and of every function definable from them lie in one Hardy field. Any two such
+      germs are eventually comparable.
+\item For $0<s<1$, $\Flow_s$ eventually exceeds every polynomial and stays below $e^x$.
+\item For $0<s<t$ and every polynomial $p$, eventually $\Flow_s(p(x))<\Flow_t(x)$. So the times are strictly separated in growth.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(i) Germs of unary functions definable in an o-minimal expansion of the real field form a Hardy field (standard; see~\cite{miller1994}).
+(ii) By eventual comparability with $x^k$ and Proposition~\ref{prop:growth}. (iii) $\Flow_t=\Flow_s\circ\Flow_{t-s}$. If
+$t-s\ge1$ then $\Flow_{t-s}\ge\exp$; otherwise (ii) applies. Either way $\Flow_{t-s}(x)>p(x)$ eventually, and $\Flow_s$ is increasing.
+\end{proof}
+
+\begin{corollary}[not levelled, not exponentially bounded]\label{cor:levels}
+\GD\ Assume $\mathrm{M}$. The structure $(\Rae,\tet)$ is o-minimal but neither levelled nor exponentially bounded. It thus
+realises the expansion that Marker and Miller called ``plausible''~\cite[p.~245]{markermiller1997}, with the canonical half-exponential.
+\end{corollary}
+\begin{proof}
+$\kappa$ is definable (Proposition~\ref{prop:defflow}) and has no level (Proposition~\ref{prop:nodef}). $\tet$ eventually exceeds
+every iterate of $\exp$: fix $n$; since $\tet(y)>y+n$ for large $y$, $\tet(x)=\exp^{\circ n}(\tet(x-n))>\exp^{\circ n}(x)$ for large $x$.
+\end{proof}
+
+\begin{remark}[o-minimality does not select]
+Gerko's theorem holds for every real-analytic solution $T$ of $T(x+1)=e^{T(x)}$, $T(0)=1$, with $T'>0$ on $[0,1]$, not only
+for Kneser's~\cite{gerko2026}. So all consequences of this section hold for every such solution. Tameness at $+\infty$ cannot
+replace $\mathrm{H}_0$. This agrees with the record's earlier finding that no condition at $+\infty$ selects~\cite{padgett2022,hilberdink2023}.
+\end{remark}
+
+% ============================================================================
+\section{Dynamics: the class of exponential-like maps}\label{sec:dyn}
+
+$\Kcl$ is the class of the Selection Theorem's sequel~\cite{compendium,selectionreport}: real entire maps $f$, not affine,
+with $f'>0$ and $f(x)>x$ on $\R$, having an inverse branch $g$ that maps the upper half-plane $\mathbb H$ into itself and is
+continuous at the real values. Its Denjoy--Wolff point $q\in\mathbb H$ plays the part of $L$. It contains $\exp$, $b^x$ for
+$b>e^{1/e}$, and $e^z+\varepsilon e^{2z}$. $\mathrm{H}_1$ says that every $f\in\Kcl$ has exactly one Kneser chart $A_f$,
+with flow $\Flow_t[f]$ and generator $\Gen_f=1/A_f'$.
+
+\begin{proposition}[canonical embedding in a flow]\label{prop:embed}
+\GP\ Assume $\mathrm{H}_1$. Every $f\in\Kcl$ is the time-one map of a canonical real-analytic flow on $\R$, generated by the
+positive real-analytic vector field $\Gen_f$, which satisfies $\Gen_f(f(x))=f'(x)\Gen_f(x)$.
+\end{proposition}
+\begin{proof}
+As Proposition~\ref{prop:flow}, with $A_f$ in place of $A$.
+\end{proof}
+
+\begin{remark}[real, not complex]
+The flow is real. For $\exp$ there is no continuous semigroup of holomorphic self-maps of $\mathbb H$ commuting with the inverse
+branch $\Log$ (record, \texttt{LITERATURE-2026-10.md} \S15.2, numerical, using the centraliser theory
+of Contreras, D\'iaz-Madrigal and Gumenyuk). So $\mathrm{H}_1$ answers the embedding problem in the real-analytic category and
+says nothing about it in $\mathrm{Hol}(\mathbb H)$.
+\end{remark}
+
+\begin{proposition}[naturality under affine conjugacy]\label{prop:natural}
+\GP\ Assume $\mathrm{H}_1$. Let $h(x)=ax+b$ with $a>0$, and $f\in\Kcl$. Then $f_h=h\circ f\circ h^{-1}\in\Kcl$, and
+$A_{f_h}=A_f\circ h^{-1}$, so $\Flow_t[f_h]=h\circ\Flow_t[f]\circ h^{-1}$ for every $t$.
+\end{proposition}
+\begin{proof}
+$f_h$ is real entire with $f_h'>0$, and $f_h(x)>x$ because $h$ is increasing. Its inverse branch is $h\circ g\circ h^{-1}$, which maps
+$\mathbb H$ into $\mathbb H$ since $h$ does, with Denjoy--Wolff point $h(q)$. The chart $A_f\circ h^{-1}$ satisfies the Abel equation
+of $f_h$ and the end condition at $h(q)$, which is affine-invariant. By uniqueness in $\mathrm{H}_1$ it is $A_{f_h}$.
+\end{proof}
+
+\begin{remark}[the flow leaves the class]
+For $t\notin\Z$, $\Flow_t$ is not entire: $\kappa$ has singularities ($\mathrm{H}_6$). So $\Flow_t\notin\Kcl$, and $\mathrm{H}_5$
+is not an instance of $\mathrm{H}_1$. This is consistent with $\mathrm{H}_5$'s known answer: $\Flow_t$ has no Kneser chart for
+$4.45<t<5.03$ and for $t>8.32$. The selection rule is not closed under its own flow, and it cannot be.
+\end{remark}
+
+\begin{remark}[renormalisation flows]\label{rem:rg}
+\GE\ Curtright and Zachos turn discrete step-scaling maps of quantum field theory into continuous renormalisation flows by
+Schr\"oder's equation, and note that the continuous interpolation is not unique~\cite{curtrightzachos2011}. At a real fixed point
+the Schr\"oder (Koenigs) choice is locally canonical. For a monotone step map with no real fixed point that lies in $\Kcl$,
+$\mathrm{H}_1$ would supply a canonical interpolating flow and hence a canonical $\beta$-function, $\beta=\Gen_f$. Whether physically
+relevant step maps lie in $\Kcl$ is not known to us.
+\end{remark}
+
+\begin{proposition}[Taylor polynomials]\label{prop:taylor}
+\GE\ Under $\mathrm{H}_1$, every Taylor polynomial $T_n$ of $e^x$ that lies in $\Kcl$ has a unique Kneser half-iterate $\kappa_n$.
+Under $\mathrm{H}_9$, $\kappa_n\to\kappa$, so $\kappa$ is a limit of half-iterates of polynomials. Numerically the half-iterates
+built at the complex end converge, and those built at a real end or by B\"ottcher coordinates do not (\texttt{papers/fn}).
+\end{proposition}
+
+% ============================================================================
+\section{Bases below $e^{1/e}$}\label{sec:below}
+
+\begin{proposition}[what $\mathrm{H}_2$ implies]\label{prop:below}
+Assume $\mathrm{H}_0$ and $\mathrm{H}_2$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \GE\ Kneser's tetration $\tet_b$ is $C^\infty$ but not real-analytic in the base at $b=e^{1/e}$, answering in the negative the
+      question of Trappmann and Kouznetsov~\cite{trappmannkouznetsov2012}.
+\item \GD\ No rule assigns to every $b>1$ a fractional iteration of $b^x$ that is real-analytic in $b$ across $e^{1/e}$. Canonical
+      iteration is regional: one rule above $e^{1/e}$, and below it one rule per real fixed point, with no preferred one.
+      The part ``no preferred one'' is already a theorem for $C^1$ rules~\cite{twoends}.
+\item \GE\ Below $e^{1/e}$ the limit of Kneser's chart is the ``welding'' of the two regular iterations. This prediction matches
+      published values over 23 orders of magnitude.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}
+The base-change phase $\slog_b\circ\tet_d-\id$ between two bases above $e^{1/e}$ is claimed to be real-analytic nowhere, though
+Gevrey of every order $s>1$~\cite{tetrationgraph2026}. With (i), this says that the base is an analytic parameter only within the
+Kneser region and only for each base separately.
+\end{remark}
+
+% ============================================================================
+\section{The hyperoperation ladder}\label{sec:ladder}
+
+\begin{proposition}[a canonical real-rank ladder]\label{prop:ladder}
+\GD\ Assume $\mathrm{H}_0$, $\mathrm{H}_3$ and $\mathrm{H}_4$. For each base $a$ there is one operation $H_s(a,\cdot)$ at every real
+rank $s\ge1$, with $H_{n}$ the classical rungs, the recursion $H_s(a,x+1)=H_{s-1}(a,H_s(a,x))$, and the pivot $H_s(a,1)=a$.
+Its values, such as the half-rank value $H_{7/2}(2)$ or $G(x)=H_x(2,2)$, are canonical numbers.
+\end{proposition}
+\begin{proof}
+Existence of such ladders is proved, $C^\infty$ in the rank for every $a\ge2$~\cite{existence2026}. $\mathrm{H}_4$ makes the choice
+unique, and $\mathrm{H}_3$ fixes the rung on which it is built.
+\end{proof}
+
+\begin{remark}[which values change]
+The values depend on the principle in $\mathrm{H}_4$. If it selects the Bennett ladder conjugated by Kneser's flow, then the
+results of~\cite{g22} become theorems about \emph{the} ladder: $G$ takes the value $4$ only at $x=1,2$, has a unique minimum
+$1.5580$ and maximum $4.5318$, and exactly two inflections (certified). Under any ladder satisfying the axioms T1--T4 of \texttt{papers/neq4} there is a non-integer $p$ with $H_p(2,2)\ne4$; this needs no selection.
+\end{remark}
+
+\begin{proposition}[critical bases]\label{prop:crit}
+\GE\ Under $\mathrm{H}_3$ and $\mathrm{H}_4$ the critical base $b_n$ of each rung is defined, and $\mathrm{H}_8$ becomes a computation.
+The expected limit is $b_n\to2$: at base $2$ every rung passes through $(1,2)$ and $(2,4)$.
+\end{proposition}
+
+\begin{remark}[growth between polynomial and exponential]
+\GE\ Hilberdink asks whether the growth classes between polynomial and exponential form a continuum, and builds a tower of Abel
+functions whose continuous-rank version he states as open~\cite{hilberdink2026}. Under $\mathrm{H}_4$ the rank axis read at
+$+\infty$ gives a canonical candidate family. Corollary~\ref{cor:hardy}(iii) already gives a canonical continuum \emph{above}
+polynomial growth, $\{\Flow_s:0<s<1\}$, strictly separated under $\mathrm{M}$.
+\end{remark}
+
+% ============================================================================
+\section{Analytic structure of the half-exponential}\label{sec:analytic}
+
+\begin{proposition}[what $\mathrm{H}_6$ and $\mathrm{H}_{10}$ give]\label{prop:analytic}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \GD\ Under $\mathrm{H}_6$ the radius of convergence $\rho(x)$ of $\kappa$'s Taylor series at each real $x$ is determined. By
+      Darboux's method, as at $x=0$~\cite{hexp}, so are the asymptotics of the Taylor coefficients at every real point.
+\item \GE\ Under $\mathrm{H}_{10}$(b), $\kappa$ would be the Borel sum of a resurgent series. Its Stokes constants would be canonical
+      invariants, and the near-parabolic picture of $\mathrm{H}_2$ (the horn map as the obstruction to a flow) would have an exact
+      counterpart at $L$. For $z+e^z$ the analogous statement is known (\'Ecalle~\cite{ecalle1981}; Dudko and
+      Sauzin~\cite{dudkosauzin2014}).
+\end{enumerate}
+\end{proposition}
+
+% ============================================================================
+\section{Computation}\label{sec:comp}
+
+\begin{proposition}[finite methods]\label{prop:finite}
+\GD\ Assume $\mathrm{H}_7$. Kneser's super-logarithm is the limit, coefficient by coefficient and locally uniformly near $[0,1]$,
+of the solutions of the explicit rational linear systems $\sum_k s_k(k^n/n!-[k=n])=[n=0]$~\cite{intuitive2026}. Independently,
+$1/A'$ is the limit of Paulsen's finite Julia systems~\cite{paulsen2016,unal2026}. So two unrelated finite methods compute the
+same canonical object, and every Taylor coefficient of $A$ is a limit of explicit rational numbers. Neither proof gives a rate.
+\end{proposition}
+
+\begin{remark}[complexity theory]
+Half-exponential functions mark a barrier in circuit complexity: the best lower bounds of Miltersen, Vinodchandran and Watanabe
+for the exponential hierarchy were half-exponential~\cite{miltersen1999}. The barrier concerns every function $f$ with
+$f(f(n))\le2^n$, not a particular one, and was overcome in 2023 by other means~\cite{chr2023}. A canonical half-exponential changes
+nothing there.
+\end{remark}
+
+% ============================================================================
+\section{What does not follow}\label{sec:not}
+
+\begin{itemize}
+\item \textbf{No closed form.} No half-exponential is an exp-log function (Proposition~\ref{prop:nodef}). The canonical $\kappa$ is new
+      in Hardy's scale and stays outside its elementary part.
+\item \textbf{No selection from tameness.} o-minimality, Hardy fields and growth at $+\infty$ hold for every analytic solution
+      (Section~\ref{sec:omin}). The selection is complex-analytic or nothing.
+\item \textbf{No global rule in the base.} Under $\mathrm{H}_2$ canonical iteration is regional (Proposition~\ref{prop:below}).
+\item \textbf{No canonical rank without a new principle.} Existence of real-rank ladders is proved and proves nothing about
+      uniqueness (Section~\ref{sec:ladder}).
+\item \textbf{No closure under the flow.} The rule does not apply to its own iterates at all times (Section~\ref{sec:dyn}).
+\item \textbf{No effect on complexity bounds} that hold for every half-exponential.
+\item \textbf{No rates.} The convergence theorems for the finite methods are compactness arguments.
+\end{itemize}
+
+% ============================================================================
+\section{Summary}\label{sec:sum}
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.3cm}p{8.4cm}p{3.4cm}@{}}
+\toprule
+from & consequence & grade \\ \midrule
+$\mathrm{H}_0$ & canonical flow, generator, Julia equation (Prop.~\ref{prop:flow}) & proved here \\
+$\mathrm{H}_0$ & holomorphic in complex time (Prop.~\ref{prop:ctime}) & proved here \\
+$\mathrm{H}_0$ & $\Flow_s$, $0<s<1$: below $e^x$, not polynomially bounded (Prop.~\ref{prop:growth}) & proved here \\
+$\mathrm{H}_0$ & convexity, log-concavity, coefficient asymptotics of $\kappa$ (Prop.~\ref{prop:kappa}) & certified \\
+none & no half-exponential definable in $\Rae$ (Prop.~\ref{prop:nodef}) & derived \\
+$\mathrm{H}_0+\mathrm{M}$ & flow definable, one Hardy field, strict separation (Prop.~\ref{prop:defflow}, Cor.~\ref{cor:hardy}) & derived \\
+$\mathrm{M}$ & an o-minimal structure neither levelled nor e-bounded (Cor.~\ref{cor:levels}) & derived \\
+$\mathrm{H}_1$ & canonical real-analytic flow for every map of $\Kcl$; affine naturality (Props.~\ref{prop:embed}, \ref{prop:natural}) & proved here \\
+$\mathrm{H}_1$ & canonical $\beta$-functions for step maps in $\Kcl$ (Rem.~\ref{rem:rg}) & expected \\
+$\mathrm{H}_2$ & no analytic dependence on the base at $e^{1/e}$; regional canonicity (Prop.~\ref{prop:below}) & expected / derived \\
+$\mathrm{H}_{3,4}$ & a canonical real-rank ladder and its values (Prop.~\ref{prop:ladder}) & derived \\
+$\mathrm{H}_{3,4}$ & critical bases defined, limit $2$ (Prop.~\ref{prop:crit}) & expected \\
+$\mathrm{H}_6$ & radius and coefficient asymptotics at every real point (Prop.~\ref{prop:analytic}) & derived \\
+$\mathrm{H}_7$ & two finite methods compute the same object (Prop.~\ref{prop:finite}) & derived \\
+$\mathrm{H}_9$ & $\kappa$ as a limit of polynomial half-iterates (Prop.~\ref{prop:taylor}) & expected \\
+$\mathrm{H}_{10}$ & Stokes constants of $\kappa$ as invariants (Prop.~\ref{prop:analytic}) & expected \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+\end{document}

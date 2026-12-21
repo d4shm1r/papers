@@ -1,0 +1,454 @@
+% ============================================================================
+%  quasi.tex  —  Quasi-fractional iteration and the embedding defect (2026-12-21)
+%  A map f with F_0 = id, F_1 = f and an approximate composition law; the least defect under a regularity budget.
+%  Results: definitions without a budget are trivial (Prop. triv); compactness (Thm A); Mather obstruction (Cor B);
+%  fast and slow gluing bounds (Props glue, slow); chart duality (Thm C); local quasi-flows from the matrix slog.
+%  Numbers: code/mather_sqrt2.py (Mather invariant of b^x on [p,q], 80 digits).
+%  Build:  ../build.sh quasi
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\gr}[1]{{\small\sffamily\bfseries[#1]}}
+\newcommand{\Adm}{\mathcal{A}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\dL}{d_f}
+\newcommand{\nth}{\|\theta\|_{*}}
+\newtheorem{fact}[theorem]{Fact}
+
+\title{\bfseries Quasi-fractional iteration and the embedding defect\\[4pt]
+       \large\normalfont\itshape how far a map is from being the time-one map of a flow}
+\author{}
+\date{21 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fractional iteration of a map $f$ is a family $F_t$ with $F_0=\id$, $F_1=f$ and $F_{s+t}=F_s\circ F_t$. We relax the last
+condition and measure its failure: the \emph{embedding defect} of $f$ is the least possible size of
+$F_{s+t}-F_s\circ F_t$ over a class of families. For increasing diffeomorphisms of an interval with two fixed points we show the
+following.
+(1) Without a bound on the regularity of the families the defect is zero for every such map, in each of the natural metrics. A compact
+region of the open interval, the Euclidean metric on the whole interval, and the intrinsic metric of the Abel coordinate all give
+zero, the last by gluing slowly over many fundamental domains.
+(2) With a $C^{1,1}$ budget $B$ the infimum is attained, and it is zero exactly when $f$ is the time-one map of a $C^1$ flow within the
+budget (Theorem~A). So a non-trivial Mather invariant forces a positive defect at every budget, which tends to zero as the budget
+grows (Corollary~B). In particular this holds for $b^x$ on its invariant interval at every base $1<b<e^{1/e}$.
+(3) In the intrinsic metric, an explicit glued family has defect at most $2\nth\,(1+o(1))$, where $\nth$ is the size of the
+Mather invariant. For $\sqrt2^{\,x}$ on $[2,4]$ we compute $\nth=7.25\cdot10^{-25}$.
+(4) An approximate Abel chart with residual $r$ gives a quasi-iteration with exact endpoint and defect at most $\osc r$, and a
+quasi-iteration gives an exact continuous chart whose seam defect is the time-derivative of the composition defect (Theorem~C).
+Through this duality the convergence of the matrix super-logarithm becomes a statement about local quasi-iterations of $\exp$.
+Lower bounds of the size of $\nth$ remain open; we state the corrected two-sided conjecture.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+
+Most maps cannot be fractionally iterated in any regular way. The obstruction is usually stated as a yes-or-no fact: a
+diffeomorphism of $[0,1]$ with no interior fixed point embeds in a $C^1$ flow exactly when its Mather invariant is
+trivial~\cite{navas2011,eynardnavas2019mather}. For $b^x$ with $1<b<e^{1/e}$ on the interval between its two real fixed points the
+invariant is non-trivial~\cite{twoends}, but it is astonishingly small: at $b=\sqrt2$ the two natural fractional iterations,
+one regular at each fixed point, differ by about $10^{-24}$. Such a map is, for every practical purpose, a time-one map, and
+mathematically it is not one. This paper turns that observation into a quantity.
+
+Replace the composition law by an approximate one,
+\[
+  F_{s+t}(x)=F_s(F_t(x))+\varepsilon(s,t,x),
+\]
+keep $F_0=\id$ and $F_1=f$ exact, and ask how small $\varepsilon$ can be. Three points have to be settled before this is a
+definition, and they are the content of \S\S\ref{sec:def}--\ref{sec:compact}.
+\begin{enumerate}[nosep]
+\item \emph{A regularity budget is necessary.} Without one the infimum is $0$ for every map, in every reasonable metric
+      (Proposition~\ref{prop:triv}). The obstruction can be pushed into the ends or spread thin over many fundamental domains.
+\item \emph{With a budget, zero defect means an exact flow} (Theorem~\ref{thm:A}). This is a compactness statement, and it fails without the budget.
+\item \emph{The metric matters for the size of the defect, not for whether it vanishes.} The intrinsic metric of the Abel coordinate
+      is conjugacy-invariant and is the right one for comparing with the Mather invariant (\S\ref{sec:coord}).
+\end{enumerate}
+
+\paragraph{Main results.} $I=[p,q]$, and $f$ is an increasing $C^2$ diffeomorphism of $I$ with no fixed point in $(p,q)$.
+\begin{itemize}[nosep]
+\item Proposition~\ref{prop:triv}: without a budget, every version of the defect vanishes.
+\item Theorem~\ref{thm:A}: with a $C^{1,1}$ budget $B$ the minimum is attained; it is $0$ iff $f$ embeds in a $C^1$ flow within the budget.
+\item Corollary~\ref{cor:B}: a non-trivial Mather invariant gives $\delta_{1,B}(f)>0$ for every $B$, and $\delta_{1,B}(f)\to0$ as
+      $B\to\infty$. This holds for $b^x$ at every base $1<b<e^{1/e}$.
+\item Propositions~\ref{prop:glue} and~\ref{prop:slow}: in the intrinsic metric the defect is at most $2\nth(1+o(1))$ at a fixed
+      budget and at most about $2\nth/n$ when gluing over $n$ fundamental domains.
+\item Theorem~\ref{thm:C}: an approximate chart and an approximate semigroup describe the same defect, with an exact identity in one
+      direction and a loss of one derivative in the other.
+\end{itemize}
+
+\paragraph{Status.} The proofs are by hand and have not been read by anyone else. The numbers in \S\ref{sec:below} are computed
+at 80 digits (\texttt{code/mather\_sqrt2.py}). The application in \S\ref{sec:matrix} rests on~\cite{intuitive2026}, also unread.
+
+% ============================================================================
+\section{Exact fractional iteration on an interval}\label{sec:exact}
+
+Throughout, $I=[p,q]$ and $f\colon I\to I$ is an increasing $C^2$ diffeomorphism with $f(p)=p$, $f(q)=q$ and $f(x)\ne x$ on $(p,q)$.
+
+\begin{definition}
+A \emph{$C^1$ flow} on a manifold $J$ is a map $\Phi\colon\R\times J\to J$, $C^1$ in $(t,x)$, with $\Phi_0=\id$ and
+$\Phi_{s+t}=\Phi_s\circ\Phi_t$. $f$ \emph{embeds} in it if $\Phi_1=f$.
+\end{definition}
+
+We use two classical facts. The first is Szekeres' theorem together with Kopell's lemma; see~\cite[\S4.1]{navas2011}
+and~\cite{szekeres1958,kopell1970}.
+
+\begin{fact}[Szekeres, Kopell]\label{fact:szek}
+There is a unique $C^1$ flow $\Phi^L$ on $[p,q)$ with $\Phi^L_1=f$, and every $C^1$ diffeomorphism of $[p,q)$ that commutes with $f$
+is one of its maps $\Phi^L_t$. The same holds on $(p,q]$, with a flow $\Phi^R$.
+\end{fact}
+
+Let $A_L\colon(p,q)\to\R$ and $A_R\colon(p,q)\to\R$ be Abel functions of these flows: $A_L(\Phi^L_t(x))=A_L(x)+t$, and likewise for $A_R$.
+Each is unique up to an additive constant. Then
+\[
+  \theta(u)=A_R\bigl(A_L^{-1}(u)\bigr)-u
+\]
+is $1$-periodic, because both charts turn $f$ into $u\mapsto u+1$. Changing the two constants replaces $\theta(u)$ by
+$\theta(u+c)+c'$. The class of $A_R\circ A_L^{-1}$ modulo translations on both sides is the Mather invariant, and its size
+\[
+  \nth=\inf_{c'}\ \sup_u\ |\theta(u)-c'|=\tfrac12\osc\theta
+\]
+does not depend on the choices.
+
+\begin{fact}[Mather]\label{fact:mather}
+$f$ embeds in a $C^1$ flow on $I$ if and only if $\nth=0$.
+\end{fact}
+\begin{proof}
+If $\Phi$ is such a flow, each $\Phi_t$ commutes with $f$, so $\Phi=\Phi^L$ on $[p,q)$ and $\Phi=\Phi^R$ on $(p,q]$ by
+Fact~\ref{fact:szek}; hence $A_R-A_L$ is constant. Conversely, if $\theta$ is constant, then $\Phi^L=\Phi^R$ on $(p,q)$, and the two flows glue to
+one $C^1$ flow on $I$.
+\end{proof}
+
+\begin{lemma}[local law extends]\label{lem:extend}
+Let $F\colon[0,1]\times I\to I$ be $C^1$, with each $F_t$ a diffeomorphism, $F_0=\id$, $F_1=f$, and $F_{s+t}=F_s\circ F_t$ for $s,t\ge0$,
+$s+t\le1$. Then $\Phi_{n+t}=f^n\circ F_t$ ($n\in\Z$, $t\in[0,1)$) is a $C^1$ flow with $\Phi_1=f$.
+\end{lemma}
+\begin{proof}
+For $u\in[0,1]$, $F_u\circ f=F_u\circ F_{1-u}\circ F_u=F_1\circ F_u=f\circ F_u$. So every $F_u$ commutes with $f$, and the group law
+for $\Phi$ follows from the local one: if $s+t\in(1,2)$ then $F_s\circ F_t=F_{s+t-1}\circ F_{1-t}\circ F_t=F_{s+t-1}\circ f$. Differentiating
+$F_{1-t}(F_t(x))=f(x)$ at $t=0$ gives $\partial_tF(1,x)=f'(x)\,\partial_tF(0,x)$, which is the $C^1$ matching of $\Phi$ at $t=1$; at the other
+integers it follows by composing with $f^n$.
+\end{proof}
+
+% ============================================================================
+\section{The embedding defect}\label{sec:def}
+
+\begin{definition}[admissible families, composition defect]\label{def:defect}
+Let $B\ge1$. $\Adm_B(f)$ is the set of $C^1$ maps $F\colon[0,1]\times I\to I$ with $F_0=\id$, $F_1=f$, and
+\[
+  \|F\|_{C^{1,1}}\le B,\qquad \partial_xF\ge 1/B .
+\]
+Here $\|F\|_{C^{1,1}}$ is the largest of $\sup|F|$, $\sup|DF|$ and the Lipschitz constant of $DF$ on $[0,1]\times I$. Let $\Adm(f)=\bigcup_B\Adm_B(f)$.
+For a metric $d$ on $(p,q)$ or on $I$, the \emph{composition defect} of $F$ is
+\[
+  E^d(F)=\sup\bigl\{\,d\bigl(F_{s+t}(x),F_s(F_t(x))\bigr):\ s,t\ge0,\ s+t\le1,\ x\in X\,\bigr\},
+\]
+with $X=I$ for the Euclidean metric and $X=(p,q)$ for the intrinsic metric of \S\ref{sec:coord}. The \emph{embedding defects} are
+\[
+  \delta^d_{1,B}(f)=\inf_{F\in\Adm_B(f)}E^d(F),\qquad \delta^d_1(f)=\inf_{F\in\Adm(f)}E^d(F)=\lim_{B\to\infty}\delta^d_{1,B}(f),
+\]
+and $\delta^d_1(f;K)$ is the same as $\delta^d_1(f)$ with the supremum restricted to $x\in K$. We write $\delta_{1,B}$ for the Euclidean metric.
+\end{definition}
+
+The lower bound $\partial_xF\ge1/B$ is part of the budget so that limits stay diffeomorphisms. $\delta^d_{1,B}(f)$ is non-increasing in $B$.
+
+\subsection{A gluing construction}\label{sec:gluing}
+
+Assume from now on, where stated, that
+\begin{itemize}[nosep]
+\item[(H)] $f$ is real-analytic on a neighbourhood of $I$, and $f'(p)\ne1\ne f'(q)$;
+\item[(S)] $\|\theta\|_{C^1}=\sup|\theta|+\sup|\theta'|<\tfrac14$, after normalising $c'$ so that $\sup|\theta|=\nth$.
+\end{itemize}
+Under (H) both $\Phi^L$ and $\Phi^R$ are real-analytic on their half-open intervals (Koenigs). Hypothesis (S) is a smallness
+condition; it holds with room in the examples of \S\ref{sec:below}. Write $u=A_L(x)$; in this coordinate $f$ is $u\mapsto u+1$ and
+$\Phi^L_t$ is $u\mapsto u+t$.
+
+\begin{lemma}[glued chart]\label{lem:glue}
+Assume (H) and (S). Let $\chi\colon\R\to[0,1]$ be smooth, with $\chi=0$ on $(-\infty,y_0]$, $\chi=1$ on $[y_0+n,\infty)$, and
+$0\le\chi'\le(1+\eta)/n$, for some $y_0\in\R$, $n\ge1$, $0<\eta\le1$. In the coordinate $u$ put
+\[
+  a(u)=u+\chi(u)\,\theta(u),\qquad r(u)=a(u+1)-a(u)-1=\bigl(\chi(u+1)-\chi(u)\bigr)\theta(u),
+\]
+\[
+  G_t=a^{-1}\bigl(a+t(1+r)\bigr).
+\]
+Then $G\in\Adm(f)$; $G_t=\Phi^L_t$ where $\chi=0$ along the orbit segment, and $G_t=\Phi^R_t$ where $\chi=1$; and for $s,t\ge0$, $s+t\le1$,
+\begin{equation}\label{eq:defect-identity}
+  a\bigl(G_{s+t}(x)\bigr)-a\bigl(G_s(G_t(x))\bigr)=s\,\bigl(r(x)-r(G_t(x))\bigr).
+\end{equation}
+In particular $|a(G_{s+t}x)-a(G_sG_tx)|\le\osc r\le2(1+\eta)\nth/n$.
+\end{lemma}
+\begin{proof}
+$a'=1+\chi'\theta+\chi\theta'\ge1-\tfrac12-\tfrac14>0$ by (S), so $a$ is a diffeomorphism. $\theta$ is $1$-periodic, which gives the formula for
+$r$, and $|r|\le\sup\chi'\cdot\nth<1$. Hence $1+r>0$, and $G_t$ is increasing in $t$ and in $x$, with $G_0=\id$ and
+$G_1=a^{-1}(a+1+r)=a^{-1}(a\circ f)=f$. Where $\chi\equiv0$, $a=A_L$ and $r=0$, so $G_t=\Phi^L_t$. Where $\chi\equiv1$, $a=A_R$ up to a
+constant and $r=0$, so $G_t=\Phi^R_t$. These are $C^1$ (indeed analytic) up to $p$ and $q$ respectively, and in between $G$ is
+smooth, so $G\in\Adm(f)$. For \eqref{eq:defect-identity}: $a(G_tx)=a(x)+t(1+r(x))$, so
+$a(G_sG_tx)=a(x)+t(1+r(x))+s(1+r(G_tx))$, while $a(G_{s+t}x)=a(x)+(s+t)(1+r(x))$.
+\end{proof}
+
+\begin{proposition}[no budget, no invariant]\label{prop:triv}
+Assume (H), (S) and $\nth>0$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every compact $K\subset(p,q)$, $\delta_1(f;K)=0$, and the infimum is attained.
+\item $\delta_1(f)=0$ in the Euclidean metric on $I$, and the infimum is not attained.
+\item $\delta^{\dL}_1(f)=0$ in the intrinsic metric of \S\ref{sec:coord}, and the infimum is not attained.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Take $n=1$ and $y_0$ beyond the $u$-range of $K\cup f(K)$ by more than $2$. For $x\in K$ every point $G_t(x)$, $G_s(G_t(x))$ with
+$s+t\le1$ then lies where $G=\Phi^L$, which is an exact flow; so the defect on $K$ is $0$.
+(b) Take $n=1$ and let $y_0\to+\infty$, so that the glued fundamental domain moves towards the attracting end. In $u$ the defect is at
+most $2(1+\eta)\nth$ by Lemma~\ref{lem:glue}; in $x$ it is multiplied by $\sup|dx/du|$ over that domain, which tends to $0$. If the
+infimum were attained, the minimiser would satisfy the exact law, and by Lemma~\ref{lem:extend} $f$ would embed in a $C^1$ flow,
+contradicting Fact~\ref{fact:mather}.
+(c) Take $n\to\infty$: by Lemma~\ref{lem:glue} the defect in the metric of $a$ is at most $2(1+\eta)\nth/n$, and $d_a$ and $\dL$ differ by a
+factor at most $1+\|(\chi\theta)'\|\le1+\|\theta\|_{C^1}+2\nth/n$. Non-attainment is as in (b).
+\end{proof}
+
+So $\delta_1(f;K)$, $\delta_1(f)$ and $\delta_1^{\dL}(f)$ see nothing. In (b) and (c) the glued families stay $C^1$ with bounded
+first derivatives, but their second derivatives blow up near the ends; the budget in Definition~\ref{def:defect} is what stops this.
+
+% ============================================================================
+\section{Coordinate invariance and normalisation}\label{sec:coord}
+
+\begin{definition}[intrinsic metric]
+$\dL(x,y)=|A_L(x)-A_L(y)|$ on $(p,q)$.
+\end{definition}
+
+$A_L$ is unique up to an additive constant (Fact~\ref{fact:szek}), so $\dL$ depends on $f$ alone. It is complete, with both ends at
+infinite distance. Using $A_R$ instead changes distances by a factor between $1-\|\theta'\|_\infty$ and $1+\|\theta'\|_\infty$.
+
+\begin{proposition}[invariance]\label{prop:inv}
+Let $h\colon I\to I'$ be an increasing $C^2$ diffeomorphism and $g=h\circ f\circ h^{-1}$. Then $A_L[g]=A_L[f]\circ h^{-1}$ up to a constant,
+$\theta[g]=\theta[f]$ up to the normalisation, $\|\theta[g]\|_*=\|\theta[f]\|_*$, and $d_g(hx,hy)=\dL(x,y)$. Consequently
+$\delta^{d}_1$ in the intrinsic metric and $\nth$ are $C^2$-conjugacy invariants. The budget $B$ is not invariant: it changes by a factor
+depending on $\|h\|_{C^{1,1}}$, $\|h^{-1}\|_{C^{1,1}}$.
+\end{proposition}
+\begin{proof}
+$h\circ\Phi^L_t[f]\circ h^{-1}$ is a $C^1$ flow on $h([p,q))$ with time-one map $g$, so it is $\Phi^L[g]$ by uniqueness; its Abel function is
+$A_L[f]\circ h^{-1}$. The same for $R$. The rest follows.
+\end{proof}
+
+The Euclidean defect is not conjugacy-invariant; it is the right quantity for compactness (\S\ref{sec:compact}). The intrinsic defect is
+the right one for comparing with $\nth$ (\S\ref{sec:mather}). A bare comparison of a defect with ``$\|M_f-\id\|$'' has no meaning until
+both are normalised this way.
+
+% ============================================================================
+\section{Stability in the continuous class}\label{sec:c0}
+
+In the class of continuous families nothing is obstructed. Every increasing homeomorphism of $I$ with no interior fixed point embeds in a
+continuous flow (classical; it is conjugate to a translation on $(p,q)$). And the translation equation is Ulam--Hyers stable among
+continuous maps: Przebieracz proved that if $H\colon I\times\R\to I$ is continuous in each variable and
+$|H(H(\alpha,x),y)-H(\alpha,x+y)|\le\delta$ for all $\alpha\in I$, $x,y\in\R$, then there is a continuous solution $F$ of the translation
+equation with $|H-F|\le10\delta$~\cite{przebieracz2012}, building on Chudziak~\cite{chudziak2012}; a version for dynamical systems, with an
+approximate unit $H(\alpha,0)\approx\alpha$, is in~\cite{mosznerprzebieracz2015}. We take these statements from Moszner's
+survey~\cite[\S1]{moszner2016}.
+
+Two differences from our setting: those results allow all real times and approximate the whole family, while here the times are local
+($s+t\le1$) and the endpoint $F_1=f$ is fixed. In the continuous class neither matters for $f$ as above, since an exact continuous flow exists.
+The obstruction appears at the first derivative. Maps $b^x$ with $1<b<e^{1/e}$ on their invariant interval are \emph{regularity-dependent}:
+embeddable in $C^0$, not in $C^1$ (\S\ref{sec:below}).
+
+% ============================================================================
+\section{Compactness and exact embedding}\label{sec:compact}
+
+\begin{theorem}[A]\label{thm:A}
+Let $B\ge1$ with $\Adm_B(f)\ne\varnothing$, and let $d$ be the Euclidean metric.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item The infimum defining $\delta_{1,B}(f)$ is attained.
+\item $\delta_{1,B}(f)=0$ if and only if $f$ is the time-one map of a $C^1$ flow whose restriction to $[0,1]\times I$ lies in $\Adm_B(f)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Let $F^k\in\Adm_B(f)$ with $E(F^k)\to\delta_{1,B}(f)$. The $F^k$ and their first derivatives are uniformly bounded and uniformly Lipschitz,
+so by Arzel\`a--Ascoli a subsequence converges in $C^1([0,1]\times I)$ to some $F$. Uniform limits keep the bounds $\sup|F|,\sup|DF|\le B$,
+the Lipschitz constant $\le B$ of $DF$, and $\partial_xF\ge1/B$, as well as $F_0=\id$ and $F_1=f$; so $F\in\Adm_B(f)$. The function
+$(s,t,x)\mapsto|F_{s+t}(x)-F_s(F_t(x))|$ depends continuously on $F$ in the uniform topology, since the family is equicontinuous; so
+$E(F)=\lim E(F^k)$.
+(ii) If $\delta_{1,B}(f)=0$, the minimiser of (i) satisfies the exact local law, each $F_t$ is a diffeomorphism ($\partial_xF\ge1/B$ and
+$F_t(p)=p$, $F_t(q)=q$ by continuity from $F_0$), and Lemma~\ref{lem:extend} gives the flow. The converse is immediate.
+\end{proof}
+
+\begin{corollary}[B: the Mather obstruction]\label{cor:B}
+If $\nth>0$, then $\delta_{1,B}(f)>0$ for every $B$, and likewise $\delta^{\dL}_{1,B}(f)>0$. Under (H) and (S), $\delta_{1,B}(f)\to0$ and
+$\delta^{\dL}_{1,B}(f)\to0$ as $B\to\infty$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:A}(ii) and Fact~\ref{fact:mather}. For the intrinsic metric: $\dL$ dominates a positive multiple of the Euclidean
+metric on every compact subset of $(p,q)$, and an exact law on $(p,q)$ extends to $I$ by continuity. The limits are
+Proposition~\ref{prop:triv}(b),(c), since each glued family has a finite budget.
+\end{proof}
+
+So for a map with non-trivial Mather invariant the right invariant is not a number but the decreasing function $B\mapsto\delta_{1,B}(f)$,
+positive everywhere and tending to $0$. The budget measures how much second-derivative cost one is willing to pay at the ends.
+
+% ============================================================================
+\section{The Mather invariant and the size of the defect}\label{sec:mather}
+
+\begin{proposition}[fast gluing]\label{prop:glue}
+Assume (H) and (S). For every $\eta\in(0,\tfrac12]$ there is $B_0=B_0(f,\eta)$ with
+\[
+  \delta^{\dL}_{1,B_0}(f)\le2(1+\eta)\nth\,\bigl(1+3\|\theta\|_{C^1}\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:glue} with $n=1$ gives defect at most $2(1+\eta)\nth$ in the metric of $a$. Converting to $\dL$ costs a factor at
+most $(1-x)^{-1}\le1+2x$ with $x=\|(\chi\theta)'\|_\infty\le(1+\eta)\|\theta\|_{C^1}\le\tfrac12$, by (S), and $2(1+\eta)\le3$. The family has some finite budget $B_0$.
+\end{proof}
+
+\begin{proposition}[slow gluing]\label{prop:slow}
+Assume (H) and (S). For every $n\ge1$ and $\eta\in(0,\tfrac12]$ there is a finite $B_n$ with $\delta^{\dL}_{1,B_n}(f)\le\dfrac{2(1+\eta)\nth}{n}\,(1+3\|\theta\|_{C^1})$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:glue} with this $n$.
+\end{proof}
+
+How fast must $B_n$ grow? In a Koenigs coordinate $z$ at the attracting end, the glued family is $z\mapsto z\lambda^{t+\eta(u)}$ with
+$u=\log z/\log\lambda$ and $\eta=O(\nth/n)$ supported where $\chi'\ne0$. Its first $z$-derivative is bounded, and its second is of order
+$|\eta'|/|z|$. Spreading the gluing over $n$ domains that reach distance $\lambda^{n/2}$ from each end gives second derivatives of order
+$(\nth/n)\lambda^{-n/2}$ and $(\nth/n)\mu^{n/2}$, so $\log B_n\approx\tfrac n2\max(|\log\lambda|,\log\mu)$. This heuristic suggests the corrected form of the
+two-sided conjecture.
+
+\begin{conjecture}[size of the defect]\label{conj:size}
+Assume (H). There are $c,C>0$, depending only on $\lambda=f'(p)$ and $\mu=f'(q)$, such that for all large $B$
+\[
+  c\,\frac{\nth}{\log(B/\nth)}\ \le\ \delta^{\dL}_{1,B}(f)\ \le\ C\,\frac{\nth}{\log(B/\nth)} .
+\]
+\end{conjecture}
+
+The upper bound is the slow-gluing construction with the heuristic budget above; making it rigorous is a computation. The lower bound is the
+real question. The plain form $c\nth\le\delta\le C\nth$ is false without a budget (Proposition~\ref{prop:triv}(c)), and with a fixed budget it
+reduces to a quantitative form of Kopell's lemma: an approximate $C^{1,1}$ centraliser of $f$ near $p$ must be close to $\Phi^L$, with an
+error linear in the defect.
+
+% ============================================================================
+\section{Bases below $e^{1/e}$}\label{sec:below}
+
+For $1<b<e^{1/e}$, $f(x)=b^x$ has two real fixed points $p<q$, with $\lambda=p\log b<1<\mu=q\log b$, and $f(x)<x$ on $(p,q)$.
+
+\begin{corollary}\label{cor:bases}
+For every $b\in(1,e^{1/e})$ and every $B$, $\delta_{1,B}(b^x|_{[p,q]})>0$, and $\delta_{1,B}\to0$ as $B\to\infty$.
+\end{corollary}
+\begin{proof}
+$b^x$ has no $C^1$ half-iterate on $[p,q]$~\cite{twoends}, so it does not embed in a $C^1$ flow, and $\nth>0$ by Fact~\ref{fact:mather}.
+Apply Corollary~\ref{cor:B}. Positivity needs nothing more; the limit uses (H), which holds, and (S), which holds at the bases computed below.
+\end{proof}
+
+\paragraph{Numbers.} $A_L$ and $A_R$ are computed as Koenigs charts, iterating the displacement from each fixed point without
+cancellation ($f(p+y)-p=p\,\mathrm{expm1}(y\log b)$), at 70--90 significant digits (50 at $b=1.44$); $\theta$ is sampled at $64$ points of a period.
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$b$ & $p$ & $q$ & $\lambda$ & $\mu$ & $\nth$ & $e^{-4\pi^2/(\log\mu-\log\lambda)}$ \\ \midrule
+$1.2$ & $1.25773$ & $14.76746$ & $0.22931$ & $2.69243$ & $2.647\cdot10^{-7}$ & $1.09\cdot10^{-7}$ \\
+$1.3$ & $1.47099$ & $7.85707$ & $0.38593$ & $2.06141$ & $1.752\cdot10^{-10}$ & $5.85\cdot10^{-11}$ \\
+$\sqrt2$ & $2$ & $4$ & $\log 2$ & $2\log2$ & $7.25\cdot10^{-25}$ & $1.84\cdot10^{-25}$ \\
+$1.44$ & $2.39381$ & $3.12331$ & $0.87289$ & $1.13889$ & $<10^{-48}$ (below working precision) & $3.5\cdot10^{-65}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $b=\sqrt2$, $\theta$ is a pure first harmonic to the working precision: its second Fourier coefficient is $1.2\cdot10^{-48}$, of the
+order of the square of the first. Proposition~\ref{prop:glue} then gives an explicit family whose defect in the intrinsic metric is at most
+$1.45\cdot10^{-24}$. This is an \emph{upper} bound. A tiny Mather invariant does not by itself give a tiny defect at a fixed budget
+(Conjecture~\ref{conj:size}), and no lower bound beyond positivity (Corollary~\ref{cor:bases}) is proved.
+
+% ============================================================================
+\section{Chart duality}\label{sec:duality}
+
+An \emph{approximate Abel chart} is an increasing $C^1$ diffeomorphism $a$ of $(p,q)$ onto an interval, with residual
+$r=a\circ f-a-1$. If $r=0$, $F_t=a^{-1}(a+t)$ is an exact flow. In general one may keep the composition law exact and give up the
+endpoint, or keep the endpoint and give up the law.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+chart formulation & quasi-iteration formulation \\ \midrule
+approximate Abel equation $a\circ f=a+1+r$ & approximate semigroup $F_{s+t}=F_s\circ F_t+\varepsilon$ \\
+$a^{-1}(a+t)$: exact composition, $F_1=f+O(r)$ & exact endpoint $F_1=f$, defect $\varepsilon$ \\
+error measured by $r$ & error measured by $\varepsilon$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[C]\label{thm:C}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Chart to quasi-iteration.} If $|r|<1$, then $G_t=a^{-1}(a+t(1+r))$ satisfies $G_0=\id$, $G_1=f$, and for $s+t\le1$
+      \[ a(G_{s+t}x)-a(G_sG_tx)=s\bigl(r(x)-r(G_tx)\bigr), \qquad\text{so}\qquad E^{d_a}(G)\le\osc r. \]
+\item \emph{Quasi-iteration to chart.} Let $F\in\Adm(f)$ with $\partial_tF<0$ on $(p,q)$ (points move towards $p$, as $f$ does), and let
+      $e(t,x)=f(x)-F_{1-t}(F_t(x))$. Fix $x_0\in(p,q)$. Define $a$ on $[f(x_0),x_0]$ by $a(F_t(x_0))=t$ and extend it by $a(f^n(y))=a(y)+n$. Then $a$ is a
+      continuous exact Abel function of $f$, $C^1$ off the orbit $\{f^n(x_0)\}$. At $y=f^n(x_0)$ let $a'_{\mathrm{in}}(y)$ be the one-sided
+      derivative from the side of $f^{n-1}(x_0)$ and $a'_{\mathrm{out}}(y)$ the other. Then
+      \[ \frac{a'_{\mathrm{in}}(y)}{a'_{\mathrm{out}}(y)}=1-\frac{\partial_te(0,x_0)}{\partial_tF(1,x_0)} .\] In particular $a$ is $C^1$ if and only if $\partial_te(0,x_0)=0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) is the computation in Lemma~\ref{lem:glue}, which used only $|r|<1$.
+(ii) $t\mapsto F_t(x_0)$ is a decreasing $C^1$ bijection of $[0,1]$ onto $[f(x_0),x_0]$, so $a$ is well defined there, and the extension is
+consistent at the endpoints because $a(f(x_0))=1=a(x_0)+1$. At $y=f(x_0)$, from the side of $x_0$ the points are $F_t(x_0)$, $t<1$, so $a'_{\mathrm{in}}(y)=1/\partial_tF(1,x_0)$. From the other side
+the points are $f(F_u(x_0))$ with $u>0$ small, where $a=1+u$, so $a'_{\mathrm{out}}(y)=1/\bigl(f'(x_0)\partial_tF(0,x_0)\bigr)$. Differentiating
+$f(x_0)=F_{1-t}(F_t(x_0))+e(t,x_0)$ at $t=0$ gives $\partial_tF(1,x_0)=f'(x_0)\partial_tF(0,x_0)+\partial_te(0,x_0)$. Divide. The other orbit points follow by applying $f^n$.
+\end{proof}
+
+So the two formulations carry the same information up to one derivative. A chart residual $r$ bounds the defect itself; a defect bounds the
+chart's seam only through $\partial_te$. Smoothing the seams of (ii) gives a $C^1$ chart with residual of the order of the seam jump; we do not
+state constants. A full equivalence, with matching norms on both sides, is open.
+
+% ============================================================================
+\section{The matrix super-logarithm as a local quasi-iteration}\label{sec:matrix}
+
+The matrix (intuitive) super-logarithm gives polynomial charts $a_N$ of degree $N$ with $a_N(0)=0$ and residual
+$r_N=a_N\circ\exp-a_N-1=O(x^N)$. By~\cite{intuitive2026} (proved by hand, unread), $a_N\to a=\slog+1$ locally uniformly on a complex
+neighbourhood $U$ of $[0,1]$, hence with all derivatives. Here $\exp$ has no fixed point, and Kneser's flow $\Flow_t=a^{-1}(a+t)$ is an
+exact real-analytic embedding; the defect is not an obstruction but an error of approximation.
+
+\begin{corollary}\label{cor:matrix}
+Let $J\ni0$ be a compact interval with $[\min J,\exp(\max J)]\subset U\cap\R$ and let $\delta_N=\sup_J|r_N|$, which tends to $0$. For large $N$,
+$G^N_t=a_N^{-1}(a_N+t(1+r_N))$ is defined for $x\in J$ and $0\le t\le1$, satisfies $G^N_1=\exp$ exactly, has composition defect at most
+$2\delta_N$ in the metric of $a_N$, and converges to Kneser's flow $\Flow_t$ uniformly on $[0,1]\times J$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:C}(i), together with the uniform convergence of $a_N$, $a_N'$ and $r_N$ on $[\min J,\exp(\max J)]$, which contains every
+point $G^N_t(x)$, $x\in J$.
+\end{proof}
+
+This is local. The companion result~\cite{intuitive2026} shows that $\max_{|x|=|L|}|a_N|$ grows exponentially, so the quasi-iterations
+cannot be controlled uniformly on the disc where the limit lives. Through Theorem~\ref{thm:C} the error law of the matrix method
+(numerically one Fourier mode of size $N^{-3.447}$) becomes a statement about the defect: it predicts $\delta_N\asymp N^{-3.447}$ on $J$.
+
+% ============================================================================
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The lower bound.} Prove $\delta^{\dL}_{1,B}(f)\ge c\nth/\log(B/\nth)$, or any lower bound in terms of $\nth$. This needs a
+      quantitative Kopell lemma.
+\item \textbf{The upper bound.} Make the budget estimate for slow gluing rigorous, giving the upper half of Conjecture~\ref{conj:size}.
+\item \textbf{Equivalence.} Match the norms in Theorem~\ref{thm:C}: is $\delta$ comparable with $\inf\osc r$ over charts in the same budget?
+\item \textbf{Higher regularity.} Define $\delta_{k,B}$ and $\delta_{\omega}$ (families analytic in a fixed complex strip) and find maps that embed
+      in $C^k$ but not $C^{k+1}$, or in $C^\infty$ but not analytically.
+\item \textbf{The crossing.} As $b\uparrow e^{1/e}$, $\nth\to0$ faster than any power of $\log\mu-\log\lambda$. How does $\delta_{1,B}$ behave
+      there, and does it detect the parabolic merger of Problem~2 of the programme?
+\end{enumerate}
+
+\paragraph{A classification.} By Theorem~\ref{thm:A} and Corollary~\ref{cor:B}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+class & condition \\ \midrule
+exactly embeddable in $C^1$ & $\delta_{1,B}(f)=0$ for some $B$ (minimum attained) \\
+non-embeddable, regularity-dependent & embeds in a $C^0$ flow, but $\delta_{1,B}(f)>0$ for all $B$; $\delta_{1,B}\to0$ \\
+quantitatively almost embeddable & $\delta^{\dL}_{1,B_0}(f)$ small at a moderate budget, e.g.\ $\sqrt2^{\,x}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For maps with no interior fixed point the second class is never ``non-embeddable at every regularity''; the obstruction is always one of
+regularity, and the defect measures it.
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+\end{document}

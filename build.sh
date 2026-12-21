@@ -6,7 +6,7 @@
 #   ./build.sh hyperops --keep   leave .aux/.log in place
 set -euo pipefail
 cd "$(dirname "$0")"
-PAPERS=(abel halfexp hyperops bases uniqueness linearisation framework abelsets stepcounter twoends selection intuitive)
+PAPERS=(abel halfexp hyperops bases uniqueness linearisation framework abelsets stepcounter twoends selection intuitive consequences quasi)
 
 build_one() {
   local p="$1"

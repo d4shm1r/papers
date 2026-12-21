@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open problems overview</title>
+<meta name="claude:search" content="An overview of the open problems in a research programme on fractional iteration, tetration and hyperoperations. Each problem has a five-step phase track from posed to settled, a list of attacks with their outcomes, and the kind of step that would move it next. Reads like a progress board or a research status report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--soft:light-dark(#4b5560,#a9b6bd);--red:#e3120b;--slate:light-dark(#2e6f8e,#6fb3d2);--pale:light-dark(#e3ecf0,#1b2a32);--rule:light-dark(#d5dde1,#2b3c45);--empty:light-dark(#f1f4f6,#16232a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:21px}
+.lede{font-size:17px;max-width:70ch;color:var(--soft);margin:14px 0 0}
+.lede b{color:var(--ink)}
+.scroll{overflow-x:auto;display:flex;gap:18px;padding:10px 0;border-block:1px solid var(--rule);margin-top:22px;font-size:14px}
+.scroll a{flex:none;color:var(--slate);text-decoration:none;white-space:nowrap}
+.scroll a:hover,.scroll a:focus-visible{text-decoration:underline}
+/* board */
+.board{margin-top:26px;border-top:2px solid var(--ink)}
+.hdr,.row{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) minmax(0,11rem);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.hdr{font-size:13px;color:var(--soft);padding-block:8px}
+.phs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.hdr .phs span{text-align:center}
+.cell{height:22px;background:var(--empty)}
+.cell.on{background:var(--slate)}
+.cell.now{background:var(--slate);outline:2px solid var(--red);outline-offset:-2px}
+.nm{font-weight:600;font-size:15px;line-height:1.3}
+.nm small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.nm a{color:inherit;text-decoration:none}
+.nm a:hover,.nm a:focus-visible{text-decoration:underline}
+.kind{font-size:13px;line-height:1.3}
+.kind b{display:block;color:var(--red);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--soft);margin-top:14px}
+.legend i{display:inline-block;width:14px;height:12px;vertical-align:-1px;margin-right:6px;background:var(--slate)}
+.legend i.n{outline:2px solid var(--red);outline-offset:-2px}
+.legend i.e{background:var(--empty)}
+/* summary band */
+.pale{background:var(--pale)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:24px;margin-top:16px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:44px;line-height:1;color:var(--red)}
+.three p{margin:6px 0 0;font-size:15px}
+.three ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+/* detail */
+.prob{padding-block:22px;border-top:1px solid var(--rule)}
+.prob:first-of-type{border-top:2px solid var(--ink)}
+.ph{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:var(--slate);padding:2px 8px;margin:6px 8px 0 0}
+.nx{display:inline-block;font-size:13px;font-weight:600;color:var(--red);border:1px solid var(--red);padding:1px 8px;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:10px 34px;margin-top:12px}
+.q{margin:0;max-width:70ch}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+ul.at{list-style:none;margin:0;padding:0}
+ul.at li{padding:5px 0 5px 22px;position:relative;font-size:15px;border-bottom:1px solid var(--rule)}
+ul.at li::before{position:absolute;left:0;top:5px;font-weight:600;width:16px;text-align:center}
+li.y::before{content:"✓";color:var(--slate)}
+li.n::before{content:"✗";color:var(--red)}
+li.p::before{content:"◐";color:var(--soft)}
+li.u::before{content:"·";color:var(--soft)}
+.tag{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
+.stuck{margin:0;font-size:15px}
+.foot{font-size:13px;color:var(--soft)}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:700px){.hdr{display:none}.row{grid-template-columns:minmax(0,1fr);gap:6px}.kind b{display:inline;margin-right:6px}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<span class="tab">State of the programme · 21 December 2026</span>
+<h1>Two readings would finish the core; of ten open problems, one now waits only on a reader</h1>
+<p class="lede">The central theorem (Kneser's rule for <b>eˣ</b> and <b>bˣ</b> exists, is unique and is the only rule of its kind) is complete apart from two hand proofs nobody has read. Of the ten open problems, <b>Problem 7</b> moved from "reduced" to "proved by hand" on 20 December. <b>Problems 1, 2 and 5</b> are partly proved. The rest are posed or mapped: their obstructions are known, but no route closes them.</p>
+<nav class="scroll" aria-label="Sections"><a href="#board">Board</a><a href="#moves">What moves next</a><a href="#core">Core</a><a href="#p1">1 Other maps</a><a href="#p2">2 Below e^(1/e)</a><a href="#p3">3 Pentation</a><a href="#p4">4 Real rank</a><a href="#p5">5 Kneser flows</a><a href="#p6">6 κ singularities</a><a href="#p7">7 Matrix method</a><a href="#p8">8 Critical bases</a><a href="#p9">9 Taylor polynomials</a><a href="#p10">10 Speculative</a></nav>
+
+<div class="board" id="board" role="table" aria-label="Phase reached by each problem">
+<div class="hdr" role="row"><span role="columnheader">Problem</span><div class="phs" role="columnheader"><span>Posed</span><span>Mapped</span><span>Partial</span><span>Proved</span><span>Settled</span></div><span role="columnheader">What moves it next</span></div>
+<div id="rows"></div>
+</div>
+<div class="legend"><span><i></i>phase reached</span><span><i class="n"></i>current phase</span><span><i class="e"></i>not reached</span><span>Posed: stated precisely · Mapped: obstructions known, routes tried · Partial: proved on part of the range · Proved: complete proof by hand, unread · Settled: read by a person or machine-checked</span></div>
+</div>
+</header>
+
+<section class="band pale" id="moves">
+<div class="wrap">
+<h2>What would move each one is of three different kinds</h2>
+<div class="three">
+<div><div class="big">2 + 1</div><h3>A reader</h3><p>The core needs two readings: FZ4 for eˣ, and the counting argument of Theorem farc for bˣ (about three pages). Problem 7 needs steps 3, 4 and 7 of its proof read.</p></div>
+<div><div class="big">3</div><h3>A certified computation</h3><ul><li>Problem 1: the enclosure B̄ of §34 on the three reference maps.</li><li>Problem 5: tetration one-to-one on a wider, tilted strip.</li><li>Problem 3: a computer-assisted existence proof for complex pentation.</li></ul></div>
+<div><div class="big">5</div><h3>A new idea</h3><ul><li>Problem 2: the crossing at e^(1/e).</li><li>Problem 4: a uniqueness principle in the rank variable.</li><li>Problem 6: a map of tetration's other sheets.</li><li>Problem 10: either question.</li><li>Problem 1 beyond real-rooted maps.</li></ul></div>
+</div>
+<p class="foot" style="margin-top:16px">Problem 8 is blocked until Problems 3 and 4 fix the ladder; Problem 9 needs Problem 1 with bounds uniform in the degree.</p>
+</div>
+</section>
+
+<main class="band">
+<div class="wrap">
+<h2>Problem by problem: what was tried, and what happened</h2>
+<div id="detail"></div>
+<p class="foot" style="margin-top:24px">Sources: <code>remaining/remaining.tex</code> and <code>open-problems-formal.tex</code> (lists of 9 December), <code>plan/REGISTER.md</code>, <code>plan/LEMMA-P-GATE.md</code> §§9–34, <code>plan/MATRIX-SLOG.md</code>, <code>plan/LITERATURE-2026-10.md</code> §§15–20, <code>selection/selection.tex</code>. The two lists have not yet been updated for Problem 7; this page is.</p>
+</div>
+</main>
+
+<script>
+{
+const P=[
+{id:'core',n:'Core',t:'Selection Theorem',s:'eˣ and bˣ, b > e^(1/e)',ph:4,k:'A reader',kd:'two hand proofs',
+q:'For eˣ, and for bˣ at every base above e^(1/e): does Kneser’s chart exist, is it unique, and is it the only rule of its kind (clauses ST1–ST3)?',
+st:'Complete apart from readings. ST1 and ST3 are machine-checked at every base. ST2 is by hand: for eˣ it has had three machine readings and has no open gap, but no person has read it; for bˣ only the counting argument is by hand.',
+a:[['y','ST1 and ST3 for eˣ and for bˣ at every base','Lean'],['y','ST2 for eˣ (UQ2, accessibility, selection-dw §2)','hand, machine-read'],['y','ST2 for bˣ from the fundamental arc [x*, L_b]: arc, gluing, uniformisation in Lean; counting argument by hand','hand, unread'],['y','The glued chart equals Kneser’s at b = e to 12–13 digits, for three different arcs','numerical']]},
+{id:'p1',n:'1',t:'Kneser’s rule for other maps',s:'every map shaped like eˣ',ph:3,k:'Certified computation',kd:'then a new idea for the general class',
+q:'Does every increasing entire map with no real fixed point, whose inverse branch maps the upper half-plane into itself, have a Kneser chart, and only one?',
+st:'Everything reduces to one curve whose region misses its own image. Proved for bˣ and eᶻ + εe²ᶻ. For real-rooted P′ (any number of terms) it reduces, by hand, to one landing statement (R_V) for a single ray; this holds on every map computed. No argument for the general class.',
+a:[['y','Straight segment [x*, q] for bˣ (Lemma LG)','Lean'],['y','Straight segment for eᶻ + εe²ᶻ, ε up to about 10¹¹ (Lemma G′)','hand'],['p','Three exponentials: H1, AS2, AS3 proved; Lemma M on part of the family; large c₂ unproved','hand'],['n','“y < π” as the boundary: false in a thin window, so the radial form of the arc conjecture is false','hand + numerical'],['y','Spiral ends repair it (Theorem S, condition V < π)','hand'],['n','Band step for H1 at five or more terms: fixed points on Im z = π/2 do occur (151,464 roots)','numerical'],['y','Koenigs-ray arcs: Theorem K′ reduces existence and uniqueness to (R_V)','hand'],['p','Quantitative enclosure of the far arms (§34); next: a certified bound B̄','hand']]},
+{id:'p2',n:'2',t:'Two real fixed points',s:'bases 1 < b < e^(1/e)',ph:3,k:'A new idea',kd:'the crossing at e^(1/e)',
+q:'Below e^(1/e) each real fixed point gives its own natural iterate, and they differ by about 10⁻²⁴. Is there a principled choice, and what happens to Kneser’s chart at e^(1/e)?',
+st:'The expected answer is “no”. No C¹ half-iterate is natural at both fixed points (proved). Just above e^(1/e) the chart is the near-parabolic Fatou coordinate (hand, unread). Nobody controls the crossing itself or the side below.',
+a:[['y','No C¹ half-iterate natural at both ends, for every b < e^(1/e) (two-ends paper)','hand, checked'],['n','Holomorphic semigroup theory as a selector: no continuous semigroup lies in the centraliser','numerical'],['y','Above e^(1/e): Kneser’s chart is the Douady–Lavaurs–Shishikura coordinate (one reference still owed)','hand, unread'],['y','The “welding” prediction below e^(1/e) matches published numbers over 23 orders of magnitude','numerical'],['u','Wen Si 2026: the circle analogue has no iterative roots in the hyperbolic case','literature']]},
+{id:'p3',n:'3',t:'What is pentation',s:'real or complex fixed point of tetration',ph:1,k:'Certified computation',kd:'existence of the complex version',
+q:'Pentation can be built at tetration’s real fixed point near −1.85, or at its complex fixed points as Kneser did. Does the complex one exist, and which deserves the name?',
+st:'The complex construction has never been proved to exist. Numerically the two differ by about 10⁻⁵. Two routes are named and neither has been tried.',
+a:[['y','Real-fixed-point pentation (regular iteration; Kouznetsov 2014)','numerical'],['u','Computer-assisted existence around a computed solution: possible now that tetration is certified','not tried'],['u','The curve method of Problem 1 (curve must also miss tetration’s branch cut)','not tried']]},
+{id:'p4',n:'4',t:'Operations between the rungs',s:'canonical real rank',ph:2,k:'A new idea',kd:'a uniqueness principle in the rank',
+q:'Is there a canonical operation at every real rank between exponentiation and tetration? What is the half-rank value at 2?',
+st:'Existence is done and indeterminacy is proved: without a new principle the half-rank value at 2 can be anything in (e², e^e). No candidate principle in the rank variable exists for base e.',
+a:[['y','Continuous ladders exist; C^∞ in rank for every base a ≥ 2','hand'],['y','Indeterminacy: the half-rank value at 2 fills (e², e^e)','proved'],['p','Kneser’s tetration at rank 4 keeps the rank order only for a ≥ 2.3469','numerical threshold'],['n','Nixon’s real-rank claim (2015): withdrawn by the author; the Carlson principle behind it applies only below e^(1/e)','literature']]},
+{id:'p5',n:'5',t:'Kneser’s own fractional iterates',s:'does eˣ to the power t have a Kneser chart?',ph:3,k:'Certified computation',kd:'a wider, tilted strip',
+q:'Kneser’s rule gives eˣ to every power t. Does each of those have its own Kneser chart?',
+st:'Yes for t ≤ 2 and provably no on two ranges. In between, a proof needs tetration one-to-one on a wider strip than is certified; one range has no candidate at all.',
+a:[['y','Yes for t ≤ 2','certified'],['y','No chart for 4.45 < t < 5.03 and for t > 8.32','proved'],['p','2 < t ≤ 4.45: numerical to 2.2235; beyond that the strip must be tilted','numerical'],['n','An earlier numerical claim to 4.447 was withdrawn on 21 November','withdrawn'],['u','5.03 ≤ t ≤ 8.32: no candidate construction','open']]},
+{id:'p6',n:'6',t:'Where κ stops being analytic',s:'singularities of the half-exponential',ph:3,k:'A new idea',kd:'a map of tetration’s sheets',
+q:'Where are the singularities of the half-exponential κ, and how far does its power series reach around each real point?',
+st:'Known exactly along vertical lines. Elsewhere the continuation runs onto other sheets of tetration’s Riemann surface, which nobody has mapped.',
+a:[['y','Singularities along vertical lines from the real axis','proved'],['y','Taylor coefficients at 0: φₙ ~ 2Re(C L⁻ⁿ n^−α), C certified to 8 digits (leading term found earlier by tetration-graph)','proved'],['u','Off vertical lines: needs the sheet structure of tetration','open']]},
+{id:'p7',n:'7',t:'The matrix method converges',s:'Walker–Robbins intuitive slog',ph:4,k:'A reader',kd:'steps 3, 4 and 7',
+q:'The truncated linear systems for the super-logarithm appear to converge to Kneser’s slog. Prove it.',
+st:'Proved by hand on 20 December, by running Unal’s method for a related system at weight 0. His geometric input is machine-checked (Lean rebuilt here). The old target bound (B) is false. Paper rewritten: papers/intuitive.',
+a:[['y','Selection by growth: coefficients below k^3.447 |L|^−k force Kneser (sharp)','hand'],['n','Reduction to a uniform coefficient bound (B): the bound is false (exponential growth on |x| = |L|)','hand'],['n','Linear-algebra stability, Galerkin, discrete orthogonal polynomials: all ruled out','numerical + reading'],['y','det M_N ≥ 1 for every N','hand'],['y','Convergence near [0, 1], every coefficient, and tetration in the limit (transfer of Unal 2026)','hand, unread'],['y','Unal’s Proposition 6: 362 modules built, standard axioms, kernel replay passed','Lean'],['u','Error law (one Fourier mode of size N^−3.447) and any rate','numerical only']]},
+{id:'p8',n:'8',t:'Critical bases',s:'do they tend to 2?',ph:1,k:'Blocked',kd:'needs Problems 3 and 4',
+q:'Below which base does each rung keep a real fixed point? Do these bases tend to 2?',
+st:'Not defined until the ladder is fixed. After that it is a computation.',
+a:[['u','A related constant e_n (slope 1 at 0) computed by others: e₂ = 2.34689, e₃ ≈ 2.225, e₄ ≈ 2.165','numerical, literature']]},
+{id:'p9',n:'9',t:'Taylor polynomials of eˣ',s:'do their half-iterates converge to κ?',ph:2,k:'Problem 1',kd:'with bounds uniform in n',
+q:'Do Kneser-type half-iterates of the degree-n Taylor polynomials of eˣ exist, and converge to the half-exponential?',
+st:'Existence for each polynomial is an instance of Problem 1. Numerically the complex-end half-iterates converge to Kneser’s; real-end and Böttcher half-iterates do not.',
+a:[['y','Complex-end half-iterates approach Kneser’s (papers/fn)','numerical'],['n','Real-end and Böttcher half-iterates do not converge (Trappmann 2011)','literature'],['u','Existence and uniform bounds','open']]},
+{id:'p10',n:'10',t:'Two speculative questions',s:'no fixed point; Borel summability of κ',ph:2,k:'A new idea',kd:'first find the right object',
+q:'(a) Is there a natural choice for a map with no fixed point, even at infinity? (b) Is κ the Borel sum of some divergent series?',
+st:'(a) Open only for maps with no parabolic end; no example of that kind is known yet. (b) For z + eᶻ the answer is yes; for κ not even the right series is known.',
+a:[['y','z + eᶻ has a classical canonical iterate at its end at −∞ (Szekeres, Kopell)','classical'],['u','Cowen’s model of the inverse branch as a selector for maps with no end','not tested'],['y','z + eᶻ: iterates are Borel sums (Écalle); Fatou coordinates resurgent (Dudko–Sauzin)','literature'],['u','A series attached to κ','no candidate']]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const names=['Posed','Mapped','Partial','Proved','Settled'];
+document.getElementById('rows').innerHTML=P.map(p=>`<div class="row" role="row">
+<div class="nm" role="cell"><a href="#${p.id}">${p.n==='Core'?'':p.n+' · '}${esc(p.t)}</a><small>${esc(p.s)}</small></div>
+<div class="phs" role="cell" aria-label="Phase: ${names[p.ph-1]}">${names.map((_,i)=>`<span class="cell${i+1<p.ph?' on':i+1===p.ph?' now':''}"></span>`).join('')}</div>
+<div class="kind" role="cell"><b>${esc(p.k)}</b>${esc(p.kd)}</div></div>`).join('');
+document.getElementById('detail').innerHTML=P.map(p=>`<section class="prob" id="${p.id}">
+<h3>${p.n==='Core'?'The core: ':'Problem '+p.n+'. '}${esc(p.t)}</h3>
+<span class="ph">${names[p.ph-1]}</span><span class="nx">Next: ${esc(p.k.toLowerCase())} — ${esc(p.kd)}</span>
+<div class="cols"><div><p class="lbl">The question</p><p class="q">${esc(p.q)}</p><p class="lbl">Where it stands</p><p class="stuck">${esc(p.st)}</p></div>
+<div><p class="lbl">Attacks and outcomes</p><ul class="at">${p.a.map(([c,x,g])=>`<li class="${c}">${esc(x)} <span class="tag">${esc(g)}</span></li>`).join('')}</ul></div></div></section>`).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#detail',P.map(p=>({Problem:(p.n==='Core'?'Core':'Problem '+p.n)+': '+p.t,Phase:names[p.ph-1],'Next step':p.k+' — '+p.kd,Question:p.q,'Where it stands':p.st,Attacks:p.a.map(([c,x,g])=>({y:'✓',n:'✗',p:'◐',u:'·'})[c]+' '+x+' ('+g+')').join('; ')}))));
+}
+</script>
+</body>
+</html>
