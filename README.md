@@ -39,7 +39,7 @@ monograph and Lean projects that are not public.
 
 ## Licence
 
-Not yet chosen; until one is added, all rights are reserved.
+Papers, notes, figures and data: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Source code: MIT. Details in [`LICENSE`](LICENSE).
 
 ---
 
