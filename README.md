@@ -28,7 +28,8 @@ proof that nobody else has read; **numerical** evidence only; **open** no proof.
 refereed. Please treat them as preprints and report errors through the issue tracker.
 
 The work was carried out with AI assistance (Claude, by Anthropic); commits made with it carry a
-`Co-Authored-By` line.
+`Co-Authored-By` line. Every paper ends with an "Author and AI use" statement saying what the AI did; the text
+is kept once, in [`aiuse.tex`](aiuse.tex).
 
 ## Building
 

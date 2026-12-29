@@ -1,0 +1,15 @@
+% aiuse.tex -- author and AI-use statement shared by every paper of the collection.
+% Usage: \input{../aiuse} then \AIuse (an unnumbered section) or \AIuseshort (one paragraph, for short documents).
+% Edit the text here once; every paper picks it up at its next build.
+\providecommand{\AIuseauthor}{Dashmir Mejdi}
+\providecommand{\AIusebody}{%
+This work is by \AIuseauthor. It was carried out with extensive help from Claude, an AI model made by Anthropic,
+used through Claude Code. The author chose the problems, directed the work and decides what is released. Claude was
+used to search and summarise the literature, to propose and draft proofs, to write the numerical, interval-arithmetic and
+Lean code, and to draft and typeset the text. Status tags record how each claim has been checked: \emph{Lean}
+(checked by the Lean kernel), \emph{certified} (interval arithmetic), \emph{hand} (a written proof that has not been
+refereed or checked independently, and in some cases not yet read in full by a person), \emph{numerical} (evidence only)
+and \emph{open}. Errors are the author's responsibility. Please report them at
+\texttt{github.com/d4shm1r/papers/issues}.}
+\providecommand{\AIuse}{\section*{Author and AI use}\AIusebody\par}
+\providecommand{\AIuseshort}{\par\medskip\noindent{\footnotesize\textbf{Author and AI use.} \AIusebody\par}}

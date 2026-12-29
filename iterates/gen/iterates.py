@@ -870,7 +870,7 @@ def write_csv(path):
 
 def main():
     doc = (PRE + front() + sec_functions() + sec_iterates() + sec_shift() + sec_orbit() + sec_kfact() + sec_numerators()
-           + sec_sums() + app_f53() + app_f54() + app_how() + r'\end{document}' + '\n')
+           + sec_sums() + app_f53() + app_f54() + app_how() + r'\input{../aiuse}\AIuse' + '\n\n' + r'\end{document}' + '\n')
     with open(os.path.join(ROOT, 'iterates.tex'), 'w') as fh:
         fh.write(doc)
     write_csv(os.path.join(ROOT, 'iterates-exact.csv'))

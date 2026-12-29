@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage{graphicx,amsmath,amssymb}
-\usepackage[font=small,labelfont=bf,labelsep=period,name=Fig.,justification=justified,singlelinecheck=false]{caption}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
 \usepackage{lmodern}
 \captionsetup[figure]{name=Fig.}
 \pagestyle{plain}
@@ -58,5 +58,7 @@
 \fig{c2_cert_stats}{Distributions over the certificate cells. Left: $\log_{10}$ of the margin (K1 median $0.577$, K2 median $0.524$). Middle: cell widths, which come in dyadic steps from $3\cdot10^{-5}$ to $2\cdot10^{-3}$. Right: CPU time per K2 slice, $4.0$ hours in total, concentrated near $b=2.3$.}
 
 \fig[0.8]{c3_margin_width}{Cell width against certified margin. The subdivision refines only where the margin is small.}
+
+\input{../aiuse}\AIuseshort
 
 \end{document}
