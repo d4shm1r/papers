@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+% Brought from ~/book/lab/contributions.tex on 2026-12-29; references now from ../refs.bib.
+\input{../preamble}
+
+\definecolor{stThm}{RGB}{0,110,70}
+\definecolor{stNum}{RGB}{170,110,0}
+\definecolor{stConj}{RGB}{190,40,40}
+\definecolor{stLean}{RGB}{90,40,140}
+\definecolor{stHand}{RGB}{30,80,150}
+\newcommand{\st}[2]{{\scriptsize\sffamily\bfseries\textcolor{#1}{[#2]}}}
+\newcommand{\sLean}{\st{stLean}{LEAN}}
+\newcommand{\sHand}{\st{stHand}{HAND}}
+\newcommand{\sNum}{\st{stNum}{NUM}}
+\newcommand{\sOpen}{\st{stConj}{OPEN}}
+\newcommand{\sCl}{\st{stThm}{CLASSICAL}}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\Ad}{\mathfrak A_{\diamond}}
+\newcommand{\use}[1]{\textsf{\small #1}}
+
+\title{\bfseries Who built what\\[3pt]
+       \large\normalfont\itshape the prior work behind the selection framework, and what the series adds to it}
+\author{Dashmir Mejdi}
+\date{lab sheet, 20 October 2026; revised 29 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The series \emph{Fractional Iteration and Hyperoperations} studies one object: the Abel chart $\mathfrak A$ of a map
+$f$, with $\mathfrak A\circ f=\mathfrak A+1$, and the rule $\diamond$ that selects one chart from the many that exist.
+This sheet sets out whose mathematics the programme stands on. It does not assign percentages of credit; there is no
+honest way to measure them. Instead each contribution is tied to the results of the series that use it, and each use
+is classified: \emph{assumed}, \emph{reproved}, \emph{formalised in Lean}, \emph{extended} or \emph{corrected}.
+
+The prior work falls into three layers:
+\begin{itemize}[nosep]
+\item \emph{foundations}: why a map can be conjugated to a translation or a multiplication;
+\item \emph{construction}: how the distinguished tetration is built and characterised;
+\item \emph{selection}: how to decide which chart is canonical when several exist.
+\end{itemize}
+The first two have substantial literatures. The series works mainly in the third, while reproving and formalising
+parts of the first two. The sheet ends with an honest statement of which level of contribution the series has reached
+so far, and which of its claims still await an independent reader.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================================
+\section{How credit is assigned here}
+
+Three rules govern the tables below.
+
+\begin{enumerate}[nosep]
+\item \textbf{Credit follows use.} A name appears because a result of the series depends on that person's theorem,
+  not because the name is famous. Where an important figure is \emph{not} used, the sheet says so.
+\item \textbf{Each use is classified.}
+  \begin{center}\small
+  \begin{tabular}{@{}ll@{}}
+  \toprule
+  kind of use & meaning \\ \midrule
+  assumed & cited and used as a black box \\
+  reproved & proved again inside the series, usually in a more general form \\
+  formalised & proved in Lean in \texttt{ocac\_2}, with an axiom audit \\
+  extended & the series proves a strictly stronger or more general statement \\
+  corrected & the series or a later author found a gap or error \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\item \textbf{No percentages.} An earlier draft of this comparison gave weights such as ``Koenigs and Schr\"oder 25\%,
+  Kneser 23\%''. They are dropped. The layers overlap, the weights change with the question asked, and they invite a
+  reading as historical measurement, which they are not. \S\ref{sec:rank} gives an ordinal ranking with its criterion
+  stated instead.
+\end{enumerate}
+
+The object, in one line. $\mathfrak A$ is determined only up to the centraliser $\mathcal Z=\{\mathrm{id}+p:\ p\
+1\text{-periodic}\}$. Equivalently, chart, flow $\mathfrak F_t=\mathfrak A^{-1}(\mathfrak A+t)$ and generator
+$\mathfrak G=1/\mathfrak A'$ determine one another (\texttt{lab/family-tree.pdf}, Thm~7.1). Every author below
+contributed either to constructing such a chart or to removing that ambiguity.
+
+% =====================================================================================
+\section{Layer I: foundations}\label{sec:found}
+
+\begin{center}\small
+\begin{tabular}{@{}L{2.7cm}L{4.6cm}L{5.3cm}L{1.6cm}@{}}
+\toprule
+contributor & what they proved & where the series uses it & use \\ \midrule
+Abel \cite{abel1881} &
+the equation $\mathfrak A(f(x))=\mathfrak A(x)+1$ and the method of an invariant differential &
+the object itself; \emph{Abel} (Part~I) is named for it; \emph{Framework} \S\S2--3 &
+assumed \\[2pt]
+Schr\"oder \cite{schroder1871} &
+the equation $\chi\circ f=\lambda\chi$ and the idea of iterating through it &
+named only implicitly, as the Koenigs function $\mathfrak K$, $\chi$; \emph{not cited in the series} &
+--- \\[2pt]
+Koenigs \cite{koenigs1884} &
+local linearisation at a hyperbolic fixed point, $0<|\lambda|\ne1$ &
+\emph{Abel}, the Koenigs theorem; the coordinate $u=\log\chi/\ell$ in every uniqueness proof; Lean
+\texttt{KoenigsBase}; the Reshetnikov proof (\texttt{lab/reshetnikov.pdf}) &
+reproved, formalised \\[2pt]
+Denjoy, Wolff \cite{denjoy1926,wolff1926} &
+the attracting point of a holomorphic self-map of the disc &
+existence of $\diamond$ for $b^{x}$: the generic Koenigs/Denjoy--Wolff step (Lean, branch \texttt{koenigs-base}) &
+formalised \\[2pt]
+Riemann \cite{riemann1851} (with Koebe, Montel) &
+the mapping theorem &
+the Riemann map $\Phi$ of Kneser's quotient domain; reproved in Lean (\texttt{RiemannMapExtremal},
+\texttt{RiemannMapNormalized}, \texttt{MontelTheorem}) &
+formalised \\[2pt]
+Szekeres \cite{szekeres1958,morrisszekeres1961} &
+regular iteration of real functions; his flows at a real end; total monotonicity &
+\emph{Uniqueness} \S1 (fourth condition); \emph{Framework} \S10 (Walker's conjugacy); R8 as the mismatch of two
+Szekeres flows &
+assumed \\[2pt]
+Kuczma; Kuczma--Choczewski--Ger \cite{kuczma1968,kcg1990} &
+the classical theory of iterative equations; seed freedom; Julia's iterative logarithm &
+the torsor statement; \emph{Framework} Prop.~3.1(i); the generator $\mathfrak G$ &
+assumed \\[2pt]
+Mather (see \cite{eynardnavas2019mather}) &
+the invariant of a map on a closed interval with two hyperbolic ends &
+R8 reformulated: trivial Mather invariant iff the two regular rules agree (\texttt{plan/SELECTION.md} \S4b) &
+assumed \\[2pt]
+Bernstein \cite{bernstein1929,ssv2012} &
+completely monotone functions are Laplace transforms &
+the proof of Reshetnikov's conjecture (\texttt{lab/reshetnikov.pdf}) &
+assumed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Two names this layer does not yet use.}
+\emph{Fatou} \cite{fatou1919} (Fatou coordinates at a parabolic point) and \emph{B\"ottcher} \cite{bottcher1904}
+(the superattracting case) are foundational for iteration theory. The series does not cite them, because its
+parabolic and superattracting cases are stated but not yet worked out (\S\ref{sec:missing}). They will enter when
+those cases do. Écalle and Voronin are in the same position (\S\ref{sec:sel}).
+
+% =====================================================================================
+\section{Layer II: construction of the distinguished tetration}\label{sec:cons}
+
+\begin{center}\small
+\begin{tabular}{@{}L{2.7cm}L{4.6cm}L{5.3cm}L{1.6cm}@{}}
+\toprule
+contributor & what they proved & where the series uses it & use \\ \midrule
+Kneser \cite{kneser1950} &
+a real-analytic Abel function of $\exp$, built from the Koenigs coordinate at the fixed point $L$ and a Riemann
+map of the quotient domain &
+the central object: $\Ad[\exp]$ \emph{is} Kneser's chart. P6 is his construction, made complete and formalised
+(\texttt{abelChartData\_exp}); U-abs compares every good chart with his map $\Phi^{-1}$ (\texttt{band-lemma.pdf}
+\S9) &
+reproved, formalised, extended \\[2pt]
+Kouznetsov \cite{kouznetsov2009} &
+the numerical Cauchy-integral solution of $F(z+1)=\exp F(z)$; superfunction/Abel duality &
+$\kappa(0)=\tet(-\tfrac12)$ from scratch (LEDGER \S33a); \emph{Framework} \S3 &
+assumed (numerics) \\[2pt]
+Kouznetsov--Trappmann \cite{kouznetsovtrappmann2010,trappmannkouznetsov2012} &
+the regular superexponentials of $\sqrt2$; the two regular solutions at $e^{1/e}$ &
+R8 data; \emph{Uniqueness} \S9; \emph{Bases} (the bifurcation base) &
+assumed \\[2pt]
+Paulsen--Cowgill \cite{paulsencowgill2017,cowgill2017} &
+Kneser's solution for $b>e^{1/e}$ by a Riemann--Hilbert method, and conditions characterising it uniquely &
+existence for $b^{x}$ (they assume simple connectivity, \texttt{LITERATURE-2026-10.md} \S3a); $\tet(\tfrac12)$;
+their hypothesis restated as ``$\lambda J_b$ winds at most once'' (\texttt{band-lemma.pdf} Thm~11.3) &
+assumed, extended \\[2pt]
+Paulsen \cite{paulsen2019} &
+tetration for complex bases; analyticity of $\kappa_b$ in $b$ &
+B2, existence for $b^{x}$; Prop.~2 is false as stated (shown by Li) &
+assumed, corrected (by Li) \\[2pt]
+Li \cite{li2026} (preprint) &
+the separation of Kneser-type and regular tetration for $1<b<e^{1/e}$; the transition coefficient $B_1\ne0$; the
+continuation $K^{W}_b$ &
+R8 near $\eta$; the finding that ``$\diamond$ continued in $b$'' is not real (\texttt{REAL-ENDS-SELECTION.md}) &
+assumed (pending refereeing) \\[2pt]
+Kato \cite{kato2026abel} (preprint) &
+for $b>e^{1/e}$, uniqueness of Kneser's Abel function on the region cut off by a chord, a sharp growth criterion,
+and the identification of Kneser's Riemann-map construction with the glued chart &
+concurrent with existence by gluing for $b^{x}$ (\emph{Selection} report); his uniqueness is on one region, the series'
+on every region &
+concurrent (December 2026) \\[2pt]
+Unal \cite{unal2026} (preprint) &
+Kneser's tetration as the limit of finite Julia systems &
+the method behind the convergence of the matrix super-logarithm (\emph{Intuitive}) &
+assumed, extended \\[2pt]
+Levenstein (``sheldonison'') \cite{sheldonisonhex2017} &
+high-precision Kneser, pentation and hexation computations; the first sketch for Reshetnikov's conjecture &
+\emph{Uniqueness} \S\S2, 9 (multipliers, pentation); Reshetnikov thread &
+assumed (numerics) \\[2pt]
+Finch \cite{finch2025} &
+compositional square roots of $\exp$ and $1+x^2$ &
+\emph{Framework} \S10 (values); overlap with \emph{Half-exp} &
+assumed \\[2pt]
+Baker, Thron \cite{baker1955,thron1956}; Misiurewicz \cite{misiurewicz1981} &
+no entire half-iterate of $\exp$; the Julia set of $\exp$ is $\C$ &
+\emph{Half-exp} \S5 (the no-go statement extended to invariant domains) &
+extended \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================================
+\section{Layer III: selection}\label{sec:sel}
+
+This is where the series does most of its own work, so the prior results here are fewer and closer to the questions
+asked.
+
+\begin{center}\small
+\begin{tabular}{@{}L{2.7cm}L{4.6cm}L{5.3cm}L{1.6cm}@{}}
+\toprule
+contributor & what they proved & where the series uses it & use \\ \midrule
+Trappmann--Kouznetsov \cite{trappmann2009} &
+uniqueness of a holomorphic Abel function at a complex fixed-point pair (Criterion~1) &
+\emph{Abel} \S6 (stated for a general map); U-rel is its transposition (Lean \texttt{TKUniqueness},
+\texttt{diamond\_unique}); the disc condition $|\ell-\pi i|\le\pi$ (\emph{Uniqueness} Thm~8.3) &
+reproved, formalised, extended \\[2pt]
+Paulsen--Cowgill \cite{paulsencowgill2017} &
+the uniqueness half of their paper &
+compared with U-abs: they characterise Kneser's solution under their hypotheses; the series asks for uniqueness
+\emph{across regions} &
+extended (by hand) \\[2pt]
+Écalle, Voronin \cite{ecalle1981,voronin1981} &
+the formal iterative logarithm at a parabolic point is unique; analytic classification by moduli &
+one remark: \emph{Framework} \S3 (the ambiguity returns as the moduli) &
+assumed \\[2pt]
+Szekeres, Walker \cite{szekeres1958,walker1991} &
+total monotonicity; the $C^\infty$ half-iterate; real-analyticity left open &
+\emph{Uniqueness} \S1; \emph{Framework} \S10 &
+assumed \\[2pt]
+Hilberdink \cite{hilberdink2023,hilberdink2026} &
+no Abel function of $\exp$ has completely monotone derivative on any half-line &
+\emph{Framework}, Prop.\ ``selection is invisible at $+\infty$''\,(iv) &
+assumed \\[2pt]
+Boshernitzan, Padgett, Fu, Bagayoko \cite{boshernitzan1986,padgett2022,fu2026,bagayoko2025} &
+Hardy fields of transexponential functions; a composition-closed Hardy field; formal uniqueness in hyperseries &
+\emph{Framework} \S10, \texttt{LITERATURE-2026-10.md} \S2: every criterion at $+\infty$ either selects nothing or is
+empty, at rank~3 &
+assumed \\[2pt]
+Reshetnikov \cite{reshetnikov2016} &
+the conjecture that complete monotonicity selects a tetration for $1<b<e^{1/e}$ &
+proved in \texttt{lab/reshetnikov.pdf}; shown not to decide R8 &
+proved (by hand) \\[2pt]
+Nixon \cite{nixon2021hyper,nixon2021bounded} &
+continuous monotone hyperoperation ladders (with Trappmann's folklore); bounded analytic operators below $\eta$ &
+\emph{Hyperoperations} \S\S2--4 (graded R); Part~IV &
+assumed, reproved \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The hyperoperation background.}
+Ackermann \cite{ackermann1928}, Goodstein \cite{goodstein1947} and Bennett \cite{bennett1915} supply the
+hyperoperation ladder and its naming. They bear on \emph{Hyperoperations} and \emph{Bases}, not on the selection of a
+chart. The Tetration FAQ and the open-problems survey \cite{trappmannrobbins2008,tpid} record the community's state of
+knowledge and several of the problems in the register.
+
+% =====================================================================================
+\section{A ranking, with its criterion stated}\label{sec:rank}
+
+\paragraph{Criterion.} Rank by \emph{how many of the series' main results would have no proof without the
+contribution}. ``Main results'' means: P6 (Kneser's chart, formalised); U-rel; U-abs for $\exp$; accessibility;
+uniqueness for $b^{x}$ given existence; the class-A interface; the no-go theorems for criteria at $+\infty$; the
+Reshetnikov proof. Ties are broken by whether the series uses the result as a black box (higher) or reproves it.
+
+\begin{center}\small
+\begin{tabular}{@{}clL{8.5cm}@{}}
+\toprule
+& contributor & why \\ \midrule
+1 & Kneser & the selected object for $\exp$ is his chart; P6, U-abs and the $b^{x}$ programme all rest on his construction \\
+2 & Trappmann--Kouznetsov & U-rel is their criterion; the disc condition comes from it; much of the numerics are theirs \\
+3 & Koenigs (with Schr\"oder) & the coordinate at every hyperbolic end; used in each uniqueness proof \\
+4 & Riemann & the mapping theorem is a step of Kneser's construction and of P6 \\
+5 & Paulsen--Cowgill & existence and uniqueness for $b^{x}$; the hypothesis the series isolates \\
+6 & Abel, Kuczma & the equation and the torsor; classical and used everywhere, but rarely as a non-trivial step \\
+7 & Szekeres, Mather & the real-end theory behind R8 \\
+8 & Écalle, Voronin, Fatou, B\"ottcher & essential for iteration theory; in the series so far only in remarks, pending the parabolic and superattracting cases \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ranking changes with the question. For iteration theory in general, Schr\"oder, Koenigs, Fatou and Écalle come
+first. For the construction of canonical complex tetration, Kneser does. Abel's name identifies the equation; it does
+not resolve the modern selection problem, and nobody should read it as doing so.
+
+% =====================================================================================
+\section{What the series adds}\label{sec:adds}
+
+Status tags: \sLean{} machine-checked with an axiom audit; \sHand{} a written proof, not yet read by an independent
+reader; \sNum{} numerical evidence; \sOpen{} open.
+
+\begin{center}\small
+\begin{tabular}{@{}L{6.2cm}L{2.0cm}L{5.6cm}@{}}
+\toprule
+contribution & status & built on \\ \midrule
+the selection rule $\diamond$, (T1)--(T4), as a section of the $\mathcal Z$-torsor & definition & Abel, Kuczma \\
+U-rel: uniqueness on a fixed region, for every map & \sLean{} & Trappmann--Kouznetsov \\
+Kneser's chart for $\exp$, complete and formalised (P6) & \sLean{} & Kneser, Riemann, Koenigs \\
+\texttt{KneserInput}: the class-A interface; the reach bound derived & \sLean{} & Kneser, Paulsen--Cowgill \\
+existence for $b^{x}$ at every base $b\in(e^{1/e},b_\diamond]$, by gluing a fundamental domain & \sLean{} & Kneser, Riemann, Koenigs \\
+accessibility: no good chart of $\exp$ at $L_1$; only the principal pair for $b^{x}$ & \sHand{}; core \sLean{} & --- \\
+U-abs for $\exp$: every good chart is Kneser's, on any region & \sHand{} & Kneser's map, Koenigs \\
+uniqueness for $b^{x}$ at every base, by a fundamental arc & \sHand{} & Paulsen--Cowgill's hypothesis, made exact \\
+criteria at $+\infty$ do not select at rank~3 & assembled & Hilberdink, Padgett, Boshernitzan \\
+Reshetnikov's conjecture; complete monotonicity rejects both rules on $[p,q]$ & \sHand{}; \sNum{} & Bernstein, Koenigs \\
+no $C^1$ half-iterate of $b^{x}$, $b<e^{1/e}$, is regular at both fixed points & \sHand{} & Szekeres, Kopell, Mather \\
+R8 (a canonical choice below $e^{1/e}$), rank~5 (R2), Kneser's rule for other maps & \sOpen{} & Szekeres, Mather, Li \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Which level has been reached.} Three levels of contribution can be distinguished.
+\begin{enumerate}[label=(\Alph*),nosep]
+\item \emph{A rigorous, partly formalised synthesis} of known existence, uniqueness and construction theorems.
+  Reached for $\exp$: Kneser's construction and the Trappmann--Kouznetsov criterion are formalised.
+\item \emph{A general selection theorem}: one principled rule that selects across fixed-point regimes, with
+  existence, uniqueness and naturality. Reached for $\exp$ and for $b^{x}$ at every base above $e^{1/e}$: existence and the end are machine-checked,
+  uniqueness is by hand and awaits a reader.
+\item \emph{A classification of when canonical selection is possible}: sharp impossibility results, the symmetry
+  group, and exactly when extra data are needed. Partial: the no-go theorems, accessibility, and the finding that
+  complete monotonicity rejects both rules on $[p,q]$ are of this kind. The symmetry group and general maps are open.
+\end{enumerate}
+
+% =====================================================================================
+\section{The five pillars}\label{sec:pillars}
+
+The collection can be organised around five pillars. Each is mapped to the papers where it lives.
+
+\begin{center}\small
+\begin{tabular}{@{}L{3.3cm}L{5.0cm}L{5.6cm}@{}}
+\toprule
+pillar & prior work & in the series \\ \midrule
+1.~foundations & Abel, Schr\"oder, Koenigs, Szekeres, Kuczma & \emph{Abel}, \emph{Framework} \S\S2--3 \\
+2.~complex dynamics & Fatou, Julia, Denjoy--Wolff, Écalle--Voronin, B\"ottcher, Riemann & \emph{Abel}; Lean \texttt{KoenigsBase}, Riemann-map modules \\
+3.~canonical tetration & Kneser, Trappmann, Kouznetsov, Paulsen, Cowgill, Li & \emph{Half-exp}, \emph{Uniqueness}, \emph{Bases}; P6 \\
+4.~selection theory & Trappmann--Kouznetsov, Hilberdink, Padgett, Reshetnikov & \emph{Framework} \S10, \emph{Uniqueness}; lab sheets of October 2026 \\
+5.~formal verification & Mathlib & \texttt{ocac\_2}: axiom audit, the Lean--paper dictionary, hand proofs marked as such \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The aim is not to show that the series supersedes earlier work. It is to make plain which established results it
+assembles, which proofs it strengthens or formalises, and which new questions it resolves.
+
+% =====================================================================================
+\section{What is still missing, and what to check}\label{sec:missing}
+
+\begin{itemize}[nosep]
+\item \textbf{An independent reader} for the \sHand{} rows of \S\ref{sec:adds}. Until then they are claims of the lab,
+  not of the papers.
+\item \textbf{The parabolic and superattracting cases}, where Fatou, Écalle--Voronin and B\"ottcher become essential
+  rather than background.
+\item \textbf{Priority for the Reshetnikov proof.} The forum has sketches (Levenstein 2016, Nixon 2017), no complete
+  proof that the search found. A wider search, or a specialist, should confirm this before any claim is made.
+\item \textbf{Li's preprint} is not refereed; the results used from it are marked as such in the papers.
+\end{itemize}
+
+% =====================================================================================
+\input{../aiuse}\AIuse
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

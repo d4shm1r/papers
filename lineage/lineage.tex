@@ -1,0 +1,522 @@
+% ============================================================================
+%  lineage.tex  —  who led to whom: the ideas behind the programme (lab sheet, 4 December 2026)
+%  Companion to contributions.tex ("Who built what", by layer and use). This sheet orders the same people by
+%  the flow of ideas: what each one left open, and who picked it up.
+%  Build: pdflatex lineage && pdflatex lineage
+%  Brought from ~/book/lab/lineage.tex on 2026-12-29; this copy is the live one.
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pdflscape}
+\usepackage{array,longtable}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\definecolor{lnMain}{RGB}{150,30,30}
+\definecolor{lnCx}{RGB}{30,80,150}
+\definecolor{lnPar}{RGB}{90,40,140}
+\definecolor{lnReal}{RGB}{0,110,70}
+\definecolor{lnGrow}{RGB}{150,100,0}
+\definecolor{lnNum}{RGB}{0,110,110}
+\definecolor{lnLad}{RGB}{110,110,110}
+
+\newcommand{\gave}[1]{\par\noindent\textbf{What it gave.} #1}
+\newcommand{\leftopen}[1]{\par\noindent\textbf{What it left open.} #1\par}
+\newcommand{\idea}[1]{\par\noindent\textbf{The idea.} #1}
+\newcommand{\person}[2]{\par\medskip\noindent{\large\bfseries #1}\quad{\small\itshape #2}\par\smallskip}
+\newcommand{\lands}[1]{\par\noindent\textbf{Where it lands in the programme.} #1\par}
+
+\title{\bfseries Who led to whom\\[3pt]
+\large\normalfont\itshape the ideas behind the programme, ordered by what each one left open}
+\author{Dashmir Mejdi}
+\date{lab sheet, 4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The companion sheet \texttt{contributions.pdf} lists the earlier mathematicians by layer and by how the series uses
+their work. This sheet tells the same history as a chain of ideas. Each person solved part of a problem and left a
+gap; the next person in the chain is the one whose idea filled it. Read this way the history has one main line:
+Babbage asks the question, Abel turns iteration into counting, Schr\"oder and Koenigs show that a fixed point chooses
+the count, Kneser moves the fixed point into the complex plane, Trappmann and Kouznetsov prove his choice unique on a
+region, and the programme proves it unique everywhere. Six side streams feed into that line: complex analysis, the
+other kinds of fixed point, the real line, growth at infinity, computation, and the hyperoperation ladder. Every open
+problem of the programme sits where one of these streams has not yet reached. Section~\ref{sec:rank30} ranks thirty of these people individually, by what the
+programme would lose without them.
+\end{abstract}
+
+% =====================================================================================
+\section{How to read this}
+
+An arrow from A to B means that B's idea needs A's. That is a statement about mathematics, not about who read whom.
+Where a direct historical influence is known, the text says so. Dates are those of the main publication. The order
+within a stream follows the ideas, so it is not always chronological: Kuczma (1968) sits next to Abel (1820s) because
+he finished what Abel started.
+
+Each entry has the same three parts: \emph{the idea}, \emph{what it gave} the next step, and \emph{what it left open}.
+The last part is the point of the sheet: the open end of one entry is the starting point of the next.
+
+One word is used throughout. An \emph{Abel function}, or \emph{chart}, for a map $f$ is a way of counting steps:
+a function $A$ with $A(f(x)) = A(x) + 1$. With a chart, ``half a step of $f$'' means ``add $\tfrac12$ to the count''.
+A \emph{wiggle} is a function of period $1$ added to the count. A wiggle changes the chart, and with it the meaning of
+half a step, but it does not change the steps themselves.
+
+% =====================================================================================
+\begin{landscape}
+\section{The picture}\label{sec:picture}
+
+\begin{center}
+\begin{tikzpicture}[
+  x=1.08cm, y=0.89cm,
+  p/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2.5pt, text width=2.3cm, fill=white},
+  goal/.style={p, very thick, fill=black!5},
+  a/.style={-{Stealth[length=4pt]}, semithick},
+  lane/.style={font=\scriptsize\itshape, anchor=west},
+]
+% ---- lane labels
+\node[lane, lnPar]  at (-0.9, 7.75) {other kinds of fixed point};
+\node[lane, lnCx]   at (-0.9, 5.75) {complex analysis};
+\node[lane, lnMain] at (-0.9, 3.75) {\bfseries the main line};
+\node[lane, lnNum]  at (-0.9, 1.75) {computation};
+\node[lane, lnReal] at (-0.9,-0.25) {the real line};
+\node[lane, lnGrow] at (-0.9,-2.25) {growth at infinity};
+\node[lane, lnLad]  at (-0.9,-4.25) {the hyperoperation ladder};
+
+% ---- main line
+\node[p, draw=lnMain] (bab) at (0,3) {\textbf{Babbage} 1815\\the question: roots of functions};
+\node[p, draw=lnMain] (abel) at (3,3) {\textbf{Abel} 1820s\\count the steps};
+\node[p, draw=lnMain] (sch) at (6,3) {\textbf{Schr\"oder} 1870\\multiply at a fixed point};
+\node[p, draw=lnMain] (koe) at (9,3) {\textbf{Koenigs} 1884\\the fixed point chooses};
+\node[p, draw=lnMain, very thick] (kne) at (12.5,3) {\textbf{Kneser} 1950\\go to the complex fixed point};
+\node[p, draw=lnMain] (tk) at (16,3) {\textbf{Trappmann--}\\\textbf{Kouznetsov} 2011\\unique on a region};
+\node[goal, draw=lnMain] (st) at (20.5,3) {\textbf{the programme} 2026\\Selection Theorem: unique everywhere};
+\draw[a, lnMain] (bab) -- (abel); \draw[a, lnMain] (abel) -- (sch); \draw[a, lnMain] (sch) -- (koe);
+\draw[a, lnMain] (koe) -- (kne); \draw[a, lnMain] (kne) -- (tk); \draw[a, lnMain] (tk) -- (st);
+
+% ---- complex analysis
+\node[p, draw=lnCx] (rie) at (3,5) {\textbf{Riemann} 1851\\\textbf{Koebe}, \textbf{Montel}\\mapping theorem};
+\node[p, draw=lnCx] (fj) at (6,5) {\textbf{Fatou}, \textbf{Julia}\\1918--20\\complex dynamics};
+\node[p, draw=lnCx] (dw) at (9,5) {\textbf{Denjoy}, \textbf{Wolff}\\1926\\where a map pulls};
+\node[p, draw=lnCx] (bt) at (16,5.25) {\textbf{Baker} 1955, \textbf{Thron} 1956\\no entire root};
+\draw[a, lnCx] (rie) to[out=-25,in=155] (kne);
+\draw[a, lnCx] (fj) -- (dw);
+\draw[a, lnCx] (dw.east) -- (st.north west);
+\draw[a, lnCx] (kne) -- (bt);
+
+% ---- other fixed points
+\node[p, draw=lnPar] (leau) at (11.5,7) {\textbf{Leau} 1897, \textbf{Fatou}: parabolic;\\\textbf{B\"ottcher} 1904};
+\node[p, draw=lnPar] (ev) at (14.5,7) {\textbf{\'Ecalle} 1970s\\\textbf{Voronin} 1981\\the wiggle as moduli};
+\node[p, draw=lnPar] (lav) at (17.5,7) {\textbf{Lavaurs}, \textbf{Douady}\\1989\\parabolic implosion};
+\node[goal, draw=lnPar] (p2) at (20.5,7) {open: \textbf{Problem 2}\\(complex side)};
+\draw[a, lnPar] (koe.north east) -- (leau.south);
+\draw[a, lnPar] (leau) -- (ev); \draw[a, lnPar] (ev) -- (lav); \draw[a, lnPar] (lav) -- (p2);
+
+% ---- computation
+\node[p, draw=lnNum] (car) at (6,1) {\textbf{Carleman} 1932\\composition as matrices};
+\node[p, draw=lnNum] (wr) at (9,1) {\textbf{Walker} 1991\\\textbf{Robbins} 2005\\matrix method};
+\node[p, draw=lnNum] (kou) at (12.5,1) {\textbf{Kouznetsov} 2009\\Cauchy integral};
+\node[p, draw=lnNum] (pc) at (16,1) {\textbf{Paulsen--Cowgill}\\2017; \textbf{Li} 2026\\all bases};
+\node[goal, draw=lnNum] (p7) at (20.5,1) {open: \textbf{Problem 7}\\matrix method converges};
+\draw[a, lnNum] (car) -- (wr); \draw[a, lnNum] (kne) -- (kou); \draw[a, lnNum] (kou) -- (pc);
+\draw[a, lnNum] (kou) -- (tk); \draw[a, lnNum] (pc) -- (st);
+\draw[a, lnNum] (wr.south) |- (20.5,0.12) -- (p7.south);
+
+% ---- real line
+\node[p, draw=lnReal] (kuc) at (3,-1) {\textbf{Kuczma} 1968\\every solution from a seed};
+\node[p, draw=lnReal] (sze) at (6,-1) {\textbf{Szekeres} 1958\\regular iteration on $\mathbb R$};
+\node[p, draw=lnReal] (km) at (9,-1) {\textbf{Karlin--McGregor}\\1968\\two ends disagree};
+\node[p, draw=lnReal] (mat) at (12.5,-1) {\textbf{Kopell} 1970\\\textbf{Mather} 1970s\\measure the disagreement};
+\node[p, draw=lnReal] (en) at (16,-1) {\textbf{Eynard-Bontemps--}\\\textbf{Navas} 2021};
+\node[goal, draw=lnReal] (p2r) at (20.5,-1) {proved: two ends disagree;\\open: \textbf{Problem 2}\\(real side)};
+\draw[a, lnReal] (abel) -- (kuc);
+\draw[a, lnReal] (koe.south west) to[out=-120,in=60] (sze.north east);
+\draw[a, lnReal] (sze) -- (km); \draw[a, lnReal] (km) -- (mat); \draw[a, lnReal] (mat) -- (en); \draw[a, lnReal] (en) -- (p2r);
+
+% ---- growth at infinity
+\node[p, draw=lnGrow] (har) at (3,-3) {\textbf{Hardy} 1910\\orders of infinity};
+\node[p, draw=lnGrow] (bos) at (6,-3) {\textbf{Boshernitzan} 1986\\Hardy fields};
+\node[p, draw=lnGrow] (hil) at (9,-3) {\textbf{Hilberdink}, \textbf{Padgett}, \textbf{Bagayoko} 2022--26};
+\node[p, draw=lnGrow] (ber) at (12.5,-3) {\textbf{Bernstein} 1929\\completely monotone};
+\node[p, draw=lnGrow] (res) at (16,-3) {\textbf{Reshetnikov}\\2016 conjecture};
+\node[goal, draw=lnGrow] (inf) at (20.5,-3) {proved: infinity does not choose};
+\draw[a, lnGrow] (har) -- (bos); \draw[a, lnGrow] (bos) -- (hil);
+\draw[a, lnGrow] (ber.north west) to[out=150,in=30] (hil.north east);
+\draw[a, lnGrow] (ber) -- (res); \draw[a, lnGrow] (res) -- (inf);
+\draw[a, lnGrow] (hil.south) |- (20.5,-4.0) -- (inf.south);
+
+% ---- the ladder
+\node[p, draw=lnLad] (eul) at (0,-5) {\textbf{Euler} 1778\\towers converge up to $e^{1/e}$};
+\node[p, draw=lnLad] (hb) at (3,-5) {\textbf{Hilbert} 1926\\(\textbf{Bennett} 1915)};
+\node[p, draw=lnLad] (ack) at (6,-5) {\textbf{Ackermann} 1928\\the ladder};
+\node[p, draw=lnLad] (goo) at (9,-5) {\textbf{Goodstein} 1947\\names tetration};
+\node[p, draw=lnLad] (knu) at (12.5,-5) {\textbf{Knuth} 1976\\arrow notation};
+\node[p, draw=lnLad] (tf) at (16,-5) {\textbf{Tetration Forum} 2007--\\Trappmann, Levenstein, Nixon};
+\node[goal, draw=lnLad] (p34) at (20.5,-5) {open: \textbf{Problems 3, 4, 8}\\pentation, ranks};
+\draw[a, lnLad] (hb) -- (ack); \draw[a, lnLad] (ack) -- (goo); \draw[a, lnLad] (goo) -- (knu); \draw[a, lnLad] (knu) -- (tf);
+\draw[a, lnLad] (tf) -- (p34);
+\draw[a, lnLad] (eul.south) |- (16,-6.05) -- (tf.south);
+\end{tikzpicture}
+\end{center}
+
+\noindent\footnotesize Arrows: the later idea needs the earlier one. Grey boxes: where each stream ends today (problem
+numbers as in \texttt{remaining.pdf}). Not drawn, being links of people rather than proof: Hilbert supervised both
+Ackermann and Kneser; Trappmann and Kouznetsov met the problem on the Tetration Forum.
+\end{landscape}
+
+% =====================================================================================
+\section{The main line}\label{sec:main}
+
+\person{Charles Babbage}{An essay towards the calculus of functions, 1815}
+\idea{Treat a function as the unknown and composition as the operation. Find $f$ with $f(f(x)) = x$, or with
+$f(f(x))$ equal to a given function. His main tool was conjugation: if $F = \varphi^{-1}\circ G\circ\varphi$ and you
+know a root of $G$, then $\varphi^{-1}\circ(\text{root of } G)\circ\varphi$ is a root of $F$.}
+\gave{The question $f\circ f = F$ as a serious problem, and the trick of changing variables to a map whose roots you
+already know. Every later step is that trick with a better choice of the simple map.}
+\leftopen{Which simple map to change variables to, and whether the change of variables exists.}
+
+\person{Niels Henrik Abel}{a note from the 1820s, published in his collected works in 1881}
+\idea{Change variables to the simplest map of all, ``add $1$''. Look for $A$ with $A(f(x)) = A(x) + 1$. Then $f$ is
+``add $1$'' in disguise, and $f$ to the power $t$ is ``add $t$''. Every question about fractional iterates becomes a
+question about one function $A$.}
+\gave{The central object of the programme: the chart. The series names its first part after him.}
+\leftopen{$A$ is never unique. Any wiggle of period $1$ gives another chart, and with it a different half-step. Abel
+did not ask which one is right. That question, the selection problem, is the subject of everything after Koenigs.}
+
+\person{Ernst Schr\"oder}{\"Uber iterirte Functionen, 1870--71}
+\idea{Near a fixed point $p$ where $f$ stretches by a factor $\lambda$, change variables to ``multiply by $\lambda$''
+instead of ``add $1$'': look for $\chi$ with $\chi(f(x)) = \lambda\,\chi(x)$. A logarithm turns his equation into
+Abel's: $A = \log\chi/\log\lambda$.}
+\gave{The link between a fixed point and a chart. Near a fixed point, the natural chart is the logarithm of the
+natural linear coordinate.}
+\leftopen{Whether $\chi$ exists, and whether it is unique.}
+
+\person{Gabriel Koenigs}{Recherches sur les int\'egrales de certaines \'equations fonctionnelles, 1884}
+\idea{Near a fixed point with $0 < |\lambda| \ne 1$, Schr\"oder's $\chi$ exists and is unique up to a constant
+factor. So the chart $\log\chi/\log\lambda$ has no wiggle left: a wiggle, seen near the fixed point, would oscillate
+faster and faster and destroy smoothness there.}
+\gave{The first uniqueness theorem of iteration, and the principle behind every uniqueness proof in the programme:
+\emph{the fixed point chooses the chart}. Lean has it as \texttt{KoenigsBase}.}
+\leftopen{Maps with no fixed point on the line where you want the chart. The exponential is the main example: $e^x > x$
+everywhere, so there is no real fixed point to choose for it.}
+
+\person{Hellmuth Kneser}{Reelle analytische L\"osungen der Gleichung $\varphi(\varphi(x)) = e^x$, 1950}
+\idea{The exponential has no real fixed point, but it has a complex pair $L, \bar L \approx 0.318 \pm 1.337i$. Take
+Koenigs' coordinate at $L$. It is complex-valued, so it cannot be used on the real line directly. Use Riemann's
+mapping theorem to bend it, keeping the property ``$f$ becomes add $1$'', until it is real on the real line.}
+\gave{A real-analytic half-exponential, and with it tetration: the canonical object of the whole programme. The
+$\kappa$ of the half-exponential reference is Kneser's function. The programme's P6 is his construction carried out in
+full and checked by machine.}
+\leftopen{Whether the choice was forced. Kneser built one good chart but did not show it is the only one. A different
+bending, or a different region, might give another.}
+
+\person{Henryk Trappmann and Dmitrii Kouznetsov}{Uniqueness of holomorphic Abel functions at a complex fixed point pair,
+2011}
+\idea{On a given region, a holomorphic chart that is real on the line and behaves like Koenigs' coordinate at $L$ is
+Kneser's. Kouznetsov had computed Kneser's function numerically in 2009, so they knew which function they were
+pinning down.}
+\gave{The first uniqueness theorem for Kneser's solution. The programme's relative uniqueness theorem is theirs
+transposed, and checked in Lean.}
+\leftopen{The answer depends on the region. Two different regions might carry two different good charts. It also does
+not say why $L$ and not the other complex fixed points of $e^x$, of which there are infinitely many.}
+
+\person{The programme}{Selection Theorem, October--November 2026}
+\idea{Ask where the \emph{inverse} of $e^x$ pulls the upper half-plane. By Denjoy and Wolff it pulls everything to
+one point, and that point is $L$. So Kneser's choice of end is not a choice: it is the attracting point of the inverse
+map. With the end forced, uniqueness can be proved across all regions, not only on one.}
+\gave{Kneser's chart exists, is unique among all good charts on any region, and its end $L$ is forced. No other complex
+fixed point can carry one. The same holds for $b^x$ at every base above $e^{1/e}$. Much of this is checked in Lean;
+the hand-written parts await a reader.}
+\leftopen{Problem 1: does the same hold for every map of the same shape? The proof needs one curve from the real line to
+the end, cutting off a region that misses its own image. A straight segment works for $b^x$ and for
+$e^z + \varepsilon e^{2z}$. Nobody knows how to draw the curve in general.}
+
+% =====================================================================================
+\section{The side streams}\label{sec:streams}
+
+\subsection*{A. Complex analysis: the tools Kneser and the programme needed}
+
+\person{Bernhard Riemann; Paul Koebe, Paul Montel}{1851; rigorous proofs and normal families, early 1900s}
+\idea{Every simply connected region of the plane, other than the plane itself, can be mapped one-to-one onto a disc.}
+\gave{Kneser's second step, the bending. The programme rebuilt the theorem in Lean (\texttt{RiemannMapExtremal},
+\texttt{MontelTheorem}) because Mathlib did not have it.}
+
+\person{Pierre Fatou, Gaston Julia}{1918--20}
+\idea{Study a holomorphic map by where its iterates send points: the set where they behave tamely and the set where they
+are chaotic.}
+\gave{The setting of complex dynamics. Misiurewicz (1981) later showed that for $e^z$ the chaotic set is the whole
+plane, which is why Kneser's chart needs a carefully chosen region.}
+
+\person{Arnaud Denjoy, Julius Wolff}{1926}
+\idea{A holomorphic map of the disc into itself either has a fixed point inside, and everything is pulled there, or it
+pulls everything to one point of the boundary.}
+\gave{The programme's main new idea: the end of a map is the Denjoy--Wolff point of its inverse branch. This is what
+lets the Selection Theorem leave the exponential. It also sorts all maps into three kinds, by whether that point is
+inside, on the real line, or at infinity.}
+\lands{Problem 1 (inside: is Kneser's rule always available?), Problem 2 (on the line), and the first question of
+Problem 10 (at infinity).}
+
+\person{Noel Baker, Wolfgang Thron}{1955, 1956}
+\idea{The exponential has no square root that is an entire function.}
+\gave{Kneser's $\kappa$ must have singularities somewhere in the complex plane.}
+\lands{Problem 6: where they are.}
+
+\subsection*{B. Other kinds of fixed point: Koenigs' principle at the edges}
+
+\person{L\'eopold Leau, Pierre Fatou; Lucjan B\"ottcher}{1897, 1919; 1904}
+\idea{Koenigs covered $0 < |\lambda| \ne 1$. Leau and Fatou handled $\lambda = 1$ (a parabolic point, where the
+natural chart is the Fatou coordinate). B\"ottcher handled $\lambda = 0$.}
+\gave{The full list of ways a fixed point can choose a chart. The series states the parabolic and superattracting
+cases but has not yet needed them in a proof.}
+
+\person{Jean \'Ecalle, Sergei Voronin}{1970s; 1981}
+\idea{At a parabolic point the formal answer is unique, but the true answer is not. The analytic maps with the same
+formal series are classified by infinitely many numbers, the moduli.}
+\gave{The lesson that Abel's wiggle survives even at a fixed point, in disguise as moduli. \'Ecalle's theory of
+resurgence is also the source of the second speculative question in Problem 10.}
+
+\person{Pierre Lavaurs, Adrien Douady}{parabolic implosion, about 1989}
+\idea{What happens to the dynamics when a parabolic point is perturbed and splits into two fixed points.}
+\lands{Problem 2. For $b^x$ the two complex fixed points meet at $b = e^{1/e}$, Euler's base, and split into two real
+ones below it. Following Kneser's chart through that meeting is a parabolic implosion problem. It would show that
+tetration is smooth but not analytic in the base at $e^{1/e}$, as Trappmann and Kouznetsov asked in 2011.}
+
+\subsection*{C. The real line: the wiggle, and two ends that disagree}
+
+\person{Marek Kuczma; with Bogdan Choczewski, Roman Ger}{1968; 1990}
+\idea{Finish Abel's picture on the real line. Every continuous solution of $f\circ f = F$ comes from one freely chosen
+piece on one interval, the seed, and the wiggle is the whole freedom.}
+\gave{The classification of all solutions: level 1 of the programme's classification, used everywhere and graded
+textbook.}
+
+\person{George Szekeres}{Regular iteration of real and complex functions, 1958}
+\idea{Koenigs' principle on the real line: at a real fixed point, the chart that is smooth there gives a smooth flow,
+the ``regular iteration''. He also tried the half-exponential this way.}
+\gave{The real-end rule. Walker (1991) produced an infinitely smooth half-exponential along these lines. Whether
+Szekeres's own half-exponential is analytic is still open.}
+
+\person{Samuel Karlin and James McGregor}{1968}
+\idea{A map with two fixed points has two regular flows, one from each end. They agree essentially only for M\"obius
+maps.}
+\gave{The first clear statement that two ends usually choose differently.}
+
+\person{Nancy Kopell; John Mather}{1970; 1970s}
+\idea{Kopell: the smooth maps that commute with $f$ near a fixed point all lie in its regular flow. Mather: an
+invariant that measures exactly how far the flows of two ends disagree.}
+\gave{The language of the programme's two-ends theorem: no continuously differentiable half-iterate of $b^x$, for
+$b < e^{1/e}$, is regular at both of its fixed points. At $b = \sqrt2$ the disagreement is about $10^{-24}$.}
+
+\person{H\'el\`ene Eynard-Bontemps and Andr\'es Navas}{2021}
+\idea{A modern account of Mather's invariant and of when two such flows can agree.}
+\lands{Problem 2: below $e^{1/e}$, does either end deserve to be called canonical?}
+
+\subsection*{D. Growth at infinity: why the choice cannot be made there}
+
+\person{G.\,H.~Hardy}{Orders of Infinity, 1910}
+\idea{Compare functions by how fast they grow. His scale of logarithms and exponentials has no half-exponential in
+it.}
+\gave{The first sign that growth alone cannot pin down a half-exponential.}
+
+\person{Michael Boshernitzan; Thomas Hilberdink; Aaron Padgett; Vincent Bagayoko}{1986; 2023, 2026; 2022; 2025}
+\idea{Hardy fields: families of functions that never oscillate at infinity. Boshernitzan showed that Kneser's tetration
+fits in one. The later papers built richer such families and tested natural conditions at infinity.}
+\gave{The programme's result that every condition at $+\infty$ either selects nothing or is satisfied by nothing. So
+the choice must be made at a complex end, as Kneser made it.}
+
+\person{Sergei Bernstein; Vladimir Reshetnikov}{1929; 2016}
+\idea{Bernstein: a completely monotone function is a Laplace transform. Reshetnikov conjectured that complete
+monotonicity picks out one tetration for $1 < b < e^{1/e}$.}
+\gave{The conjecture, proved in \texttt{reshetnikov.pdf}. It does not decide Problem 2.}
+
+\subsection*{E. Computation: seeing the function before proving things about it}
+
+\person{Dmitrii Kouznetsov; William Paulsen and Samuel Cowgill; Gang Li}{2009; 2017; 2026}
+\idea{Compute Kneser's function by a Cauchy integral (Kouznetsov), then for every base above $e^{1/e}$ by a
+Riemann--Hilbert method (Paulsen--Cowgill). Li separated Kneser-type and regular tetration below $e^{1/e}$.}
+\gave{The numbers that told everyone what to prove. The certified digits of the half-exponential reference are
+checked against them, and Paulsen--Cowgill's hypothesis became the programme's existence condition for $b^x$.}
+
+\person{Torsten Carleman; Peter Walker, Andrew Robbins}{1932; 1991, 2005}
+\idea{Carleman: composition of power series is multiplication of infinite matrices. Walker and Robbins: truncate the
+matrix equation for the chart, solve a finite linear system, and let its size grow. This is the ``intuitive'' method.}
+\lands{Problem 7: does it converge to Kneser's answer?}
+
+\subsection*{F. The hyperoperation ladder: a separate family that met the main line late}
+
+\person{Leonhard Euler}{De formulis exponentialibus replicatis, 1778}
+\idea{The infinite tower $x^{x^{x^{\cdots}}}$ converges exactly for $e^{-e} \le x \le e^{1/e}$.}
+\gave{The base $e^{1/e}$, where the fixed points of $b^x$ change from complex to real. It is the dividing line of
+Problem 2.}
+
+\person{David Hilbert; Wilhelm Ackermann}{On the infinite, 1926; 1928}
+\idea{Ackermann, Hilbert's doctoral student, built the ladder add, multiply, exponentiate, and so on, to give a
+function that grows faster than any primitive recursive one.}
+\gave{The ladder itself. Hilbert also supervised Hellmuth Kneser's doctorate (1921). The ladder and its canonical
+continuation come from the same Göttingen school, and they met only about eighty years later.}
+
+\person{Reuben Goodstein; Donald Knuth}{1947; 1976}
+\idea{Goodstein named the rungs: tetration, pentation, hexation. Knuth gave the arrow notation.}
+\gave{The names the series uses. Bennett (1915) had studied a different kind of third-grade operation earlier.}
+
+\person{The Tetration Forum}{from about 2007: Trappmann, Robbins, Levenstein, Nixon, Reshetnikov and others}
+\idea{Tetration is the inverse of an Abel function of the exponential. This joined the ladder to the main line.}
+\gave{The Tetration FAQ, the open-problems list, Levenstein's high-precision programs for Kneser's function and for
+pentation, Nixon's continuous ladders, and Reshetnikov's conjecture. Trappmann and Kouznetsov worked here.}
+\lands{Problems 3, 4 and 8: what pentation is, what lies between the rungs, and the critical bases.}
+
+% =====================================================================================
+\section{Thirty contributors, ranked}\label{sec:rank30}
+
+\paragraph{The criterion.} Rank by what the programme would lose without the person, in this order of weight:
+\begin{enumerate}[nosep]
+\item a \emph{proved} result of the programme has no proof without them: Kneser's chart (P6), the Selection Theorem
+  for $e^x$ and $b^x$, the two-ends theorem, the certified half-exponential, the results at infinity, the Reshetnikov
+  proof;
+\item they defined the object or the question;
+\item an \emph{open} problem is stated in their terms.
+\end{enumerate}
+Ties are broken by whether the programme uses the work as a step in a proof (higher) or only in a remark. Co-authors
+of one result are ranked separately only where their other work differs. Where it does not (Denjoy and Wolff,
+Karlin and McGregor), the order is a convention, and the table says so.
+
+This ranking replaces nothing in \texttt{contributions.pdf}, which ranks eight groups by a narrower criterion (proved
+results only). The main change since October is that the Selection Theorem made Denjoy and Wolff central, and the
+programme's own proof of existence for $b^x$ lowered Paulsen--Cowgill from ``needed'' to ``guiding''.
+
+{\small
+\begin{longtable}{@{}r L{3.0cm} L{6.0cm} L{5.1cm}@{}}
+\toprule
+& who & what the programme takes & without it \\ \midrule
+\endhead
+1 & Hellmuth \textbf{Kneser} (1950) & the canonical chart itself: Koenigs at $L$, then a Riemann map & no object to select;
+  P6 is his construction \\
+2 & Gabriel \textbf{Koenigs} (1884) & the coordinate at a fixed point; ``the fixed point chooses'' & no uniqueness proof
+  anywhere in the series; Lean \texttt{KoenigsBase} \\
+3 & Niels Henrik \textbf{Abel} (1820s) & the equation $A\circ f = A + 1$: the chart, and the wiggle & no object, no
+  question; Part~I is named for him \\
+4 & Henryk \textbf{Trappmann} (2008--12) & uniqueness on a region; the FAQ and the open-problems list; the question of
+  analyticity in the base at $e^{1/e}$ & no relative uniqueness theorem; Problem~2 loses its sharpest form \\
+5 & Arnaud \textbf{Denjoy} (1926) & where a self-map of the disc pulls everything & no forced end, no class $\mathcal D$,
+  no way to leave $e^x$ \\
+6 & Julius \textbf{Wolff} (1926) & the same theorem, proved independently, with Wolff's lemma for the boundary case &
+  as for Denjoy; the order of 5 and 6 is a convention \\
+7 & Bernhard \textbf{Riemann} (1851) & the mapping theorem & no second step in Kneser's construction or in P6 \\
+8 & Dmitrii \textbf{Kouznetsov} (2009--12) & the first computation of Kneser's function; co-author of the uniqueness
+  criterion & no numbers to aim at; no independent check of the certified digits \\
+9 & Marek \textbf{Kuczma} (1968, 1990) & every solution from a seed; the wiggle as the whole freedom & no classification
+  of solutions (level 1) \\
+10 & William \textbf{Paulsen} (2017, 2019) & Kneser for every base above $e^{1/e}$; complex bases & the $b^x$ results lose
+  their guide and their existence hypothesis \\
+11 & Ernst \textbf{Schr\"oder} (1870--71) & the multiplicative equation at a fixed point & Koenigs has nothing to
+  prove; enters only through him \\
+12 & George \textbf{Szekeres} (1958) & regular iteration at a real fixed point & no real-end rule; the two-ends theorem
+  has nothing to compare \\
+13 & Paul \textbf{Montel} (1907--12) & normal families & no Lean proof of the Riemann map (\texttt{MontelTheorem}) \\
+14 & John \textbf{Mather} (1970s) & the invariant measuring how two ends disagree & Problem~2 has no exact formulation \\
+15 & Paul \textbf{Koebe} (1907--12) & the first rigorous proofs of uniformisation; extremal methods & the Riemann map
+  step is not rigorous \\
+16 & Samuel \textbf{Karlin} (1968) & two regular flows agree essentially only for M\"obius maps & the two-ends theorem
+  has no precedent \\
+17 & James \textbf{McGregor} (1968) & co-author of the same theorem & as for Karlin; the order of 16 and 17 follows
+  the paper \\
+18 & Nancy \textbf{Kopell} (1970) & maps commuting with $f$ near a fixed point lie in its flow & the centraliser step for
+  Problem~2 \\
+19 & Pierre \textbf{Fatou} (1919--20) & complex dynamics; coordinates at a parabolic point & Problem~2 at $e^{1/e}$ has no
+  local model; not yet a step in a proof \\
+20 & Sergei \textbf{Bernstein} (1929) & completely monotone functions are Laplace transforms & no proof of Reshetnikov's
+  conjecture \\
+21 & Thomas \textbf{Hilberdink} (2023, 2026) & no Abel function of $e^x$ is completely monotone at infinity & one leg of
+  ``infinity does not choose'' \\
+22 & Jean \textbf{\'Ecalle} (1970s--81) & moduli at a parabolic point; resurgence & Problem~10 (second question) has no
+  frame \\
+23 & Gang \textbf{Li} (2026) & Kneser-type and regular tetration separate below $e^{1/e}$ & Problem~2 loses its data
+  near $e^{1/e}$; preprint, unrefereed \\
+24 & Samuel \textbf{Cowgill} (2017) & co-author with Paulsen; the thesis & as for Paulsen, without the 2019 paper \\
+25 & Michael \textbf{Boshernitzan} (1986) & Hardy fields; Kneser's tetration lies in one & the other leg of ``infinity
+  does not choose'' \\
+26 & Sheldon \textbf{Levenstein} (2010s) & high-precision Kneser, pentation and hexation & Problem~3 loses its $10^{-5}$
+  gap; multipliers in \emph{Uniqueness} \\
+27 & Peter \textbf{Walker} (1991) & a $C^\infty$ half-exponential; the matrix method & Problem~7 and the real
+  comparison in \emph{Framework} \\
+28 & Sergei \textbf{Voronin} (1981) & the analytic classification of parabolic germs & one remark in
+  \emph{Framework} \\
+29 & Lucjan \textbf{B\"ottcher} (1904) & the coordinate at a superattracting point & the superattracting case, stated but
+  unused \\
+30 & Wilhelm \textbf{Ackermann} (1928) & the ladder & no hyperoperations; Problems~3, 4 and 8 have no ladder \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Just outside the thirty.} Reshetnikov (a conjecture the programme proved, but which does not decide
+Problem~2); Euler (the base $e^{1/e}$); Julia (the iterative logarithm, behind the generator); Andrew Robbins (the
+matrix method, with Walker); Babbage (the question); Lavaurs and Douady (implosion, the key to Problem~2, not yet
+used); Baker and Thron (no entire root); Leau; Goodstein and Knuth (names and notation); Hilbert; Padgett and Bagayoko;
+Misiurewicz; Choczewski and Ger; Eynard-Bontemps and Navas; Nixon.
+
+\paragraph{How the ranking would move.} If Problem~2 were solved through parabolic implosion, Fatou, Lavaurs and
+Douady would rise into the top fifteen. If pentation (Problem~3) were settled, Ackermann and Levenstein would rise. If
+the general class (Problem~1) needs only Denjoy--Wolff and a curve, Denjoy and Wolff would overtake Abel.
+
+% =====================================================================================
+\section{Where each open problem sits}\label{sec:problems}
+
+{\small
+\begin{longtable}{@{}L{4.4cm}L{3.6cm}L{7.0cm}@{}}
+\toprule
+problem & stream & the missing idea, in the language of that stream \\ \midrule
+1.~Kneser's rule for other maps & main line, Denjoy--Wolff & Kneser's construction works whenever the inverse map
+  pulls to an inside point. What is missing is the curve: a way to draw the fundamental arc for a general map. \\
+2.~Two real fixed points & real line, parabolic & Mather says the two ends disagree. Lavaurs--Douady-type control of
+  Kneser's chart through Euler's base would say what becomes of Kneser's choice. \\
+3.~What is pentation & ladder meets main line & Kneser's step, one rung up: a Koenigs-type end for tetration, which has
+  a branch cut where $e^x$ had none. \\
+4.~Operations between the rungs & ladder & An analogue of Koenigs in the rank variable: something that does for rank
+  what the complex fixed point does for iteration. \\
+5.~Kneser's own fractional iterates & main line & Trappmann--Kouznetsov's region argument, on a wider and tilted
+  strip. \\
+6.~Singularities of the half-exponential & Baker--Thron & A map of the other sheets of tetration. \\
+7.~The matrix method & Carleman, Walker, Robbins & A bound that holds uniformly as the matrix grows. \\
+8.~Critical bases & Euler, ladder & Euler's $e^{1/e}$, one rung higher at a time; needs the ladder fixed first. \\
+9.~Taylor polynomials of $e^x$ & main line & Problem 1, with bounds independent of the degree. \\
+10.~No end; resurgence & Denjoy--Wolff at infinity; \'Ecalle & Either a datum that chooses when the inverse map pulls
+  to infinity, or a proof that none exists; and the right divergent series for $\kappa$. \\
+\bottomrule
+\end{longtable}}
+
+% =====================================================================================
+\section{Three patterns}\label{sec:patterns}
+
+\textbf{1. Each step moved the place where the choice is made.} Koenigs: a real fixed point. Kneser: a complex fixed
+point. The programme: the Denjoy--Wolff point of the inverse map. Problem 1 asks whether that last place always works.
+
+\textbf{2. The wiggle never disappears; it changes form.} It is Abel's periodic function, Kuczma's seed, \'Ecalle and
+Voronin's moduli, Mather's invariant, and the $10^{-24}$ by which the two ends of $\sqrt2^{\,x}$ disagree. Every
+uniqueness theorem in this history kills it in the same way: at an end, where it would have to oscillate without
+limit.
+
+\textbf{3. Two families grew apart and met late.} Iteration theory (Babbage to Kneser) and the ladder (Euler to Knuth)
+developed separately for a century and a half. They met when the Tetration Forum saw tetration as the inverse of an
+Abel function, roughly sixty years after Kneser's paper. The ladder problems (3, 4 and 8) are where the two still do
+not fit together.
+
+% =====================================================================================
+\section{Sources, and what to check}\label{sec:sources}
+
+The entries for Abel, Schr\"oder, Koenigs, Kneser, Riemann, Denjoy, Wolff, Szekeres, Kuczma, Karlin--McGregor,
+Kopell, Mather, Eynard-Bontemps--Navas, Bernstein, \'Ecalle, Voronin, Baker, Thron, Misiurewicz, Boshernitzan,
+Hilberdink, Padgett, Bagayoko, Kouznetsov, Trappmann, Paulsen, Cowgill, Li, Walker, Robbins, Reshetnikov, Ackermann,
+Goodstein and Bennett follow the record's bibliography (\texttt{\textasciitilde/papers/refs.bib},
+\texttt{contributions.tex}, \texttt{plan/LITERATURE-2026-10.md}).
+
+The following are added in this sheet from general knowledge. Check them before they enter \texttt{refs.bib} or a
+paper: Babbage (1815) and his conjugation method; Euler's tower theorem (1778, published 1783); Leau (1897); Julia
+(1918); Hardy's \emph{Orders of Infinity} (1910); Carleman's matrices (1932); Lavaurs and Douady on parabolic
+implosion (about 1989); Knuth (1976); that Ackermann (1925) and Hellmuth Kneser (1921) both took their doctorates under
+Hilbert; the starting date of the Tetration Forum; and, in Section~\ref{sec:rank30}, the dates given for Montel and
+Koebe, and the attribution of the boundary-case lemma to Wolff. The influence arrows are logical, not documented, except for
+Kouznetsov's numerics preceding the Trappmann--Kouznetsov theorem and the Forum's role, both recorded in the
+literature log.
+
+\input{../aiuse}\AIuse
+
+\end{document}

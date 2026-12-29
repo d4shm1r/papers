@@ -11,7 +11,8 @@ builds from LaTeX with `./build.sh <name>`.
   projects that are not part of this repository; the third is a hand proof that still needs an independent
   reader. Report: [`selection/selection.pdf`](selection/selection.pdf).
 - **Open problems.** Ten, listed in [`remaining/remaining.pdf`](remaining/remaining.pdf); a status board with the
-  phase of each problem and what was tried is [`remaining/overview.html`](remaining/overview.html).
+  phase of each problem and what was tried is [`remaining/overview.html`](remaining/overview.html). Each problem is
+  explained in plain terms in [`openproblems/openproblems.pdf`](openproblems/openproblems.pdf).
 - **Recent papers.**
   - [`intuitive/`](intuitive/intuitive.pdf): the matrix ("intuitive") super-logarithm converges to Kneser's,
     by E. Unal's method (preprint, doi:10.5281/zenodo.25332789) run at weight 0.
@@ -19,6 +20,12 @@ builds from LaTeX with `./build.sh <name>`.
   - [`quasi/`](quasi/quasi.pdf): quasi-fractional iteration and the embedding defect, a measure of how far a map
     is from being the time-one map of a flow.
   - [`hexp/`](hexp/hexp.pdf): a reference document on the half-exponential, with certified values.
+- **Background and the formal proof.**
+  - [`kneser/`](kneser/kneser.pdf): the Abel–Kneser construction, a Lean proof of Kneser's theorem (snapshot of
+    22 October 2026; the Lean code is not public).
+  - [`lineage/`](lineage/lineage.pdf): who led to whom, the chain of ideas behind the programme.
+  - [`contributions/`](contributions/contributions.pdf): who built what, the prior work by layer and how the series
+    uses it (sheet of 20 October 2026).
 
 ## How to read the claims
 

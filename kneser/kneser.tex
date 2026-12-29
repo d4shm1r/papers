@@ -1,0 +1,1130 @@
+% FROZEN 2026-10-22 (snapshot of ~/book/paper/abel-kneser.tex, brought here 2026-12-29). The text continues in the
+% monograph (not public). Changes since the snapshot: author, date, repository line, AI-use statement.
+% ============================================================================
+%  The Abel-Kneser Construction: a machine-checked proof of Kneser's theorem
+%
+%  Companion to the Lean 4 development (ocac; not public at present)
+%  Build:  pdflatex abel-kneser.tex   (twice, for the ToC and refs)
+%
+%  Restructured 2026-10-08: the proof is stated first and in one line of argument;
+%  failed routes are reduced to one line each (Section 7). The previous text, with its
+%  history-ordered account, is archive/abel-kneser-2026-10-08-pre-restructure.tex.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hh}{\mathbb{H}}
+\newcommand{\Dd}{\mathbb{D}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\leanus}{\textunderscore\penalty50\relax}
+\newcommand{\lean}[1]{\,\penalty0\textnormal{\small[{\let\_\leanus\code{#1}}]}}
+\newcommand{\Imm}{\operatorname{Im}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\slog}{\operatorname{slog}}
+\newcommand{\tet}{\operatorname{tet}}
+\newcommand{\Log}{\operatorname{Log}}
+
+\title{\bfseries The Abel--Kneser Construction:\\ a machine-checked proof of Kneser's theorem}
+\author{Dashmir Mejdi}
+\date{22 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kneser proved in 1949 that $\exp$ has a real-analytic half-iterate, by constructing a holomorphic
+Abel chart near the fixed point $L$ with $e^L=L$. We give a Lean~4 proof of his construction, with
+no hypothesis and only the standard axioms. We prove three results:
+\textbf{(A)} an Abel chart for $\exp$ exists on an explicit region near $L$: it is holomorphic and
+injective, and its integer translates cover $\C$;
+\textbf{(B)} it is the only such chart on its region, either among competitors with an orbit-closed
+region or among real competitors whose transition grows more slowly than $e^{2\pi\Imm z}$ at the cusp;
+\textbf{(C)} continued along $\R$ by the Abel equation, it gives a real-analytic, strictly increasing
+Abel function $A$ on $\R$. From $A$ we get Kneser's half-iterate $\varphi=A^{-1}(A+\tfrac12)$, the
+superexponential, and the whole real Abel flow $A^{-1}(A+t)$. The superexponential extends
+holomorphically to $\C\setminus(-\infty,-2]$, where it inverts the chart and tends to $L$ and
+$\bar L$ at the two cusps.
+
+Covering, the hard part of (A), reduces to two facts about the quotient of the chart by
+$\Z$-translation: it is injective on a tile, and it omits a value. Injectivity follows from a short
+\emph{Band Theorem}, which needs about $6200$ certified logarithm steps, and from one exact identity
+at the puncture: the winding of an orbit segment is minus its number of visits to an explicit region.
+The boundary along the real axis is handled by properness of the Riemann map and harmonic reflection.
+The complex analysis that Mathlib lacks, including a Riemann mapping theorem, is built from scratch.
+No half-iterate of $\exp$, Kneser's included, extends holomorphically to an invariant domain
+containing $\R$; we record the short argument. Uniqueness among all real-analytic half-iterates is
+false.
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+
+A real-analytic $\varphi$ with $\varphi(\varphi(x))=e^x$ exists, but it is not unique. Szekeres
+\cite{szekeres62} gave a second real-analytic increasing solution. The question is therefore one of
+\emph{canonicality}: which solution is distinguished, and why?
+
+Kneser's answer \cite{kneser} is geometric. Let
+\[
+   L = 0.3181315\ldots + 1.3372357\ldots\,i, \qquad \|L\| = e^{\Ree L} = 1.3745601\ldots,
+\]
+be the fixed point $e^L=L$ in the upper half-plane. It is repelling and non-resonant, with
+multiplier $L$. Koenigs linearisation \cite{koenigs} gives a holomorphic $\chi$ near $L$ with
+$\chi(e^z)=L\,\chi(z)$, $\chi(L)=0$ and $\chi'(L)=1$. Then $\log\chi/L$ is an \emph{Abel chart}
+$\alpha$, which satisfies $\alpha(e^z)=\alpha(z)+1$. In that chart the half-iterate is translation
+by $\tfrac12$:
+\[
+   \varphi = \alpha^{-1}\bigl(\alpha + \tfrac12\bigr).
+\]
+The difficulty is all in the chart. To make $\alpha^{-1}$ exist it must be \emph{injective}, which
+calls for a small domain. To make $\varphi$ defined everywhere its integer translates must
+\emph{cover} the plane, which calls for a large one. Kneser resolves this by conformal welding along
+the boundary of a region at $L$. That region has a cusp, a corner and a puncture, and this welding
+step is what resists formalisation.
+
+\subsection{Results}
+
+Everything below is machine-checked, with no hypothesis, and depends only on \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. Exact statements are given in
+\S\ref{sec:statements}.
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Theorem~\ref{thm:A} (existence).} There is an Abel chart for $\exp$ on an explicit slit
+  disk $U$ around the real segment $(\tfrac12\Ree L,\|L\|)$. It is holomorphic and injective, its
+  integer translates cover $\C$, and it is real exactly on the real axis.
+\item \textbf{Theorem~\ref{thm:B} (uniqueness on the region).} A competitor chart on $U$ equals
+  Kneser's chart under either of two conditions: $U$ is orbit-closed for it, or it is real on the
+  axis and its transition grows like $O(e^{c\Imm z})$ with $c<2\pi$ at the cusp.
+\item \textbf{Theorem~\ref{thm:C} (Kneser's theorem).} The chart continues along $\R$ to a
+  real-analytic Abel function $A$ with $A'>0$. Its half-step $\varphi=A^{-1}(A+\tfrac12)$ is a
+  real-analytic, strictly increasing half-iterate of $\exp$ on $\R$. The function
+  $\tet=A^{-1}(\,\cdot+A(1))$ is real-analytic from $(-2,\infty)$ onto $\R$. Finally,
+  $E_t=A^{-1}(A+t)$ is a jointly real-analytic flow of $\exp$. The function $\tet$ extends holomorphically
+  to $\C\setminus(-\infty,-2]$.
+\end{itemize}
+
+\emph{Not proved:} uniqueness of $\varphi$ among real-analytic half-iterates, which is false; and
+uniqueness of $\tet$ in the formulation of Trappmann and Kouznetsov \cite{tk}. An invariant domain
+of holomorphy for $\varphi$ containing $\R$ does not exist (Remark~\ref{rem:noinvariant}).
+
+\subsection{The proof in one paragraph}
+
+Let $D$ be the upper half-disk $\{\|z\|<\|L\|,\ \Imm z>0\}$. Take the raw chart $\Psi=\log\chi/L$ on
+$D$ and the quotient map $h=e^{2\pi i\Psi}$, which is invariant under $z\mapsto e^z$. We prove the
+following.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,nosep]
+\item \emph{Tiling:} the fibres of $h$ are exactly the $\exp$-orbits inside $D$.
+\item \emph{Riemann map:} consequently $V=h(D)\cup\{0\}$ is a proper subdomain of $\C$ on which
+  square roots exist, so it has a Riemann map $\Phi$.
+\item \emph{Normalisation:} the chart $\Psi_N$ with $e^{2\pi i\Psi_N}=\Phi\circ h$ is Abel and
+  injective on $D$, and covers the upper half-plane modulo $\Z$.
+\item \emph{Seam:} $\Psi_N$ extends across the real axis with real values.
+\item \emph{Reflection:} reflecting gives the chart of Theorem~\ref{thm:A}.
+\end{enumerate}
+Step (1) is the core. It reduces to a sign: every return of a tile point to the tile in $r\ge2$
+logarithm steps has winding $\le-1$. Away from the puncture $z=1$ this is the Band Theorem, a width
+bound on $\Imm\log\chi$, certified on four boundary curves. Near the puncture it is an exact count of
+visits to one region.
+
+\subsection{What is new}
+
+\begin{enumerate}[leftmargin=1.6em,nosep]
+\item A machine-checked construction of Kneser's chart, and of Kneser's theorem on $\R$. To our
+  knowledge neither had been mechanically verified.
+\item \emph{The winding is a visit count} (Theorem~\ref{thm:visit}):
+  $w_r(t)=-\#\{j<r:\log^jt\in W\}$. It rests on one inequality, $\Imm\frac{\log z-L}{z-L}<0$ on
+  $\Hh$. It settles the puncture with no tower analysis and no numerics beyond an enclosure of $L$.
+\item \emph{The Band Theorem} (Theorem~\ref{thm:band}), together with harmonicity of $\Imm\log\chi$.
+  These turn a two-dimensional estimate into four one-dimensional certificates. Only one of them
+  (the chord) is sharp.
+\item The omitted value and the seam both come from one fibre fact
+  (Theorems~\ref{thm:q2},~\ref{thm:seam}): a boundary value of $h$ at a real point is not a value of
+  $h$. This avoids Carath\'eodory theory and any boundary limit at the puncture.
+\item A from-scratch Riemann mapping theorem in Lean, in square-root form, with the normal-families,
+  Hurwitz, Goursat and reflection machinery it needs (\S\ref{sec:tools}).
+\end{enumerate}
+
+\paragraph{Numerics.} Measured values, computed to at least sixty digits, are reported as
+\emph{evidence of slack}. No theorem depends on them. Every numerical input to a theorem is a
+certificate checked by Lean. As an external check, the independent Cauchy-integral scheme of
+\cite{kouznetsov,pc} gives Kneser's $\varphi(0)=\tet(-\tfrac12)=0.49856328794111$ (spread
+$4.5\cdot10^{-14}$). Szekeres's half-iterate has $\varphi(0)=0.497832$, so the two selections already
+differ in the third decimal.
+
+% ===========================================================================
+\section{Setting and statements}\label{sec:statements}
+
+Write $\Hh=\{\Imm z>0\}$. The standing objects:
+
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $\chi$: the Koenigs function of $\exp$ at $L$, with $\chi(L)=0$, $\chi'(L)=1$ and
+  $\chi(e^z)=L\chi(z)$.
+\item $D=\{\|z\|<\|L\|,\ \Imm z>0\}$, the \emph{half-disk}. $T=D\cap\{\Ree z\ge\Ree L\}$, the
+  \emph{tile}. $E=D\cap\{\Ree z<\Ree L\}$, the \emph{deck set}. The map $\exp$ sends $E$ into $D$.
+\item $\Lambda$: the branch of $\log\chi$ on $D$. $\Psi=\Lambda/L$: the \emph{raw chart}.
+\item $C=\{\Ree L+iy:0<y<\Imm L\}$, the \emph{chord}. $A_C=\exp(C)$, the \emph{arc}, which lies on
+  $\|z\|=\|L\|$.
+\item $\Sigma=[\Ree L,\|L\|]$, the \emph{seam}. The point $1\in\Sigma$ is the \emph{puncture}.
+\item $h=e^{2\pi i\Psi}$: the \emph{quotient map}. $V=h(D)\cup\{0\}$: the \emph{quotient domain}.
+\end{itemize}
+
+Three exact relations are used throughout:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $\arg L=\Imm L$ and $\log\|L\|=\Ree L$, because $e^L=L$;
+\item $\Lambda(e^z)=\Lambda(z)+L$ whenever $z,e^z\in D$ \lean{kneserAbelDiskLog\_exp};
+\item hence $h(e^z)=h(z)$, and $\Lambda|_{A_C}=\Lambda|_C+L$.
+\end{itemize}
+
+\begin{definition}[Abel chart]\label{def:chart}
+An \emph{Abel chart for $\exp$} consists of: an open $U\subseteq\C$; a subset $H\subseteq U$; a base
+point $d\in U$; and $\alpha$ holomorphic and injective on $U$ with $\alpha(d)=0$, such that
+\[
+  \text{(i)}\ \ \alpha(e^z)=\alpha(z)+1 \ \text{ whenever } z,\,e^z\in U;
+  \qquad
+  \text{(ii)}\ \ \textstyle\bigcup_{k\in\Z}\bigl(\alpha(H)+k\bigr)=\C .
+\]
+\lean{AbelChartData}
+\end{definition}
+
+The Abel equation (i) is \emph{domain-conditional}, and this matters. It is never asked at a point
+whose image leaves $U$. As a result no Abel chart can contain a fixed point of its map
+(\S\ref{sec:refuted}).
+
+\begin{mainthm}[Existence]\label{thm:A}
+Put
+\[
+   U=\{\|z\|<\|L\|\}\setminus(-\|L\|,\tfrac12\Ree L\,],\qquad d=\Ree L,
+\]
+\[
+   H=\{\|z\|<\|L\|:\ \Imm z\neq0\ \text{or}\ \Ree z\ge\Ree L\}.
+\]
+There is an Abel chart $(U,H,d,\alpha)$ for $\exp$. Moreover $\alpha(\bar z)=\overline{\alpha(z)}$,
+$\Imm\alpha$ has the sign of $\Imm z$, and $\alpha$ is real and strictly increasing on
+$U\cap\R=(\tfrac12\Ree L,\|L\|)$.
+\lean{abelChartData\_exp, kneserChart\_im\_sign, kneserChart\_conj}
+\end{mainthm}
+
+\begin{mainthm}[Uniqueness on the region]\label{thm:B}
+Let $\beta$ be holomorphic and injective on $U$, with $\beta(d)=0$, satisfying the Abel equation on
+$U$, and with integer translates of $\beta(U)$ covering $\C$. Then $\beta=\alpha$ on $U$ if either
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,nosep]
+\item $U$ is orbit-closed for $\beta$ (Definition~\ref{def:orbitclosed}); or
+\item $\beta$ is real on $U\cap\R$, and the transition from $\alpha$ to $\beta$ satisfies
+  $|Q(w)-w|\le Ce^{c\Imm w}$ for $\Imm w\ge M$, for some $c<2\pi$; or
+\item $\beta$ is real on $U\cap\R$, and $\beta-\log\chi/L$ is bounded near $L$ in the half-disk
+  (Trappmann--Kouznetsov's condition, on $\beta$ alone). Kneser's chart satisfies it.
+\end{enumerate}
+\lean{abelChart\_exp\_unique, abelChart\_exp\_unique\_of\_growth}
+\lean{abelChart\_exp\_unique\_of\_log\_asymptotics}
+\end{mainthm}
+
+\begin{mainthm}[Kneser's theorem]\label{thm:C}
+There is a real-analytic $A:\R\to\R$ with $A'>0$, $A=\alpha$ on $(\tfrac12\Ree L,\|L\|)$, and
+$A(e^x)=A(x)+1$ for all $x\in\R$. Consequently:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,nosep]
+\item $\varphi=A^{-1}(A+\tfrac12)$ is real-analytic and strictly increasing on $\R$, with
+  $\varphi\circ\varphi=\exp$ and $x<\varphi(x)<e^x$. It is the only map $\R\to\R$ with
+  $A\circ\varphi=A+\tfrac12$.
+\item $\tet=A^{-1}(\,\cdot+A(1))$ is real-analytic and strictly increasing from $(-2,\infty)$ onto
+  $\R$, with $\tet(z+1)=e^{\tet z}$ and $\tet(0)=1$.
+\item $E_t=A^{-1}(A+t)$, for $t\ge0$, is a flow of strictly increasing maps of $\R$. It satisfies
+  $E_0=\mathrm{id}$, $E_{1/2}=\varphi$, $E_1=\exp$, $E_s\circ E_t=E_{s+t}$ and
+  $E_t\circ\exp=\exp\circ E_t$, and $(t,x)\mapsto E_t(x)$ is real-analytic.
+\item $\tet$ extends holomorphically to $\C\setminus(-\infty,-2]$. There $\tet(w+1)=e^{\tet(w)}$ and
+  $\tet(\bar w)=\overline{\tet(w)}$, and $\tet(\alpha(z)-A(1))=z$ for $z\in U$. Moreover
+  $\tet(w)\to L$ as $\Imm w\to+\infty$ and $\tet(w)\to\bar L$ as $\Imm w\to-\infty$, uniformly for
+  $\Ree w$ in bounded sets.
+\end{enumerate}
+\lean{exists\_kneser\_halfExp, exists\_kneser\_tet}
+\lean{exists\_kneser\_flow, exists\_kneser\_tet\_complex\_cusp}
+\end{mainthm}
+
+\begin{remark}[Two uniqueness statements]\label{rem:twouniq}
+Theorem~\ref{thm:B} gives uniqueness \emph{within the chart class on one region}. It does not give
+uniqueness among real-analytic half-iterates, which is false \cite{szekeres62}. A Szekeres solution is
+simply not canonical in Kneser's chart. The chart class is the selection principle, and
+Theorem~\ref{thm:B} says that it selects at most one object. Why this class is the right one is not
+addressed here.
+\end{remark}
+
+% ===========================================================================
+\section{Tools}\label{sec:tools}
+
+Mathlib has none of the following at the depth needed, so all of it is proved in the development.
+
+\begin{theorem}[Riemann mapping, square-root form]\label{thm:rmt}
+Let $\Omega\subsetneq\C$ be open and preconnected, with $z_0\in\Omega$. Suppose every nonvanishing
+holomorphic function on $\Omega$ has a holomorphic square root. Then there is a biholomorphism
+$f:\Omega\to\Dd$ with $f(z_0)=0$.
+\lean{riemannMapNormalized\_of\_hasHolomorphicSqrt}
+\end{theorem}
+
+The proof is the extremal-family argument. It needs Goursat's theorem for triangles, star-convex
+primitives, holomorphic $\log$ and $\sqrt{\ }$, Montel's theorem, Hurwitz's theorem (via a Rouch\'e
+substitute) and disk automorphisms, all built here. The equivalence ``simply connected $\iff$
+square-root property'' is not formalised. It is also not needed, because of the next result.
+
+\begin{proposition}[Square roots descend]\label{prop:descent}
+Suppose $D$ has holomorphic square roots and the fibres of $h$ on $D$ are exactly the deck orbits.
+Suppose also that $h\to v_0$ at a fixed point $c\in\overline E$, and that $h$ takes near $c$ every
+value near $v_0$. Then $h(D)\cup\{v_0\}$ has holomorphic square roots.
+\lean{hasHolomorphicSqrt\_of\_descent}
+\end{proposition}
+
+\begin{theorem}[Reflection and harmonic functions]\label{thm:harm}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,nosep]
+\item \emph{Schwarz reflection:} a holomorphic function on a conjugation-symmetric domain that is
+  real on the axis satisfies $\alpha(\bar z)=\overline{\alpha(z)}$ \lean{conjSymm\_of\_real}.
+\item \emph{Maximum principle:} a harmonic function on a domain has no interior maximum unless it is
+  constant \lean{HarmonicMaxPrinciple}.
+\item \emph{Harmonic reflection:} a harmonic function on a half-disk that is continuous up to the
+  diameter and vanishes there extends harmonically across it \lean{HarmonicReflectionProof}.
+\end{enumerate}
+\end{theorem}
+
+For (b), write $v=\Ree F$ on a ball. Then $|e^F|=e^v$, so an interior maximum of $v$ is an interior
+maximum of a modulus, and no integration is needed. For (c), the comparison function is defined to
+be $0$ outside the disk, and only the inclusion
+$\partial(A\cap B)\subseteq\partial A\cup\partial B$ is used.
+
+\begin{theorem}[Koenigs function, injectivity, reach]\label{thm:koenigs}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,nosep]
+\item $\chi$ is holomorphic on $\Hh$, has its only zero there at $L$, and satisfies
+  $\chi(z)=L^n\chi(\log^nz)$ for $z\in\Hh$ \lean{koenigsChiGlobal\_log\_iterate}.
+\item $\chi$ is injective on $\Hh$. Hence $\Lambda$ and $\Psi$ are injective on $D$
+  \lean{injOn\_koenigsChiGlobal\_upperHalf}.
+\item Every $z\in D$ reaches $T$ in at most two $\exp$-steps inside $D$ \lean{reach\_two\_steps\_uncond}.
+\item $1.3372356<\Imm L<1.3372358$ and $0.3181313<\Ree L<0.3181317$. Also $\Imm L>1$ and
+  $\pi\Ree L<\Imm L$ \lean{kneserL\_im\_mem, kneserL\_re\_mem}.
+\end{enumerate}
+\end{theorem}
+
+Part (d) comes from the monotonicity of an explicit real function whose zero is $\Imm L$, with $\sin$,
+$\cos$ and $\exp$ bracketed by Taylor polynomials.
+
+% ===========================================================================
+\section{Proof of Theorem~\ref{thm:A}}\label{sec:proofA}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]}, node distance=6mm,
+  box/.style={draw,rounded corners=1.5pt,inner sep=3.5pt,font=\small,align=center},
+  goal/.style={box,very thick,fill=black!10,font=\small\bfseries},
+]
+\node[box] (k1) at (0,0) {chord\\certificate\\[1pt]\scriptsize Thm~\ref{thm:k1}};
+\node[box] (k2) at (2.6,0) {band\\[1pt]\scriptsize Thm~\ref{thm:k2}};
+\node[box] (q1) at (2.6,-2) {puncture\\visit count\\[1pt]\scriptsize Thm~\ref{thm:q1}};
+\node[box] (tile) at (5.2,-1) {\textbf{tiling}\\[1pt]\scriptsize Thm~\ref{thm:tiling}};
+\node[box] (q2) at (7.8,-2) {$V\neq\C$\\[1pt]\scriptsize Thm~\ref{thm:q2}};
+\node[box] (rmt) at (7.8,0) {Riemann map\\of $V$\\[1pt]\scriptsize Prop~\ref{prop:V}};
+\node[box] (norm) at (10.6,0) {normalised\\chart on $D$\\[1pt]\scriptsize Prop~\ref{prop:norm}};
+\node[box] (seam) at (10.6,-2) {seam\\[1pt]\scriptsize Thm~\ref{thm:seam}};
+\node[goal] (A) at (13.4,-1) {Theorem~\ref{thm:A}};
+\draw[->] (k1) -- (k2);
+\draw[->] (k2) -- (tile);
+\draw[->] (q1) -- (tile);
+\draw[->] (tile) -- (rmt);
+\draw[->] (tile) -- (q2);
+\draw[->] (q2) -- (rmt);
+\draw[->] (rmt) -- (norm);
+\draw[->] (tile.south) to[out=-90,in=-150] (seam.south west);
+\draw[->] (norm) -- (seam);
+\draw[->] (norm) -- (A);
+\draw[->] (seam) -- (A);
+\end{tikzpicture}}
+\caption{The proof of Theorem~\ref{thm:A}. Every arrow is a machine-checked implication. The
+tiling is the only step that needs certified numerics: the chord and band certificates, and the
+enclosure of $L$.}
+\label{fig:dep}
+\end{figure}
+
+\subsection{Windings}\label{sec:wind}
+
+\begin{theorem}[Decomposition]\label{thm:decomp}
+If $z\in D$ and $\log^nz\in D$, there is a unique $w=w_n(z)\in\Z$ with
+\[
+   \Lambda(z)=\Lambda(\log^nz)+nL+2\pi i\,w_n(z).
+\]
+Windings add along a split orbit. \lean{exists\_wind, wind\_unique, wind\_add}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:koenigs}(a), $e^{\Lambda(z)}=\chi(z)=L^n\chi(\log^nz)=e^{nL+\Lambda(\log^nz)}$.
+\end{proof}
+
+Dividing by $L$ turns the drift $nL$ into the real number $n$, so the height satisfies
+\begin{equation}\label{eq:height}
+   \Imm\Psi(z)=\Imm\Psi(\log^nz)+c\,w_n(z),\qquad c=\Imm\frac{2\pi i}{L}=\frac{2\pi\Ree L}{\|L\|^2}=1.05794\ldots
+\end{equation}
+So a return with negative winding lowers the height.
+
+\begin{lemma}[Tiling from windings]\label{lem:tilewind}
+Suppose $w_r(t)\ne0$ whenever $t\in T$, $r\ge2$ and $\log^rt\in T$. Then $h$ is injective on $T$. \lean{injOn\_kneserQuot\_tile\_of\_winding}
+\end{lemma}
+
+\begin{proof}
+Let $t,t'\in T$ with $h(t)=h(t')$. Then $\Psi(t)=\Psi(t')+k$ for some $k\in\Z$; by symmetry take
+$k\ge0$.
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item If $k=0$, then $t=t'$, because $\Psi$ is injective (Theorem~\ref{thm:koenigs}(b)).
+\item If $k\ge1$, then $\Lambda(t)=\Lambda(t')+kL$, so $\chi(t)=L^k\chi(t')$. But also
+  $\chi(t)=L^k\chi(\log^kt)$, and $\chi$ is injective on $\Hh$, so $t'=\log^kt$
+  \lean{eq\_log\_iterate\_of\_abelLog\_eq}.
+\item The case $k=1$ is impossible, since $\Ree\log t=\ln\|t\|<\Ree L$ puts $\log t$ outside $T$.
+\item For $k\ge2$, the relation $\Lambda(t)=\Lambda(\log^kt)+kL$ says $w_k(t)=0$, which is excluded.
+  \qedhere
+\end{itemize}
+\end{proof}
+
+With the reach of Theorem~\ref{thm:koenigs}(c) and $h\circ\exp=h$, injectivity on $T$ is the
+\emph{tiling}: the fibres of $h$ on $D$ are exactly the deck orbits. So everything reduces to the
+\textbf{sign of the winding of tile returns}.
+
+\subsection{The Band Theorem}\label{sec:band}
+
+\begin{theorem}[Band Theorem]\label{thm:band}
+Let $S\subseteq T$ with $\Imm\Lambda(S)\subseteq[m,M]$ and $M-m<2\Imm L$. If $t\in S$ and
+$\log^rt\in S$ with $r\ge2$, then $w_r(t)\le-1$.
+\lean{wind\_le\_neg\_one\_of\_band}
+\end{theorem}
+
+\begin{proof}
+Take imaginary parts in Theorem~\ref{thm:decomp}:
+$2\pi w_r(t)=\Imm\Lambda(t)-\Imm\Lambda(\log^rt)-r\Imm L\le(M-m)-2\Imm L<0$.
+\end{proof}
+
+The bound almost determines the winding. With the measured width $1.546$ (not used in any proof), at most one integer is
+admissible for each $r$: $w=-1$ for $r=4,5$, $w=-2$ for $r=9,10$, and none for $r=2,3,6,7,8$. A
+direct measurement of $4268$ tile returns finds exactly this pattern, and no other.
+
+The band cannot cover all of $T$, because $\Imm\Lambda$ is unbounded at the puncture: it grows like
+$\Imm L\cdot\slog(1/|z-1|)$. So $T$ is split. The band is used on $T\setminus B(1,\delta_1)$ with
+$\delta_1=10^{-3}$ (\S\ref{sec:k2}), and the ball is handled by the visit count (\S\ref{sec:puncture}).
+
+\subsection{The band, certified}\label{sec:k2}
+
+\paragraph{From two dimensions to four curves.} $\Imm\Lambda$ is harmonic on $D$, being the
+imaginary part of an analytic function \lean{harmonicOnNhd\_im\_kneserAbelDiskLog}. By the maximum
+principle, a band on the frontier of an open $\Omega\Subset D$ is a band on $\overline\Omega$
+\lean{band\_of\_frontier\_mem\_of\_closure\_subset}. No single $\Omega\Subset D$ covers the excised
+tile, since its closure meets the seam. So we use an exhaustion
+\[
+   \Omega_\varepsilon=\{\Ree z>\Ree L,\ \|z\|<\|L\|-\varepsilon,\ \Imm z>\varepsilon,\ \|z-1\|>\delta_1\},
+\]
+whose frontiers all carry the same band \lean{problemK2\_of\_exhaustion}. Each frontier lies near the
+chord $C$, the arc $A_C$, the seam $\Sigma$ (just inside $D$) and the circle $\partial B(1,\delta_1)$.
+On a preconnected set avoiding the branch cut, $\Imm\Lambda-\arg\chi$ is constant, so the certificates
+may bound the principal $\arg\chi$ \lean{im\_kneserAbelDiskLog\_sub\_arg\_const}.
+
+\paragraph{The chord is the only sharp piece.} On $C$ we have $z-L=-i(\Imm L-\Imm z)$. Hence
+$\arg\chi=-\tfrac\pi2+\arg g$, where $g(z)=\chi(z)/(z-L)$ and $g(L)=1$. Let
+$K=\{w:\Ree w>0,\ 2|\Imm w|<\Ree w\}$, a cone inside $\{|\arg w|<\tfrac12\}$.
+
+\begin{proposition}[Chord by cone containment]\label{prop:cone}
+If $g(C)\subseteq K$, then $\diam\Imm\Lambda(C)<1<\Imm L$.
+\end{proposition}
+
+\begin{proof}
+On $C$, $\Imm\Lambda$ differs from $\arg g$ by a constant, and $|\arg g|<\tfrac12$ on $K$ (as
+$\tan\tfrac12>\tfrac12$). Finally $\Imm L>1$ by Theorem~\ref{thm:koenigs}(d).
+\end{proof}
+
+\begin{lemma}[Disk certificate]\label{lem:cert}
+Let $g$ be holomorphic on $\bar B(c,R)$ and $0\le r<R$. Suppose $a\le\Ree g(c)$,
+$q\ge|\Imm g(c)|$ and $M\ge\sup_{|w-c|=R}|g(w)-g(c)|$. If $2q+3Mr/R<a$, then
+$g(\bar B(c,r))\subseteq K$.
+\lean{halfCone\_of\_disc\_certificate, halfCone\_of\_cover}
+\end{lemma}
+
+\begin{proof}
+Apply Schwarz's lemma to $g-g(c)$ on $B(c,R)$.
+\end{proof}
+
+\begin{theorem}[Chord, certified]\label{thm:k1}
+There are $c_0<d_0$ with $d_0-c_0<\Imm L$ and $\Imm\Lambda(C)\subseteq[c_0,d_0]$.
+\lean{kneser\_x1\_certified}
+\end{theorem}
+
+The certificate is four disks. The bounds $M$ on their outer circles take $5699$ certified logarithm
+steps over $336$ cells:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+centre & $R$ & $a$ & $q$ & $M$ & $r$\\
+\midrule
+$\Ree L$ & $1/4$ & $1.6269$ & $0.3650$ & $0.378$ & $0.197$\\
+$L$ & $6/5$ & $1$ (exact) & $0$ & $0.943$ & $0.424$\\
+$\Ree L+\tfrac{713}{2000}i$ & $1693/5000$ & $1.3977$ & $0.2891$ & $0.454$ & $0.203$\\
+$\Ree L+\tfrac{211}{250}i$ & $1507/2000$ & $1.1590$ & $0.1100$ & $0.745$ & $0.316$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The inner disks overlap by $0.044$, $0.032$ and at least $0.25$. The first disk is tight
+($2q+3Mr/R=1.624$ against $a=1.627$). At $L$ the value is the \emph{extended} one,
+$g(L)=\chi'(L)=1$, not Mathlib's \code{slope}, which is $0$ there (\S\ref{sec:refuted}).
+
+\paragraph{The rest is free or crude.}
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item The arc is free, since $\Imm\Lambda|_{A_C}=\Imm\Lambda|_C+\Imm L$ \lean{im\_kneserAbelDiskLog\_exp\_mem}.
+\item The total width is $(d_0-c_0)+\Imm L<2\Imm L$, which is the chord bound again
+  \lean{width\_lt\_two\_im\_of\_chord}.
+\item Better still, $\arg(z-L)\in[-\tfrac\pi2,\Imm L-\tfrac\pi2)$ on the tile and $|\arg g|<\tfrac12$
+  on the disks. So near the chord, the corner and the arc,
+  \[
+     \arg\chi\in\bigl[-\tfrac\pi2-\tfrac12,\ \Imm L-\tfrac\pi2+\tfrac12\bigr]=[-2.071,\,0.266],
+     \qquad\text{of width }\Imm L+1<2\Imm L,
+  \]
+  with no numerics beyond Theorem~\ref{thm:k1}.
+\item The seam strip and the small circle need only containment in that interval, and two further
+  certificates give it. On $0<\Imm z\le\frac1{4000}$, $\Ree z\ge\Ree L+0.19$, $\|z-1\|\ge10^{-3}$:
+  $\arg\chi\in[-1.616,-0.415]$, from $337$ steps. On $\|z-1\|=10^{-3}$:
+  $\arg\chi\in[-1.099,-0.927]$, from $168$ steps.
+\end{itemize}
+In all, $5699+337+168=6204$ certified steps are emitted and compiled.
+
+\begin{theorem}[The band, certified]\label{thm:k2}
+There are $m<M$ with $M-m<2\Imm L$ and $\Imm\Lambda\in[m,M]$ on $T\setminus B(1,10^{-3})$.
+\lean{problemK2\_certified}
+\end{theorem}
+
+For scale, the measured band is $[-1.780,-0.234)$, of width $1.546$ against $2\Imm L=2.674$. The
+slack is $1.13$.
+
+\subsection{The puncture: the winding is a visit count}\label{sec:puncture}
+
+\begin{theorem}[Visit count]\label{thm:visit}
+For $z\in\Hh$ put
+\[
+   p(z)=-\frac{z-L}{L},\qquad q(z)=\frac{\log z-L}{z-L}\ \ (q(L)=1/L),
+\]
+\[
+   W=\{z\in\Hh:\ \arg p(z)+\arg q(z)\le-\pi\},
+\]
+with principal arguments. If $t\in D$ and $\log^rt\in D$, then
+\[
+   w_r(t)=-\#\{\,0\le j<r:\ \log^jt\in W\,\}.
+\]
+\lean{wind\_of\_slitBranch, slitBranch\_exists}
+\end{theorem}
+
+\begin{proof}
+Write $\chi=(z-L)u$. Here $u$ is holomorphic and zero-free on the convex set $\Hh$, so it has a
+logarithm $H$. Schr\"oder's equation $\chi(z)=L\chi(\log z)$ and $L=e^L$ give
+$\exp\bigl(H(z)-H(\log z)-L\bigr)=q(z)$.
+
+The one analytic fact is that $\Imm q<0$ on $\Hh$ \lean{logSlope\_im\_neg}. Indeed
+\[
+   \frac1{q(z)}=\int_0^1\exp\bigl(L+s(\log z-L)\bigr)\,ds,
+\]
+and the segment from $L$ to $\log z$ stays in the strip $0<\Imm<\pi$, where $\exp$ has positive
+imaginary part. So $H(z)-H(\log z)-L=\Log q(z)$ is principal \lean{chiSlopeLog\_step}.
+
+Now set $\tilde\Lambda=\Log p+H+\text{const}$, with the constant chosen so that $\tilde\Lambda=\Lambda$
+on $D$. Since $p(\log z)=p(z)q(z)$,
+\[
+   \tilde\Lambda(z)-\tilde\Lambda(\log z)-L=\Log p+\Log q-\Log(pq)\in\{0,-2\pi i\}.
+\]
+It equals $-2\pi i$ exactly on $W$; the value $+2\pi i$ is impossible because $\arg q<0$. Summing
+along the orbit gives the formula.
+\end{proof}
+
+\begin{theorem}[Puncture regime]\label{thm:q1}
+Let $t,\log^rt\in T$ with $r\ge2$, and suppose one of them lies in $B(1,10^{-3})$. Then
+$w_r(t)\le-1$. \lean{problemQ1\_certified}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:visit} one visit to $W$ suffices. And $\{\Ree z<-3,\ \Imm z>0\}\subseteq W$
+\lean{mem\_slitW\_of\_left}; the only numerical input is $\pi\Ree L<\Imm L$.
+
+\emph{Case $t\in B(1,\delta_1)$.} Then $\Ree\log^2t=\ln|\log t|<-3$, so $\log^2t\in W$. Also
+$r\ge3$, since $\log^2t\notin T$.
+
+\emph{Case $\log^rt\in B(1,\delta_1)$.} Then $\log^{r-2}t=\exp\exp(\log^rt)$ is near $e^e$, so
+$|\log^{r-2}t|>5$. Let $j\ge1$ be the first index with $|\log^jt|>5$. Then
+$e^{\Ree\log^jt}=|\log^{j-1}t|\le5$ and $|\Imm\log^jt|<\pi$, so
+$\Ree\log^jt<-\sqrt{25-\pi^2}<-3$. Hence $\log^jt\in W$.
+\end{proof}
+
+The count was tested before it was proved: on $4780$ returns with $r\le18$, including deep returns
+from the puncture ball at $r=5,\dots,11$, with no mismatch.
+
+\subsection{Tiling, the quotient domain and the Riemann map}\label{sec:quotient}
+
+\begin{theorem}[Tiling]\label{thm:tiling}
+$h$ is injective on $T$. Hence two points of $D$ have the same value of $h$ if and only if they are
+deck-equivalent. \lean{wind\_le\_neg\_one\_of\_split, injOn\_kneserQuot\_tile\_of\_split}
+\end{theorem}
+
+\begin{proof}
+Take a tile return $t\to\log^rt$ with $r\ge2$. If neither endpoint is in $B(1,\delta_1)$, both are
+in the set of Theorem~\ref{thm:k2}, and Theorem~\ref{thm:band} gives $w_r\le-1$. Otherwise
+Theorem~\ref{thm:q1} gives $w_r\le-1$. Now apply Lemma~\ref{lem:tilewind}.
+\end{proof}
+
+\begin{theorem}[Omitted value]\label{thm:q2}
+$V\ne\C$. The omitted value is the boundary value of $h$ at the seam point $\tfrac12$.
+\lean{problemQ2\_of\_split}
+\end{theorem}
+
+\begin{proof}
+The function $\chi$ continues holomorphically and without zeros across the axis at $\tfrac12$. So $h$
+has a boundary value $c\ne0$ there. Suppose $c=h(p)$ with $p\in D$. Since $h$ is open at $p$, for
+small $t>0$ the point $z=\tfrac12+it$ has $h(z)=h(q)$ for some $q$ near $p$. By the tiling, $q$ is
+deck-equivalent to $z$. But the class of $z$ is $\{z,\log z\}$: no deck step leads into $\log z$,
+because $\Ree e^a>0>\Ree\log z$. Both points have imaginary part $\le\pi t$, so neither is near $p$.
+This is a contradiction.
+\end{proof}
+
+\begin{proposition}[The Riemann map of $V$]\label{prop:V}
+$V$ is open (near $0$ it contains the image of a cusp neighbourhood of $L$), preconnected, not $\C$,
+and has holomorphic square roots. Hence there is a biholomorphism $\Phi:V\to\Dd$ with $\Phi(0)=0$.
+\lean{hasHolomorphicSqrt\_kneserV, exists\_riemannMap\_kneserV}
+\end{proposition}
+
+\begin{proof}
+Square roots come from Proposition~\ref{prop:descent}, whose fibre hypothesis is
+Theorem~\ref{thm:tiling}. The point $V\ne\C$ is Theorem~\ref{thm:q2}. Then apply
+Theorem~\ref{thm:rmt}.
+\end{proof}
+
+\begin{proposition}[The normalised chart]\label{prop:norm}
+Write $\Phi(v)=v\,e^{G(v)}$ with $G$ holomorphic on $V$, and put $\Psi_N=\Psi+G(h)/2\pi i$ on $D$.
+Then $e^{2\pi i\Psi_N}=\Phi\circ h$, and $\Psi_N$ has the following properties on $D$: it is
+holomorphic, injective and Abel; $\Imm\Psi_N>0$; and every $w$ with $\Imm w>0$ is congruent modulo
+$\Z$ to a value of $\Psi_N$.
+\lean{exists\_log\_of\_riemannMap, coversOpenUpper\_of\_riemannMap}
+\end{proposition}
+
+\begin{proof}
+$\Phi(v)/v$ is holomorphic by removable singularities and zero-free, since $\Phi'(0)\ne0$. Its
+logarithm $G$ is taken on $\Dd$ and pulled back by $\Phi$, so no simple connectivity is used.
+
+\emph{Abel:} $h\circ\exp=h$. \emph{Injective:} $\Psi_N(z)=\Psi_N(z')$ gives
+$\Phi(h(z))=\Phi(h(z'))$. Then $h(z)=h(z')$, so $\Psi(z)=\Psi(z')$, so $z=z'$.
+\emph{Height:} $|\Phi\circ h|<1$. \emph{Covering:} $e^{2\pi iw}\in\Dd\setminus\{0\}=\Phi(h(D))$.
+\end{proof}
+
+\subsection{The seam}\label{sec:seam}
+
+\begin{theorem}[The seam]\label{thm:seam}
+$\Psi_N$ has a limit from $D$ at every point of $(0,\|L\|)$, the puncture included. The limits are
+real. Near each such point the extended chart is the restriction of a holomorphic function. It
+satisfies $\Psi_N(x)=\Psi_N(\log x)+1$ for $1<x\le\|L\|$.
+\lean{seam\_of\_contract, exists\_local\_extension, seamExt\_log}
+\end{theorem}
+
+\begin{proof}
+The key point: since $|e^{2\pi i\Psi_N}|=e^{-2\pi\Imm\Psi_N}$ and $\Phi$ is proper,
+$\Imm\Psi_N\to0$ at a real point whenever $h(z)$ leaves every compact subset of $V$.
+
+\emph{Off the puncture.} By Schr\"oder's equation $\chi$ continues holomorphically across the axis:
+as $L^2\chi\circ\log\circ\log$ left of $1$ and as $L^3\chi\circ\log\circ\log\circ\log$ right of it, the
+last logarithm continued across its cut \lean{seamContChi}. So $h$ has a nonzero limit at each real $p\ne1$
+\lean{seam\_reach\_off\_puncture}. That limit is not in $V$, by the argument of
+Theorem~\ref{thm:q2}. So $\Imm\Psi_N\to0$ \lean{tendsto\_im\_zero\_real}.
+
+\emph{At the puncture.} $h$ has no limit at $1$, and none is needed. Near $1$ the deck class of $z$
+is $\{z,\log z\}$, so $h(q)=h(z)$ forces $\Imm q\le2\Imm z$. Hence $h(z)$ leaves every compact
+subset of $V$ \lean{tendsto\_im\_zero\_one}.
+
+\emph{Assembly.} $\Imm\Psi_N$ is positive and harmonic on $D$ and tends to $0$ along the diameter.
+Harmonic reflection (Theorem~\ref{thm:harm}(c)) extends it across, so $\Psi_N$ extends
+holomorphically with real values on the axis. The axis relation is the limit of the Abel equation.
+\end{proof}
+
+\subsection{Reflection and assembly}\label{sec:assembly}
+
+\begin{theorem}[Injectivity across the seam]\label{thm:q4}
+Let $\Psi_N$ be extended as in Theorem~\ref{thm:seam}. Then
+\[
+   \alpha(z)=\Psi_N(z)\ \ (\Imm z\ge0),\qquad \alpha(z)=\overline{\Psi_N(\bar z)}\ \ (\Imm z<0)
+\]
+is holomorphic, injective and Abel on $U$. \lean{problemQ4\_of\_seamExtension}
+\end{theorem}
+
+\begin{proof}
+Heights have the sign of $\Imm z$, so only a collision $\alpha(x)=\alpha(y)$ of two real points
+could occur. By the open mapping theorem, disjoint balls about $x$ and $y$ both map onto
+neighbourhoods of the common value $v$. So $v+i\eta$ is taken twice in $D$, contradicting
+injectivity there.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Holomorphy, injectivity and the Abel equation are Theorem~\ref{thm:q4}. For covering:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item the upper half-plane is covered by Proposition~\ref{prop:norm};
+\item the lower half-plane follows by reflection;
+\item the real axis: $\alpha$ is real, continuous and increasing on $[\Ree L,\|L\|)\subseteq H$,
+  and $\alpha(x)\to\alpha(\Ree L)+1$ as $x\to\|L\|$, because $\alpha(x)=\alpha(\log x)+1$ and
+  $\log\|L\|=\Ree L$. So $\alpha([\Ree L,\|L\|))=[\alpha(\Ree L),\alpha(\Ree L)+1)$, which meets
+  every class of $\R/\Z$.
+\end{itemize}
+Subtracting the constant $\alpha(\Ree L)$ normalises $d$. On $U\cap\R$, $\alpha$ is real, continuous
+and injective, hence strictly monotone, and it is increasing because $\alpha(x)=\alpha(\log x)+1$.
+\lean{abelChartData\_exp}
+\end{proof}
+
+% ===========================================================================
+\section{Proof of Theorem~\ref{thm:B}}\label{sec:uniqueness}
+
+\begin{definition}[Orbit-closed]\label{def:orbitclosed}
+$U$ is \emph{orbit-closed} for $\beta$ if the following holds: whenever $u,v\in U$ and
+$\beta(v)=\beta(u)+n$ with $n\in\N$, all of $u,e^u,\dots,\exp^n(u)$ lie in $U$. \lean{OrbitClosed}
+\end{definition}
+
+This is weaker than forward invariance, which fails here: $1\in U$ but $e\notin U$.
+
+\begin{proposition}\label{prop:oc}
+$U$ is orbit-closed for Kneser's chart $\alpha$. \lean{orbitClosed\_kneserChart}
+\end{proposition}
+
+\begin{proof}
+$\Imm\alpha$ has the sign of $\Imm z$, so $u$ and $v$ lie on the same side of the axis.
+
+\emph{Above the axis}, both reach $T$ inside $D$, in $a$ and $b\le2$ steps
+(Theorem~\ref{thm:koenigs}(c)). The two tile points have chart values an integer apart, so they
+coincide by the tiling. Then $a=n+b$, and the first $n$ steps from $u$ stay in $D$.
+
+\emph{Below the axis}, conjugate.
+
+\emph{On the axis}, $\alpha$ is increasing with values in $(\alpha(\Ree L)-1,\alpha(\Ree L)+1)$.
+The upper end is the limit at $\|L\|$, as above. For the lower end, $e^{\Ree L/2}\approx1.17$ lies in
+$(\Ree L,\|L\|)$, so $\alpha(\tfrac12\Ree L)=\alpha(e^{\Ree L/2})-1>\alpha(\Ree L)-1$. Hence $n\le1$,
+and for $n=1$ the point $e^u$ is real and lies in $U$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Covering, the Abel equation and Proposition~\ref{prop:oc} let the transition $\beta\circ\alpha^{-1}$
+be continued by $Q(w-k)+k$. This gives an entire $Q$ with $Q(w+1)=Q(w)+1$ and $\beta=Q\circ\alpha$
+\lean{exists\_tkTransition}. Only the first chart needs to be orbit-closed for this. The
+\emph{deviation} $Q(w)-w$ is entire and $1$-periodic.
+
+(a) If $U$ is orbit-closed for $\beta$ as well, the inverse transition is entire too. An entire
+function with an entire inverse is affine, and the normalisation makes it the identity
+\lean{entireInverseAffine, tk\_unique\_of\_orbitClosed}.
+
+(b) Pass to the cusp function in $q=e^{2\pi iw}$. The growth bound with $c<2\pi$ makes $q=0$ a
+removable singularity, so the deviation is bounded at the upper cusp
+\lean{boundedAtFilter\_im\_atTop\_of\_growth}. Since both charts are real on the axis and $U$ is
+conjugation-closed and preconnected (it is star-convex about $\Ree L$), the same holds at the lower
+cusp. A bounded entire periodic function is constant, and $\beta(d)=\alpha(d)$ makes it zero
+\lean{tk\_unique\_of\_upper\_cusp\_growth\_of\_real\_values, kneserChart\_unique\_of\_growth}.
+
+(c) This reduces to (b) with $c=0$. For $\Imm w$ large, covering writes $w=\alpha(z)+k$ with $z$ in
+the half-disk and near $L$, because high chart points lie near $L$. By periodicity
+$Q(w)-w=\beta(z)-\alpha(z)=(\beta-\log\chi/L)(z)-(\alpha-\log\chi/L)(z)$. The first term is bounded by
+hypothesis. The second is $G(h(z))/2\pi i$ minus a real constant, where $G$ is the logarithm that
+normalises the chart (\S\ref{sec:quotient}); it is bounded because $G$ is continuous at $0$
+\lean{kneserChart\_log\_asymptotics, kneserChart\_unique\_of\_log\_asymptotics}.
+\end{proof}
+
+The hypotheses of (b) are satisfiable: Kneser's chart meets them, with the identity transition
+\lean{kneserChart\_routeA\_nonvacuous}. The threshold $2\pi$ is the growth rate of the slowest
+negative Fourier mode $e^{-2\pi iw}$, which is the mode being excluded.
+
+\begin{remark}[The argument does not depend on $\exp$]\label{rem:generic}
+Part~(c) uses only four properties of Kneser's chart:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item it is a real \code{Criterion1} chart satisfying (T3);
+\item it is orbit-closed;
+\item it is \emph{end-proper}: points of large height lie near $L$;
+\item its region is open, preconnected, closed under conjugation and meets $\R$.
+\end{itemize}
+Stated for an arbitrary map $F$ with a fixed point $q$, the theorem reads: an orbit-closed, end-proper
+chart of this kind agrees with every chart that is real and satisfies (T3) at $q$
+\lean{diamond\_unique}. For any such $F$, existence therefore implies uniqueness. Real affine conjugation
+$h(z)=az+c$ transports all four properties, so the chart of $h^{-1}\circ\exp\circ h$ is $\alpha\circ h$,
+and every map $(e^{az+c}-c)/a$ with $a>0$ has exactly one such chart
+\lean{diamond\_affine\_conj, exists\_unique\_diamondChart\_affine\_exp}. Maps that are not conjugate to
+$\exp$, such as $b^{z}$ with $b\ne e$, need their own existence theorem.
+\end{remark}
+
+\begin{remark}[Relation to Trappmann--Kouznetsov and Paulsen--Cowgill]\label{rem:tk}
+Trappmann and Kouznetsov \cite{tk} state uniqueness on a closed ``simple initial region'' with an
+asymmetric boundary convention. Their Theorem~1 moves to an open superset, and so does this
+development: Definition~\ref{def:chart} carries no region-shape field. What remains of their
+convention is orbit-closedness, asked of each chart compared. Paulsen and Cowgill \cite{pc}
+characterise Kneser's solution by boundedness of the deviation at both cusps, a condition supported
+there by a heuristic. Theorem~\ref{thm:B}(b) needs only sub-$e^{2\pi\Imm w}$ growth at one cusp,
+plus reality. Part~(c) is Trappmann and Kouznetsov's own condition, the logarithmic asymptotics
+$\beta=\log\chi/L+O(1)$ at the fixed point. All three concern charts on the \emph{same} region $U$:
+this is uniqueness relative to a domain, as in \cite{tk}. Uniqueness of $\tet$ among superfunctions
+with given cusp limits needs, in addition, a common domain for the two inverses. That is where the
+Paulsen--Cowgill characterisation relies on its heuristic.
+\end{remark}
+
+% ===========================================================================
+\section{Proof of Theorem~\ref{thm:C}: the real line}\label{sec:kneser}
+
+Let $I=(a,b)=(\tfrac12\Ree L,\|L\|)$. Kneser's chart is real and strictly increasing on $I$, and
+$\alpha(e^y)=\alpha(y)+1$ whenever $y,e^y\in I$. The window $I$ contains the fundamental interval
+$[\Ree L,e^{\Ree L})$ of $\exp$.
+
+\begin{theorem}[The chart on $\R$]\label{thm:realabel}
+Say that $(k,y)$ \emph{represents} $x\in\R$ if $y\in I$ and either $k=n\ge0$ with $\exp^n(x)=y$, or
+$k=-n\le0$ with $\exp^n(y)=x$. Every real $x$ has a representation, and $A(x)=\alpha(y)-k$ does not
+depend on its choice. Moreover $A=\alpha$ on $I$, and $A(e^x)=A(x)+1$ on $\R$.
+\lean{exists\_abelRep, AbelRep.value\_eq, exists\_kneserRealAbel}
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} Below $I$, at most two $\exp$-steps are needed, since $e^a<b$ and $a<1$. Above
+$I$, repeated $\log$ ends in $I$ because $\log x\le x-1$.
+
+\emph{Agreement.} If $y$ and $\exp^j(y)$ both lie in $I$, so does every orbit point between them,
+because $\exp$ moves points up; the window's Abel relation then telescopes. When both
+representations come from above, injectivity of $\exp^n$ reduces to this case.
+\end{proof}
+
+\begin{theorem}[Regularity]\label{thm:realreg}
+$A$ is real-analytic on $\R$, with $A'>0$. \lean{kneserRealAbel\_regular}
+\end{theorem}
+
+\begin{proof}
+On $I$, $A=\Ree\alpha$ along the axis. Also $\alpha'(t)\ne0$ (because $\alpha$ is injective) and
+$\Imm\alpha'(t)=0$ (because $\alpha$ is real on the axis). So $A'(t)=\alpha'(t)\ne0$, and $A'\ge0$
+since $A$ is increasing. Both properties move one step at a time, by $A=A\circ\exp-1$ and, on
+$(0,\infty)$, by $A=A\circ\log+1$ \lean{abelRegularAt\_of\_exp, abelRegularAt\_exp}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+(i) Since $A(x)<A(x)+\tfrac12<A(e^x)$, the value $A(x)+\tfrac12$ is taken exactly once in
+$(x,e^x)$. Then $A(\varphi(\varphi(x)))=A(x)+1=A(e^x)$. Near $x_0$, $\varphi=r\circ(A+\tfrac12)$,
+where $r$ is the analytic local inverse of $A$ at $\varphi(x_0)$ \lean{abelHalf\_analyticAt}.
+
+(ii) The range of $A$ is $(A(0)-1,\infty)$, because $A(x)=A(e^x)-1>A(0)-1$ and
+$A(\exp^n0)=A(0)+n$. Since $A(1)=A(0)+1$, the domain of $\tet$ is $z>-2$
+\lean{abel\_surj\_above}.
+
+(iii) $E_t$ is defined where $A(x)+t>A(0)-1$, which for $t\ge0$ is all of $\R$. The flow laws are
+those of translation in the chart. Joint analyticity follows from the analytic inverse function
+theorem applied to $(t,x)\mapsto A(x)+t$ \lean{abelFlow\_add, abelFlow\_exp, abelFlow\_analyticAt}.
+
+(iv) Let $G=\alpha(U)$, $\beta=\alpha^{-1}:G\to U$ and $c=A(1)$.
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item \emph{Representations.} Say $m\in\Z$ \emph{represents} $w$ if $p=w+m+c\in G$ and, for $m>0$,
+  the chain $\beta(p),\Log\beta(p),\dots,\Log^{m-1}\beta(p)$ avoids $(-\infty,0]$. Put
+  $\tet(w)=\Log^m\beta(p)$ for $m\ge0$ and $\tet(w)=\exp^{-m}\beta(p)$ for $m<0$.
+\item \emph{Consistency.} Two representations $m<m'$ give the same value. By orbit-closedness,
+  $\beta(p+m'-m)=\exp^{m'-m}\beta(p)$ with every intermediate point in $U$; and $|\Imm u|<\|L\|<\pi$
+  on $U$, so $\Log\circ\exp$ is the identity there \lean{shift, val\_eq}.
+\item \emph{Holomorphy and the functional equation.} A representation of $w$ represents a
+  neighbourhood of it, so $\tet$ is holomorphic there. If $m$ represents $w$, then $m-1$ represents
+  $w+1$ \lean{cTet\_differentiableAt, cTet\_succ}.
+\item \emph{Non-real $w$.} Covering gives $w+c=\alpha(z)+k$ with $z\in H$, and $z$ lies on the side of
+  $w$ because $\Imm\alpha$ has the sign of $\Imm z$. $\Log$ maps $\Hh$ into $\{0<\Imm<\pi\}$, so the
+  chain never meets the cut \lean{rep\_of\_im\_ne}.
+\item \emph{Real $w>-2$.} $\alpha(U\cap\R)$ contains an interval of length $1$, so some $m$ works.
+  The chain is $\Log^j\beta(p)=\tet(w+m-j)$, which is positive for $j<m$ because $w>-2$
+  \lean{rep\_of\_real}.
+\end{itemize}
+The cut $(-\infty,-2]$ is exactly where the real chain first meets $(-\infty,0]$.
+
+\emph{The cusp limits.} The cusp of $\alpha(U)$ is slanted. At height $y$ it lies near
+$\Ree\approx-(\Ree L/\Imm L)\,y$, so for bounded $\Ree w$ the representation index is large and
+negative, and $\tet(w)=\exp^{|m|}\beta(p)$ is a long orbit of a repelling map. Three facts control it.
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item \emph{High points of the chart are near $L$.} $|\Phi(h(z))|=e^{-2\pi\Imm\Psi(z)}$ is small, so
+  $h(z)$ is small. The cusp cover gives $z'$ near $L$ with $h(z')=h(z)$, and $z,z'$ lie on one orbit
+  segment in $U$, which has at most two steps \lean{high\_near\_L, orbit\_short}.
+\item \emph{The Koenigs coordinate.} On $D$, $\chi=\exp(L(\Psi-G(h)/2\pi i))$, where $G$ is the
+  logarithm that normalises the chart and is continuous at $0$. In both sign cases this gives
+  $\chi(\tet(w))=\exp(L(w+\text{bounded}))$, of modulus $e^{\Ree L\,\Ree w-\Imm L\,\Imm w+O(1)}$.
+\item \emph{Orbit control.} Forward Schr\"oder near $L$ keeps every intermediate point near $L$. Since
+  $\chi$ has a continuous inverse at $0$ on $\Hh$, $\tet(w)\to L$
+  \lean{orbit\_near\_L, cTet\_tendsto\_L}.
+\end{itemize}
+\end{proof}
+
+Uniqueness of $\varphi$, and of $E_t$, is among maps anchored to $A$ \lean{abelHalf\_unique,
+abelFlow\_unique}. This is a general fact: in any injective chart $\alpha$, two maps with
+$\alpha\circ\varphi_i=\alpha+\tfrac12$ coincide, without using the Abel equation
+\lean{canonical\_halfExp\_unique\_abel}. All of the selection is in the chart, and the chart is
+unique by Theorem~\ref{thm:B}.
+
+Nothing in (iii) uses $\exp$. For any map $f$ with a continuous, strictly increasing $A$ satisfying
+$A\circ f=A+1$, $E_t=A^{-1}(A+t)$ is a semiflow through $f$, analytic when $A$ is analytic with $A'>0$
+\lean{semiflow\_of\_abel, flow\_analyticAt}. For increasing $f>\mathrm{id}$ such an $A$ always
+exists: every seed on one fundamental interval extends to exactly one \lean{exists\_unique\_abel\_of\_seed}.
+Kneser's flow is the instance $f=\exp$ \lean{kneser\_semiflow\_generic}. Existence of flows is therefore
+cheap; what Kneser's chart adds is the \emph{selection} of one.
+
+\begin{proposition}[A holomorphic half-iterate near the window]\label{prop:half}
+Let $U_{1/2}=\{z\in U:\alpha(z)+\tfrac12\in\alpha(U)\}$ and $\varphi=\alpha^{-1}(\alpha+\tfrac12)$ on
+it. Then $\varphi$ is holomorphic on the open set $U_{1/2}$, and $\varphi(\varphi(z))=e^z$ on the
+open set $U_1=\{z\in U_{1/2}:\varphi(z)\in U_{1/2}\}$, which contains $(\tfrac12\Ree L,\Ree L)$.
+Every chart as in Theorem~\ref{thm:B} induces the same $\varphi$.
+\lean{exists\_holomorphic\_halfExp}
+\end{proposition}
+
+\begin{proof}
+$\varphi(\varphi(z))$ is one chart-step from $z$. Orbit-closedness (Proposition~\ref{prop:oc}) puts
+$e^z$ in $U$, so injectivity gives equality. Orbit-closedness is used here in place of forward
+invariance, which is false at this chart.
+\end{proof}
+
+On $(\tfrac12\Ree L,\Ree L)$ this agrees with Theorem~\ref{thm:C}(i), since both are canonical in
+$\alpha=A$. Real-analyticity of $\varphi$ already gives a holomorphic extension to \emph{some}
+neighbourhood of $\R$. An \emph{invariant} one does not exist, for any real half-iterate.
+
+\begin{remark}[No invariant domain; not formalised]\label{rem:noinvariant}
+There is no connected open $\Omega\supseteq\R$ and holomorphic $f$ on $\Omega$ with
+$f(\Omega)\subseteq\Omega$ and $f\circ f=\exp$ on $\R$.
+
+\emph{Proof.} By the identity theorem $f\circ f=\exp$ on $\Omega$, so
+$\exp(\Omega)=f(f(\Omega))\subseteq\Omega$. The Julia set of $\exp$ is $\C$ \cite{misiurewicz}, so
+the iterates $\exp^n$ are not a normal family on $\Omega$. By Montel's theorem their images together
+omit at most one point; since they lie in $\Omega$, $\C\setminus\Omega\subseteq\{p\}$. From
+$\exp(\Omega)\subseteq\Omega$, every preimage of $p$ is $p$. But $p\ne0$, as $0\in\R\subseteq\Omega$,
+and a nonzero $p$ has infinitely many preimages. So $\Omega=\C$ and $f$ is entire.
+
+No entire $f$ has $f\circ f=\exp$. A zero $s$ of $f$ is not a value of $f$, since $f(w)=s$ would give
+$e^w=f(s)=0$; so by Picard $f$ has at most one zero. If it has none, $f=e^g$ and $g\circ f-\mathrm{id}$
+is a constant in $2\pi i\Z$, so $f$ is injective, hence affine, hence has a zero. If it has one, $s$,
+then $s\ne0$ is omitted and $f=s+e^g$; then $e^{g\circ f}=e^z-s$ vanishes at $\log s$. $\square$
+
+What remains open is the largest domain of holomorphy of $\varphi$, without invariance. On the time
+side there is no such obstruction, because $\tet(z+1)=e^{\tet(z)}$ shifts the variable rather than
+asking a domain to be invariant under $\exp$. Indeed $\tet$ extends holomorphically to
+$\C\setminus(-\infty,-2]$ (Theorem~\ref{thm:C}(iv)).
+\end{remark}
+
+% ===========================================================================
+\section{What did not work}\label{sec:refuted}
+
+The development was built by trying routes and discarding them. Each is recorded in one line, with
+the reason it fails and what replaced it. The full record is in the research log that accompanies
+the paper.
+
+\subsection{Refuted or unnecessary approaches}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}P{4.3cm}P{5.9cm}P{3.6cm}@{}}
+\toprule
+Approach & Why it fails & Replaced by \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Covering: the tile and the puncture}}\\
+band over the whole tile & $\Imm\Lambda$ is unbounded at $1$, growing like $\slog$ &
+  band off $B(1,\delta_1)$ \\
+boundedness at the puncture from tables in $\delta$ & the clock is $\slog(1/\delta)$: even
+  $\delta=10^{-64}$ is level one & visit count \\
+first returns: cocycle, corner rotation count, $10^4$ cells & sound, but margins vanish at $L$ &
+  Band Theorem \\
+ladder integer and a return-time bound & return times are unbounded ($r=6,7,8,11,16$ at depth
+  $\ln X\ge52$) & visit count \\
+puncture winding from the band, by connectivity of returns & no return of those lengths has both
+  ends off the ball & visit count \\
+anchoring the winding at the corner $L$ & returns form islands around $1$ that do not reach $L$ &
+  visit count \\
+$\chi(D)$ in a half-plane & fails at $r=8$, depth $\ln X=\exp^3(e^2)$, beyond any sampling &
+  visit count \\
+$\sup_C|\Ree(\chi'/\chi)|<1$ on the chord & needs derivative-level certificates & cone
+  (Prop.~\ref{prop:cone}) \\
+\multicolumn{3}{@{}l}{\emph{Covering: the quotient and the seam}}\\
+bounding the puncture spike, for $V\ne\C$ & $\Ree\Psi\to\infty$ along the spike & fibre argument \\
+removing a neighbourhood of $1$ from $D$ & the chart must be injective at $1$ & seam \\
+continuing $\log\chi$ across the seam & the principal branch jumps by $2.5$ to $4.6$ & exhaustion
+  inside $D$ \\
+proving $V$ simply connected & not needed & square-root descent \\
+covering via an image-shape (strip) inclusion, or Kneser's welding integer & not needed &
+  Riemann map of $V$ \\
+\multicolumn{3}{@{}l}{\emph{Canonicality}}\\
+resurgence in the height chart & that iterate is $C^1$ but not $C^2$ at $-\log2$ & chart class \\
+an invariant Abel end & would give at most one real-analytic half-iterate, contrary to Szekeres &
+  chart class \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Withdrawn claims}
+
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item \emph{Uniqueness by Koenigs rigidity at the corner.} It assumed charts on open sets containing
+  $L$. At $z=L$ the Abel condition reads $\alpha(L)=\alpha(L)+1$, so no such chart exists
+  \lean{not\_isAbelOn\_of\_fixedPoint, abel\_corner\_hypotheses\_unsat}. Replaced by
+  Theorem~\ref{thm:B}.
+\item \emph{The first return time is bounded near the puncture.} It is not; see the table.
+\item \emph{Numbers.} An earlier chord band $[-1.77997,-1.57495]$ came from a grid that stopped short
+  of the corner: the supremum is exactly $-\pi/2$. An earlier band endpoint $-0.234$ omitted a
+  $+\tfrac12$; the correct value is $0.266$. No theorem was affected.
+\end{itemize}
+
+\subsection{Statements that compiled but said nothing}
+
+Each of these was pinned axiom-clean and was true of nothing it was meant for. A compiling
+statement is not evidence that its hypotheses can be met.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}P{5.0cm}P{8.8cm}@{}}
+\toprule
+Statement & Why it was empty \\
+\midrule
+chord certificate at the corner disk & stated for \code{slope}, which is $0$ at $L$, so it forces $0<a\le0$\\
+chord certificate, end to end & first disk centred at a real point, where the global $\chi$ is $0$ by convention\\
+band from one frontier & no single set has closure in $D$ and covers the excised tile\\
+tiling from a whole-tile band & no whole-tile band exists\\
+puncture from connectivity & the anchor set is empty at $r=6$\\
+the seam antecedent & asked about unspecified values off $D$\\
+uniqueness at the corner & no chart contains a fixed point\\
+uniqueness by a sandwich condition & an open set whose translates cover $\C$ is never sandwiched\\
+half-iterate on the whole region & $\exp(U)\subseteq U$ and $\alpha(U)+\tfrac12\subseteq\alpha(U)$ both fail at the chart\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rule adopted has three parts. Instantiate every reduction at the actual objects. Exhibit a
+witness that its hypotheses can be satisfied. When the object finally exists, run every earlier
+statement against it. The last three rows were found that way, within a day of
+Theorem~\ref{thm:A}.
+
+% ===========================================================================
+\section{The formal development}\label{sec:dev}
+
+\paragraph{Scale and discipline.} The development consists of $296$ Lean~4 modules on
+\code{mathlib4 v4.29.0}, of which $64$ are emitted certificate files. Every flagship theorem is
+pinned in \code{OCAC/AxiomAudit.lean} with \code{\#guard\_msgs in \#print axioms}, so the build
+fails if a pinned theorem acquires an axiom beyond \code{propext}, \code{Classical.choice},
+\code{Quot.sound}. There are two \code{sorry}s, both documented tombstones, and no result here
+depends on either. Routes to the chart that the final proof does not use are kept, outside the
+build, in \code{archive/superseded/}. The certificate emitters simulate the Lean chain in exact rational arithmetic
+and assert that the emitted file reproduces the simulation.
+
+\paragraph{What Mathlib lacked.} Mathlib has no Riemann mapping theorem, no Montel or Hurwitz
+theorem, no holomorphic logarithm on a general simply connected domain (\code{HasPrimitives} carries
+the \code{TODO}), no Schwarz or harmonic reflection, and no domain-side composition of harmonic
+functions with reflections. Two further gaps were filled along the way. First, the holomorphic
+inverse of an injective holomorphic map, via removable singularities
+\lean{analyticAt\_invFunOn\_of\_injOn}. Second, a defect in the \code{StarConvex} API.
+
+\paragraph{Labels.} The research record and the Lean sources use the following names. The proof was
+first formalised as an implication from the residual problems to \code{AbelChartData}~$\exp$
+\lean{reduction\_theorem}, and each antecedent was then discharged.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Label & Content & Here \\
+\midrule
+K1 & chord extent & Theorem~\ref{thm:k1}\\
+K2 & band on the excised tile & Theorem~\ref{thm:k2}\\
+K7 & certificate emission & \S\ref{sec:k2}\\
+Q1 & puncture regime & Theorem~\ref{thm:q1}\\
+Q2 & $V\ne\C$ & Theorem~\ref{thm:q2}\\
+Q3 & seam (\code{SeamData}) & Theorem~\ref{thm:seam}\\
+Q4 & injectivity across the seam & Theorem~\ref{thm:q4}\\
+P6 & \code{AbelChartData}~$\exp$ & Theorem~\ref{thm:A}\\
+Route B / Route A & uniqueness (a) / (b) & Theorem~\ref{thm:B}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Availability.}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{10.6cm}@{}}
+\toprule
+Lean toolchain & \code{leanprover/lean4:v4.29.0}, Mathlib \code{v4.29.0} \\
+Commit & \code{48f8f62} (Theorem~\ref{thm:A} first at \code{0782b6d}; Kneser's theorem at \code{f2b6487})\\
+Build & \code{lake exe cache get \&\& lake build} --- $8545$ jobs \\
+Axiom audit & \code{OCAC/AxiomAudit.lean}, $1344$ pins, enforced by the build \\
+Repositories & the Lean development and the research record are not public at present \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ===========================================================================
+\section{Summary}\label{sec:summary}
+
+Kneser's chart for $\exp$ exists on an explicit region (Theorem~\ref{thm:A}). It is unique there
+under either of two conditions (Theorem~\ref{thm:B}). Continued along $\R$, it gives Kneser's
+real-analytic half-iterate, the superexponential and the real Abel flow, and the superexponential
+extends holomorphically to $\C\setminus(-\infty,-2]$ (Theorem~\ref{thm:C}). All
+of this is machine-checked with no hypothesis.
+
+Most of the proof is assembly. It has three real ideas:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item a width bound that decides the sign of every winding at once (Theorem~\ref{thm:band});
+\item the identity $\Imm\frac{\log z-L}{z-L}<0$ on $\Hh$, which turns the winding into a visit count
+  (Theorem~\ref{thm:visit});
+\item the fibre fact that a boundary value of $h$ is not a value, which gives both the omitted value
+  and the seam (Theorems~\ref{thm:q2},~\ref{thm:seam}).
+\end{itemize}
+
+Open beyond this paper:
+\begin{itemize}[leftmargin=1.2em,nosep]
+\item the Riemann surface of $\varphi$. An invariant domain does not exist
+  (Remark~\ref{rem:noinvariant}). A ``largest domain'' is not well defined either: continuation from
+  $\R$ reaches $L$ both on sheets where $\varphi$ is holomorphic there (since $\tet$ takes the value
+  $L$, e.g.\ at $w^*\approx3.034+0.626i$) and on the cusp sheet, where $L$ is expected to be a branch point (going around $L$ shifts
+  $\tet^{-1}$ by $2\pi i/L\notin\Z$);
+\item uniqueness of $\tet$ among holomorphic superexponentials with these cusp limits, without a
+  common domain for the inverses (the chart-level criterion is Theorem~\ref{thm:B}(c));
+\item an independent reading of the formal statements.
+\end{itemize}
+
+\input{../aiuse}\AIuse
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+\bibitem{kneser} H.~Kneser, Reelle analytische L\"osungen der Gleichung $\varphi(\varphi(x))=e^{x}$
+  und verwandter Funktionalgleichungen, \emph{J.~Reine Angew.\ Math.}\ \textbf{187} (1949/50), 56--67.
+\bibitem{koenigs} G.~Koenigs, Recherches sur les int\'egrales de certaines \'equations
+  fonctionnelles, \emph{Ann.\ Sci.\ \'Ec.\ Norm.\ Sup.\ (3)} \textbf{1} (1884), suppl., 3--41.
+\bibitem{szekeres62} G.~Szekeres, Fractional iteration of exponentially growing functions,
+  \emph{J.~Austral.\ Math.\ Soc.}\ \textbf{2} (1962), 301--320.
+\bibitem{tk} H.~Trappmann and D.~Kouznetsov, Uniqueness of holomorphic Abel functions at a complex
+  fixed point pair, \emph{Aequationes Math.}\ \textbf{81} (2011), 65--76.
+\bibitem{misiurewicz} M.~Misiurewicz, On iterates of $e^z$, \emph{Ergodic Theory Dynam.\
+  Systems} \textbf{1} (1981), 103--106.
+\bibitem{kouznetsov} D.~Kouznetsov, Solution of $F(z+1)=\exp(F(z))$ in complex $z$-plane,
+  \emph{Math.\ Comp.}\ \textbf{78} (2009), 1647--1670.
+\bibitem{pc} W.~Paulsen and S.~Cowgill, Solving $F(z+1)=b^{F(z)}$ in the complex plane,
+  \emph{Adv.\ Comput.\ Math.}\ \textbf{43} (2017), 1261--1282.
+\end{thebibliography}
+
+\end{document}

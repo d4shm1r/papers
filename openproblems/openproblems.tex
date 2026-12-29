@@ -1,0 +1,223 @@
+% ============================================================================
+%  OCAC — Open problems, in plain terms
+%  Revision 2026-12-29: Problem 7 restated as the rate (convergence proved by hand 20 Dec, intuitive/). Revision 2026-12-09 (Problems 2 and 3 updated after the Problem 1 work: gate chart near e^{1/e}, LEMMA-P-GATE.md §§2, 6; fundamental-arc method). Earlier revision 2026-12-06 (plain; Problem 1 updated after the three-exponential work, ~/papers/plan/LEMMA-P-GATE.md §§13-21). Supersedes the revision of 2026-09-18 (kept as open-problems-formal-rev2026-09-18.tex).
+%  Each open problem is stated in words, with the one thing that blocks it and what would unblock it.
+%  Closed and superseded items are not repeated here; their history is in ~/papers/plan/REGISTER.md.
+%  Short version: ~/papers/remaining/remaining.tex (same numbering).
+%  Build:  pdflatex openproblems.tex  (twice)
+%  Brought from ~/book/sources/ocac-paper/paper/open-problems-formal.tex on 2026-12-29; this copy is the live one.
+% ============================================================================
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+
+\newcounter{prob}
+\newenvironment{prob}[1]{\refstepcounter{prob}\par\medskip\noindent{\large\bfseries \theprob.\ #1}\par\smallskip}{\par}
+\newcommand{\q}[1]{\noindent\textbf{The question.} #1\par}
+\newcommand{\pain}[1]{\noindent\textbf{Where it is stuck.} #1\par}
+\newcommand{\key}[1]{\noindent\textbf{What would unlock it.} #1\par}
+
+\title{\textbf{Open problems}\\[4pt]\large the program on fractional iteration and hyperoperations, in plain terms\\[2pt]
+\normalsize revised 29 December 2026}
+\author{Dashmir Mejdi}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Where things stand}
+
+The program's central result is complete. For the exponential function, and for $b^x$ at every base above $e^{1/e}$,
+Kneser's way of choosing a ``fractional iterate'' is now proved to exist, to be unique, and to be the only rule of its
+kind. Most of this is checked by computer proof. The half-exponential, the function $\kappa$ with
+$\kappa(\kappa(x)) = e^x$, is now known to be convex, with certified digits.
+
+What that result still needs is not mathematics but people. A few hand-written proofs have been checked only by machine
+sessions and must be read by a mathematician.
+
+Everything below is genuinely open. A few words used throughout:
+\begin{itemize}[nosep]
+\item A \emph{chart} for a map $f$ is a change of variable that turns $f$ into ``add $1$''. Fractional iterates are then
+      ``add $t$''. Choosing a chart is choosing what $f^{1/2}$, $f^{1/3}$, \dots\ mean.
+\item Kneser's rule picks the chart that behaves well at the map's pair of complex fixed points. For $e^x$ that pair is
+      $L \approx 0.318 \pm 1.337i$.
+\item The \emph{ladder} is $e^x$, tetration (towers $e^{e^{\cdots}}$), pentation (towers of tetration), and so on.
+      Each rung is the ``iterate'' of the one below.
+\end{itemize}
+
+The main problems come first, ordered by how much of the program depends on them. Smaller questions are collected at
+the end.
+
+% ============================================================================
+\section*{Main problems}
+
+\begin{prob}{Kneser's rule for other maps}\label{p:class}
+\q{Kneser's construction works for $e^x$ and $b^x$. Does it work for every map of the same shape? That means every
+increasing entire function with no real fixed point whose inverse sends the upper half-plane into itself and is
+attracted to a complex fixed point. Does such a map always have a Kneser chart, and only one?}
+
+\pain{The whole question reduces to drawing one curve: from a point on the real line to the complex fixed point, such
+that the region it cuts off does not overlap its own image under the map. Near the fixed point the curve may have to
+spiral in, and spiralling always takes care of that end. So the difficulty lies entirely away from the fixed point.
+\begin{itemize}[nosep]
+\item For $b^x$ and $e^z + \varepsilon e^{2z}$ a straight segment works, because a certain sign condition along it holds term by term.
+\item For $e^z + c_2 e^{2z} + c_3 e^{3z}$ the terms pull in different directions, and the term-by-term argument fails. For part of the family the sign
+      has been proved from the sum. In every case computed, a straight segment works, ending in a spiral where needed. There is still no proof for large
+      $c_2$, or near the edge of the proved part.
+\item For four or more exponentials, and for general maps of this shape, no argument controls the sign.
+\end{itemize}}
+
+\key{For three exponentials: a computer-assisted check over the remaining range of parameters, together with an estimate as
+$c_2 \to \infty$. For the general case: a recipe for the curve, or a sign argument that handles cancellation, that does not
+depend on the number of terms.}
+\end{prob}
+
+\begin{prob}{Two real fixed points: is there any canonical choice?}\label{p:twoends}
+\q{For bases $1 < b < e^{1/e}$, the map $b^x$ has two real fixed points instead of a complex pair. Each fixed point
+gives its own natural fractional iterate, and the two are different. Is there any principled reason to prefer one?
+And what happens to Kneser's choice as the base drops through $e^{1/e}$?}
+
+\pain{The two natural choices differ by a periodic correction that is real but tiny, about $10^{-24}$ at
+$b = \sqrt2$. No condition on smoothness or growth can see it, and it is proved that no continuously differentiable
+half-iterate is natural at both fixed points. The expected answer is therefore \emph{no}: canonical iteration should be canonical on
+each side of $e^{1/e}$, but not across it. Proving a ``no'' requires showing that Kneser's choice, followed down through
+$e^{1/e}$, genuinely breaks. At $e^{1/e}$ the two complex fixed points merge into one real point, and the break is
+exponentially small. The side just above $e^{1/e}$ is now under control. There, Kneser's chart is the classical
+near-parabolic Fatou coordinate of Douady, Lavaurs and Shishikura on the region between the two fixed points, and the
+limits of that coordinate as the base drops to $e^{1/e}$ are known. This identification has a hand-written proof that
+no one else has read, and one reference, for complex multipliers, is still owed. What nobody controls is the crossing
+itself, and the side below $e^{1/e}$.}
+
+\key{A rigorous description of the crossing: the unfolding of the parabolic point at $e^{1/e}$ (Marde\v{s}i\'c, Roussarie
+and Rousseau; Glutsyuk), applied to Kneser's chart from above and to the two real fixed points from below. That would
+prove two conjectures:
+\begin{itemize}[nosep]
+\item tetration is infinitely smooth but \emph{not analytic} in its base at $e^{1/e}$, a question Trappmann and
+      Kouznetsov asked in 2011;
+\item below $e^{1/e}$, Kneser's function is the ``welding'' of the two natural choices.
+\end{itemize}
+The welding prediction already matches the published numbers across 23 orders of magnitude.}
+\end{prob}
+
+\begin{prob}{What is pentation?}\label{p:pent}
+\q{Tetration, the next rung after $e^x$, now has a canonical definition. The rung after it, pentation, can be built in
+two natural ways:
+\begin{itemize}[nosep]
+\item from tetration's real fixed point near $-1.85$;
+\item from its complex fixed points, as Kneser did for $e^x$.
+\end{itemize}
+Does the second construction exist, and which of the two deserves the name?}
+
+\pain{The second construction has never been proved to exist. Tetration has a branch cut, and the problem becomes a
+boundary-value problem at the edge of the region attracted to the real fixed point. Kneser's original argument for
+$e^x$ does not carry over. The method of Problem~\ref{p:class} might: draw one curve from a point on the real line to a
+complex fixed point, so that the region it cuts off misses its own image, then glue. For tetration the curve must also
+miss the branch cut. Nobody has tried this. Computed numerically, the two constructions disagree, by about $10^{-5}$. So even with
+both in hand, ``which one is pentation'' is a genuine choice, and it recurs at every second rung of the ladder.}
+
+\key{An existence proof for the complex-fixed-point pentation. Tetration is now certified in the complex plane, so a
+computer-assisted proof is realistic, either around the computed solution or by finding and certifying one such
+curve. After that, a principled reason to choose, or a
+proof that no choice is coherent up the whole ladder.}
+\end{prob}
+
+\begin{prob}{Operations between the rungs}\label{p:rank}
+\q{Is there a canonical operation halfway between exponentiation and tetration, and more generally one at every real
+``rank''? For example, what is the value of the half-rank operation at $2$? It should lie between $e^2$ and $e^e$.}
+
+\pain{Integer ranks are built by iterating the rung below, and that step is now under control. Between ranks nothing
+forces a choice. With no extra principle, the half-rank value at $2$ can be made \emph{anything} between $e^2$ and $e^e$.
+So the problem is not computing it; it is finding the principle that compares ranks a non-integer distance apart. There
+is a related obstruction at the bottom of the ladder: the asymmetry $x^y \ne y^x$ appears to force a kink where
+multiplication meets exponentiation.}
+
+\key{A uniqueness principle in the rank variable, playing the role Kneser's complex fixed points play for the
+iteration variable.}
+\end{prob}
+
+% ============================================================================
+\section*{Smaller problems}
+
+\begin{prob}{Kneser's own fractional iterates}\label{p:flow}
+\q{Kneser's rule produces $e^{x}$ to every fractional power $t$. Does each of those, in turn, have its own Kneser
+chart?}
+
+\pain{Yes for $t \le 2$ (certified), and provably no for $4.45 < t < 5.03$ and for $t > 8.32$. For $2 < t \le 4.45$
+a proof needs tetration to be one-to-one on a strip twice as wide as $t$, wider than has been certified. Beyond
+$t \approx 2.22$ the strip must also be tilted. For $5.03 \le t \le 8.32$ there is no candidate construction at all.}
+
+\key{A certified one-to-one property of tetration on a wider, tilted strip.}
+\end{prob}
+
+\begin{prob}{Where the half-exponential stops being analytic}\label{p:kappa}
+\q{Where are the singularities of the half-exponential $\kappa$ in the complex plane? Equivalently, how far does its
+power series reach around each real point?}
+
+\pain{Along vertical lines from the real axis the answer is known exactly. Elsewhere the continuation passes onto other
+sheets of tetration's Riemann surface, and nobody has a map of those sheets.}
+
+\key{A description of the Riemann surface of tetration near the half-exponential's path.}
+\end{prob}
+
+\begin{prob}{The matrix method: how fast it converges}\label{p:matrix}
+\q{The old ``intuitive'' matrix method for the super-logarithm (solve a finite linear system, let its size grow)
+converges to Kneser's answer. This was proved by hand on 20 December 2026, by running Unal's method for a related system
+at weight~0, and the proof still needs a reader. What is open is the rate. Numerically the error is a single Fourier mode
+of size about $N^{-3.447}$, where $N$ is the size of the system. Prove this, or any explicit rate.}
+
+\pain{The convergence proof is a compactness argument and gives no rate. The earlier route through a uniform bound on
+the coefficients cannot give one either, because that bound is false: the coefficients grow exponentially on the circle
+$|x| = |L|$.}
+
+\key{A quantitative form of Unal's argument, or a direct analysis of the boundary layer near the edge of the disc of
+convergence that is uniform in the size of the system.}
+\end{prob}
+
+\begin{prob}{Critical bases}\label{p:bases}
+\q{Below which base does each rung of the ladder keep a real fixed point? Do these critical bases tend to $2$?}
+
+\pain{The numbers depend on how each rung is chosen, so they are not defined until Problems~\ref{p:pent}
+and~\ref{p:rank} are settled. Once the ladder is fixed, they are a computation.}
+
+\key{A canonical ladder (Problem~\ref{p:pent}).}
+\end{prob}
+
+\begin{prob}{Polynomial approximations of $e^x$}\label{p:fn}
+\q{Replace $e^x$ by its Taylor polynomial of degree $n$. Do Kneser-type half-iterates of those polynomials exist, and do
+they converge to the half-exponential as $n$ grows?}
+
+\pain{Existence for each polynomial is an instance of Problem~\ref{p:class}. Convergence needs the charts to be
+controlled uniformly in $n$. Both are seen clearly in computation; neither is proved.}
+
+\key{Problem~\ref{p:class}, with bounds that do not depend on $n$.}
+\end{prob}
+
+\begin{prob}{Two speculative questions}\label{p:spec}
+\begin{itemize}[nosep]
+\item For a map with no fixed point, is there any natural way to choose fractional iterates? Often there is still an
+      anchor, at infinity. The substitution $v = e^{z}$ turns $z + e^{z}$ into $v e^{v}$, which has a fixed point at
+      $v = 0$ (that is, at $z = -\infty$) where the map is tangent to the identity. There the choice is classical and
+      canonical: exactly one family of fractional iterates stays continuously differentiable at that end (Szekeres,
+      Kopell). So the question is open only for maps with no such end. Among the maps of Problem~\ref{p:class} this means
+      $f(\mathbb{R})$ is bounded below and $f(x) - x$ does not tend to $0$ as $x \to +\infty$, since a map in that class
+      with no fixed point that sends $\mathbb{R}$ onto $\mathbb{R}$ is a translation. No example of this kind is known
+      yet. For one, the only candidate is Cowen's model of the inverse map, which has not been tested.
+\item Is the half-exponential the ``Borel sum'' of some divergent series, in \'Ecalle's sense? For $z + e^{z}$ the answer
+      is yes: its canonical iterates are Borel sums of the divergent series attached to the fixed point at infinity
+      (\'Ecalle). The half-exponential has no such point, so it is not even clear which series to examine, and the first
+      step is to find the right object.
+\end{itemize}
+\end{prob}
+
+\input{../aiuse}\AIuse
+
+\end{document}
