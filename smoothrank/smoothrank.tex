@@ -1,0 +1,526 @@
+% ============================================================================
+%  smoothrank.tex  —  Smooth hyperoperations of real rank (2026-12-11)
+%  One theorem: for every base a >= 2 a C-infinity function H(r,x) on [1,inf) x [0,inf) with the hyperoperation
+%  recursion, the pivot, and the classical rungs at the integer ranks. All proofs complete here.
+%  Numerical checks: code/smooth_ladder.py (a = e), code/seam_check.py, code/smooth_base2.py (a = 2).
+%  Build:  ../build.sh smoothrank
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries Smooth hyperoperations of real rank\\[4pt]
+       \large\normalfont\itshape a $C^{\infty}$ extension of the hyperoperation hierarchy for every base $a \ge 2$}
+\author{Dashmir Mejdi}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every real base $a \ge 2$ we construct a function $H(r,x)$ on $[1,\infty) \times [0,\infty)$ that is $C^{\infty}$ jointly
+in the rank $r$ and the argument $x$. At ranks $1, 2, 3$ it is $a+x$, $ax$ and $a^{x}$. At every rank $n$ it agrees with the
+discrete hyperoperation $a[n]k$ at every integer $k$ where the discrete recursion defines it, which is every $k$ when
+$a$ is an integer. It satisfies the hyperoperation recursion $H(r,x+1) = H(r-1, H(r,x))$ at every real rank $r \ge 2$, the
+pivot $H(r,1) = a$ for $r \ge 2$, and the anchor $H(r,0) = 1$ for $r \ge 3$. So the discrete hierarchy has a smooth extension
+in the rank at every base $a \ge 2$. The construction has three parts: the regular iteration of the affine rung between
+ranks $2$ and $3$; a piece above rank $3$ glued so that every seam is $C^{\infty}$; and a reparametrisation of the rank that
+is flat at the integers. Base $2$ needs a separate argument. The extension is not canonical, and we say exactly how it is not.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================================
+\section{The result}\label{sec:intro}
+
+The hyperoperations of base $a$ are $a+x$, $ax$, $a^{x}$, tetration, pentation, and so on. Each is obtained from the one below by the recursion
+of Ackermann and Goodstein~\cite{ackermann1928,goodstein1947}:
+\begin{equation}\label{eq:rec}
+  H(r, x+1) = H\bigl(r-1, H(r,x)\bigr).
+\end{equation}
+At integer ranks and integer arguments the recursion determines everything. The question whether the rank can be made a
+real variable, continuously or smoothly, has been asked since Trappmann reformulated it as the fractional iteration of
+the operator that raises the rank by one~\cite{trappmann2008ranks,nixon2011meta,mphlee2015ranks}. This paper answers the
+existence question in the smooth category.
+
+\paragraph{The discrete hierarchy.} Fix $a \ge 2$. Put $D(1,y) = a + y$, $D(2,y) = ay$ and $D(3,y) = a^{y}$ for real $y \ge 0$.
+For $n \ge 4$ let $D(n,0) = 1$, and for an integer $k \ge 0$ let
+\[
+  D(n,k+1) = D\bigl(n-1, D(n,k)\bigr),
+\]
+whenever $D(n,k)$ is defined and lies in the domain of $D(n-1,\cdot)$.
+The domain of $D(n,\cdot)$, $n \ge 4$, is the set of integers $k \ge 0$ reached in this way; it is an initial segment of
+$\Z_{\ge 0}$. If $a$ is an integer, every value is a positive integer and every domain is all of $\Z_{\ge 0}$, so $D(n,k) = a[n]k$ is
+the classical hyperoperation. For every real $a \ge 2$, $D(4,k)$ is the power tower of height $k$ for every $k \ge 0$. For
+$n \ge 5$ the domain contains $\{0,1\}$, with $D(n,0) = 1$ and $D(n,1) = a$.
+
+\paragraph{Smoothness on the quadrant.} Let $Q = [1,\infty) \times [0,\infty)$. A function $f\colon Q \to \R$ is
+\emph{$C^{\infty}$} if every point $p \in Q$ has an open neighbourhood $V \subset \R^{2}$ and a $C^{\infty}$ function $f_{V}$ on
+$V$ with $f_{V} = f$ on $V \cap Q$. Then all partial derivatives of $f$ in the interior of $Q$ extend continuously to $Q$.
+
+\begin{theorem}[smooth existence]\label{thm:main}
+For every real $a \ge 2$ there is a function $H = H_{a}\colon [1,\infty) \times [0,\infty) \to \R$, written $H_{r}(x) = H(r,x)$,
+such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $H$ is $C^{\infty}$ on $[1,\infty) \times [0,\infty)$.
+  \item \emph{Integer ranks.} $H_{1}(x) = a + x$, $H_{2}(x) = ax$ and $H_{3}(x) = a^{x}$ for all $x \ge 0$. For every integer
+        $n \ge 1$ and every integer $k$ in the domain of $D(n,\cdot)$, $H_{n}(k) = D(n,k)$. In particular, if $a$ is an integer,
+        $H_{n}(k) = a[n]k$ for all integers $n \ge 1$, $k \ge 0$.
+  \item \emph{Recursion.} $H_{r}(x+1) = H_{r-1}(H_{r}(x))$ for every real $r \ge 2$ and every $x \ge 0$.
+  \item \emph{Pivot and anchor.} $H_{r}(1) = a$ for every $r \ge 2$, and $H_{r}(0) = 1$ for every $r \ge 3$.
+  \item \emph{Continuity across integer ranks.} For every integer $n \ge 2$, $H_{r} \to H_{n}$ as $r \to n$ from either side,
+        uniformly on compact sets, together with all $x$-derivatives.
+\end{enumerate}
+\end{theorem}
+
+Item (v) is contained in (i). We list it because it is the property usually asked for. The construction gives more,
+and we record separately what else is proved.
+
+\begin{theorem}[supplement]\label{thm:supp}
+The function of Theorem~\ref{thm:main} can be chosen so that, in addition:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $\partial_{x}H > 0$ on $Q$, and every $H_{r}$ is unbounded.
+  \item $r \mapsto H_{r}(2)$ is nondecreasing on $[2,\infty)$ if $a > 2$, and $H_{r}(2) = 4$ for all $r \ge 2$ if $a = 2$.
+  \item If $a > 2$: $H_{r} \le H_{r'}$ on $[a,\infty)$ for $1 \le r \le r'$, on $[2,\infty)$ for $2 \le r \le r'$, and on $[1,\infty)$ for
+        $3 \le r \le r'$.
+  \item All derivatives $\partial_{r}^{i}\partial_{x}^{j}H$ with $i \ge 1$ vanish on the lines $r = n$, $n$ an integer.
+  \item $H$ extends to a $C^{\infty}$ function on $[0,\infty) \times [0,\infty)$ with $H_{0}(x) = x + 1$, satisfying~\eqref{eq:rec}
+        for every real $r \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{What is not claimed.} The function is not unique, and not canonical in any sense
+(Section~\ref{sec:notclaimed}). Its rank-$4$ rung is not Kneser's tetration~\cite{kneser1950}. It is not real-analytic in the
+rank. By Theorem~\ref{thm:supp}(d) every $r$-derivative vanishes at $r = 3$. But $H_{2+s}(3) = A_{s}(a(2 + (a-2)s))$ has
+$s$-derivative at least $2a(a-1) - a > 0$, so $r \mapsto H_{r}(3)$ is strictly increasing just below $r = 3$ and is not
+constant there. Proposition~\ref{prop:nonunique} proves the non-uniqueness, and Section~\ref{sec:notclaimed} lists the questions this
+paper leaves open.
+
+\paragraph{Prior work.} Continuous extensions in the rank are elementary~\cite{realrank,existence2026}. The commutative
+hierarchy of Bennett~\cite{bennett1915}, where the rank step is conjugation by $\exp$, has a real-analytic extension in the
+rank once Kneser's iteration of $\exp$ is used. It was proposed by tommy1729~\cite{tommy2010distributive} and proved
+in~\cite{h15,g22}. Holomorphy in the rank has been claimed for bases $1 < a < e^{1/e}$, without a complete
+proof~\cite{nixon2015bounded,nixon2022semi}. We found no earlier smooth extension of the Ackermann--Goodstein hierarchy.
+
+\paragraph{Plan.} Section~\ref{sec:prelim} collects four tools. Section~\ref{sec:low} treats ranks $0$ to $3$.
+Section~\ref{sec:step} gives the step above rank $3$. Sections~\ref{sec:big} and~\ref{sec:two} run the induction for
+$a > 2$ and for $a = 2$. Section~\ref{sec:strips} proves smoothness in the rank on each strip. Section~\ref{sec:proof}
+assembles the proof.
+
+% ============================================================================
+\section{Tools}\label{sec:prelim}
+
+\subsection*{Rungs from pieces}
+
+\begin{definition}\label{def:rung}
+Let $F$ be continuous and strictly increasing on $[0,\infty)$ with $F(1) = a$, and let $g\colon [1,2] \to [a, F(a)]$ be an
+increasing homeomorphism. The \emph{rung over $F$ with piece $g$} is
+\[
+  H(x) =
+  \begin{cases}
+    F^{-1}\bigl(g(x+1)\bigr), & 0 \le x < 1,\\
+    g(x), & 1 \le x \le 2,\\
+    F\bigl(H(x-1)\bigr), & x > 2,
+  \end{cases}
+\]
+the last line read recursively.
+\end{definition}
+
+The pull-back is defined because $g(x+1) \ge a = F(1)$. The three lines agree at $x = 1$ and $x = 2$, since
+$g(2) = F(a) = F(g(1))$. So $H$ is continuous and strictly increasing, and $H(x+1) = F(H(x))$ for every $x \ge 0$, with
+$H(1) = a$ and $H(0) = F^{-1}(a) = 1$.
+
+\subsection*{Gluing along a line}
+
+\begin{lemma}\label{lem:glue}
+Let $V \subset \R^{2}$ be open, $c \in \R$, and $f_{+}, f_{-} \in C^{\infty}(V)$ with $\partial^{\alpha}f_{+} = \partial^{\alpha}f_{-}$ on
+$V \cap \{r = c\}$ for every multi-index $\alpha$. Then the function equal to $f_{+}$ on $\{r \ge c\}$ and to $f_{-}$ on $\{r < c\}$ is
+$C^{\infty}$ on $V$.
+\end{lemma}
+\begin{proof}
+It equals $f_{-} + h\,\mathbf 1_{\{r \ge c\}}$ with $h = f_{+} - f_{-}$, and every derivative of $h$ vanishes on the line. We show by
+induction on $\abs{\alpha}$ that $\partial^{\alpha}(h\mathbf 1) = (\partial^{\alpha}h)\mathbf 1$. Off the line this is clear. On the line, the
+difference quotient of $(\partial^{\alpha}h)\mathbf 1$ in $r$ is $\partial^{\alpha}h(c+t,x)/t \to \partial_{r}\partial^{\alpha}h(c,x) = 0$ for $t \downarrow 0$, and $0$
+for $t < 0$. In $x$ it is identically $0$. So the derivative exists and equals $0 = (\partial\partial^{\alpha}h)\mathbf 1$ there. Each
+$(\partial^{\alpha}h)\mathbf 1$ is continuous, because $\partial^{\alpha}h$ vanishes on the line.
+\end{proof}
+
+\subsection*{A flat clock}
+
+Let $\varphi(t) = \exp(-1/(t(1-t)))$ for $0 < t < 1$ and $\varphi = 0$ otherwise, and $\sigma(t) = \int_{-\infty}^{t}\varphi \big/ \int\varphi$.
+Then $\sigma \in C^{\infty}(\R)$ is nondecreasing, $\sigma = 0$ on $(-\infty,0]$, $\sigma = 1$ on $[1,\infty)$, and $\sigma' > 0$ on $(0,1)$. Put
+\[
+  \tau(z) = \lfloor z \rfloor + \sigma\bigl(z - \lfloor z \rfloor\bigr).
+\]
+
+\begin{lemma}\label{lem:clock}
+$\tau$ is a strictly increasing $C^{\infty}$ bijection of $\R$ with $\tau(z+1) = \tau(z) + 1$, $\tau(n) = n$ and
+$\tau^{(k)}(n) = 0$ for every integer $n$ and every $k \ge 1$. It maps $[k,\infty)$ onto itself for every integer $k$.
+\end{lemma}
+\begin{proof}
+On $(n-1, n+1)$, $\tau(z) = n - 1 + \sigma(z-n+1) + \sigma(z-n)$, which is $C^{\infty}$. Its derivatives of order $\ge 1$ at $n$ are
+those of $\sigma$ at $1$ and at $0$, which vanish. The rest is immediate.
+\end{proof}
+
+\begin{lemma}[reparametrisation]\label{lem:repar}
+Let $(H_{w})_{w \ge 0}$ be a family of functions on $[0,\infty)$ satisfying~\eqref{eq:rec} for $w \ge 1$, $H_{w}(1) = a$ for $w \ge 2$
+and $H_{w}(0) = 1$ for $w \ge 3$. Then $\widehat H_{r} := H_{\tau(r)}$ has the same properties and the same integer rungs.
+\end{lemma}
+\begin{proof}
+$\tau(r-1) = \tau(r) - 1$, so~\eqref{eq:rec} at rank $\tau(r)$ is~\eqref{eq:rec} for $\widehat H$ at rank $r$. The thresholds are kept because
+$\tau$ maps $[k,\infty)$ onto itself, and $\tau(n) = n$.
+\end{proof}
+
+\subsection*{Integer values}
+
+\begin{lemma}\label{lem:discrete}
+Let $(H_{n})_{n \ge 1}$ be functions on $[0,\infty)$ with $H_{1} = a + x$, $H_{2} = ax$, $H_{3} = a^{x}$, $H_{n}(0) = 1$ and
+$H_{n}(x+1) = H_{n-1}(H_{n}(x))$ for $n \ge 4$. Then $H_{n}(k) = D(n,k)$ for every $n \ge 1$ and every $k$ in the domain of
+$D(n,\cdot)$.
+\end{lemma}
+\begin{proof}
+For $n \le 3$ this is the definition. Let $n \ge 4$, and assume the claim for $n-1$. Then $H_{n}(0) = 1 = D(n,0)$. If $k+1$ is in the
+domain, then $D(n,k)$ is in the domain of $D(n-1,\cdot)$, so
+$D(n,k+1) = D(n-1, D(n,k)) = H_{n-1}(D(n,k)) = H_{n-1}(H_{n}(k)) = H_{n}(k+1)$, using induction on $k$.
+\end{proof}
+
+% ============================================================================
+\section{Ranks 0 to 3}\label{sec:low}
+
+For $0 \le s \le 1$ put $\beta_{s} = 1 + (a-1)s$ and $A_{s}(y) = a(1-s) + \beta_{s}y$, and define
+\begin{equation}\label{eq:low}
+  H_{s}(x) = x + 1 + (a-1)s, \qquad H_{1+s}(x) = A_{s}(x), \qquad
+  H_{2+s}(x) = a\beta_{s}^{\,x-1} + \frac{a(a-\beta_{s})}{a-1}\,S(\beta_{s}, x-1),
+\end{equation}
+where $S(\beta,m) = (\beta^{m}-1)/(\beta-1)$ and $S(1,m) = m$. The first two are straight lines from $x+1$ to $a+x$ to $ax$.
+The third is the regular iteration of $A_{s}$, as the proof below shows.
+
+\begin{lemma}\label{lem:low}
+Let $a \ge 2$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \eqref{eq:rec} holds for $w \in [1,3]$ and all $x \ge 0$; $H_{w}(1) = a$ for $w \in [2,3]$; $H_{2} = ax$, $H_{3} = a^{x}$, and the
+        formulas agree at $w = 1, 2$.
+  \item The three formulas in~\eqref{eq:low} are real-analytic in $(s,x)$ on $\{s > -1/(a-1)\} \times \R$, and their
+        $x$-derivatives are positive there.
+  \item $H_{2+s}(0) = as/\beta_{s}$, and $H_{2+s}(a) \ge 4$ for $0 \le s \le 1$.
+  \item $H_{2+s} \le H_{2+s'}$ on $[2,\infty)$ for $0 \le s \le s' \le 1$. In particular $H_{2+s}(y) \ge ay \ge y + 1$ for $y \ge 2$.
+  \item $H_{w} \le H_{w'}$ on $[a,\infty)$ for $0 \le w \le w' \le 3$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $H_{s}(A_{s}(x)) = A_{s}(x) + \beta_{s} = A_{s}(x+1)$. For $s > 0$ let $y_{s} = -a(1-s)/((a-1)s)$, the fixed point of
+$A_{s}$. Since $\beta_{s} - 1 = (a-1)s$ and $a - \beta_{s} = (a-1)(1-s)$, the third formula reads
+$H_{2+s}(x) = y_{s} + (a - y_{s})\beta_{s}^{\,x-1}$, and $A_{s}(y_{s} + c\beta_{s}^{\,m}) = y_{s} + c\beta_{s}^{\,m+1}$ gives~\eqref{eq:rec}. At $s = 0$,
+$S = x - 1$ and $H_{2} = ax$, with $ax + a = a(x+1)$. At $s = 1$ the second term vanishes and $H_{3} = a^{x}$. The pivot is
+$x = 1$. At $w = 1$, $H_{1} = x + a = A_{0}$, and at $w = 2$, $A_{1} = ax = H_{2}$.
+
+(b) With $\ell = \ln\beta$, $S = \bigl((e^{m\ell} - 1)/\ell\bigr)\big/\bigl((e^{\ell} - 1)/\ell\bigr)$ is a quotient of entire functions of
+$(\ell, m)$ whose denominator does not vanish near the real axis, and $\beta_{s} > 0$ for $s > -1/(a-1)$. The first two
+formulas have $x$-derivatives $1$ and $\beta_{s} > 0$. For the third, $\partial_{x}H_{2+s} = (a - y_{s})\beta_{s}^{\,x-1}\ln\beta_{s}$ for
+$s \ne 0$. Both $a - y_{s}$ and $\ln\beta_{s}$ are positive for $s > 0$. Both are negative for $-1/(a-1) < s < 0$, because then
+$y_{s} > a$ is equivalent to $1 + (a-2)s > 0$. At $s = 0$ the derivative is $a$.
+
+(c) $H_{2+s}(0) = y_{s} + (a - y_{s})/\beta_{s} = as/\beta_{s}$. By (d), $H_{2+s}(a) \ge H_{2}(a) = a^{2} \ge 4$.
+
+(d) Fix $x \ge 2$, $m = x - 1 \ge 1$, and regard $H_{2+s}(x) = f(\beta) = a\beta^{m} + \tfrac{a}{a-1}(a - \beta)S(\beta,m)$ as a function of
+$\beta \in [1,a]$. From $S(\beta,m) = m\int_{0}^{1}(1 + t(\beta-1))^{m-1}\,dt$ we get $\partial_{\beta}S \ge 0$ and $S \le m\beta^{m-1}$, both
+because $m \ge 1$. Hence
+\[
+  f'(\beta) = am\beta^{m-1} + \tfrac{a}{a-1}\bigl((a-\beta)\partial_{\beta}S - S\bigr) \ge am\beta^{m-1}\Bigl(1 - \frac{1}{a-1}\Bigr) \ge 0 .
+\]
+$\beta_{s}$ increases with $s$. Finally $ay \ge y + 1$ for $y \ge 1$.
+
+(e) $H_{s}$ increases with $s$. For $x \ge a$, $\partial_{s}A_{s}(x) = (a-1)x - a \ge 0$ because $a \ge 2$. On $[a,\infty)$, $H_{s} \le H_{1}$
+and $A_{s} \le A_{1} = H_{2}$, and $H_{2} \le H_{2+s}$ by (d). Pairs across strips go through $H_{1}$ and $H_{2}$.
+\end{proof}
+
+% ============================================================================
+\section{The step above rank 3}\label{sec:step}
+
+Fix $\delta \in (0, \tfrac14)$ and a nondecreasing $\Psi \in C^{\infty}(\R)$ with $\Psi = 0$ on $(-\infty,0]$ and $\Psi = 1$ on $[1,\infty)$. Put
+$\psi(u) = \Psi\bigl((u - 2 + 2\delta)/\delta\bigr)$. So $\psi = 0$ on $(-\infty, 2-2\delta]$, $\psi = 1$ on $[2-\delta,\infty)$, and
+$0 \le \psi' \le \norm{\Psi'}_{\infty}/\delta$.
+
+\begin{lemma}[one step]\label{lem:step}
+Let $F$ be $C^{\infty}$ on $[0,\infty)$ with $F' > 0$ and $F(1) = a$. Let $m$ be $C^{\infty}$ on $\R$, with $m' > 0$ on
+$[1 - 2\delta, 2]$, $m(1) = a$ and $m(1 - 2\delta) > 0$. Put
+\[
+  g(u) = \bigl(1 - \psi(u)\bigr)\,m(u) + \psi(u)\,F\bigl(m(u-1)\bigr)
+\]
+on a neighbourhood of $[1,2]$, and suppose $g' > 0$ on $[1,2]$. This holds in particular if
+\[
+  (\star)\qquad F\bigl(m(u-1)\bigr) \ge m(u) \quad \text{for } u \in [2-2\delta, 2-\delta].
+\]
+Let $H$ be the rung over $F$ with piece $g$. Then $g(1) = a$, $g(2) = F(a)$, $H$ is $C^{\infty}$ on $[0,\infty)$ with $H' > 0$,
+$H(0) = 1$, $H(1) = a$, and
+\[
+  H = m \ \text{on } [1-\delta, 2-2\delta], \qquad H(x) = F\bigl(m(x-1)\bigr) \ \text{on } [2-\delta, 3-2\delta].
+\]
+\end{lemma}
+\begin{proof}
+$\psi(1) = 0$ and $\psi(2) = 1$ give $g(1) = m(1) = a$ and $g(2) = F(a)$. Under $(\star)$,
+\[
+  g' = (1-\psi)\,m'(u) + \psi\,F'(m(u-1))\,m'(u-1) + \psi'(u)\bigl(F(m(u-1)) - m(u)\bigr) > 0,
+\]
+since the first two terms form a convex combination of positive numbers and the last term is non-negative, $\psi'$
+vanishing off $[2-2\delta, 2-\delta]$. So $g$ is an increasing homeomorphism onto $[a, F(a)]$, and the rung is defined.
+
+On $[1, 2-2\delta]$, $\psi = 0$ and $H = g = m$. On $[1-\delta, 1)$, $x + 1 \in [2-\delta, 2)$, where $\psi = 1$, so
+$H(x) = F^{-1}(F(m(x))) = m(x)$. On $[2-\delta, 2]$, $H = g = F(m(x-1))$. On $[2, 3-2\delta]$, $H(x) = F(H(x-1)) = F(m(x-1))$.
+
+Smoothness. On $[0,1)$, $H = F^{-1}\circ g(\cdot+1)$ is $C^{\infty}$ because $F' > 0$; near $x = 0$ it is the restriction of the
+same formula on a neighbourhood. On $(1-\delta, 2-2\delta)$, $H = m$. On $(1,2)$, $H = g$. On $(2-\delta, 3-2\delta)$, $H = F(m(x-1))$.
+These open sets cover $[0, 3-2\delta)$. For $x > 2$, $H(x) = F(H(x-1))$ carries smoothness, and positivity of $H'$, to all of
+$[0,\infty)$. Finally $H(0) = F^{-1}(a) = 1$.
+\end{proof}
+
+\begin{lemma}[growth]\label{lem:growth}
+In Lemma~\ref{lem:step}, suppose also $F(a) \ge 4$ and $F(t) \ge t + 1$ for $t \ge 2$. Then $H(a) \ge 4$ and $H(t) \ge t + 1$ for
+$t \ge 2$. In particular $H$ is unbounded.
+\end{lemma}
+\begin{proof}
+On $[2,3]$, $H(t) \ge H(2) = g(2) = F(a) \ge 4 \ge t + 1$. For $t \ge 3$, $H(t-1) \ge 4$, so $H(t) = F(H(t-1)) \ge H(t-1) + 1$.
+Induction on $\lfloor t \rfloor$ gives the claim. And $H(a) \ge H(2) \ge 4$.
+\end{proof}
+
+% ============================================================================
+\section{Bases a > 2}\label{sec:big}
+
+Let $a > 2$, and choose $\delta \in (0,\tfrac14)$ with $a^{1-2\delta} \ge 2$. Take $m(t) = a^{t}$ at every rank.
+
+\begin{definition}\label{def:big}
+Ranks $w \in [0,3]$ are given by~\eqref{eq:low}. For $w > 3$, by induction on $\lceil w \rceil$, $H_{w}$ is the rung over
+$H_{w-1}$ with piece
+\[
+  g_{w}(u) = \bigl(1 - \psi(u)\bigr)\,a^{u} + \psi(u)\,H_{w-1}\bigl(a^{u-1}\bigr).
+\]
+At $w = 3$ the same formula, with $H_{2}(y) = ay$, gives $g_{3}(u) = a^{u}$, the piece of $H_{3} = a^{x}$.
+\end{definition}
+
+\begin{proposition}\label{prop:big}
+Let $a > 2$. For every integer $n \ge 3$ the following hold for all ranks $w, w' \in [2, n]$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $H_{w}$ is $C^{\infty}$ on $[0,\infty)$ with $H_{w}' > 0$; $H_{w}(1) = a$, and~\eqref{eq:rec} holds; $H_{w}(0) = 1$ if $w \ge 3$;
+  \item if $w \le w'$: $H_{w} \le H_{w'}$ on $[2,\infty)$, and on $[1,\infty)$ if moreover $w \ge 3$;
+  \item $H_{w}(t) \ge t + 1$ for $t \ge 2$, and $H_{w}(a) \ge 4$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For $n = 3$: Lemma~\ref{lem:low}, with $H_{3} = a^{x} \le a^{x}$ trivially. Assume the claims for $n$, and let $w \in [n, n+1]$.
+Then $F = H_{w-1}$ has rank in $[n-1, n] \subset [2,n]$. By (b), $F \ge H_{2}$ on $[2,\infty)$, that is, $F(y) \ge ay$ for $y \ge 2$.
+For $u \in [2-2\delta, 2-\delta]$, $a^{u-1} \ge a^{1-2\delta} \ge 2$, so $F(a^{u-1}) \ge a^{u}$: this is $(\star)$ for $m = a^{t}$. Lemma~\ref{lem:step}
+gives (a) at rank $w$, and Lemma~\ref{lem:growth} gives (c).
+
+Order. Let $3 \le w \le w' \le n+1$. The pieces are ordered, $g_{w} \le g_{w'}$ on $[1,2]$: they are equal where $\psi = 0$, and where
+$\psi > 0$, $a^{u-1} \ge 2$ and $H_{w-1}(a^{u-1}) \le H_{w'-1}(a^{u-1})$ by (b) for the ranks $2 \le w - 1 \le w' - 1 \le n$. So
+$H_{w} \le H_{w'}$ on $[1,2]$. For $x > 2$, by induction on $\lceil x \rceil$,
+\[
+  H_{w}(x) = H_{w-1}(H_{w}(x-1)) \le H_{w-1}(H_{w'}(x-1)) \le H_{w'-1}(H_{w'}(x-1)) = H_{w'}(x),
+\]
+using that $H_{w-1}$ increases, and (b) at the point $H_{w'}(x-1) \ge a \ge 2$. Pairs with $2 \le w \le 3 \le w'$ go through $H_{3}$:
+$H_{w} \le H_{3}$ on $[2,\infty)$ by Lemma~\ref{lem:low}(d), and $H_{3} \le H_{w'}$ on $[1,\infty)$. This is (b) for $n + 1$.
+\end{proof}
+
+% ============================================================================
+\section{Base 2}\label{sec:two}
+
+At $a = 2$ the choice $m = a^{t}$ fails. Every rung of rank $\ge 2$ runs from $2$ at $x = 1$ to $4$ at $x = 2$, and those of rank
+in $(2,3]$ lie below $2y$ on $(1,2)$, so $(\star)$ fails for $m = 2^{t}$. We use instead a left shape that rises slowly, and
+control the slopes from rank to rank.
+
+Let $a = 2$, $\delta = \tfrac18$, $c = 2\norm{\Psi'}_{\infty}/\delta$, and for $\kappa \in (0, \tfrac12]$, $\varepsilon > 0$ and
+$\vartheta \in [0,1]$ put
+\[
+  m_{\vartheta}(t) = (1-\vartheta)\,2^{t} + \vartheta\,\bigl(2 + \kappa(t-1)\bigr), \qquad \theta(w) = \Psi\bigl((w-3)/\varepsilon\bigr).
+\]
+
+\begin{definition}\label{def:two}
+Ranks $w \in [0,3]$ are given by~\eqref{eq:low} with $a = 2$. For $w > 3$, $H_{w}$ is the rung over $H_{w-1}$ with piece
+\[
+  g_{w}(u) = \bigl(1 - \psi(u)\bigr)\,m_{\theta(w)}(u) + \psi(u)\,H_{w-1}\bigl(m_{\theta(w)}(u-1)\bigr).
+\]
+At $w = 3$, $\theta = 0$, $m_{0} = 2^{t}$ and $H_{2}(2^{u-1}) = 2^{u}$, so $g_{3} = 2^{u}$.
+\end{definition}
+
+\begin{lemma}[slow shape]\label{lem:slow}
+Let $F$ be as in Lemma~\ref{lem:step} with $a = 2$, $F(2) = 4$, and $F' \le M$ on $[1,2]$. Let $m = m_{1}$, so $m(t) = 2 + \kappa(t-1)$.
+If $\kappa(1 + 2\delta M) \le 2$, then $(\star)$ holds, and the piece satisfies $g' \le \kappa(1 + M) + c$ on $[1,2]$.
+\end{lemma}
+\begin{proof}
+For $u \in [2-2\delta, 2-\delta]$: $m(u) \le 2 + \kappa$, while $m(u-1) \ge 2 - 2\delta\kappa \ge 1$, so
+$F(m(u-1)) \ge F(2) - 2\delta\kappa M = 4 - 2\delta\kappa M \ge 2 + \kappa$. For the slope,
+$g' = (1-\psi)\kappa + \psi\kappa F'(m(u-1)) + \psi'(F(m(u-1)) - m(u))$ with $m(u-1) \in [1,2]$. The last factor lies in $[0,2]$, since
+$F(m(u-1)) \le F(2) = 4$ and $m \ge 2$ on $[1,2]$.
+\end{proof}
+
+\begin{proposition}\label{prop:two}
+There are $\kappa \in (0,\tfrac12]$ and $\varepsilon > 0$ such that, for every $w > 3$, $g_{w}' > 0$ on $[1,2]$, and $H_{w}$ is
+$C^{\infty}$ on $[0,\infty)$ with $H_{w}' > 0$, $H_{w}(0) = 1$, $H_{w}(1) = 2$, $H_{w}(2) = 4$, $H_{w}(t) \ge t + 1$ for $t \ge 2$,
+and~\eqref{eq:rec}.
+\end{proposition}
+\begin{proof}
+\emph{Constants.} Let $M_{\mathrm{reg}} = \max\{\partial_{x}H_{2+s}(x) : 0 \le s \le 1,\ 1 \le x \le 2\}$, finite by Lemma~\ref{lem:low}(b).
+Put $B = \max(4 + c, M_{\mathrm{reg}})$, $M^{*} = \max\bigl(B, \tfrac{1+B}{2} + c, 1 + 2c\bigr)$ and
+$\kappa = \min\bigl(\tfrac12, 2/(1 + 2\delta M^{*})\bigr)$. None of these depends on $\varepsilon$.
+
+\emph{The ramp.} For $w \in [3,4]$, $\vartheta \in [0,1]$ and $u \in [1,2]$ let $G(w,\vartheta,u)$ be the $u$-derivative of
+$(1-\psi)m_{\vartheta} + \psi\,H_{w-1}(m_{\vartheta}(\cdot - 1))$. It is continuous, by Lemma~\ref{lem:low}(b). At $w = 3$,
+$H_{2}(y) = 2y$ and $2m_{\vartheta}(t) - m_{\vartheta}(t+1) = \vartheta(2 + \kappa(t-2)) \in [0,2]$ for $t \in [0,1]$. So $(\star)$ holds for
+every $\vartheta$, and $G(3,\vartheta,u) > 0$. Also $G(3,\vartheta,u) \le 4\ln 2 + c < 3 + c$, since $m_{\vartheta}' \le 4\ln 2$ on $[0,2]$ and the glue
+factor is at most $2$. By uniform continuity there is $\varepsilon \in (0,1)$ with $0 < G \le 4 + c$ on
+$[3,3+\varepsilon] \times [0,1] \times [1,2]$. Fix it.
+
+\emph{Induction.} Let $M_{w} = \max_{[1,2]} g_{w}'$. For $w \in (3, 3+\varepsilon]$, $g_{w}' > 0$ and $M_{w} \le B$ by the choice of $\varepsilon$.
+For $w \in [3+\varepsilon, 4]$, $\theta(w) = 1$ and $F = H_{w-1}$ is a rung of rank in $[2,3]$, with $F(2) = 4$ and $F' \le M_{\mathrm{reg}} \le B$ on
+$[1,2]$. Lemma~\ref{lem:slow} applies, because $\kappa(1 + 2\delta B) \le 2$, and gives $(\star)$ and $M_{w} \le \kappa(1 + B) + c \le M^{*}$.
+For $w > 4$, $F = H_{w-1}$ has rank $> 3$ and $F' = g_{w-1}' \le M_{w-1}$ on $[1,2]$. If $M_{w-1} \le M^{*}$ and $F(2) = 4$,
+Lemma~\ref{lem:slow} applies, since $\kappa(1 + 2\delta M^{*}) \le 2$. It gives $M_{w} \le \kappa(1 + M^{*}) + c \le M^{*}$, the last
+inequality because $M^{*} \ge 1 + 2c \ge (\kappa + c)/(1 - \kappa)$. So $g_{w}' > 0$ at every $w > 3$, and Lemma~\ref{lem:step} applies at every rank.
+It gives $H_{w}(2) = g_{w}(2) = F(2) = 4$ by induction. Lemma~\ref{lem:growth} applies with $F(a) = F(2) = 4$, starting from
+Lemma~\ref{lem:low}(d) for the ranks in $[2,3]$.
+\end{proof}
+
+% ============================================================================
+\section{Smoothness in the rank, strip by strip}\label{sec:strips}
+
+In both cases write the piece for $w > 3$ as $g_{w} = (1-\psi)m_{w} + \psi\,H_{w-1}(m_{w}(\cdot - 1))$, with $m_{w} = a^{t}$ if $a > 2$
+and $m_{w} = m_{\theta(w)}$ if $a = 2$. The left shape $m_{w}(t)$ is $C^{\infty}$ in $(w,t)$.
+
+\begin{lemma}\label{lem:strips}
+For every integer $n \ge 0$ there are an open set $U_{n} \subset \R^{2}$ containing $[n,n+1] \times [0,\infty)$ and
+$K_{n} \in C^{\infty}(U_{n})$ with $K_{n} = H$ on $[n,n+1] \times [0,\infty)$. For $n \ge 1$, $K_{n-1} = K_{n}$ on $U_{n-1} \cap U_{n} \cap \{w = n\}$.
+\end{lemma}
+\begin{proof}
+For $n = 0, 1, 2$ take the formulas~\eqref{eq:low}, with $s = w - n$, on $U_{n} = (n - \tfrac{1}{2a}, n + 1 + \tfrac{1}{2a}) \times \R$. They are
+real-analytic there by Lemma~\ref{lem:low}(b). On the line $w = 1$ both $K_{0}$ and $K_{1}$ equal $x + a$; on $w = 2$ both $K_{1}$ and $K_{2}$
+equal $ax$.
+
+Let $n \ge 3$ and suppose $K_{n-1}$ is built. Write $F(w,y) = K_{n-1}(w-1, y)$, defined for $(w-1,y) \in U_{n-1}$, and
+$g(w,u) = (1-\psi(u))m_{w}(u) + \psi(u)F(w, m_{w}(u-1))$. For $w \in [n,n+1]$ these are the true rung below and the true piece. By
+Propositions~\ref{prop:big} and~\ref{prop:two}, $\partial_{u}g > 0$ on $[n,n+1] \times [1,2]$ and $\partial_{y}F > 0$ on $[n,n+1] \times [0,\infty)$. Also
+$\partial_{u}g = m_{w}' > 0$ for $u$ just below $1$, where $\psi = 0$. By compactness there are $\rho \in (0,\tfrac{\delta}{2})$ and an open interval
+$J \supset [n,n+1]$ such that, for $w \in J$, $g(w,\cdot)$ is defined and increasing on $[1-\rho, 2]$, $F(w,\cdot)$ is defined and increasing on
+$[1-\rho, a]$, and $F(w,1) = a$. Since $g(w,1) = a > F(w, 1-\rho)$, shrinking $J$ we may also fix $\rho' \in (0,\rho)$ with
+$g(w,1-\rho') > F(w,1-\rho)$ for $w \in J$; and $g(w,2) = F(w, m_{w}(1)) = F(w,a)$. For $w \in J$ define $K_{n}(w,x)$:
+\begin{itemize}[nosep]
+  \item for $-\rho' < x < 1$, as the unique $y \in [1-\rho, a]$ with $F(w,y) = g(w,x+1)$, which exists because
+        $F(w,1-\rho) < g(w,x+1) < F(w,a)$;
+  \item for $1 \le x \le 2$, as $g(w,x)$;
+  \item for $x > 2$, as $F(w, K_{n}(w,x-1))$, whenever $(w-1, K_{n}(w,x-1)) \in U_{n-1}$.
+\end{itemize}
+Let $U_{n}$ be the interior of the set where this is defined. Each value is a finite composition of continuous operations, so
+$U_{n}$ contains $[n,n+1] \times [0,\infty)$: there the true values are positive, and $U_{n-1} \supset [n-1,n] \times [0,\infty)$.
+
+Smoothness near $(w_{0}, x_{0}) \in U_{n}$. For $x_{0} \in (-\rho', 1)$ the implicit function theorem applies, because
+$\partial_{y}F > 0$ on $[1-\rho, a]$, and gives a $C^{\infty}$ solution that agrees with $K_{n}$ by uniqueness. For $x$ near $1$ and $x < 1$,
+$x + 1 > 2 - \delta$, so $\psi(x+1) = 1$ and $K_{n}(w,x) = m_{w}(x)$. For $x \ge 1$ near $1$, $\psi(x) = 0$ and again $K_{n} = m_{w}(x)$. So
+$K_{n} = m_{w}(x)$ near $x = 1$. On $(1,2)$, $K_{n} = g$. Near $x = 2$, $K_{n}(w,x) = F(w, m_{w}(x-1))$ on both sides, as in
+Lemma~\ref{lem:step}. For $x_{0} > 2$, $K_{n}(w,x) = F(w, K_{n}(w,x-1))$, smooth by induction on $\lceil x_{0} \rceil$. In every case $F$,
+$m_{w}$ and $\psi$ are $C^{\infty}$ where they are used.
+
+The line $w = n$. For $n \ge 4$, $K_{n-1}(n,\cdot)$ and $K_{n}(n,\cdot)$ are both given by the three lines above, with $F(n,\cdot) = H_{n-1}$ and the
+piece $g_{n}$. So they agree where both are defined. For $n = 3$, $K_{2}(3,x) = a^{x}$ for all $x$; and $K_{3}(3,x)$ solves
+$H_{2}(y) = g_{3}(x+1) = a^{x+1}$ for $x < 1$ and equals $a^{x}$ for $x \ge 1$, so it is $a^{x}$ too.
+\end{proof}
+
+% ============================================================================
+\section{Proof of the theorems}\label{sec:proof}
+
+Let $(H_{w})_{w \ge 0}$ be the family of Section~\ref{sec:big} if $a > 2$ and of Section~\ref{sec:two} if $a = 2$. Put
+$\widehat H(r,x) = H(\tau(r), x)$ for $r \ge 0$, $x \ge 0$, and let the function of Theorem~\ref{thm:main} be the restriction of
+$\widehat H$ to $Q$.
+
+\emph{Recursion, pivot, anchor.} $H$ satisfies~\eqref{eq:rec} for $w \ge 1$ (Lemma~\ref{lem:low}(a) and Lemma~\ref{lem:step}), $H_{w}(1) = a$
+for $w \ge 2$, and $H_{w}(0) = 1$ for $w \ge 3$ ($H_{3}(0) = 1$, and Lemma~\ref{lem:step}). By Lemma~\ref{lem:repar}, $\widehat H$ has the
+same properties and the same integer rungs. This gives (iii) and (iv), and~\eqref{eq:rec} for $r \ge 1$ in Theorem~\ref{thm:supp}(e).
+
+\emph{Integer ranks.} $\widehat H_{n} = H_{n}$. Lemma~\ref{lem:low}(a) gives $H_{1}, H_{2}, H_{3}$, and Lemma~\ref{lem:discrete} gives
+$H_{n}(k) = D(n,k)$. This is (ii).
+
+\emph{Smoothness.} Let $Q' = [0,\infty)^{2}$ and $(r_{0}, x_{0}) \in Q'$. If $n < r_{0} < n+1$, then near $(r_{0},x_{0})$,
+$\widehat H(r,x) = K_{n}(\tau(r),x)$ on $Q'$. The right side is $C^{\infty}$ on the open set $\{(r,x) : (\tau(r),x) \in U_{n}\}$, by
+Lemma~\ref{lem:strips}. If $r_{0} = n \ge 1$, choose an open $V \ni (n,x_{0})$ with $(\tau(r),x) \in U_{n-1} \cap U_{n}$ for $(r,x) \in V$, and put
+$f_{+}(r,x) = K_{n}(\tau(r),x)$ and $f_{-}(r,x) = K_{n-1}(\tau(r),x)$, both $C^{\infty}$ on $V$. Then $\widehat H = f_{+}$ on $V \cap Q' \cap \{r \ge n\}$ and
+$\widehat H = f_{-}$ on $V \cap Q' \cap \{r \le n\}$. On $V \cap \{r = n\}$, $f_{+} = f_{-}$ by the last clause of Lemma~\ref{lem:strips}, so all pure
+$x$-derivatives agree there. Every derivative with at least one $r$-derivative vanishes on the line on both sides, by the chain rule
+and Lemma~\ref{lem:clock}. By Lemma~\ref{lem:glue} the glued function is $C^{\infty}$ on $V$ and agrees with $\widehat H$ on $V \cap Q'$. If
+$r_{0} = 0$, $\widehat H = K_{0}(\tau(r),x)$ near the point. This proves (i), and Theorem~\ref{thm:supp}(d), (e). Item (v)
+follows from (i).
+
+\emph{Supplement.} (a) $\partial_{x}\widehat H(r,x) = \partial_{x}H_{\tau(r)}(x)$. This is positive by Lemma~\ref{lem:low}(b) for $\tau(r) \le 3$, and
+by Lemma~\ref{lem:step} and Propositions~\ref{prop:big},~\ref{prop:two} for $\tau(r) > 3$. Unboundedness: $H_{w}(t) \ge t + 1$ on $[2,\infty)$
+for $w \ge 2$ (Lemma~\ref{lem:low}(d), Proposition~\ref{prop:big}(c), Proposition~\ref{prop:two}), and the rungs of rank $< 2$ are affine with
+positive slope. (b) For $a = 2$: $H_{w}(2) = 4$ for $w \in [2,3]$, since $H_{2+s}(2) = A_{s}(2) = 4$, and for $w > 3$ by
+Proposition~\ref{prop:two}. For $a > 2$: $H_{w}(2) = H_{w-1}(a)$ for $w \ge 3$, which is nondecreasing by Proposition~\ref{prop:big}(b) at the
+point $a$, and $H_{2+s}(2) = A_{s}(a) = a(2 + (a-2)s)$ increases on $[2,3]$. Both survive the increasing clock $\tau$. (c) For
+$a > 2$: Lemma~\ref{lem:low}(e) and Proposition~\ref{prop:big}(b), composed with $\tau$, which preserves order and maps $[k,\infty)$ onto itself.
+\qed
+
+% ============================================================================
+\section{What the theorem does not say}\label{sec:notclaimed}
+
+\begin{proposition}[non-uniqueness]\label{prop:nonunique}
+For $a > 2$ there are infinitely many functions with all the properties of Theorem~\ref{thm:main}. They are distinguished by the value
+$H_{7/2}(2)$.
+\end{proposition}
+\begin{proof}
+Replace $\sigma$ by any $\sigma_{\lambda}$ with the same properties and $\sigma_{\lambda}(\tfrac12) = \lambda \in (0,1)$, for instance $\sigma$
+composed with a diffeomorphism of $[0,1]$ that is the identity near $0$ and $1$. The proof of Section~\ref{sec:proof} is unchanged. By the
+recursion and the pivot, $\widehat H_{7/2}(2) = H_{\tau(7/2)-1}(a) = H_{2+\lambda}(a)$. The proof of Lemma~\ref{lem:low}(d) at $x = a$ gives
+$f'(\beta) \ge am\beta^{m-1}(1 - 1/(a-1)) > 0$ with $m = a - 1$, so $\lambda \mapsto H_{2+\lambda}(a)$ is strictly increasing.
+\end{proof}
+
+The same holds for every other choice in the construction ($\delta$, $\Psi$, $\kappa$), and for any further reparametrisation of the rank by an
+increasing $C^{\infty}$ map $\rho$ with $\rho(r+1) = \rho(r) + 1$: Lemma~\ref{lem:repar} applies to it verbatim. No condition that every such
+reparametrisation preserves can single out one of these functions. A canonical choice must compare ranks at non-integer distance,
+for example through a semigroup law in the rank~\cite{realrank,existence2026}.
+
+\begin{remark}[how little the theorem asks]\label{rem:degenerate}
+For $a > 2$ every rung of rank $w \ge 3$ equals $a^{x}$ on $[1-\delta, 2-2\delta]$ (Lemma~\ref{lem:step}). For $w \ge 4$, also
+$H_{w}(x) = x + 1$ on $[0, 1-2\delta]$: there $g_{w}(x+1) = a^{x+1}$, and $H_{w-1} = a^{y}$ near $y = x + 1$. So pentation, hexation and every rung
+between them agree with $a^{x}$ on an interval. In particular the rank-$4$ rung is not Kneser's tetration $\tet_{a}$. If
+$\tet_{a} = a^{x}$ on an interval, then $\tet_{a}(x-1) = x$ there, and by analyticity $\tet_{a}(y) = y + 1$ for all $y$; but $\tet_{a}(2) = a^{a} \ne 3$
+for $a > 2$. At base $2$ the same argument uses $\tet_{2}(2) = 4 \ne 3$, and the rank-$4$ rung equals $2 + \kappa(x-1)$ near $x = 1$. It is not
+$\tet_{2}$ either: an analytic function that is affine on an interval is affine, and the points $(0,1)$, $(1,2)$, $(2,4)$ on the
+graph of $\tet_{2}$ are not collinear.
+\end{remark}
+
+\begin{problem}\label{prob:open}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item Is there an extension that is \emph{real-analytic} in $(r,x)$? The cutoff $\psi$ and the clock $\tau$ are not analytic.
+  \item Is there a $C^{\infty}$ extension whose rank-$4$ rung is Kneser's tetration?
+  \item At $a = 2$, is there a $C^{\infty}$ extension that is also ordered in rank, as in Theorem~\ref{thm:supp}(c)?
+  \item What happens for $1 < a < 2$, where the direction of the rank reverses~\cite{realrank,bases}?
+\end{enumerate}
+\end{problem}
+
+% ============================================================================
+\appendix
+\section{Numerical check}\label{app:numerics}
+
+The proofs above are complete; the computations only check that the formulas were transcribed correctly. All are in \texttt{code/}
+(mpmath, 40 to 60 digits).
+\begin{itemize}[nosep]
+  \item \texttt{smooth\_ladder.py}, base $e$, $\delta = 0.1$:
+        \begin{itemize}[nosep]
+          \item the recursion residual is below $10^{-40}$, the pivot is exact, and $\abs{H_{3} - e^{x}} < 2\cdot10^{-40}$;
+          \item there are no violations of the rank order on $[1, 2.5]$ for ranks in $[1, 4.5]$, and every piece is increasing;
+          \item the regular strip is increasing in $s$ on $x \ge 2$;
+          \item after the clock, the rank difference quotients vanish at $r = 3, 4$.
+        \end{itemize}
+  \item \texttt{seam\_check.py}: the one-sided $x$-derivatives of orders $1$--$3$ at $x = 1, 2, 3$ agree to $9$ digits at ranks $3.5$
+        and $4.25$.
+  \item \texttt{smooth\_base2.py}, base $2$, $\kappa = \tfrac14$, $\varepsilon = 1$:
+        \begin{itemize}[nosep]
+          \item for ranks $2$ to $6$, the recursion residual is about $10^{-40}$, and $H_{r}(1) = 2$ and $H_{r}(2) = 4$ hold exactly;
+          \item every piece is increasing, and the slope on $[1,2]$ stays bounded, at about $28.8$ at rank $6$;
+          \item the seam derivatives of orders $1$--$3$ agree to $8$ digits.
+        \end{itemize}
+\end{itemize}
+
+\input{../aiuse}\AIuse
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

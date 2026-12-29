@@ -1,0 +1,732 @@
+% ============================================================================
+%  realrank.tex  —  Hyperoperations of real rank, level by level (2026-12-09)
+%  The programme on one scale: Level 1 (existence, complete), Level 2 (canonical floors, solved at base e),
+%  Levels 3-5 (selection, higher rungs, uniqueness) as reformulated conjectures.
+%  Numbers: code/realrank_numerics.py writes values.tex, ktable.tex, checks.txt, figures/ladder.pdf.
+%  Certificate: code/cert_kneser_condition.py -> code/cert_kneser_condition.out.
+%  Build:  python3 code/realrank_numerics.py && pdflatex realrank && bibtex realrank && pdflatex realrank && pdflatex realrank
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\definecolor{tagL}{rgb}{0.00,0.45,0.20}\definecolor{tagP}{rgb}{0.05,0.30,0.65}
+\definecolor{tagN}{rgb}{0.70,0.40,0.00}\definecolor{tagO}{rgb}{0.75,0.05,0.10}
+\definecolor{tagC}{rgb}{0.45,0.10,0.55}\definecolor{tagH}{rgb}{0.20,0.45,0.75}
+\newcommand{\tg}[2]{\textsf{\scriptsize\color{#1}[#2]}}
+\newcommand{\vLean}{\tg{tagL}{Lean}}
+\newcommand{\vProof}{\tg{tagP}{proof}}
+\newcommand{\vHand}{\tg{tagH}{hand, unread}}
+\newcommand{\vCert}{\tg{tagC}{cert}}
+\newcommand{\vNum}{\tg{tagN}{num}}
+\newcommand{\vOpen}{\tg{tagO}{open}}
+\usepackage{array}
+\input{values}
+\input{ktable}
+\input{../g22/values}
+\setlength{\emergencystretch}{3em}
+
+\title{\bfseries Hyperoperations of real rank, level by level\\[4pt]
+       \large\normalfont\itshape what exists, what is canonical, and what is still a choice}
+\author{Dashmir Mejdi}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The hyperoperation ladder $x+1,\ a+x,\ ax,\ a^{x},\ \tet_{a}(x),\ \ldots$ is defined at integer ranks by one recursion,
+$H_{z}(x+1) = H_{z-1}(H_{z}(x))$. This paper organises the question of a \emph{real} rank $z$ into five levels, each a
+different kind of statement. \emph{Level~1} is existence, and it is complete: every integer ladder whose rungs are ordered
+on $[1,2]$ fills in to a ladder at every real rank, jointly continuous, ordered by rank, with the recursion and the pivot
+$H_{z}(1) = a$ at every real rank. What the axioms force (the direction of rank, $2[z]2 = 4$, the bracket
+$e^{2} \le H_{7/2}(2) \le e^{e}$) and what they leave free (a rank clock, the same torsor that makes fractional iterates
+non-unique) are both described exactly. \emph{Level~2} asks that the integer rungs be the canonical ones. With Kneser's
+tetration at rank~$4$ the obstruction is a single inequality, $\tet_{a}(t) \ge 1+t$ on $[0,1]$. At base $e$ it is
+certified, so a real-rank ladder through $+$, $\times$, $\exp$ and Kneser's $\tet$ exists. In general it holds exactly
+above $a_{K} = \rraKshort\ldots$, where $\tet_{a}'(0) = 1$ \textup{(numerically)}, and below that base no ladder through
+Kneser's tetration is ordered by rank. \emph{Levels~3--5} (selection of the non-integer ranks, the rungs above
+tetration, and uniqueness) are open. They are restated here as precise conjectures, each built from results already in
+hand. The guiding observation is that Level~3 is the problem of fractional iteration again, one floor up: iterating
+an operator on maps instead of a map on~$\R$.
+\end{abstract}
+
+\noindent\textbf{Tags.} \vLean\ machine-checked in Lean~4 (standard axioms); \vProof\ proved on paper here or in the
+cited source; \vHand\ a hand proof read by machines but not yet by a person; \vCert\ certified by interval arithmetic;
+\vNum\ computed, no certified bound; \vOpen\ open. Every number is produced by \texttt{code/realrank\_numerics.py}; the
+one certificate is \texttt{code/cert\_kneser\_condition.py}.
+
+\tableofcontents
+
+% ============================================================================
+\section{The ladder and the five levels}\label{sec:intro}
+
+Fix a base $a > 1$. The integer hyperoperations of base $a$ are
+\[
+  H_{0}(x) = x + 1,\quad H_{1}(x) = a + x,\quad H_{2}(x) = ax,\quad H_{3}(x) = a^{x},\quad H_{4} = \tet_{a},\ \ldots
+\]
+and each rung iterates the one below:
+\begin{equation}\label{eq:rec}
+  H_{z}(x+1) = H_{z-1}\bigl(H_{z}(x)\bigr).
+\end{equation}
+This is the recursion of Ackermann and Goodstein~\cite{ackermann1928,goodstein1947}. At integer arguments it determines
+everything. At real arguments it determines a rung from the one below only up to a choice: $H_{z}^{-1}$ is an Abel
+function of $H_{z-1}$, and Abel functions are never unique. The \emph{rank} $z$ adds a second, independent freedom.
+
+The question of a real rank has been asked many times, and answers that are not distinguished are easy to give. So the
+question has to be split. We split it by the kind of statement that would answer it.
+
+\begin{center}\small
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{6.4cm}l@{}}
+\toprule
+level & question & answer here & status \\
+\midrule
+0 & canonical iteration & Kneser's tetration is selected (Theorem~\ref{thm:level0}) & \vLean\ \vHand \\
+1 & does a real-rank ladder exist? & yes, through every ordered integer ladder; forced and free parts exact
+  (Theorems~\ref{thm:interp}, \ref{thm:complete}) & \vProof \\
+2 & through the canonical rungs? & yes at base $e$ (Theorem~\ref{thm:level2e}); exactly for $a \ge a_{K}$ in general
+  (Conjecture~\ref{conj:threshold}) & \vProof\ \vCert\ \vNum \\
+3 & which ladder between the rungs? & a rank semiflow (Conjectures~\ref{conj:semiflow}--\ref{conj:end}) & \vOpen \\
+4 & the rungs above tetration & the end of each rung (Conjectures~\ref{conj:pent}--\ref{conj:korder}) & \vOpen \\
+5 & uniqueness, all bases & a selection is an end (Conjectures~\ref{conj:unique}--\ref{conj:base}) & \vOpen \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each level is a separate achievement, and none waits for the one above it. A ladder can exist without being canonical,
+and it can be canonical at the integers without being selected in between.
+
+\paragraph{Level 0, the input.} The iteration variable is settled. For $b > \eta = e^{1/e}$ the map $b^{x}$ has a
+\emph{Kneser chart}: a holomorphic Abel function, real on the real line, whose end is the complex fixed point $L_{b}$.
+\begin{theorem}[selection for $b^{x}$; \cite{selectionreport}]\label{thm:level0}
+Let $\eta < b \le b_{\mathrm{disc}}$ \textup{(}$\ln b_{\mathrm{disc}} \approx 2.0\cdot 10^{11}$\textup{)}.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $b^{x}$ has a Kneser chart. \vLean
+  \item Every Kneser chart of $b^{x}$ ends at $L_{b}$, the Denjoy--Wolff point of the inverse branch $\Log/\ln b$. \vLean
+  \item Two Kneser charts on any regions, normalised at the same point, agree near it. \vHand
+\end{enumerate}
+\end{theorem}
+Items (i), (ii), (iii) are the three requirements of a selection: existence (ST1), the end determined by the map
+(ST3, accessibility), and uniqueness (ST2). The inverse of the selected chart, normalised by $\tet_{b}(0) = 1$, is \emph{Kneser's tetration} $\tet_{b}$. It is
+real-analytic and increasing on $(-2,\infty)$, and $\tet_{b}(x+1) = b^{\tet_{b}(x)}$. Its half-step
+$\kappa = \tet\circ(\slog + \tfrac12)$ is the canonical half-iterate of $\exp$, with $\kappa(0) = \gkzero\ldots$~\cite{halfexp}.
+Kneser constructed it in 1950~\cite{kneser1950}. What Level~0 added is that it is \emph{the} one.
+
+\paragraph{The guiding observation.} Level~0 iterates one map, $\exp$, on $\R$. Going up one rank applies one operator,
+the superfunction operator $\Sop\colon F \mapsto H$ with $H(x+1) = F(H(x))$, to a whole map. A real rank is a fractional
+iterate of $\Sop$. So Level~3 is the problem of Level~0 again, one floor up. Section~\ref{sec:level3} makes the
+dictionary precise. The present levels are the parts that can be settled without it.
+
+% ============================================================================
+\section{The axioms and what they force}\label{sec:axioms}
+
+\begin{definition}\label{def:ladder}
+A \emph{ladder} of base $a$ is a family $(H_{z})_{z \ge 0}$ of maps $[0,\infty) \to \R$ with:
+\begin{description}[font=\normalfont\bfseries,leftmargin=2.6em,nosep]
+  \item[(L0)] \emph{integer floors}: $H_{0}, \ldots, H_{3}$ are $x+1$, $a+x$, $ax$, $a^{x}$;
+  \item[(L1)] \emph{recursion}: \eqref{eq:rec} holds for every real $z \ge 2$ and every $x \ge 0$;
+  \item[(L2)] \emph{pivot}: $H_{z}(1) = a$ for every real $z \ge 2$;
+  \item[(L3)] \emph{monotone rungs}: each $H_{z}$, $z \ge 1$, is continuous and strictly increasing;
+  \item[(L4)] \emph{monotone in rank at one point}: $z \mapsto H_{z}(2)$ is monotone on $[2,\infty)$.
+\end{description}
+\end{definition}
+
+(L0)--(L3) are the setting of real-rank hyperoperations in~\cite{hyperops}, with the pivot imposed. (L4) is deliberately
+weak: monotonicity in rank at a single argument. We work on $[0,\infty)$. The negative axis carries the real fixed points
+of the even rungs, and their transitions are a separate question (Remark~\ref{rem:scope}).
+
+\begin{lemma}[pivot step]\label{lem:step}
+In every ladder, $H_{z}(2) = H_{z-1}(a)$ for $z \ge 3$. \vProof
+\end{lemma}
+\begin{proof}
+(L1) at $x = 1$, then (L2): $H_{z}(2) = H_{z-1}(H_{z}(1)) = H_{z-1}(a)$.
+\end{proof}
+
+\begin{theorem}[the direction of rank]\label{thm:direction}
+In every ladder of base $a$, $p(z) := H_{z}(2)$ is nondecreasing on $[2,\infty)$ if $a > 2$, constant if $a = 2$, and
+nonincreasing if $a < 2$. Without \textup{(L4)}, $p(z) - p(z-1)$ still has the sign of $a - 2$ for every $z \ge 3$. \vProof
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:step} and (L2), $p(z) - p(z-1) = H_{z-1}(a) - H_{z-1}(2)$, which has the sign of $a-2$ by (L3). If
+$a > 2$ then $p(3) > p(2)$, and a monotone $p$ must be nondecreasing; $a < 2$ is the same. If $a = 2$, $p$ is
+$1$-periodic and monotone, hence constant.
+\end{proof}
+
+\begin{corollary}\label{cor:forced}
+\textup{(i)} At base $2$, $H_{z}(2) = 4$ for every real $z \ge 2$. \textup{(ii)} At base $a > 2$,
+\[
+  a^{2} \le H_{7/2}(2) = H_{5/2}(a) \le a^{a},
+\]
+and at base $e$ this is $e^{2} \le H_{7/2}(2) \le e^{e}$. \vProof
+\end{corollary}
+\begin{proof}
+(i) $p(2) = 2\cdot 2$. (ii) $p$ is nondecreasing, $p(3) = H_{3}(2) = a^{2}$, and $p(4) = H_{3}(a) = a^{a}$ by
+Lemma~\ref{lem:step}.
+\end{proof}
+
+The bracket in (ii) was once expected as a consequence of the rank order. That order compares ranks one apart and does
+not give it~\cite{hyperops}. Corollary~\ref{cor:forced} shows that it costs exactly (L4). The identity (i) is the
+real-rank form of the folklore $2 \uparrow^{m} 2 = 4$. Without (L4), $p$ is only periodic at base~$2$, and (i) fails.
+
+% ============================================================================
+\section{Level 1: existence}\label{sec:level1}
+
+\subsection{The interpolation theorem}
+
+The construction is a single scheme. Below rank~$3$ it is explicit. Above rank~$3$ every rung is fixed by its
+\emph{piece} on $[1,2]$, and pieces are interpolated in rank.
+
+\begin{definition}[the low strips]\label{def:low}
+For $0 \le s \le 1$ put $\beta_{s} = 1 + (a-1)s$, $A_{s}(y) = a(1-s) + \beta_{s}y$ and $g_{s}(u) = (1-s)\,au + s\,a^{u}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $H_{s}(x) = x + 1 + (a-1)s$ and $H_{1+s} = A_{s}$: straight lines from $x+1$ to $a+x$ to $ax$.
+  \item $H_{2+s}$ is the rung with piece $g_{s}$ on $[1,2]$: $H_{2+s} = A_{s}^{-1}\circ g_{s}(\cdot + 1)$ on $[0,1)$,
+        $g_{s}$ on $[1,2]$, and $H_{2+s}(x) = A_{s}(H_{2+s}(x-1))$ for $x > 2$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[rungs from pieces]\label{def:pieces}
+Let $w \ge 3$ and let $H_{w-1}$ be continuous, strictly increasing and unbounded on $[0,\infty)$ with $H_{w-1}(0) \le 1$.
+For an increasing homeomorphism $g\colon[1,2] \to [a, H_{w-1}(a)]$, the rung with piece $g$ is
+\[
+  H_{w}(x) =
+  \begin{cases}
+    H_{w-1}^{-1}\bigl(g(x+1)\bigr), & 0 \le x < 1,\\
+    g(x), & 1 \le x \le 2,\\
+    H_{w-1}\bigl(H_{w}(x-1)\bigr), & x > 2.
+  \end{cases}
+\]
+We write a piece as $g(1+t) = a\,e^{E(t)}$, $0 \le t \le 1$, with \emph{profile} $E$: increasing, $E(0) = 0$,
+$E(1) = \ln r_{w}$, where $r_{w} := H_{w-1}(a)/a$.
+\end{definition}
+
+The rung with piece $g$ is the unique continuous solution of~\eqref{eq:rec} that agrees with $g$ on $[1,2]$. It
+satisfies the pivot $H_{w}(1) = a$ and~\eqref{eq:rec} at every $x \ge 0$. The seam $g(2) = H_{w-1}(a) = H_{w-1}(g(1))$ is
+the recursion at $x = 1$. This is the classification of continuous rungs in~\cite{hyperops}, written on $[1,2]$ instead of $[-1,0]$.
+
+An \emph{ordered integer ladder} of base $a$ is a sequence $(H_{n})_{n \ge 3}$ of continuous, strictly increasing rungs
+on $[0,\infty)$ with $H_{3} = a^{x}$, $H_{n+1}$ the rung with some piece over $H_{n}$, and with profiles ordered:
+$E_{3} \le E_{4} \le E_{5} \le \cdots$ on $[0,1]$. Equivalently, $H_{n} \le H_{n+1}$ on $[1,2]$ for every $n \ge 3$.
+
+\begin{definition}[interpolation in rank]\label{def:interp}
+Given an ordered integer ladder, define $H_{z}$ for $z \le 3$ by Definition~\ref{def:low}. For $w = n + s$, $n \ge 3$,
+$0 < s < 1$, let $H_{w}$ be the rung with profile
+\[
+  E_{n+s} = E_{n} + \lambda_{n}(s)\,(E_{n+1} - E_{n}), \qquad
+  \lambda_{n}(s) = \frac{\ln\bigl(r_{n+s}/r_{n}\bigr)}{\ln\bigl(r_{n+1}/r_{n}\bigr)},
+\]
+with $\lambda_{n}(s) = s$ if $r_{n+1} = r_{n}$. The weight $\lambda_{n}$ is fixed by the seam:
+$E_{n+s}(1) = \ln r_{n+s}$.
+\end{definition}
+
+\begin{theorem}[interpolation]\label{thm:interp}
+Let $a \ge 2$ and let $(H_{n})_{n \ge 3}$ be an ordered integer ladder of base $a$. Then Definition~\ref{def:interp}
+gives a family $(H_{z})_{z \ge 0}$ through the given integer rungs with:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item the floors \textup{(L0)};
+  \item the recursion~\eqref{eq:rec} for every real $z \ge 1$ and every $x \ge 0$;
+  \item the pivot $H_{z}(1) = a$ for every real $z \ge 2$;
+  \item every $H_{z}$ continuous, strictly increasing and unbounded on $[0,\infty)$;
+  \item $(z, x) \mapsto H_{z}(x)$ jointly continuous on $[0,\infty) \times [0,\infty)$;
+  \item the rank order: $H_{w} \le H_{w'}$ on $[a,\infty)$ for $0 \le w \le w'$, on $[2,\infty)$ for $2 \le w \le w'$,
+        and on $[1,\infty)$ for $3 \le w \le w'$;
+  \item $z \mapsto H_{z}(2)$ nondecreasing on $[2,\infty)$, so \textup{(L4)}.
+\end{enumerate}
+In particular it is a ladder in the sense of Definition~\ref{def:ladder}. \vProof
+\end{theorem}
+
+The proof rests on two lemmas.
+
+\begin{lemma}[the strip lemma]\label{lem:strip}
+Let $a \ge 2$ and $0 \le s \le s' \le 1$. Then $H_{2+s} \le H_{2+s'}$ on $[2,\infty)$. \vProof
+\end{lemma}
+\begin{proof}
+For $x \in [k, k+1]$, $k \ge 2$, write $u = x - k + 1 \in [1,2]$ and $m = k-1$. Then $H_{2+s}(x) = A_{s}^{m}(y)$ with
+$y = g_{s}(u) \ge a$, and we show $\partial_{s} H_{2+s}(x) \ge 0$. Since $\partial_{s}A_{s}(z) = (a-1)z - a$ and
+$A_{s}(z) \ge z$,
+\[
+  \partial_{s}\bigl(A_{s}^{m}\bigr)(y) = \sum_{j=0}^{m-1}\beta_{s}^{\,m-1-j}\bigl((a-1)A_{s}^{j}(y) - a\bigr)
+  \;\ge\; \beta_{s}^{\,m-1}\bigl((a-1)y - a\bigr) \ge 0,
+\]
+every bracket being at least $a(a-2) \ge 0$. The full derivative adds $\beta_{s}^{\,m}\,\partial_{s}g_{s}(u) =
+\beta_{s}^{\,m}(a^{u} - au)$. If $a^{u} \ge au$ both terms are non-negative. Otherwise $y \ge a^{u}$ and
+$\beta_{s} \le a$, so the derivative is at least
+\[
+  \beta_{s}^{\,m-1}\bigl[(a-1)a^{u} - a + a(a^{u} - au)\bigr] = \beta_{s}^{\,m-1}\varphi(u), \qquad
+  \varphi(u) = (2a-1)a^{u} - a - a^{2}u .
+\]
+$\varphi$ is convex with $\varphi(1) = a(a-2) \ge 0$ and $\varphi'(1) = a\bigl((2a-1)\ln a - a\bigr) > 0$: the bracket is
+$3\ln 2 - 2 > 0$ at $a = 2$ and increases with $a$, its derivative being $2\ln a + 1 - 1/a > 0$. So $\varphi \ge 0$ on
+$[1,2]$.
+\end{proof}
+
+\begin{lemma}[inverses are jointly continuous]\label{lem:inverse}
+Let $F\colon [w_{0}, w_{1}] \times [0,\infty) \to \R$ be continuous, with each $F(w,\cdot)$ strictly increasing and
+unbounded. Then $(w,y) \mapsto F(w,\cdot)^{-1}(y)$ is continuous on $\{(w,y) : y \ge F(w,0)\}$. \vProof
+\end{lemma}
+\begin{proof}
+Let $(w_{k}, y_{k}) \to (w,y)$ and $x_{k} = F(w_{k},\cdot)^{-1}(y_{k})$. Choose $X$ with $F(w,X) > y + 1$. By continuity
+$F(w_{k},X) > y_{k}$ for large $k$, so $x_{k} \le X$. Every limit point $x^{*}$ of $(x_{k})$ satisfies $F(w,x^{*}) = y$,
+and injectivity makes $x^{*}$ unique.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:interp}]
+\emph{Low ranks.} On $[0,1]$, $H_{s}(x) = x + 1 + (a-1)s$ is increasing in $s$, and the recursion holds at $z = 1+s$:
+$H_{s}(A_{s}(x)) = A_{s}(x) + 1 + (a-1)s = A_{s}(x) + \beta_{s} = a(1-s) + \beta_{s}(x+1) = A_{s}(x+1)$. On $[1,2]$, $\partial_{s}A_{s}(x) = (a-1)x - a \ge 0$ for $x \ge a/(a-1)$, which holds on
+$[a,\infty)$ because $a \ge 2$. So ranks in $[0,2]$ are ordered on $[a,\infty)$. On $[2,3]$, $H_{2+s}$ satisfies the
+recursion and the pivot by construction ($g_{s}(1) = a$ and $g_{s}(2) = A_{s}(a)$), and Lemma~\ref{lem:strip} orders
+it on $[2,\infty)$. At the integers the formulas agree: $A_{0} = H_{1}$, $A_{1} = H_{2}$, $g_{0} = au$, and
+$g_{1} = a^{u}$ is the piece of $a^{x}$.
+
+\emph{Strips above $3$, by induction on $n \ge 3$.} Assume (a)--(g) for ranks in $[0,n]$. For $w = n+s$, the number
+$r_{w} = H_{w-1}(a)/a$ is nondecreasing and continuous in $s$, by (f) and (e) at the point $a$ for ranks in $[n-1,n]$.
+It runs from $r_{n}$ to $r_{n+1}$, so $\lambda_{n}$ is a continuous nondecreasing map of $[0,1]$ onto $[0,1]$. Hence:
+\begin{itemize}[nosep]
+  \item $E_{n+s}$ is a convex combination of the strictly increasing $E_{n}$ and $E_{n+1}$, so it is strictly
+        increasing, with $E_{n+s}(0) = 0$ and $E_{n+s}(1) = \ln r_{n+s}$. So the piece is admissible, and the rung
+        has the recursion and the pivot.
+  \item The profiles are ordered in rank: $E_{n+s'} - E_{n+s} = (\lambda_{n}(s') - \lambda_{n}(s))(E_{n+1} - E_{n}) \ge 0$
+        for $s \le s'$. Across strips this goes through the integer profiles, which are ordered by hypothesis.
+  \item The pull-back is defined, because $g_{w}(x+1) \ge a > 1 \ge H_{w-1}(0)$ and $H_{w-1}$ is unbounded.
+\end{itemize}
+Order: let $3 \le w \le w' \le n+1$. Then $g_{w} \le g_{w'}$ on $[1,2]$. For $x \ge 2$, by induction on $\lfloor x\rfloor$,
+\[
+  H_{w}(x) = H_{w-1}\bigl(H_{w}(x-1)\bigr) \le H_{w-1}\bigl(H_{w'}(x-1)\bigr) \le H_{w'-1}\bigl(H_{w'}(x-1)\bigr) = H_{w'}(x),
+\]
+using that $H_{w-1}$ is increasing, and the order of the ranks $w-1 \le w'-1$ at the point $H_{w'}(x-1) \ge a$. This is
+(f) on $[1,\infty)$ for ranks in $[3, n+1]$. Mixed pairs go through $H_{3}$ and $H_{2}$: $H_{w} \le H_{3} \le H_{w'}$ on
+$[2,\infty)$ if $2 \le w \le 3 \le w'$, and $H_{w} \le H_{2} \le H_{w'}$ on $[a,\infty)$ if $w \le 2 \le w'$.
+Unboundedness follows from $H_{w} \ge H_{1} = a + x$ on $[a,\infty)$.
+
+\emph{Joint continuity.} On $[n, n+1] \times [0,\infty)$ the piece $(w,u) \mapsto a\,e^{E_{w}(u-1)}$ is jointly continuous.
+On $[k+1, k+2]$, $H_{w}(x) = H_{w-1}^{\circ k}(g_{w}(x-k))$ is a finite composition of maps jointly continuous by
+induction. On $[0,1)$, $H_{w}(x) = H_{w-1}^{-1}(g_{w}(x+1))$ is jointly continuous by Lemma~\ref{lem:inverse}. The formulas
+agree at integer $x$ (the seams) and at integer $w$, so the pasting lemma applies. The low strips are explicit.
+
+(g) For $z \ge 3$, $H_{z}(2) = H_{z-1}(a)$ by Lemma~\ref{lem:step}, which is nondecreasing by (f) at the point $a$. On
+$[2,3]$, $H_{2+s}(2) = g_{s}(2) = (1-s)2a + s\,a^{2}$ increases because $a^{2} \ge 2a$.
+\end{proof}
+
+\begin{definition}[the standard ladder]\label{def:standard}
+The \emph{standard ladder} of base $a$ is the interpolation of the integer ladder with \emph{geometric} pieces,
+$E_{n}(t) = t\ln r_{n}$. Its rank-$4$ rung is the \emph{linear} tetration, $H_{4}(x) = 1 + (a-1)x$ on $[0,1]$, and on every
+strip the interpolated piece is again geometric, $E_{w}(t) = t\ln r_{w}$.
+\end{definition}
+
+\begin{theorem}[Level 1]\label{thm:level1}
+For every $a \ge 2$ the standard ladder satisfies \textup{(a)--(g)} of Theorem~\ref{thm:interp}. So a real-rank ladder
+with the recursion and the pivot at every real rank, jointly continuous and ordered by rank, exists for every base
+$a \ge 2$, in particular for $a = e$. \vProof
+\end{theorem}
+\begin{proof}
+The geometric profiles $t\ln r_{n}$ are ordered because $r_{n}$ is nondecreasing in $n$. That is the order at the point
+$a$ of the integer rungs below, and it is supplied by the induction in the proof of Theorem~\ref{thm:interp}, rank by rank.
+\end{proof}
+
+\begin{remark}[two closed forms]\label{rem:value}
+For $2 \le a \le 3$ the standard ladder has
+$H_{7/2}(2) = H_{5/2}(a) = \tfrac{a}{2} + \tfrac{(1+a)}{4}\bigl(a(a-1) + a^{a-1}\bigr)$. At base $e$ this is
+$\rrHsevhalf\ldots$, inside $[e^{2}, e^{e}] = [7.389, 15.154]$ \vProof. The number depends only on ranks $\le 3$.
+\end{remark}
+
+\subsection{Level 1 is complete: what is forced and what is free}
+
+\begin{theorem}[the rank clock]\label{thm:complete}
+Let $(H_{z})$ be a ladder of base $a$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Clock.} Let $\tau\colon[0,\infty)\to[0,\infty)$ be an increasing homeomorphism with $\tau(z+1) = \tau(z)+1$
+        and $\tau(0) = 0$. Equivalently, $\tau(z) = z + p(z)$ with $p$ $1$-periodic, $p(0) = 0$, $z + p(z)$ increasing.
+        Then $H^{\tau}_{z} := H_{\tau(z)}$ is a ladder with the same integer rungs. If $H$ is jointly continuous, $C^{k}$ or
+        real-analytic in $(z,x)$ and $\tau$ is continuous, $C^{k}$ or real-analytic, so is $H^{\tau}$.
+  \item \emph{Forced.} Lemma~\ref{lem:step}, Theorem~\ref{thm:direction} and Corollary~\ref{cor:forced} hold.
+  \item \emph{Free.} For $2 < a < 3$, the values of $H_{7/2}(2)$ over all ladders of base $a$ fill the open interval
+        $(a^{2}, a^{a})$, and lie in $[a^{2}, a^{a}]$. At base $e$, every number in $(e^{2}, e^{e})$ is the half-rank
+        value of some ladder, and of a real-analytic clock of the standard ladder.
+\end{enumerate}
+\vProof
+\end{theorem}
+\begin{proof}
+(i) Since $\tau(z-1) = \tau(z) - 1$, the recursion at rank $\tau(z)$ is the recursion of $H^{\tau}$ at rank $z$. (L0)
+holds because $\tau(n) = n$. (L2) and (L3) are pointwise in the rank. (L4) survives because $\tau$ is increasing.
+Regularity is preserved under composition. (iii) By Corollary~\ref{cor:forced} the values lie in the closed
+interval. For the standard ladder, $q(s) := H_{2+s}(a) = A_{s}(g_{s}(a-1))$, since $a - 1 \in [1,2]$. Write
+$\Delta = a^{a-1} - a(a-1)$. A direct computation gives
+\[
+  q'(s) = a^{2}(a-2) + \Delta\,(1 + 2(a-1)s).
+\]
+This is positive when $\Delta \ge 0$. When $\Delta < 0$ it is at least $a\,\psi(a)$, with
+$\psi(a) = a(a-2) + (2a-1)(a^{a-2} - a + 1) \ge (a-2)\bigl(a + (2a-1)(\ln a - 1)\bigr) > 0$, using
+$a^{a-2} \ge 1 + (a-2)\ln a$. So $q$ increases strictly from $a^{2}$ to $a^{a}$, and
+$H^{\tau}_{7/2}(2) = q\bigl(\tfrac12 + p(\tfrac12)\bigr)$ takes every value in between as $p(\tfrac12)$ ranges over
+$(-\tfrac12, \tfrac12)$. Real-analytic clocks reach every such value: lift the automorphisms of the unit disc that fix
+$1$ to the circle $\R/\Z$; they fix $0$ and move $\tfrac12$ to any point of $(0,1)$.
+\end{proof}
+
+\begin{corollary}[what can select]\label{cor:select}
+Call a condition on ladders \emph{rank-blind} if it is invariant under every analytic clock. Conditions of the form
+``every rung has property $Q$'', regularity in $(z,x)$ of any order, monotonicity or continuity in rank, and relations
+between ranks at integer distance are rank-blind. No rank-blind condition determines $H_{7/2}(2)$. A selection of the
+non-integer ranks must compare ranks at non-integer distance. \vProof
+\end{corollary}
+
+This is the exact analogue of the situation at Level~0. There, Abel functions of $\exp$ form a torsor under
+$\alpha \mapsto \alpha + p\circ\alpha$ with $p$ periodic, and no condition invariant under that action can choose a
+half-iterate. The rank clock $z \mapsto z + p(z)$ is the same torsor acting on the other variable. Level~0 broke it with
+a complex end. Level~3 has to break it with something of the same kind.
+
+\begin{remark}[the shape of Level 1, honestly]\label{rem:scope}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Continuity in rank is genuine but steep.} For every $s > 0$, $H_{2+s}$ grows like $\beta_{s}^{\,x}$, so the
+        rungs just above rank $3$ are already tower-like. At base $e$, $H_{3.001}(7) = \rrHthreeplus$ against
+        $H_{3}(7) = e^{7} = \rrHthree$. The one-sided rank quotients at $(z,x) = (3,7)$ are $\rrdleft$ from below and
+        $\rrdright$ from above \vNum. The ladder is continuous in rank, not differentiable there.
+  \item \emph{Smoothness in $x$.} The strip rungs $H_{2+s}$ are $C^{1}$ exactly at $a = e$ and never $C^{2}$; the
+        linear tetration has a corner at $x = 1$. Smoothness, however, never selects (Corollary~\ref{cor:select}).
+  \item \emph{The negative axis.} On all of the natural domain, real fixed points appear at the even rungs and move
+        with the rank. A ladder there cannot have continuous fixed points in rank~\cite{hyperops}, and joint
+        continuity across the transitions is open~\cite{hyperops}. Working on $[0,\infty)$ avoids this.
+  \item \emph{Bases below $2$.} The ladder above is well defined at ranks $\le 3$ for every $a > 1$, and numerically to
+        rank $4$ for $1 < a < 2$, where $p$ decreases. Whether it is a ladder there is open.
+        Alternation of the integer rungs needs $a > b^{*} = 1.6350784746\ldots$~\cite{bases}.
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{Level 2: the canonical rungs}\label{sec:level2}
+
+Level~1 accepts any ordered integer ladder. Level~2 asks for the canonical one. By Level~0, rank~$4$ is Kneser's
+tetration. Above it, nothing canonical is known (Section~\ref{sec:level4}). So Level~2 asks for a real-rank ladder
+through $x+1,\ a+x,\ ax,\ a^{x}$ and $\tet_{a}$.
+
+\begin{definition}[the Kneser ladder]\label{def:kneserladder}
+Let $a > \eta$. The \emph{Kneser integer ladder} of base $a$ has $H_{4} = \tet_{a}$ and, for $n \ge 4$, profiles
+$E_{n} = \ln r_{n}\cdot\varphi^{*}$ with $\varphi^{*}(t) = (\tet_{a}(t) - 1)/(a-1)$. The \emph{Kneser ladder} is its
+interpolation (Definition~\ref{def:interp}).
+\end{definition}
+
+The profile of $\tet_{a}$ is $E_{4}(t) = (\tet_{a}(t) - 1)\ln a$, because $\tet_{a}(1+t) = a\cdot a^{\tet_{a}(t)-1}$.
+The pull-back of this piece is $\log_{a}\tet_{a}(x+1) = \tet_{a}(x)$, so the rank-$4$ rung is Kneser's tetration on all
+of $[0,\infty)$. Rungs $5, 6, \ldots$ reuse Kneser's profile. They are not canonical, and they are not meant to be.
+
+\begin{lemma}[the Kneser condition]\label{lem:K}
+Write $(\mathrm{K}_{a})$ for: $\tet_{a}(t) \ge 1 + t$ for $t \in [0,1]$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $(\mathrm{K}_{a})$ holds if and only if $a^{x} \le \tet_{a}(x)$ on $[1,2]$, that is, iff $E_{3} \le E_{4}$.
+  \item If $(\mathrm{K}_{a})$ fails, \emph{no} ladder with Kneser's tetration at rank $4$ is ordered by rank on
+        $[1,\infty)$ at ranks $\ge 3$.
+  \item If $\tet_{a}$ is convex on $[0,1]$, then $(\mathrm{K}_{a})$ holds iff $\tet_{a}'(0) \ge 1$.
+\end{enumerate}
+\vProof
+\end{lemma}
+\begin{proof}
+(i) Apply the increasing map $y \mapsto a^{y}$ to $\tet_{a}(x-1) \ge x$. (ii) The integer rungs $3$ and $4$ are already
+out of order on $[1,2]$. (iii) A convex function with value $1$ at $0$ lies above $1+t$ on $[0,1]$ iff its slope at $0$
+is at least $1$.
+\end{proof}
+
+\begin{theorem}[Level 2 under $(\mathrm{K}_{a})$]\label{thm:level2}
+Let $a > 2$ satisfy $(\mathrm{K}_{a})$. Then the Kneser ladder of base $a$ has all the properties \textup{(a)--(g)} of
+Theorem~\ref{thm:interp}, and its rank-$4$ rung is Kneser's tetration of base $a$, real-analytic. \vProof
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:interp} needs the profiles ordered. $E_{3} \le E_{4}$ is $(\mathrm{K}_{a})$. For $n \ge 4$,
+$E_{n+1} - E_{n} = \ln(r_{n+1}/r_{n})\,\varphi^{*} \ge 0$, because $\varphi^{*} \ge 0$ and $r_{n} \le r_{n+1}$. The
+latter is the order at $a$ of the rungs $n-1 \le n$, which the induction in Theorem~\ref{thm:interp} supplies before it
+is needed.
+\end{proof}
+
+\begin{proposition}[the condition at base $e$]\label{prop:Ke}
+$\tet'(t) \ge \rrcertslope > 1$ for every $t \in [0,1]$, and $\tet'(0) = \rrcerttetprime\ldots$ Hence
+$\tet(t) > 1 + t$ on $(0,1]$, and $(\mathrm{K}_{e})$ holds. \vCert
+\end{proposition}
+\begin{proof}
+The certified evaluator of Kneser's $\tet$ used in~\cite{h15} gives $\abs{\tet - u_{0}} \le 2.98\cdot 10^{-12}$ on a
+complex neighbourhood of $[-\tfrac12, \tfrac12]$ for an explicit rational $u_{0}$. It gives Cauchy bounds for
+$\tet', \tet''$, and carries them to $[\tfrac12, 1]$ by $\tet(s) = e^{\tet(s-1)}$. On $256$ cells covering $[0,1]$ it
+certifies $\tet' > 1$ (and $\tet'' > 0$). Then $\tet(t) - 1 - t$ vanishes at $0$ and increases strictly. As every result
+from this evaluator, the certificate is conditional on the enclosure lemma of the record, which machines have read and
+a person has not.
+\end{proof}
+
+\begin{theorem}[Level 2 at base $e$]\label{thm:level2e}
+There is a real-rank ladder of base $e$, jointly continuous on $[0,\infty)^{2}$, with the recursion and the pivot at
+every real rank, ordered by rank, whose integer rungs are $x+1$, $e+x$, $ex$, $e^{x}$ and Kneser's tetration. \vProof\
+\vCert
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:level2} and Proposition~\ref{prop:Ke}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ladder.pdf}
+\caption{Base $e$. (a) $H_{z}(2) = H_{z-1}(e)$ along the rank, for the standard ladder (linear seed, dashed) and the
+Kneser ladder (solid). The two agree up to rank $4$, where only ranks $\le 3$ enter; at rank $5$ they reach the linear
+$\tet(e) = \rrtetlinE$ and Kneser's $\tet(e) = \rrtetE$. (b) Rungs of the Kneser ladder between $e^{x}$ ($z = 3$) and
+Kneser's tetration ($z = 4$), ordered by rank on $[1,\infty)$ (Theorem~\ref{thm:level2e}).}
+\label{fig:ladder}
+\end{figure}
+
+\paragraph{Other bases.} The condition is a statement about Kneser's tetration alone, and it has a sharp threshold.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$a$ & $\tet_{a}'(0)$ & $\min_{0<t\le1}(\tet_{a}(t) - 1 - t)/t$ \\
+\midrule
+\rrktable
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent In every row $\tet_{a}$ is convex on $[0,1]$, and $\tet_{a}'(0)$ increases with $a$ \vNum. The values come from
+the glued fundamental-arc chart of $a^{x}$, validated at $a = e$ against $\tet(\tfrac12) = 1.64635423375117$.
+
+\begin{conjecture}[the Kneser threshold]\label{conj:threshold}
+$\tet_{a}$ is convex on $[0,1]$ for every $a > 2$, and $a \mapsto \tet_{a}'(0)$ is increasing. Consequently
+$(\mathrm{K}_{a})$ holds exactly for $a \ge a_{K} = \rraK\ldots$, the root of $\tet_{a}'(0) = 1$ \vNum. So Level~2 holds
+for every $a \ge a_{K}$, and by Lemma~\ref{lem:K}(ii) it fails for $2 \le a < a_{K}$.
+\end{conjecture}
+
+Below the threshold the Kneser ladder still satisfies (L0)--(L4) at $a = 2, 2.2, 2.3$ and is ordered on $[2,\infty)$;
+only the order on $[1,2]$ fails, as Lemma~\ref{lem:K}(ii) says it must \vNum.
+
+\paragraph{Values.} The first value at a non-integer rank that sees rank $4$ is
+$H_{9/2}(2) = H_{7/2}(e) = \rrHninehalf\ldots$ for the Kneser ladder, against $\rrHninehalflin\ldots$ for the standard
+ladder \vNum. Both lie in $(e^{e}, \tet(e))$, where Theorem~\ref{thm:direction} puts them. By
+Theorem~\ref{thm:complete}, neither number means more than the ladder it comes from.
+
+% ============================================================================
+\section{Level 3: selection between the rungs}\label{sec:level3}
+
+Corollary~\ref{cor:select} says what a selection must do: compare ranks at non-integer distance, and so break the rank
+clock. The natural structure that does this is a semigroup in the rank.
+
+\begin{definition}[\cite{hyperops}]\label{def:semiflow}
+A \emph{rank semiflow} on a class $\Kcl$ of increasing maps is a family $(\Sop_{t})_{t\ge0}$ of maps $\Kcl\to\Kcl$ with
+$\Sop_{0} = \mathrm{id}$, $\Sop_{s}\circ\Sop_{t} = \Sop_{s+t}$ and $\Sop_{1} = \Sop$, the superfunction operator. A ladder
+is \emph{carried} from rank $z_{0}$ if $H_{z_{0}+t} = \Sop_{t}[H_{z_{0}}]$ for all $t \ge 0$.
+\end{definition}
+
+A clock $\tau \neq \mathrm{id}$ destroys the semigroup law, because $z \mapsto \tau(z_{0}+t) - \tau(z_{0})$ depends on
+$z_{0}$. So a carried ladder has no clock freedom left. This is the sense in which a semiflow is the right shape of
+answer.
+
+\subsection{A hierarchy where Level 3 is solved}
+
+There is a second classical hierarchy, Bennett's commutative one~\cite{bennett1915}, in which the step up one rank is
+conjugation by $\exp$: $H_{n+1}(x,y) = \exp H_{n}(\log x, \log y)$, with $H_{1} = +$ and $H_{2} = \times$. Here a rank
+semiflow comes for free from Level~0.
+
+\begin{theorem}[\cite{h15,g22}]\label{thm:commutative}
+Let $\Flow_{t} = \tet\circ(\slog + t)$ be Kneser's semiflow of $\exp$. Then $R_{t}[F](x,y) = \Flow_{t}\bigl(F(\Flow_{t}^{-1}x,
+\Flow_{t}^{-1}y)\bigr)$ satisfies $R_{s}R_{t} = R_{s+t}$ where defined, $R_{1}$ is conjugation by $\exp$, and
+$H_{1+t} = R_{t}[+]$ is a real-rank commutative hierarchy, real-analytic in rank and arguments where defined. Its half
+rank is $H_{3/2}(x,y) = \kappa(\kappa^{-1}x + \kappa^{-1}y)$. Along it, $G(x) = H_{x}(2,2)$ equals $4$ only at $x = 1, 2$,
+with $G(\tfrac32) = \gHo\ldots$, a single maximum $\gGstar$ at $x = \gzstar$ and a single minimum $\gGss$ at
+$x = \gzss$ \vProof\ \vCert.
+\end{theorem}
+
+The lesson is structural. When the rank step is a conjugation, a canonical flow of the conjugating map
+\emph{is} a rank semiflow, and Level~3 reduces to Level~0. In the standard ladder the rank step is $\Sop$: it is not a
+conjugation, and Level~0 gives no flow of it. Even there the canonical object is close at hand: $\Sop[\exp] = \tet$ is
+Theorem~\ref{thm:level0}.
+
+\subsection{The standard ladder: fractional iteration one floor up}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Level 0 & Level 3 \\
+\midrule
+object iterated & $\exp$, a map of $\R$ & $\Sop$, a map of a class $\Kcl$ of maps \\
+Abel equation & $\alpha\circ\exp = \alpha + 1$ & $\mathcal{A}\circ\Sop = \mathcal{A} + 1$, $\ \mathcal{A}(H_{z}) = z$ \\
+ambiguity & $\alpha + p\circ\alpha$ & the rank clock $z + p(z)$ (Theorem~\ref{thm:complete}) \\
+what cannot select & germ at $+\infty$, equivariance~\cite{compendium} & rank-blind conditions (Cor.~\ref{cor:select}) \\
+fixed point & $L$, repelling, complex & the successor $s$: $\Sop[s] = s$ \\
+selection & Kneser chart at $L$ & \vOpen \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table has one entry that is a theorem against the analogy. The only fixed point of $\Sop$ is useless as an end:
+
+\begin{theorem}[\cite{hyperops}]\label{thm:nosucc}
+Every rank semiflow on a class of injective maps fixes the successor, $\Sop_{t}[s] = s$. So no rank semiflow carries a
+ladder from rank $0$, where $H_{0} = s$; a carried ladder lives on a half-line of positive ranks. \vProof
+\end{theorem}
+
+The conjectures below restate the record's goal~\cite{hyperops} in the language of the levels. Each says what a
+solution would consist of.
+
+\begin{conjecture}[a canonical rank semiflow]\label{conj:semiflow}
+At base $e$ there are a class $\Kcl \ni \exp, \tet$ of real-analytic increasing maps and a rank semiflow
+$(\Sop_{t})$ on $\Kcl$, with $\Sop_{1}[\exp] = \tet$, such that $H_{3+t} := \Sop_{t}[\exp]$ satisfies \textup{(L1)--(L4)} on
+ranks $\ge 3$ and is ordered by rank. It is unique under an end condition imposed on the rank variable, playing the
+part that the end at $L$ plays for the iteration variable.
+\end{conjecture}
+
+\begin{conjecture}[the half rank]\label{conj:halfrank}
+For the semiflow of Conjecture~\ref{conj:semiflow}, $H_{7/2}(2) = H_{5/2}(e)$ lies strictly inside $(e^{2}, e^{e})$.
+Its value is a constant of the theory, as $\kappa(0) = \gkzero\ldots$ is at Level 0.
+\end{conjecture}
+
+\begin{conjecture}[the end of $\Sop$]\label{conj:end}
+The operator $\Sop$ has an end other than the successor: a fixed point, or an asymptotic direction, in a
+complexification of $\Kcl$, at which an Abel functional of $\Sop$ is canonical in the sense of
+Theorem~\ref{thm:level0}. Its Abel functional is the rank. If $\Sop$ has no such end, then no rule satisfying the analogues
+of ST1--ST3 selects the non-integer ranks. This is the third case of the accessibility principle (Conjecture~\ref{conj:access}),
+one floor up.
+\end{conjecture}
+
+Two partial facts point the way. First, a family differentiable in rank has a tangent $V_{z} = \partial_{z}H_{z}$ with
+$V_{z+1} = D\Sop_{H_{z}}[V_{z}]$, and the kernel of $D\Sop_{F}$ consists of the periodic directions
+$\Sop[F]'\cdot(p\circ\Sop[F]^{-1})$~\cite{linearisation,compendium}. So linearisation propagates a choice but does not make it.
+Second, Theorem~\ref{thm:commutative} shows that the semiflow, once found, makes every half-rank value a
+number like $\kappa(0)$: computable, and in principle certifiable.
+
+% ============================================================================
+\section{Level 4: the rungs above tetration}\label{sec:level4}
+
+Level~2 stopped at rank~$4$ because Level~0 stops there. Rank~$5$ needs a canonical superfunction of $\tet$, and
+tetration is a different kind of map. It is holomorphic only off $(-\infty,-2]$. It has a real fixed point
+$q_{4} = -1.8503545\ldots$ with multiplier $6.4607$ \vNum, an attracting complex fixed point, and infinitely many
+repelling complex ones. The two descriptions of Kneser's rule, which agree for $\exp$, part company here.
+
+\begin{theorem}[even rungs; \cite{compendium}]\label{thm:parity}
+For $a \ge 2$, at every even rung $H_{n}$, $n \ge 4$, ``go to the fixed point to which the inverse map pulls the real
+line'' points to the real fixed point $q_{n}$. A Kneser chart cannot end at a real fixed point with positive multiplier.
+So no single complex-end rule runs along the ladder. \vProof
+\end{theorem}
+
+At rank $5$ the two candidates are the pentation regular at $q_{4}$ and a Kneser-type pentation at a complex pair of
+$\tet$. Their transition has first Fourier coefficient $9.44\cdot10^{-6}$ \vNum. They are different functions.
+
+\begin{conjecture}[complex-end pentation]\label{conj:pent}
+A Kneser-type pentation exists: a holomorphic superfunction of $\tet$, real on a real half-line, with a complex pair of
+fixed points of $\tet$ as its end. A route: a separated fundamental arc for $\tet$ that also avoids the cut, glued as
+for $b^{x}$~\cite{selectionreport}; or a computer-assisted proof around the computed solution, now that $\tet$ is
+certified in the complex plane.
+\end{conjecture}
+
+\begin{conjecture}[hyperbolicity at the even rungs]\label{conj:hyp}
+At every even rung of the canonical ladder of base $e$, the real fixed point is repelling: $H_{n}'(q_{n}) > 1$. This is
+what the regular-iteration rule needs.
+\end{conjecture}
+
+\begin{conjecture}[coherence]\label{conj:coherent}
+There is a class of maps containing $\exp$, closed under the superfunction operator, on which a rule that alternates
+with parity (complex end at odd rungs, regular iteration at $q_{n}$ at even rungs, or the reverse) satisfies ST1--ST3 at
+every rung. Its transitions form a cocycle along the ladder.
+\end{conjecture}
+
+\begin{conjecture}[the Kneser condition at every rung]\label{conj:korder}
+Whatever integer rungs Level~4 selects at base $e$, they are ordered on $[1,2]$: $H_{n} \le H_{n+1}$ there for every
+$n \ge 3$. Then Theorem~\ref{thm:interp} extends Theorem~\ref{thm:level2e} to a real-rank ladder through every canonical
+rung. For $n = 3$ this is Proposition~\ref{prop:Ke}.
+\end{conjecture}
+
+Conjecture~\ref{conj:korder} is the bridge between the levels. Level~4 produces integer rungs. One inequality per rung
+then turns them into a Level~1 ladder, exactly as $(\mathrm{K}_{e})$ did at rank $4$.
+
+% ============================================================================
+\section{Level 5: uniqueness and classification}\label{sec:level5}
+
+The space of all ladders is already classified. A continuous rung over a given one corresponds to one seed, an
+increasing homeomorphism of a unit interval~\cite{hyperops}. So ladders correspond to a strip family together
+with one seed per rank. Theorem~\ref{thm:complete} describes the part of this freedom that no rank-blind condition
+removes. What Level~5 asks to classify is therefore not ladders but \emph{selection principles}. The record has one
+answer at Level~0 and suggests its general form.
+
+\begin{theorem}[the only end rule; \cite{compendium}]\label{thm:onlyrule}
+Call a rule an end rule if it assigns to $f$ a Kneser chart at some admissible pair of fixed points of its own choosing.
+Every end rule defined at $\exp$ agrees with Kneser's selection, and is natural under real affine conjugacy without
+assuming it. \vHand
+\end{theorem}
+
+\begin{conjecture}[accessibility principle; \cite{compendium}]\label{conj:access}
+Let the inverse branch of $f$ map a hyperbolic simply connected domain adjacent to the real interval into itself, with
+Denjoy--Wolff point $q$. If $q$ is interior, the canonical chart is the Kneser chart at $q$. If $q$ is a real fixed
+point, it is the chart regular at $q$, or the Fatou coordinate at a parabolic $q$. If $q = \infty$, no rule selects.
+\end{conjecture}
+
+In one sentence: \emph{a selection is a choice of end}. Level~0 is the interior case. Level~4 is the first place where
+the end changes type with the rung (Theorem~\ref{thm:parity}). Level~3 asks for the end of an operator
+(Conjecture~\ref{conj:end}).
+
+\begin{conjecture}[uniqueness of the canonical hierarchy]\label{conj:unique}
+At base $e$ there is exactly one ladder satisfying \textup{(L0)--(L4)} whose integer rungs are selected by their ends
+(Conjecture~\ref{conj:access}, with the parity rule of Conjecture~\ref{conj:coherent}) and which is carried from
+rank~$3$ by a rank semiflow with an end condition in rank (Conjecture~\ref{conj:semiflow}).
+\end{conjecture}
+
+\begin{conjecture}[dependence on the base]\label{conj:base}
+The canonical hierarchy depends real-analytically on the base for $a > \eta$ wherever it exists. At $a = \eta$, where the
+complex fixed points of $a^{x}$ merge, Kneser's tetration is $C^{\infty}$ but not analytic in the base. Below $\eta$ there
+are two natural tetrations, regular at the two real fixed points. They differ by the unfolding of the Écalle--Voronin
+modulus at $\eta$, and no condition prefers one of them.
+\end{conjecture}
+
+Just above $\eta$, Kneser's chart is identified with the near-parabolic Fatou coordinate of Douady, Lavaurs and
+Shishikura, whose limits are known \vHand. What is open is the crossing. No $C^{1}$ map is a half-iterate of $b^{x}$
+natural at both real fixed points for any $1 < b < \eta$ \vHand~\cite{compendium}.
+
+\paragraph{Obstructions already proved.} Each of the following limits what Level~5 can say. They are theorems, not
+conjectures:
+\begin{itemize}[nosep]
+  \item no rank semiflow passes through the successor (Theorem~\ref{thm:nosucc});
+  \item real fixed points cannot depend continuously on the rank~\cite{hyperops};
+  \item no rank-blind condition selects (Corollary~\ref{cor:select});
+  \item no single complex-end rule runs along the ladder (Theorem~\ref{thm:parity});
+  \item below $a_{K}$, no ladder through Kneser's tetration is ordered on $[1,\infty)$ \textup{(}Lemma~\ref{lem:K}, with the
+        threshold \vNum\textup{)};
+  \item the standard and commutative hierarchies agree at ranks $1$ and $2$ and differ at rank $3$ ($a^{b}$ against
+        $e^{\log a\log b}$). So ``canonical'' is relative to the hierarchy.
+\end{itemize}
+
+% ============================================================================
+\section{The programme at a glance}\label{sec:summary}
+
+\begin{center}\small
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+level & proved & open, as reformulated here \\
+\midrule
+0 & Kneser's tetration exists and is selected (Thm.~\ref{thm:level0}) \vLean\ \vHand & a person reading the hand proofs \\
+1 & every ordered integer ladder interpolates (Thm.~\ref{thm:interp}); existence for $a \ge 2$ (Thm.~\ref{thm:level1});
+    forced part and rank clock exact (Thm.~\ref{thm:complete}) \vProof & bases $1 < a < 2$; the negative axis \\
+2 & base $e$: a ladder through Kneser's tetration (Thm.~\ref{thm:level2e}) \vProof\ \vCert; every $a$ with
+    $(\mathrm{K}_{a})$ (Thm.~\ref{thm:level2}) & the threshold $a_{K}$ (Conj.~\ref{conj:threshold}) \\
+3 & the commutative hierarchy (Thm.~\ref{thm:commutative}); what cannot select (Cor.~\ref{cor:select}) &
+    a canonical rank semiflow (Conj.~\ref{conj:semiflow}--\ref{conj:end}) \\
+4 & two pentations differ \vNum; even-rung theorem (Thm.~\ref{thm:parity}) & Conj.~\ref{conj:pent}--\ref{conj:korder} \\
+5 & the only end rule at $\exp$ (Thm.~\ref{thm:onlyrule}) \vHand; six obstructions & Conj.~\ref{conj:access},
+    \ref{conj:unique}, \ref{conj:base} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Read from the bottom, the programme has a simple shape. The iteration variable is settled by an end. The rank variable is
+free exactly up to a clock, and nothing that ignores the clock can remove it. Everything above Level~2 is the search for
+the end that removes it.
+
+% ============================================================================
+\appendix
+\section{Verification}\label{app:verification}
+
+\begin{itemize}[nosep]
+  \item \texttt{code/cert\_kneser\_condition.py} (python-flint/Arb, about 4 min): Proposition~\ref{prop:Ke}. Output in
+        \texttt{code/cert\_kneser\_condition.out}. It reuses the evaluator of \texttt{h15/code/cert\_inflection.py}.
+  \item \texttt{code/realrank\_numerics.py}: every number in the text, the table of Section~\ref{sec:level2} and
+        Figure~\ref{fig:ladder}. It writes \texttt{values.tex}, \texttt{ktable.tex}, \texttt{checks.txt}. It uses the ladder
+        code \texttt{\textasciitilde/book/lab/mejdi\_kneser.py}, whose linear seed reproduces the standard ladder (checked
+        against an independent 30-digit implementation: $H_{7/2}(e) = 220.87237448212$), and the Kneser chart of $a^{x}$
+        from \texttt{\textasciitilde/papers/plan/glued\_chart\_bases.py}.
+  \item The proofs of Section~\ref{sec:level1} and Lemma~\ref{lem:K} are complete here. Theorem~\ref{thm:level0},
+        Theorem~\ref{thm:commutative} and the cited obstructions are proved in the sources given, with the tags shown.
+\end{itemize}
+
+\input{../aiuse}\AIuse
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

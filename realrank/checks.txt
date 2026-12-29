@@ -1,0 +1,17 @@
+[L1] closed form H_7/2(2) = 10.8832556295;  ladder: 10.8832556295
+[L1] standard ladder: H_9/2(2) = H_7/2(e) = 220.8723744821; linear tet(e) = 11374.243969
+[L1] z=3, x=7, h=1e-05: left quotient 3523, right quotient 5.909e+05
+[L1] z=3, x=7, h=1e-06: left quotient 3523, right quotient 5.885e+05
+[L1] H_3.001(7) = 2117.8653 vs H_3(7) = 1096.6332
+[L2] a = 2.0000: tet'(0) = 0.889365, min (tet - 1 - t)/t = -0.1106, tet convex on [0,1]: True
+[L2] a = 2.2000: tet'(0) = 0.956804, min (tet - 1 - t)/t = -0.0427, tet convex on [0,1]: True
+[L2] a = 2.3000: tet'(0) = 0.986714, min (tet - 1 - t)/t = -0.0126, tet convex on [0,1]: True
+[L2] a = 2.4000: tet'(0) = 1.014526, min (tet - 1 - t)/t = +0.0154, tet convex on [0,1]: True
+[L2] a = 2.7183: tet'(0) = 1.091767, min (tet - 1 - t)/t = +0.0931, tet convex on [0,1]: True
+[L2] a = 3.0000: tet'(0) = 1.149099, min (tet - 1 - t)/t = +0.1509, tet convex on [0,1]: True
+[L2] a = 5.0000: tet'(0) = 1.406024, min (tet - 1 - t)/t = +0.4102, tet convex on [0,1]: True
+[L2] a = 10.0000: tet'(0) = 1.684289, min (tet - 1 - t)/t = +0.6920, tet convex on [0,1]: True
+[L2] a = 20.0000: tet'(0) = 1.913142, min (tet - 1 - t)/t = +0.9296, tet convex on [0,1]: True
+[L2] a_K = 2.346890030790 (residual -2.3e-11)
+[L2] Kneser ladder: H_9/2(2) = H_7/2(e) = 137.4024109671; tet(e) = 2075.968335; H_7/2(2) = 10.8832556295
+[cert] CERTIFIED: tet(t) - 1 - t is strictly increasing on [0, 1] and vanishes at 0, so tet(t) > 1 + t on (0, 1].  147 s

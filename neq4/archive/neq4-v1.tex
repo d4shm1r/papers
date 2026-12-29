@@ -1,0 +1,337 @@
+% ============================================================================
+%  neq4.tex  —  A non-integer rank at which 2 combined with 2 is not 4 (2026-12-09)
+%  One existence theorem, proved from four axioms on T, with every step written out.
+%  No numerics, no certification, no choice of ladder. Build: (cd .. && ./build.sh neq4)
+% ============================================================================
+\documentclass[11pt]{article}
+\input{../preamble}
+\setlength{\emergencystretch}{3em}
+\newcommand{\Dt}{D}
+
+\title{\bfseries Two combined with two is not four\\ at some non-integer rank\\[4pt]
+       \large\normalfont\itshape A complete elementary proof}
+\author{}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The hyperoperation ladder $H_p$ interpolates addition ($p=1$) and multiplication ($p=2$), and $H_1(2,2) = H_2(2,2) = 4$. We prove
+that some non-integer rank $p$ has $H_p(2,2) \neq 4$. In fact every rank in an interval of length one, except the single integer $3$,
+has this property. The proof uses only four properties of the function $T$ from which the ladder is built: continuity, strict
+monotonicity, $T(0)=1$ and $T(s+1) = e^{T(s)}$. It uses no analyticity, no uniqueness theorem and no numerical computation. It
+therefore holds for the canonical (Kneser) ladder and for every other ladder of the same kind.
+\end{abstract}
+
+% ============================================================================
+\section{The statement}\label{sec:statement}
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $T$ satisfy the axioms \textup{(T1)--(T4)} of Section~\ref{sec:setting}, and let $H_p$ be the ladder built from it
+(Definition~\ref{def:ladder}). Then there is a non-integer $p > 1$ such that $H_p(2,2)$ is defined and
+\[
+  H_p(2,2) \neq 4 .
+\]
+More precisely, let $\sigma$ be the unique real number with $T(\sigma) = 2$. Then $0 < \sigma < 1$, and:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt]
+\item $H_p(2,2)$ is defined for every $p \in [1,\, 3+\sigma)$;
+\item $H_{2+\sigma}(2,2) = 2$;
+\item $H_p(2,2) < 2$ for every $p \in (2+\sigma,\, 3+\sigma)$.
+\end{enumerate}
+Hence $H_p(2,2) \le 2 < 4$ for every $p$ in the interval $[2+\sigma, 3+\sigma)$. Every point of this interval except $p = 3$ is a
+non-integer.
+\end{theorem}
+
+The axioms are satisfied by Kneser's tetration, which builds the canonical ladder (Section~\ref{sec:examples}). Theorem~\ref{thm:main}
+therefore answers the question for the canonical ladder too. There $\sigma = \slog 2 = 0.7015456018\ldots$, and one witness is
+$p = 2 + \slog 2 = 2.7015456018\ldots$. The existence statement does not depend on this decimal value. It depends only on $0<\sigma<1$,
+which is proved in Lemma~\ref{lem:sigma} from $T(0) = 1 < 2 < e = T(1)$.
+
+\textbf{Why it happens.} At rank $p$ the operation $H_p$ has an identity element $e_p$, meaning $H_p(x,e_p) = x$ for all $x$. At
+$p = 1$ the identity element is $0$, and at $p = 2$ it is $1$. As $p$ increases, $e_p$ increases, and at $p = 2+\sigma$ it equals $2$.
+An identity element combined with itself gives itself back, so at that rank $2$ combined with $2$ is $2$ (Remark~\ref{rem:identity}).
+
+% ============================================================================
+\section{The setting}\label{sec:setting}
+
+\begin{definition}[Axioms]\label{def:axioms}
+Let $T\colon(-2,\infty)\to\R$ be a function satisfying:
+\begin{enumerate}[label=\textup{(T\arabic*)},itemsep=1pt]
+\item $T$ is continuous;
+\item $T$ is strictly increasing;
+\item $T(0) = 1$;
+\item $T(s+1) = e^{T(s)}$ for every $s > -2$.
+\end{enumerate}
+\end{definition}
+
+Such a $T$ is a \emph{tetration}: (T3) and (T4) give $T(1) = e$, $T(2) = e^{e}$, and so on. Section~\ref{sec:examples} shows that such
+functions exist. Besides the axioms, the proofs below use only three facts from elementary real analysis:
+\begin{enumerate}[label=\textup{(R\arabic*)},itemsep=1pt]
+\item $\exp\colon\R\to(0,\infty)$ and $\log\colon(0,\infty)\to\R$ are continuous, strictly increasing and inverse to each other;
+\item $e^{x} \ge 1 + x$ for every real $x$, with equality only at $x = 0$;
+\item the intermediate value theorem.
+\end{enumerate}
+
+\begin{lemma}[Basic values]\label{lem:values}
+$T(-1) = 0$ and $T(1) = e$.
+\end{lemma}
+
+\begin{proof}
+Take $s = -1$ in (T4); this is allowed because $-1 > -2$. It gives $e^{T(-1)} = T(0)$, and $T(0) = 1$ by (T3). So $e^{T(-1)} = 1$, and
+by (R1) $T(-1) = \log 1 = 0$. Take $s = 0$ in (T4): then $T(1) = e^{T(0)} = e^{1} = e$.
+\end{proof}
+
+\begin{lemma}[$T$ is a bijection onto $\R$]\label{lem:bijection}
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item $T(n) \ge n+1$ for every integer $n \ge 0$. Hence $T(s) \to +\infty$ as $s \to +\infty$.
+\item $T(s) \to -\infty$ as $s \to -2$ from the right.
+\item $T$ is a bijection from $(-2,\infty)$ onto $\R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) We use induction on $n$. For $n = 0$, $T(0) = 1$. If $T(n) \ge n+1$, then (T4) and (R2) give
+$T(n+1) = e^{T(n)} \ge 1 + T(n) \ge n+2$. Now let $M$ be any real number and choose an integer $n \ge \max(M,0)$. For $s \ge n$,
+(T2) gives $T(s) \ge T(n) \ge n+1 > M$.
+
+(ii) Let $-2 < s < -1$. Then $s+1 \in (-1,0)$, and by (T2) and Lemma~\ref{lem:values}, $T(s+1) > T(-1) = 0$. By (T4),
+$e^{T(s)} = T(s+1)$, so (R1) gives $T(s) = \log T(s+1)$. As $s \to -2$ from the right, $s+1 \to -1$ from the right. By (T1),
+$T(s+1) \to T(-1) = 0$, and $T(s+1)$ stays positive. Since $\log u \to -\infty$ as $u \to 0$ from the right, $T(s) \to -\infty$.
+
+(iii) $T$ is injective by (T2). For surjectivity, let $y \in \R$. By (i) there is $b > -2$ with $T(b) > y$. By (ii) there is $a \in (-2,b)$
+with $T(a) < y$. $T$ is continuous on $[a,b]$ by (T1), so by (R3) there is $s \in (a,b)$ with $T(s) = y$.
+\end{proof}
+
+\begin{definition}[The Abel function]\label{def:A}
+Let $A\colon\R\to(-2,\infty)$ be the inverse of $T$. It exists by Lemma~\ref{lem:bijection}(iii).
+\end{definition}
+
+\begin{lemma}[Properties of $A$]\label{lem:A}
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item $A$ is strictly increasing. Equivalently, for $y \in \R$ and $c > -2$: $\;A(y) > c \iff y > T(c)$.
+\item $A(0) = -1$, $A(1) = 0$, $A(e) = 1$.
+\item $A(e^{x}) = A(x) + 1$ for every $x \in \R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $y < y'$. If $A(y) \ge A(y')$, then (T2) would give $y = T(A(y)) \ge T(A(y')) = y'$, which is false. So $A(y) < A(y')$. For
+the equivalence, apply the strictly increasing $T$ to $A(y) > c$, and the strictly increasing $A$ to $y > T(c)$.
+
+(ii) This follows from $T(-1) = 0$ and $T(1) = e$ (Lemma~\ref{lem:values}) and $T(0) = 1$ (T3).
+
+(iii) Put $s = A(x)$. Then $s > -2$, and $T(s) = x$. By (T4), $T(s+1) = e^{T(s)} = e^{x}$. Applying $A$ gives
+$A(e^{x}) = s + 1 = A(x) + 1$.
+\end{proof}
+
+\begin{lemma}[The number $\sigma$]\label{lem:sigma}
+There is exactly one real $\sigma$ with $T(\sigma) = 2$, namely $\sigma = A(2)$, and $0 < \sigma < 1$.
+\end{lemma}
+
+\begin{proof}
+Existence and uniqueness of $\sigma$ follow from Lemma~\ref{lem:bijection}(iii). We have $T(0) = 1 < 2 < e = T(1)$ by (T3) and
+Lemma~\ref{lem:values}, because $e > 2$: by (R2) with $x = 1$, $e = e^{1} > 1 + 1 = 2$. If $\sigma \le 0$, then (T2) would give $2 = T(\sigma) \le T(0) = 1$. If $\sigma \ge 1$, it would
+give $2 \ge T(1) = e$. Both are false, so $0 < \sigma < 1$.
+\end{proof}
+
+% ============================================================================
+\section{The ladder}\label{sec:ladder}
+
+\begin{definition}[The maps $\Phi_t$]\label{def:phi}
+For $t \ge 0$ and $x \in \R$, put
+\[
+  \Phi_t(x) = T\bigl(A(x) + t\bigr).
+\]
+This is defined because $A(x) + t > -2 + t \ge -2$. Put also
+\[
+  \Dt_t = \{\, y \in \R : A(y) > t - 2 \,\}, \qquad
+  \Psi_t(y) = T\bigl(A(y) - t\bigr) \quad (y \in \Dt_t),
+\]
+which is defined because $A(y) - t > -2$ for $y \in \Dt_t$.
+\end{definition}
+
+\begin{lemma}\label{lem:phi}
+Let $t \ge 0$.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item $\Phi_t$ is strictly increasing on $\R$.
+\item $\Phi_t$ maps $\R$ bijectively onto $\Dt_t$, and its inverse is $\Psi_t$. That is, $\Phi_t(x) \in \Dt_t$ and
+      $\Psi_t(\Phi_t(x)) = x$ for every $x \in \R$, and $\Phi_t(\Psi_t(y)) = y$ for every $y \in \Dt_t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) $\Phi_t$ is the composition of the strictly increasing maps $A$ (Lemma~\ref{lem:A}(i)), $s \mapsto s + t$, and $T$ (T2).
+
+(ii) Let $x \in \R$ and $y = \Phi_t(x)$. Then $A(y) = A(x) + t > -2 + t$, so $y \in \Dt_t$. Also
+$\Psi_t(y) = T(A(y) - t) = T(A(x)) = x$. Conversely, let $y \in \Dt_t$ and $x = \Psi_t(y) = T(A(y) - t)$. Then $A(x) = A(y) - t$, so
+$\Phi_t(x) = T(A(x) + t) = T(A(y)) = y$.
+\end{proof}
+
+\begin{definition}[The ladder]\label{def:ladder}
+For a real rank $p \ge 1$, put $t = p - 1 \ge 0$ and
+\[
+  H_p(x,y) = \Phi_t\bigl(\Psi_t(x) + \Psi_t(y)\bigr) \qquad (x, y \in \Dt_t).
+\]
+This is defined because $\Psi_t(x) + \Psi_t(y)$ is a real number and $\Phi_t$ is defined on all of $\R$.
+\end{definition}
+
+So $H_p$ is addition, transported by the bijection $\Phi_{p-1}$. This is the ladder of~\cite{h15,g22}, in which $T = \tet$ and
+$A = \slog$. The next lemma checks that the ranks are numbered in the usual way.
+
+\begin{lemma}[The integer ranks $1,2,3$]\label{lem:integers}
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item $\Dt_0 = \R$ and $H_1(x,y) = x + y$.
+\item $\Dt_1 = (0,\infty)$ and $H_2(x,y) = xy$.
+\item $\Dt_2 = (1,\infty)$ and $H_3(x,y) = e^{(\log x)(\log y)}$.
+\end{enumerate}
+In particular, $H_1(2,2) = H_2(2,2) = 4$ and $H_3(2,2) = e^{(\log 2)^2}$.
+\end{lemma}
+
+\begin{proof}
+(i) $A(y) > -2$ for every $y$, so $\Dt_0 = \R$. $\Phi_0 = T \circ A = \id$ and $\Psi_0 = \id$.
+
+(ii) By Lemma~\ref{lem:A}(i), $A(y) > -1 \iff y > T(-1) = 0$. So $\Dt_1 = (0,\infty)$. By (T4) with $s = A(x)$,
+$\Phi_1(x) = T(A(x)+1) = e^{T(A(x))} = e^{x}$. So $\Phi_1 = \exp$, and by Lemma~\ref{lem:phi}(ii) and (R1), $\Psi_1 = \log$. Hence
+$H_2(x,y) = e^{\log x + \log y} = xy$.
+
+(iii) $A(y) > 0 \iff y > T(0) = 1$, so $\Dt_2 = (1,\infty)$. Apply (T4) twice, with $s = A(x)+1$ and then $s = A(x)$:
+$\Phi_2(x) = T(A(x)+2) = e^{T(A(x)+1)} = e^{e^{x}}$. Its inverse on $(1,\infty)$ is $\Psi_2(y) = \log\log y$. Hence
+$H_3(x,y) = \exp\exp(\log\log x + \log\log y) = \exp\bigl((\log x)(\log y)\bigr)$.
+\end{proof}
+
+The integer rank $3$ already has $H_3(2,2) = e^{(\log 2)^2} \ne 4$. The question is about non-integer ranks, and these are not covered
+by such a direct calculation, because there $\Phi_t$ is not a composition of $\exp$'s.
+
+% ============================================================================
+\section{Proof of the Main Theorem}\label{sec:proof}
+
+Let $\sigma = A(2)$. By Lemma~\ref{lem:sigma}, $0 < \sigma < 1$ and $T(\sigma) = 2$.
+
+\textbf{(a) Definedness.} Let $p \in [1, 3+\sigma)$ and $t = p-1$, so $0 \le t < 2+\sigma$. Then $A(2) = \sigma > t - 2$, that is,
+$2 \in \Dt_t$. So $H_p(2,2)$ is defined (Definition~\ref{def:ladder}).
+
+\textbf{(b) The rank $2+\sigma$.} Let $p = 2 + \sigma$, so $t = 1 + \sigma$. This $p$ lies in $[1, 3+\sigma)$, so $2 \in \Dt_t$ by
+(a). By Definition~\ref{def:phi},
+\[
+  \Psi_t(2) = T\bigl(A(2) - t\bigr) = T\bigl(\sigma - 1 - \sigma\bigr) = T(-1) = 0
+\]
+by Lemma~\ref{lem:values}. Therefore
+\[
+  H_{2+\sigma}(2,2) = \Phi_t(0 + 0) = \Phi_t(0) = T\bigl(A(0) + t\bigr) = T\bigl(-1 + 1 + \sigma\bigr) = T(\sigma) = 2,
+\]
+using $A(0) = -1$ (Lemma~\ref{lem:A}(ii)) and $T(\sigma) = 2$.
+
+\textbf{(c) The ranks above $2+\sigma$.} Let $p \in (2+\sigma, 3+\sigma)$ and $t = p - 1$, so $1+\sigma < t < 2+\sigma$. By (a),
+$2 \in \Dt_t$, so $u := \Psi_t(2)$ is defined, and $\Phi_t(u) = 2$ by Lemma~\ref{lem:phi}(ii). Now $A(2) - t = \sigma - t$, and
+$\sigma - t \in (-2, -1)$. By (T2) and Lemma~\ref{lem:values},
+\[
+  u = T(\sigma - t) < T(-1) = 0 .
+\]
+Since $u < 0$, we have $2u = u + u < u$. Since $\Phi_t$ is strictly increasing (Lemma~\ref{lem:phi}(i)),
+\[
+  H_p(2,2) = \Phi_t(u + u) = \Phi_t(2u) < \Phi_t(u) = 2 .
+\]
+
+\textbf{Conclusion.} By (b) and (c), $H_p(2,2) \le 2 < 4$ for every $p \in [2+\sigma, 3+\sigma)$. Since $0 < \sigma < 1$, we have
+$2 < 2+\sigma < 3 < 3+\sigma < 4$, so the only integer in $[2+\sigma, 3+\sigma)$ is $3$. Every other point of the interval is a
+non-integer rank $p$ with $H_p(2,2) \neq 4$. For instance, $p = 2+\sigma$ lies strictly between $2$ and $3$, and
+$H_{2+\sigma}(2,2) = 2 \ne 4$. This proves Theorem~\ref{thm:main}. \qed
+
+\begin{remark}[The identity element]\label{rem:identity}
+For $p \ge 1$ and $t = p - 1$, put $e_p = \Phi_t(0) = T(p-2)$. This lies in $\Dt_t$ by Lemma~\ref{lem:phi}(ii), and
+$\Psi_t(e_p) = 0$. So for every $x \in \Dt_t$,
+\[
+  H_p(x, e_p) = \Phi_t\bigl(\Psi_t(x) + 0\bigr) = x .
+\]
+So $e_p$ is an identity element of $H_p$. It equals $0$ at $p = 1$ and $1$ at $p = 2$, and by (T2) it increases strictly with $p$. It
+equals $2$ exactly when $p - 2 = \sigma$. Part (b) is the statement $H_p(e_p, e_p) = e_p$ at this rank. Part (c) says that, once
+$e_p$ has passed $2$, the number $2$ lies below the identity element, and combining it with itself moves further down.
+\end{remark}
+
+% ============================================================================
+\section{Functions satisfying the axioms}\label{sec:examples}
+
+Theorem~\ref{thm:main} would be empty if no $T$ satisfied (T1)--(T4). Here are two such functions. The first is elementary and fully
+proved here. The second is the canonical one.
+
+\begin{example}[The piecewise tetration]\label{ex:linear}
+Write $\exp^{n}$ for the $n$-fold composite of $\exp$, with $\exp^{0} = \id$. Define $T$ on $(-2,\infty)$ by
+\[
+  T(s) =
+  \begin{cases}
+    \log(s+2), & -2 < s \le -1,\\[2pt]
+    \exp^{n}(s - n + 1), & n-1 < s \le n,\quad n = 0, 1, 2, \ldots
+  \end{cases}
+\]
+On $(-1,0]$ this is $s+1$, and on $(0,1]$ it is $e^{s}$.
+
+\emph{(T3)} $T(0) = \exp^{0}(1) = 1$.
+
+\emph{(T4)} If $-2 < s \le -1$, then $s + 1 \in (-1, 0]$, so $T(s+1) = s + 2 = e^{\log(s+2)} = e^{T(s)}$. If $n-1 < s \le n$ with
+$n \ge 0$, then $n < s+1 \le n+1$, so $T(s+1) = \exp^{n+1}(s - n + 1) = \exp\bigl(\exp^{n}(s-n+1)\bigr) = e^{T(s)}$.
+
+\emph{(T1), (T2)} Let $I_{-1} = (-2,-1]$ and $I_n = (n-1, n]$ for $n \ge 0$. On each $I_n$, $T$ is a composite of continuous strictly
+increasing maps, by (R1). Its image is $T(I_{-1}) = (-\infty, 0]$ and $T(I_n) = (\exp^{n}(0), \exp^{n}(1)] = (a_{n-1}, a_n]$ for
+$n \ge 0$, where $a_{-1} = 0$ and $a_n = \exp^{n}(1)$. (Here we use $\exp^{n}(0) = \exp^{n-1}(1)$ for $n \ge 1$.) These images are
+consecutive and do not overlap, so $T$ is strictly increasing on all of $(-2,\infty)$. At each junction $s = n$ ($n \ge -1$), $T$ is
+continuous from the left on $I_n$. Its limit from the right equals the left end $a_n$ of the next image, which is the value $T(n)$:
+for $n = -1$, $\lim_{s\to -1^{+}} (s+1) = 0 = \log 1 = T(-1)$; for $n \ge 0$,
+$\lim_{s \to n^{+}} \exp^{n+1}(s - n) = \exp^{n+1}(0) = \exp^{n}(1) = T(n)$. So $T$ is continuous.
+
+Here $T(\sigma) = 2$ means $e^{\sigma} = 2$ with $\sigma \in (0,1]$, so $\sigma = \log 2 = 0.6931\ldots$. Theorem~\ref{thm:main} gives
+$H_{2+\log 2}(2,2) = 2$ for the ladder built from this $T$.
+\end{example}
+
+\begin{example}[Kneser's tetration: the canonical ladder]\label{ex:kneser}
+Kneser~\cite{kneser1950} constructed a real-analytic, strictly increasing $\tet\colon(-2,\infty)\to\R$ with $\tet(0) = 1$ and
+$\tet(s+1) = e^{\tet(s)}$; see also~\cite{paulsencowgill2017}. These properties are also machine-checked in this
+programme~\cite{ocac2}. Real-analytic implies continuous, so $T = \tet$ satisfies (T1)--(T4), and $A = \slog$. The ladder built from
+it is the canonical ladder of~\cite{h15,g22}. Here $\sigma = \slog 2 = 0.7015456018\ldots$~\cite{g22}, and Theorem~\ref{thm:main} gives
+\[
+  H_{2+\slog 2}(2,2) = 2 , \qquad H_p(2,2) < 2 \quad\text{for } 2.7015\ldots < p < 3.7015\ldots .
+\]
+\end{example}
+
+% ============================================================================
+\section{What the proof uses}\label{sec:uses}
+
+The proof has no gaps if the following list is complete. Each step uses only what is listed beside it.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Step & Statement & Uses \\
+\midrule
+Lemma~\ref{lem:values}      & $T(-1) = 0$, $T(1) = e$                        & (T3), (T4), (R1) \\
+Lemma~\ref{lem:bijection}   & $T\colon(-2,\infty)\to\R$ is a bijection       & (T1)--(T4), (R1)--(R3) \\
+Lemma~\ref{lem:A}           & $A$ increasing; $A(0) = -1$; $A(e^x) = A(x)+1$ & (T2), (T4), Lemma~\ref{lem:values} \\
+Lemma~\ref{lem:sigma}       & $T(\sigma) = 2$ with $0 < \sigma < 1$          & (T2), (T3), (R2), Lemmas~\ref{lem:values}, \ref{lem:bijection} \\
+Lemma~\ref{lem:phi}         & $\Phi_t$ increasing bijection $\R\to\Dt_t$    & (T2), Lemma~\ref{lem:A} \\
+Lemma~\ref{lem:integers}    & $H_1 = +$, $H_2 = \times$                      & (T4), (R1), Lemmas~\ref{lem:A}, \ref{lem:phi} \\
+Theorem~\ref{thm:main}(a)   & $2 \in \Dt_{p-1}$ for $p < 3+\sigma$          & Lemma~\ref{lem:sigma} \\
+Theorem~\ref{thm:main}(b)   & $H_{2+\sigma}(2,2) = 2$                        & Lemmas~\ref{lem:values}, \ref{lem:A}(ii), \ref{lem:sigma} \\
+Theorem~\ref{thm:main}(c)   & $H_p(2,2) < 2$ above $2+\sigma$                & (T2), Lemmas~\ref{lem:values}, \ref{lem:phi} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The following are \emph{not} used:
+\begin{itemize}[itemsep=1pt]
+\item analyticity, differentiability or convexity of $T$;
+\item any uniqueness or selection theorem: the conclusion holds for every $T$ satisfying (T1)--(T4), canonical or not;
+\item the numerical value of $\sigma$: only $0 < \sigma < 1$ is used, and this follows from $1 < 2 < e$;
+\item continuity in the rank $p$: each rank is treated on its own.
+\end{itemize}
+Continuity (T1) is used only once, to show that $T$ takes every real value (Lemma~\ref{lem:bijection}). If one assumes instead that
+$T$ is a strictly increasing bijection of $(-2,\infty)$ onto $\R$, then (T1) can be dropped.
+
+\begin{remark}[Relation to the other papers]
+For the canonical ladder, \cite{g22} proves the stronger statement that $H_p(2,2) = 4$ only at $p = 1$ and $p = 2$. That proof uses
+analyticity and one certified numerical input. The present paper proves only existence, but by a route that needs neither.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}
