@@ -1065,3 +1065,173 @@ Repository read at 8a479f7 (2026-11-23, no newer commits): 654 entries searched 
   10.1007/s00010-017-0483-x (convex iterative roots) could not be opened. **Read owed.** Not searched: MathSciNet, zbMATH.
 - Bib: `tetrationgraph2026` now carries the author named in the repository's licence (J. Justus).
 
+
+## 22. Pass 2026-12-26: since §20 (12-20), plus the new venue Hexagon and the relaxation literature for `quasi`
+**Method.** arXiv API: all 762 papers of math.CV, DS, CA, LO, NA, GM, FA submitted 12-18 to 12-26, filtered on title and abstract; keyword
+queries (tetration, Abel equation, iterative roots, fractional iteration, half-exponential, Mather invariant, Fatou coordinate,
+transexponential, Koenigs/Denjoy–Wolff, parabolic implosion) back to 11-01. GitHub (tracked repos + new repos pushed since 12-19).
+**Hexagon (hexagonmath.org), a preprint server not swept before:** searched for tetration, Kneser, Abel function, half-exponential,
+iterative root, fractional iteration, superlogarithm. zbMATH titles 2025–26 (iteration theory: nothing on exp). Abstracts and READMEs
+read; **no paper read in full.**
+
+### 22.1 Items that touch the record
+- **Etsuo Kato, *Abel functions for exponential maps: Kneser's construction, sharp growth and analytic dependence*, Hexagon
+  2612.06091v1 (2026-12-22, 22 pp; github.com/etsuokato/kneser-tetration). Labelled "Primarily AI-generated text; human understanding:
+  no parts".** Abstract: for b > e^{1/e}, holomorphic solutions of A(bᶻ) = A(z)+1 on the region bounded by a chord and its exponential
+  image; injectivity up to the open edges ⇒ uniqueness mod constants and covering by integer translates; for locally univalent
+  solutions a sharp criterion A″/A′ = o(δ^{−1−κ}) (counterexample at big-O); the quotient construction is identified with Kneser's
+  periodic Riemann map; normalised Abel function and its real inverse jointly real-analytic in (b, z); for large b, T_b′(1) between
+  b ln b lnln b and b ln b (lnln b)³. **Grade: CONCURRENT with the core** (ST2 for bˣ by the fundamental arc + thm:farc; the owed TK-model
+  match; analyticity in the base, KB). **Read owed, first priority**: compare its uniqueness step with thm:farc (the unread counting
+  argument) and its Riemann-map identification with the owed TK match.
+- **Kato, *Change of base in tetration defines the integers*, Hexagon 2612.08229v1 (2026-12-26), same labels.** Tet as a ternary graph
+  (base variable) defines ℕ without parameters; two analytic tetrations T_b, T_c (b ≠ c > η, or two at the same base) already give
+  (ℝ;+,T_b,T_c) ⊇ (ℝ;+,·,ℤ). Uses CKP for "one tetration is o-minimal". Also: A(B⁻¹(t)) − t → continuous nowhere-analytic 1-periodic
+  function for Abel functions of eˣ − p, eˣ − q (p ≠ q) (nowhere-analytic part credited to "a recent research note", cf. tetration-graph
+  11-23, REGISTER 11-30). **Grade: CITE (consequences: hypothesis M is about one tetration; two break tameness).** The other three Kato
+  preprints (Lie algebras at integer heights; linear relations of integer tetration; Bayesian/Cauchy family): not relevant.
+- **kwv-max, *Minimum-Energy Tetration*, github.com/kwv-max/minimum-energy-tetration (2026-12-22; Lean 4.32, AI-assisted, disclosed).**
+  Minimise ∫₀¹|g^{(k)}|² over g ∈ H^k(0,1), g(0) = 1, with the first k endpoint jets of Julia's equation; rebuild the height from
+  1/g. Claims: limit = Kneser for 2 ≤ a ≤ e (Lean), a_c < a < 2 and e < a < 6.57·10²⁷²⁹ (manuscript); for 1 < a ≤ e^{1/e} the limit is
+  the solution regular at the **attracting** fixed point (Lean; rate k(p/q)^k below η). At base e the comparison polynomial is
+  Paulsen's/Unal's system (exact match stated); the minimiser differs from order 3 (energy 30/101 vs 36/121). Also: eventual convexity of
+  log T′ singles out one solution iff 1 < a ≤ e^{1/e} (`shape_iff`); above η a continuum is globally log-T′-convex. **Grade: CITE.**
+  Bearing: a *real* variational route to Kneser (limit of minimisers, so not in conflict with `thm:real-data-cannot-select` a priori —
+  check); P2: it is a principle that picks the p-end below η and Kneser above, so it is a concrete test of the two-ends **coherence
+  conjecture** (is the limit continuous across η?); P4: a candidate kind of principle to transport to the rank variable. Not built here.
+- **Chernikov–Kaplan–Padgett, *A transexponential o-minimal structure*, arXiv:2612.33644 (2026-12-20).** Now public (§20 had it as a
+  private manuscript). R_an expanded by A|[1,∞) for **any** real-analytic A with A′ > 0 solving A(eˣ − c) = A(x)+1, c ≤ 1. Non-selective,
+  as §20 said for Gerko. Key `ckp2026` can now carry the arXiv number. (The family eˣ − c, c ≤ 1, is bˣ with b = exp(e^{−c}) ≥ η.)
+
+### 22.2 Prior work for `quasi` (and for the pair relaxation f₁∘f₂ = exp of 2026-12-25)
+- **M. C. Zdun, *On approximative embeddability of diffeomorphisms in C¹-flows*, J. Difference Equ. Appl. 20 (2014) 1427–1436, Zbl
+  1310.39012.** Same setting as `quasi`: C¹ diffeomorphism of [0,1] with two hyperbolic fixed points, f(x) < x; under f′(x) = f′(0) +
+  O(x^δ) (or convexity near the ends) he builds a C¹-embeddable f̃ equal to f near both ends, "differing from f as little as possible",
+  whose flow is the regular flow near each end. Dual relaxation (perturb the map, keep the law). **Grade: CITE in quasi; read owed**
+  (paywalled; check whether "as little as possible" is quantified, e.g. by the Mather invariant).
+- **Hyers–Ulam stability of the translation equation**: *correction 2026-12-26 (later the same day)*: already cited in `quasi` (l. 246–251: Przebieracz 2012 = the AML interval paper, Chudziak 2012, Moszner–Przebieracz 2015, Moszner 2016 survey). Only Mach–Moszner 2006 (monoids) is not there; optional.
+- **Hyers–Ulam stability for iterative equations**, Colloq. Math. 93 (2002) (G(f^{n₁},…,f^{n_k}) = F; approximate ⇒ exact solution
+  nearby, C⁰). C⁰ version of the pair relaxation. **CITE (background).** Authors to confirm.
+
+### 22.3 Background only
+Yang–Zhang arXiv:2612.32812 (Brjuno optimal for e^{2πiα}(eᶻ−1), irrational multipliers only, as Geyer in §20); Bracci–Contreras–
+Díaz-Madrigal 2612.38856 (boundary behaviour of disc semigroups; §15.2 background); Alekseyev 2611.19668 (pairs of finite endofunctions
+with composition identities, incl. f^a = g^b and B = gAg: finite analogue of the pair problem); Aschenbrenner–Pynn-Coates 2612.30277
+(surreals of countable length, transseries); Speissegger 2612.38233 (notes: o-minimality, Hardy fields, Dulac); Mayeux–Szumowicz
+2612.01285 (natural functions with towers). Gerko's repo moved on to Dulac/Hilbert 16 (12-22); CKP repo README only; Unal unchanged.
+
+### 22.4 Checked and not relevant
+Frank 2612.11794 (Fatou–Bieberbach reals); Berezin 2611.23317 (ultralogarithm = Lambert-type equation, not slog); Thornton 2611.03895;
+Ripà 2611.10018; Hexagon "Kneser" hits = Kneser graphs / Kneser–Poulsen (A. Kneser's textbook transcription aside).
+
+**P1, P3, P5, P6, P8, P9, P10: nothing new.** Moves: core (Kato, concurrent), P2 and P4 (minimum-energy, test case), consequences
+(Kato two-tetrations, CKP public), quasi (Zdun 2014, Hyers–Ulam). Keys owed: `kato2026abel`, `kato2026base`, `kwv2026energy`, `zdun2014`,
+`machmoszner2006`, arXiv number for `ckp2026`.
+
+### 22.5 Kato 2612.06091 read (2026-12-26): §§1–6, §7.1–7.3 and Appendix A line by line; §§8–9 (analyticity in b, large b, arithmetic) not checked
+Source: github.com/etsuokato/kneser-tetration `abel.tex` (main, 1056 lines). AI-developed (ChatGPT), author reviewed.
+- **Setting.** b > η, f = e^{λz}, g = Log/λ, L = a+iv. Q = {Re z ≥ a, |z| ≤ q} minus L, L̄: the TK region (TK (10)–(11)), bounded by the
+  chord γ (Re z = a) and its image arc Γ = f(γ). Class 𝒜: holomorphic on Q°, extending through both open edges, A∘f = A+1 on γ.
+- **Thm A (uniqueness and automatic coverage).** For each d ∈ Q exactly one injective A₀ ∈ 𝒜 with A₀(d) = 0; every injective A ∈ 𝒜 is
+  A₀ + C and satisfies A(Q)+ℤ = ℂ, Im A → ±∞ at L, L̄. **Checked, no gap found.** Route:
+  (1) Lemma 2.1: ξ = log χ/μ on S = Q∩ℍ meets its own integer translates only on glued pairs (Γ₊ ↔ γ₊). Proof by the lifted argument
+      α_{j+1} = α_j + Arg D_g(z_j), steps in (−π,0); Re(g z − L) = ln(|z|/q)/λ ≤ 0 forces α₁ ≤ −π/2 with equality iff |z| = q. Correct.
+  (2) Glue γ to Γ by f: a sphere X with punctures P± (chart t = e^{2πiξ}, |t| ≍ |z−L|^κ, κ = 2πθ/|μ|²); uniformise u: X → Ĉ;
+      A₀ = log(u∘pr)/2πi. Injectivity, coverage, |A₀′| ≍ 1/δ read off. Correct.
+  (3) Seam estimate: injective A ⇒ |A″/A′| ≤ C/δ (Koebe |a₂| ≤ 2 inside; across the seam p̃ = p(f z)f′(z) + λ continues p, and the
+      submean of |p̃|^{1/2} bounds it on the edge). Correct.
+  (4) Rigidity: H = (p_A − p_{A₀})/A₀′ is f-invariant on the seam, descends to X*, is O(1) = o(|t|⁻¹) at P±, so constant c; then
+      A′ = D A₀′ e^{cA₀}, and the Abel equation on the chord forces c = 0, D = 1. Correct. (Appendix: second proof via Laurent Φ(U).)
+- **Thm B.** Injective ⇔ A = A₀+C ⇔ A′ ≠ 0 and p_A = O(δ⁻¹) ⇔ A′ ≠ 0 and p_A = o(δ^{−1−κ}); sharp (Example 6.1, H = 2πiU). Checked.
+- **Thm C (identification).** W = ξ(S)+ℤ is simply connected, ρ: W → ℍ with ρ(w+1) = ρ(w)+1 exists, and Kneser's Ψ = ρ∘ξ = A₀ + C,
+  C ∈ ℝ. Proof via V = t(X₊), a Riemann map r: V → 𝔻 and ρ₀(w) = w + p(e^{2πiw})/2πi. Checked. Prop 7.1: real A ∈ 𝒜 is A₀+C iff
+  Im A bounded below near L (one-sided test). Checked.
+- **Comparison with the record.**
+  - *ST2 (thm:farc).* **Not the same theorem.** Kato's uniqueness is on the one region Q (charts must contain Q and extend through its
+    edges). Ours is for every good ⋄-chart, "whatever their regions" — that is what the counting argument does, and Kato has no
+    counterpart. Kato does not supply, replace or contradict thm:farc; the person-reading of LEMMA-P-GATE §9 is still owed.
+  - *What Kato adds that we lacked:* on Q, injectivity alone (no (T2) coverage, no (T3) end condition) already forces A₀ — TK's
+    coverage hypothesis is automatic for this region. And Thm B, a sharp growth criterion (new type of statement).
+  - *Existence by gluing (thm:exist-glue, 22 Nov, Lean `goodDiamond_base` 29 Nov):* **CONCURRENT method.** Same idea (glue a
+    fundamental domain's two edges by f, uniformise); different domain (ours: [x*, L_b], its g-image and a real segment, glued
+    to a half-cylinder; his: the TK region, glued to a twice-punctured sphere). Ours dated earlier in the record; his independent.
+  - *Owed "glued chart = Kneser's construction" (REGISTER 11-28: TK-model match):* Kato Thm C is a hand proof that the Riemann-map
+    construction equals the glued chart A₀ on Q. Closing our item needs one link: A₀ is a good ⋄-chart (T1–T4, orbit-closed, end-
+    proper), then our ST2 / `diamond_unique` gives our chart = A₀ = Kneser. Short check owed; would replace the 12–13-digit agreement.
+  - *Analyticity in b (Thm D):* the Kneser family b > η jointly real-analytic in (b, x) — not checked (§8). Record's KB row and the
+    two-ends `prop:two-end-centraliser`(iii) concern b < η, so it does not fill that sketch.
+- **Grades.** Thm A/C: CITE (concurrent with existence by gluing; TK coverage automatic = theirs). Our region-free ST2: stays **NEW**.
+  Key `kato2026abel`.
+
+## 23. Pass 2026-12-29: VibeMathed entry "Fatou's conjecture" (Hexagon 2612.05773, Part I 2612.05603)
+
+Source: vibemathed.com/problem/fatou-s-conjecture (read 12-29), the Hexagon abstract of 2612.05773 v2, and the Lean *statement* files
+of MathGenome v0.50.1 (commit fde8960, `Specs/YeChenII/Rigidity/{EnMain,MainRigidity,ClHyper,ClLattes,Converse}.lean`). Papers and
+proof files **not read**.
+
+- **Claim.** Ye–Chen–Zhao, *No Invariant Line Fields. Part II. Rational Maps* (Hexagon 2612.05773, v2 12-22/25; "primarily
+  AI-generated", GPT-6.3 Astra + Codex): NILF for every rational map of degree ≥ 2 except flexible Lattès (Thm 1.1), hence by
+  Mañé–Sad–Sullivan hyperbolic maps open dense in Rat_d for every d ≥ 2 (Thm 1.2, Fatou 1920). **Part I (2612.05603): the same
+  for the exponential family λeᶻ** (energy method). Rempe, Hexagon 2612.07518 (12-25): AI-written extension to finite-type maps.
+- **Status.** VibeMathed: "Candidate (review pending)", "Lean-checked, statement unaudited"; no independent mathematician has
+  checked it; authors: human verification ongoing, "do not yet claim to understand the new techniques". No public objection found.
+- **Our statement check (partial).** `hyperbolic_open_and_dense_type : ∀ d ≥ 2, IsOpen {Hyperbolic} ∧ Dense {Hyperbolic}` on the
+  full `Rat d`; `Hyperbolic` = every critical point tends to an attracting cycle (superattracting included) — classical.
+  `FlexibleLattes` = ∃ torus quotient by ±1 with z ↦ mz+β, m ≥ 2, 2β = 0 — classical. Statements are `Prop` defs; not read:
+  `Rat`/`ratTopology`, `juliaSet`, `juliaFieldSubspace`, `Cycle`/`IsAttractingCycle`, and the proof files. Nothing weakening seen.
+- **Touch on the record.** None on a register row: no selection, chart or ⋄ statement uses density of hyperbolicity or NILF
+  (HB is real-axis multipliers, unrelated). Part I concerns λeᶻ ⊃ bˣ = e^{x ln b}; background only for KB/ST1 (no claim of ours
+  rests on rigidity of the exponential family). Grade: background, CITE only if a paper discusses the parameter plane of bˣ.
+- **Sweep gap.** §22's Hexagon search used iteration words only. Closed by §24 (whole corpus).
+
+## 24. Pass 2026-12-29: Hexagon, whole corpus (2026-09-01 → 12-29)
+
+**Method.** `plan/hexagon_sweep.py`: all 12,998 works from the Hexagon API (`/api/v1/works`, title + abstract + tags + subject),
+filtered locally: (a) iteration/exp-dynamics/o-minimality keywords on math.DS, CV, CA, LO, FA, NA, GM, HO, SP and cs.LO, plus core
+words (tetration, Kneser, Abel function, half-exponential, fractional iteration, superlogarithm, hyperoperation, Fatou coordinate,
+transexponential, superfunction) on every subject: 247 hits; (b) a wider title filter on the same subjects (iterate, flow, commuting,
+conjugacy, functional equation, univalent, Julia, embedding, growth, …): 287 more. All titles read; 18 abstracts read; **no paper read
+in full.** Volume: NT 2,547, CO 2,448, … DS 357, CA 270, LO 214, CV 160. Most items are labelled "no human author claimed".
+
+### 24.1 Items that touch the record
+- **Kato, four new math.LO preprints on transitions between exponential Abel coordinates (Hexagon 2612.10176, 10405, 10576 of
+  12-28; 10843 of 12-29), same labels as §22 (no human author, understanding "none").** Setting: A, B increasing C² Abel
+  coordinates of eˣ − p, eˣ − q (p ≠ q), transition H = A∘B⁻¹.
+  - 10843: (ℝ; <, +, H) interprets the real exponential field; the transition germ determines (p, q) and both coordinate germs.
+  - 10405: a parameter-free formula recovers 1; ℤ and · are definable exactly when some definable set is dense–codense in an
+    interval (via Hieronymi–Walsberg); "whether every unequal analytic transition defines multiplication remains open".
+  - 10576: second-order profile of the defect at the halving width; without multiplication, definable functions with vanishing
+    unit increments tend to 1-periodic functions.
+  - 10176: a continuum of real-analytic time-one maps, each generating an o-minimal expansion of the real field, any two of which
+    define ℤ without parameters (pairs define exactly the projective sets).
+  - **Bearing.** `consequences` only. They continue `kato2026base` (§22): H_M concerns one tetration, two break tameness.
+    10176 is a sharper form of the remark "o-minimality does not select": a continuum of individually tame iteration structures.
+    All four hold for *every* C² Abel coordinate, so none selects. **Grade: CITE** (as a group, with `kato2026base`). **Added
+    2026-12-29:** refs.bib keys `kato2026abel`, `kato2026base`, `kato2026pairs`, `kato2026scales`, `kato2026halving`,
+    `kato2026interp`; `consequences` Remark `rem:two` (two tetrations are not tame), row M of Table 1, and `kato2026abel` beside
+    `kneser1950` in the notation.
+- **Perassi, *Escape speed, recurrence and ergodicity of exponential maps*, 2612.06509 (12-23).** For escaping λeᶻ, measures speed by a
+  height H with H(eˣ) = H(x)+1 (an Abel function of exp on ℝ, any one) and finds a sharp ergodicity threshold
+  H(|fⁿ(0)|) = H(n) − 1 + 1/H(n). Uses Abel functions as a growth scale; the threshold is stated for every such H. **Background**
+  (an outside use of slog as a ruler; a remark for `hexp` or `consequences` if growth scales come up).
+
+### 24.2 Background only
+- **Exponential family / Fatou:** Ye–Chen–Zhao Parts I–II (§23), Rempe 2612.07518 (finite-type maps); **Jaswal, *The Mandelbrot set
+  is locally connected*, 2612.06189 (12-22, "human understanding: none")** with companions 2612.06496 (primitive copies) and 06501
+  (satellite nests); Ye–Chen do not rely on it (§23).
+- **Exp dynamics:** Li 2612.10618 (wandering domain for a 17-term exponential sum; answers Bergweiler–Rempe), 2612.00665 (Borel
+  complexity of escaping sets, negative), 2612.09530 (fast escaping in direct tracts); Bogdanov–Drach–Prochorov–Rempe 2612.00110
+  (transcendental Thurston theorem) and 2612.00333.
+- **Iteration, elsewhere:** Long 2612.09898 (Rippon's iterates P_{n+1} = exp(tP_n) − 1: coefficients ≤ 9.84; Rippon's 1 open);
+  Spector 2612.04339 (ZF: Σaₖf^{∘k} = 0 solvable by Baire-2 f); Goel 2612.03303 (Pakovich: rational maps with infinitely many
+  orbit intersections share an iterate; no fractional-iterate content); Litsey 2612.05010 and 2612.04497 (Böttcher transcendence);
+  Feigenbaum items 2612.04495, 04677, 05045, 05228.
+- **Formal:** Wildberger 2612.05794 (Lean: Carlson half-plane uniqueness, stock Mathlib; possible reuse if a Carlson step is ever
+  formalised, cf. §16.3); Carney 2612.04971 (EML expressibility).
+
+### 24.3 Checked and not relevant
+Integer-tetration congruence speeds (2610.00589, 2611.00097, 2612.00043, 2612.02623: last digits of towers); Kneser graphs and
+Kneser–Poulsen (2611.01327, 2612.00270, 00274, 04294, 04790, 01570, 05181); A. Kneser's textbook (2612.03253); Abel ODEs
+(2612.08974, 09712); Kato 2612.06796, 06807, 07299 (as §22).
+
+**Register: nothing closes or moves a row.** Moves: `consequences` (the Kato transition series, CITE). Kato 2612.06091 is still v1.

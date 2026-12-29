@@ -54,7 +54,7 @@ gives the status of each.
 \item \GE: what the record expects, with the evidence; not a theorem even given the hypotheses.
 \end{itemize}
 
-\paragraph{Notation.} $\Exp=\exp$. $A\colon\R\to(-2,\infty)$ is Kneser's real Abel function of $\exp$~\cite{kneser1950}: real-analytic,
+\paragraph{Notation.} $\Exp=\exp$. $A\colon\R\to(-2,\infty)$ is Kneser's real Abel function of $\exp$~\cite{kneser1950,kato2026abel}: real-analytic,
 $A'>0$, $A(e^x)=A(x)+1$, normalised by $A(1)=0$. Its inverse is tetration, $\tet=A^{-1}\colon(-2,\infty)\to\R$, which extends
 holomorphically to $\C\setminus(-\infty,-2]$. $L=0.3181\ldots+1.3372\ldots i$ is the fixed point of $\exp$ in the upper half-plane.
 
@@ -74,7 +74,7 @@ $\mathrm{H}_7$ & the matrix slog converges to Kneser's & proved by hand, unread~
 $\mathrm{H}_8$ & the critical bases are computed, and tend to $2$ & needs $\mathrm{H}_3$, $\mathrm{H}_4$ \\
 $\mathrm{H}_9$ & Kneser half-iterates of the Taylor polynomials of $e^x$ converge to $\kappa$ & numerical only \\
 $\mathrm{H}_{10}$ & (a) maps with no fixed point have a natural iterate when they have a parabolic end; (b) $\kappa$ is resurgent & (a) classical where an end exists; (b) no candidate series \\
-$\mathrm{M}$ & $(\Rae,\tet)$ is o-minimal & claimed with Lean proofs~\cite{gerko2026,ckp2026}; not refereed \\
+$\mathrm{M}$ & $(\Rae,\tet)$ is o-minimal & claimed with Lean proofs~\cite{gerko2026,ckp2026}; not refereed; fails for two tetrations (Rem.~\ref{rem:two}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -201,6 +201,18 @@ every iterate of $\exp$: fix $n$; since $\tet(y)>y+n$ for large $y$, $\tet(x)=\e
 Gerko's theorem holds for every real-analytic solution $T$ of $T(x+1)=e^{T(x)}$, $T(0)=1$, with $T'>0$ on $[0,1]$, not only
 for Kneser's~\cite{gerko2026}. So all consequences of this section hold for every such solution. Tameness at $+\infty$ cannot
 replace $\mathrm{H}_0$. This agrees with the record's earlier finding that no condition at $+\infty$ selects~\cite{padgett2022,hilberdink2023}.
+\end{remark}
+
+\begin{remark}[two tetrations are not tame]\label{rem:two}
+Hypothesis~$\mathrm{M}$ concerns one tetration. Two of them already break tameness. Kato shows that two distinct real-analytic
+tetrations with positive derivative and bases above $e^{1/e}$, even at the same base, define the integers over $(\R;+)$, and
+so $(\R;+,\cdot,\mathbb Z)$ is definable~\cite{kato2026base}. For increasing $C^2$ Abel coordinates $A,B$ of $e^x-p$ and $e^x-q$
+with $p\ne q$, order, addition and the transition $H=A\circ B^{-1}$ alone interpret the real exponential field, and the germ of $H$
+determines $p$, $q$ and both coordinates~\cite{kato2026interp}. Whether every such $H$ also defines multiplication is open;
+criteria are in~\cite{kato2026scales,kato2026halving}. There is moreover a continuum of real-analytic time-one maps, each
+generating an o-minimal expansion of the real field, any two of which define the integers~\cite{kato2026pairs}. Like the remark
+above, none of this selects: each statement holds for every analytic (or $C^2$) solution. These preprints are AI-generated and
+not refereed; we have read the abstracts only.
 \end{remark}
 
 % ============================================================================
